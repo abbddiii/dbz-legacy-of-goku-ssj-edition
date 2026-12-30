@@ -2,7 +2,7 @@
 
 Everything here is optional, and docs/SIDEQUESTS.md lists its quests.
 """
-from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN
+from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN, WOLF
 from lessons import key
 from maps import keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
@@ -16,7 +16,10 @@ STONES = {354: ((15, 5), (256, 72)), 355: ((15, 6), (248, 88)), 356: ((15, 8), (
 STONES_LAID, CROSSED, THIEF_BEATEN, FOUND_EGG, EGG_HOME = range(357, 362)
 ASKED_FOR_STONES, ASKED_FOR_EGG = 369, 370  # For the journal.
 TAUGHT_FLARE = 378
-THIEF_TYPE = 74  # An enemy type that Buu's Fury never places.
+THIEF_TYPE, STRAY_TYPE = 74, 81  # Enemy types that Buu's Fury never places.
+# Two wolves prowl around each stone. They come back, so they give little experience.
+STRAYS = {(15, 5): ((160, 72), (48, 200)), (15, 6): ((192, 96), (224, 208)),
+          (15, 8): ((216, 168), (48, 240))}
 BRIDGE, BANK = (240, 186), (136, 208, 272, 280)
 FLARE_LESSON = [
     say(WISE_MAN, 'Fingers wide, eyes shut, and... SOLAR FLARE! Now nobody can see a thing!'),
@@ -26,11 +29,14 @@ FLARE_LESSON = [
 
 
 def add_river(image, text, wolf):
+    tune(image, STRAY_TYPE, like=wolf, experience=10)
     for found, (key, spot) in STONES.items():
         clearing = open_place(image, text, key)
         clearing.person(STEPPING_STONE, spot, when=until(found), steps=[
             play_sound(FANFARE), say(GOKU, 'A big flat stone! This could be useful.'),
             raise_flag(found) + vanish(STEPPING_STONE)])
+        for den in STRAYS[key]:
+            clearing.enemy(STRAY_TYPE, WOLF, den)
         clearing.save()
 
     river = open_place(image, text, RIVER)
@@ -66,7 +72,8 @@ def add_old_man(river):
              say(WISE_MAN, 'You there, boy! The bridge broke behind me, and I hate water!'),
              say(GOKU, 'I can fly you over on my cloud!'),
              say(WISE_MAN, 'In the air? That is even worse! Something flat to step on would do. '
-                           'Three big stones, I would say.'),
+                           'Three big stones, I would say. I saw some in the clearings around '
+                           'here, but there are wolves!'),
              raise_flag(ASKED_FOR_STONES))], BANK, until(STONES_LAID))
     for y in 192, 208, 224:
         river.person(STEPPING_STONE, (240, y), when=once(STONES_LAID))
