@@ -227,8 +227,8 @@ def fill_planet(image, text, alge):
              give_points(TRAINING),
              say(KING_KAI, 'All that running made you much stronger. Look at your status screen, '
                            'you have 10 points to spend!'),
-             say(KING_KAI, 'You have earned a real attack, too. This is the Kamehameha! It beats '
-                           'anything you have fired so far.'),
+             say(KING_KAI, 'You have earned a real attack, too: the Kamehameha! It beats '
+                           'everything you have.'),
              # A save from an older build may have it already.
              forget_skill(KAMEHAMEHA) + learn_skill(KAMEHAMEHA) + play_sound(FANFARE),
              say(KING_KAI, 'Press L to choose it. Then hold B to gather energy, and let go to '
