@@ -33,7 +33,7 @@ Retail numbers are for level 50 and up, so the woods' four types are weakened. R
 - Dialogue is written fresh and follows the original's beats.
 - Goku visits home on the way, because the house already exists here and leads to the woods.
 - Piccolo stays out of the fight itself. He says he is charging his attack.
-- The Special Beam Cannon happens during the fade, without its own animation yet.
+- The Special Beam Cannon crosses the screen from the left, where Piccolo stands out of view. It is drawn by tools/cast.py and has no sound yet.
 - Raditz has 250 health. He should be hard at level 4 and close to hopeless at level 1.
 
 ## Evidence

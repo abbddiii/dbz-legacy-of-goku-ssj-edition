@@ -228,7 +228,10 @@ def play(core, raw):
     e.run(200)
     e.capture('story-raditz')
     check('a level 4 Goku can beat Raditz', p.fight(cast.RADITZ), f'health {p.health()}')
-    p.press_until(lambda: p.flag(story.RADITZ_DEAD), 'the last blow')
+    beam = set()
+    p.press_until(lambda: beam.update(p.find(cast.BEAM)) or p.flag(story.RADITZ_DEAD),
+                  'the last blow')
+    check('the Special Beam Cannon is fired', len(beam) > 1, sorted(beam))
     e.run(200)
     e.capture('story-farewell')
     p.press_until(lambda: p.here() == story.OFFICE, 'the Other World')
