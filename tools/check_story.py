@@ -10,8 +10,8 @@ import random
 import struct
 
 import cast
+import flags
 import journal
-import lessons
 import story
 from art import BLAST, FIRST_SPRITE, HEADER, SPRITES
 from emulator import (A, B, DOWN, GOKU, L, LEFT, MAP, R, RIGHT, SAVE, START, UP, check,
@@ -668,42 +668,42 @@ def play(core, raw):
     p = Player(core, raw)
     e = p.e
     check('new game starts on the island', p.here() == story.ISLAND)
-    p.talk(cast.BULMA, lambda: p.flag(story.MET_BULMA))
+    p.talk(cast.BULMA, lambda: p.flag(flags.MET_BULMA))
     p.free()
-    p.talk(cast.GOHAN, lambda: p.flag(story.MET_GOHAN))
+    p.talk(cast.GOHAN, lambda: p.flag(flags.MET_GOHAN))
     p.free()
-    check('nothing lands early', not p.flag(story.RADITZ_LANDED))
-    p.set_flag(story.PROLOGUE, False)  # As in a save from before the game had first lines.
-    p.talk(cast.KRILLIN, lambda: p.flag(story.RADITZ_LANDED))
+    check('nothing lands early', not p.flag(flags.RADITZ_LANDED))
+    p.set_flag(flags.PROLOGUE, False)  # As in a save from before the game had first lines.
+    p.talk(cast.KRILLIN, lambda: p.flag(flags.RADITZ_LANDED))
     island_song, scene_songs = p.song(), set()
-    p.press_until(lambda: scene_songs.add(p.song()) or p.flag(story.GOHAN_TAKEN),
+    p.press_until(lambda: scene_songs.add(p.song()) or p.flag(flags.GOHAN_TAKEN),
                   'Raditz takes Gohan')
     e.run(200)
     check('Raditz brings his own song, and it ends when he leaves',
           DANGER in scene_songs and p.song() == island_song != DANGER, scene_songs)
-    check('an older save skips the first lines later on', not p.flag(story.PROLOGUE))
-    p.set_flag(story.PROLOGUE, True)
+    check('an older save skips the first lines later on', not p.flag(flags.PROLOGUE))
+    p.set_flag(flags.PROLOGUE, True)
     check('Gohan and Raditz are gone', not p.find(cast.GOHAN) and not p.find(cast.RADITZ))
     check('Piccolo is here', len(p.find(cast.PICCOLO)) == 1)
-    p.press_until(lambda: p.flag(story.TRUCE), 'the truce')
+    p.press_until(lambda: p.flag(flags.TRUCE), 'the truce')
     p.free()
     e.capture('story-truce')
     p.talk(cast.PICCOLO, lambda: p.here() == story.HOME)
     check('Nimbus reaches home', p.here() == story.HOME)
     e.run(150)
     p.go(288, 280)
-    p.talk(cast.CHICHI, lambda: p.flag(story.LEFT_HOME))
+    p.talk(cast.CHICHI, lambda: p.flag(flags.LEFT_HOME))
     p.free()
     e.capture('story-home')
 
     p.go(248, 436)
-    p.press_until(lambda: p.flag(lessons.LEARNED_TO_FLY), 'the lesson in flying')
+    p.press_until(lambda: p.flag(flags.LEARNED_TO_FLY), 'the lesson in flying')
     p.free()
     p.go(248, 460)
     check('the bridge leads to the woods', p.here() == story.WOODS[0], p.here())
     paths = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
     after = story.WOODS[1:] + [story.CRATER]
-    p.press_until(lambda: p.flag(lessons.LEARNED_TO_FIGHT), 'the lesson in fighting')
+    p.press_until(lambda: p.flag(flags.LEARNED_TO_FIGHT), 'the lesson in fighting')
     p.free()
     while p.here() != story.CRATER:
         n = story.WOODS.index(p.here())
@@ -714,7 +714,7 @@ def play(core, raw):
             p.go(*paths[n])
             check(f'clearing {n + 1} leads on', p.here() == after[n], p.here())
 
-    p.press_until(lambda: p.flag(story.FOUND_RADITZ), 'meeting Raditz')
+    p.press_until(lambda: p.flag(flags.FOUND_RADITZ), 'meeting Raditz')
     e.capture('story-raditz')
     stats = list(e.read(STATS, 3))
     print('Goku meets Raditz with health', p.health(), 'stats', stats, 'experience',
@@ -722,14 +722,14 @@ def play(core, raw):
     p.look_for_shots(cast.RADITZ)
     p.win(cast.RADITZ, 'a player who fought through the woods can beat Raditz')
     beam = set()
-    p.press_until(lambda: beam.update(p.find(cast.BEAM)) or p.flag(story.RADITZ_DEAD),
+    p.press_until(lambda: beam.update(p.find(cast.BEAM)) or p.flag(flags.RADITZ_DEAD),
                   'the last blow')
     check('the Special Beam Cannon is fired', len(beam) > 1, sorted(beam))
     e.run(200)
     e.capture('story-farewell')
     p.press_until(lambda: p.here() == story.OFFICE, 'the Other World')
     check('Goku has a halo', e.read(GOKU + 0x14, 1) == b'\2')
-    p.press_until(lambda: p.flag(story.MET_YEMMA), 'meeting King Yemma')
+    p.press_until(lambda: p.flag(flags.MET_YEMMA), 'meeting King Yemma')
     p.free()
     p.go(232, 372)
     e.capture('story-yemma')

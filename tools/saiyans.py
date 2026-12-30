@@ -7,11 +7,15 @@ from art import BLAST
 from cast import (AT_GOKU, AT_VEGETA, CLASH, FALLEN_NAPPA, FALLEN_VEGETA, FIRED, GOHAN_APE, GOKU,
                   GREAT_APE, HERB, KING_KAI, KRILLIN, MIDDLE, NAPPA, NEAR, SAIBAMAN, VEGETA,
                   YAJIROBE, YOUNG_GOHAN)
+from flags import (APE_BEATEN, APE_TALKED, ATE_WASTES_HERB, BEAMS_MET, CHALLENGED, FELT_GOHAN,
+                   FOUND_SAIYANS, GOHAN_BACK, GOHAN_CHANGED, MET_BRIEF, NAPPA_BEATEN, NAPPA_DEAD,
+                   PICCOLO_DEAD, SAW_SAIBAMEN, SAW_TIEN, SAW_YAMCHA, SPARED, TAIL_CUT,
+                   VEGETA_BEATEN, VEGETA_GONE)
 from log1 import read_map
 from maps import door, keep_in_reach, replace_map
 from moves import DESTROYER, Plan
 from music import BRAWL, DANGER, DUEL, MONSTER
-from namek import ARRIVAL, LAB, MET_BRIEF
+from namek import ARRIVAL, LAB
 from otherworld import WASTES
 from places import once, open_place, tune, until
 from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_END,
@@ -27,14 +31,6 @@ SAIBAMEN_AT = {PATH[0]: [(170, 330), (180, 220), (130, 110)],
                PATH[1]: [(200, 130), (330, 150), (470, 160)],
                PATH[2]: [(140, 300), (250, 330), (330, 110)],
                PATH[3]: [(200, 200), (330, 330), (110, 170)]}
-
-# Steps of the story. The chapter before ends at 217. LANDED is also PICCOLO_DEAD in sidequests.py.
-(LANDED, FOUND_SAIYANS, NAPPA_BEATEN, NAPPA_DEAD, CHALLENGED, VEGETA_BEATEN, APE_BEATEN,
- TAIL_CUT, SPARED, ENDED) = 218, 219, 220, 221, 222, 224, 225, 226, 227, 228
-GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
-BEAMS_MET, APE_TALKED = 305, 307  # Before Vegeta changes, and before he attacks.
-ATE_HERB = 270
-SAW_SAIBAMEN, SAW_YAMCHA, SAW_TIEN, FELT_GOHAN = range(381, 385)
 
 # Enemy types that nothing else in the story uses, and original ones they fight like.
 SAIBAMAN_TYPE, NAPPA_TYPE, APE_TYPE, VEGETA_TYPE = 47, 48, 62, 70
@@ -93,7 +89,7 @@ def fill_path(image, text):
         say(GOKU, "Piccolo's power... It's gone. So are Tien's, Yamcha's and Chiaotzu's."),
         face(PLAYER, UP),
         say(GOKU, 'Gohan and Krillin are still fighting, north of here. Hold on!'),
-        raise_flag(LANDED)], until(LANDED))
+        raise_flag(PICCOLO_DEAD)], until(PICCOLO_DEAD))
     catch_up(landing)
     landing.save()
     for key, spots in SAIBAMEN_AT.items():
@@ -104,9 +100,9 @@ def fill_path(image, text):
         place.scene([walk(PLAYER, *stop), *(say(GOKU, line) for line in words),
                      raise_flag(said)], until(said))
         if key == PATH[2]:  # Halfway between the save pads.
-            place.person(HERB, (240, 128), when=until(ATE_HERB), steps=[
+            place.person(HERB, (240, 128), when=until(ATE_WASTES_HERB), steps=[
                 play_sound(FANFARE), say(GOKU, 'A healing herb, way out here? Lucky me!'),
-                heal(), raise_flag(ATE_HERB) + vanish(HERB)])
+                heal(), raise_flag(ATE_WASTES_HERB) + vanish(HERB)])
         place.save()
     camp = open_place(image, text, CAMP)
     camp.reroute(FIELD, FIELD, (28, 476))
@@ -118,7 +114,7 @@ def catch_up(place):
     """Send Goku on to Dr. Brief. In older saves the story ended with him on the battlefield."""
     place.scene([
         say(GOKU, 'Krillin and Gohan are on their way to Namek. Time to catch up with them!'),
-        travel(LAB, *ARRIVAL)], both(flag(ENDED), unset(MET_BRIEF)))
+        travel(LAB, *ARRIVAL)], both(flag(VEGETA_GONE), unset(MET_BRIEF)))
 
 
 def meet_nappa(field):
@@ -290,7 +286,7 @@ def spare_vegeta(field):
         say(GOKU, 'More Dragon Balls... Then we know where to go next.'),
         say(KRILLIN, "WE do. You're going to a hospital! Bulma, Gohan and I will fly ahead, and "
                      'you catch up when you can stand.'),
-        raise_flag(ENDED) + travel(LAB, *ARRIVAL)], both(flag(SPARED), unset(ENDED)))
+        raise_flag(VEGETA_GONE) + travel(LAB, *ARRIVAL)], both(flag(SPARED), unset(VEGETA_GONE)))
 
 
 def fill_field(image, text, alge):

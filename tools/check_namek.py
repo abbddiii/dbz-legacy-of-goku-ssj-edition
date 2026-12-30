@@ -8,8 +8,8 @@ import math
 import cast
 import check_heights
 import check_saiyans
+import flags
 import namek as chapter
-import saplings
 import worldmap
 from check_otherworld import aside, leave, report
 from check_story import POINTS
@@ -64,7 +64,7 @@ def use_computer(p):
 
 def trip(p):
     e, p.avoid_doors = p.e, True
-    p.press_until(lambda: p.flag(chapter.MET_BRIEF), 'meeting Dr. Brief')
+    p.press_until(lambda: p.flag(flags.MET_BRIEF), 'meeting Dr. Brief')
     p.free()
     e.capture('namek-lab')
     missing = {mark.place for mark in worldmap.EARTH if not p.flag(mark.visited)}
@@ -72,9 +72,9 @@ def trip(p):
     use_computer(p)
     print('Goku leaves Earth with', report(p))
     p.talk(cast.BRIEF, lambda: p.here() == chapter.SHIP)
-    p.press_until(lambda: p.flag(chapter.HEARD_KAI), "King Kai's news")
+    p.press_until(lambda: p.flag(flags.HEARD_KAI), "King Kai's news")
     p.press_until(lambda: p.here() == chapter.LANDING, 'landing')
-    p.press_until(lambda: p.flag(chapter.LANDED), 'a look around')
+    p.press_until(lambda: p.flag(flags.LANDED_ON_NAMEK), 'a look around')
     p.free()
     p.spend_points()
     e.capture('namek-landing')
@@ -83,10 +83,10 @@ def trip(p):
 
 def village(p):
     visit(p, (356, 430), chapter.OLD_HOUSE, cast.ELDER)
-    check('the elder asks for help', p.flag(chapter.MET_ELDER))
+    check('the elder asks for help', p.flag(flags.MET_ELDER))
     p.use_pad(*chapter.LANDING_PAD)
     walk_past(p, (88, 10), chapter.TEMPLE_GATE, 'Goku can fight his way to the temple')
-    p.press_until(lambda: p.flag(chapter.SAW_TEMPLE), 'seeing the temple')
+    p.press_until(lambda: p.flag(flags.SAW_TEMPLE), 'seeing the temple')
     p.free()
     p.spend_points()
     p.use_pad(*chapter.GATE_PAD)
@@ -97,7 +97,7 @@ def village(p):
 
 def plant(p, n):
     """Go to the nth sapling past the soldiers and plant it."""
-    who, flag = cast.SAPLINGS[n % 2], saplings.PLANTED[n]
+    who, flag = cast.SAPLINGS[n % 2], flags.PLANTED[n]
     x, y = p.find(who)[0]
 
     def dig():
@@ -125,15 +125,15 @@ def plant_trees(p):
     plant(p, 0)
     x, y = p.find(cast.GARDENER)[0]
     p.go(x, y + 28)
-    p.talk(cast.GARDENER, lambda: p.flag(saplings.ASKED_FOR_TREES))
+    p.talk(cast.GARDENER, lambda: p.flag(flags.ASKED_FOR_TREES))
     p.free()
-    check('three trees are not enough', not p.flag(saplings.SAVED_TREES))
+    check('three trees are not enough', not p.flag(flags.SAVED_TREES))
     goal = 'Plant the four saplings on Namek'
     check('the journal remembers the saplings', goal in p.goals()[0])
     plant(p, 1)
     p.go(x, y + 28)
     points = p.e.read(POINTS, 1)[0]
-    p.talk(cast.GARDENER, lambda: p.flag(saplings.SAVED_TREES))
+    p.talk(cast.GARDENER, lambda: p.flag(flags.SAVED_TREES))
     p.e.run(200)
     p.free()
     check('the gardener gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
@@ -167,12 +167,12 @@ def take_artifact(p, n, way_out):
     def beat():
         end = p.e.frame + 9000
         while (p.health() > 0 and p.route(*spot) and p.e.frame < end
-               and not p.flag(chapter.LOOTERS_BEATEN + chapter.CARRIERS[n])):
+               and not p.flag(flags.LOOTERS_BEATEN[chapter.CARRIERS[n]])):
             p.go(*spot, frames=9000, reach=200)
             p.e.run(20, (LEFT, UP, RIGHT, DOWN)[p.e.frame % 4])
 
     attempt(p, beat, lambda: p.route(*way_out))
-    p.press_until(lambda: p.flag(chapter.FOUND[n]), 'finding an artifact')
+    p.press_until(lambda: p.flag(flags.FOUND_ARTIFACTS[n]), 'finding an artifact')
     print(f'Goku has artifact {n + 1} with', report(p))
     p.free()
     p.spend_points()
@@ -203,10 +203,10 @@ def temple(p):
     for n, (_, (x, y), _) in enumerate(chapter.PEDESTALS):
         p.go(x, y + 16)
         p.e.run(4, UP)
-        p.press_until(lambda: p.flag(chapter.PLACED[n]), 'placing an artifact', 10)
+        p.press_until(lambda: p.flag(flags.PLACED_ARTIFACTS[n]), 'placing an artifact', 10)
         p.e.run(200)
         p.e.capture(f'namek-pedestal-{n + 1}')
-    p.press_until(lambda: p.flag(chapter.TEMPLE_DONE), 'the temple opening')
+    p.press_until(lambda: p.flag(flags.TEMPLE_DONE), 'the temple opening')
     p.e.run(200)
     check('the way north is open', p.e.position()[1] < 800, p.e.position())
     p.free()

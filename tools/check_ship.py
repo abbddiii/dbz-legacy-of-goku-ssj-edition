@@ -7,6 +7,7 @@ import math
 import cast
 import check_ginyu
 import check_heights
+import flags
 import ship as chapter
 from check_namek import attempt, walk_past
 from check_otherworld import aside, leave, report
@@ -25,7 +26,7 @@ def look_up(p, spot, done, what):
 
 def cross_islands(p):
     p.avoid_doors = True
-    p.press_until(lambda: p.flag(chapter.SAW_ISLANDS), 'seeing the islands')
+    p.press_until(lambda: p.flag(flags.SAW_ISLANDS), 'seeing the islands')
     p.free()
     p.e.capture('ship-islands')
     aside(p, check_heights.on_islands)
@@ -71,7 +72,7 @@ def fight_officers(p):
 
 
 def explore_ship(p):
-    p.press_until(lambda: p.flag(chapter.SAW_SHIP), 'seeing the ship')
+    p.press_until(lambda: p.flag(flags.SAW_SHIP), 'seeing the ship')
     p.free()
     p.spend_points()
     p.go(*chapter.CRATER_PAD, frames=9000, reach=110)
@@ -79,12 +80,12 @@ def explore_ship(p):
     p.e.capture('ship-crater')
     fight_officers(p)
     walk_past(p, (424, 320), chapter.CORRIDOR, 'Goku gets into the ship')
-    p.press_until(lambda: p.flag(chapter.REGROUPED), 'finding his friends')
+    p.press_until(lambda: p.flag(flags.REGROUPED), 'finding his friends')
     p.free()
     p.e.capture('ship-corridor')
     check('the ship has its own song', p.song() == SPACESHIP, p.song())
     leave(p, (8, 104), chapter.ARMORY)
-    look_up(p, (164, 120), lambda: p.flag(chapter.TOOK_ARMOR), 'finding armor')
+    look_up(p, (164, 120), lambda: p.flag(flags.TOOK_ARMOR), 'finding armor')
     p.e.capture('ship-armory')
     leave(p, (116, 150), chapter.CORRIDOR)
     leave(p, (240, 40), chapter.THRONE)
@@ -92,8 +93,8 @@ def explore_ship(p):
     leave(p, (116, 150), chapter.CORRIDOR)
     leave(p, (472, 104), chapter.CHAMBER, around=p.find(cast.NAMEK_VEGETA)[0])
     p.e.capture('ship-chamber')
-    look_up(p, (116, 124), lambda: p.flag(chapter.RESTED), 'resting')
-    p.press_until(lambda: p.flag(chapter.SHIP_DONE), 'the news')
+    look_up(p, (116, 124), lambda: p.flag(flags.RESTED), 'resting')
+    p.press_until(lambda: p.flag(flags.SHIP_DONE), 'the news')
     check('Vegeta is gone', not p.find(cast.NAMEK_VEGETA))
     print('Goku goes to meet Frieza with', report(p))
     print('Review local/ship-*.png')

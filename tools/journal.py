@@ -1,18 +1,7 @@
 """The journal's goals: the next step of the story, and the side quests Goku has heard of."""
 from struct import pack_into, unpack_from
 
-import frieza
-import ginyu
-import heights
-import namek
-import otherworld
-import river
-import saiyans
-import saplings
-import ship
-import sidequests
-import story
-import village
+import flags
 from script import EQUAL, NO, PUSH, both, flag, put_script, unset
 
 ROWS, ROW_COUNT, ROW_SIZE = 0x720564, 40, 16
@@ -21,27 +10,27 @@ STORY, OPTIONAL = 0, 2  # The mark beside a goal.
 
 # Each goal and the flag that completes it. The next one shows up then.
 STORY_GOALS = [
-    ('Say hello to Bulma, Krillin and Gohan at Kame House', story.RADITZ_LANDED),
-    ('Follow Raditz through the woods near home', story.FOUND_RADITZ),
-    ('Defeat Raditz and save Gohan', story.RADITZ_DEAD),
-    ('Talk to King Yemma', story.MET_YEMMA),
-    ("Follow Snake Way to King Kai's planet", otherworld.FELL),
-    ('Help the assistant in HFIL, then race Goz the ogre', otherworld.CAUGHT_GOZ),
-    ("Trade King Yemma's fruit for the way to King Kai", otherworld.LEFT_HFIL),
-    ('Train with King Kai: catch Bubbles, then Gregory', otherworld.TRAINED),
-    ('Ask Kami the way, and go through Pepper Town to the wastelands', saiyans.LANDED),
-    ('Go north through the wastelands to Gohan and Krillin', saiyans.FOUND_SAIYANS),
-    ('Defeat Nappa', saiyans.NAPPA_DEAD),
-    ('Talk to Vegeta and defeat him', saiyans.ENDED),
-    ('Ask Dr. Brief for his ship and fly to Namek', namek.LANDED),
-    ('Find the temple north of the ruined village', namek.SAW_TEMPLE),
-    ('Put the three artifacts back in the temple', namek.TEMPLE_DONE),
-    ("Leave through the temple's north hall and find Gohan", ginyu.ARRIVED),
-    ('Defeat the Ginyu Squad', ginyu.SQUAD_DONE),
-    ("Find Frieza's ship, east of the islands, and get in", ship.REGROUPED),
-    ("Rest in the rejuvenation chamber on Frieza's ship", ship.RESTED),
-    ("Leave Frieza's ship and find Frieza", frieza.FACED),
-    ('Defeat Frieza', story.HOME_AGAIN),
+    ('Say hello to Bulma, Krillin and Gohan at Kame House', flags.RADITZ_LANDED),
+    ('Follow Raditz through the woods near home', flags.FOUND_RADITZ),
+    ('Defeat Raditz and save Gohan', flags.RADITZ_DEAD),
+    ('Talk to King Yemma', flags.MET_YEMMA),
+    ("Follow Snake Way to King Kai's planet", flags.FELL),
+    ('Help the assistant in HFIL, then race Goz the ogre', flags.CAUGHT_GOZ),
+    ("Trade King Yemma's fruit for the way to King Kai", flags.LEFT_HFIL),
+    ('Train with King Kai: catch Bubbles, then Gregory', flags.TRAINED),
+    ('Ask Kami the way, and go through Pepper Town to the wastelands', flags.PICCOLO_DEAD),
+    ('Go north through the wastelands to Gohan and Krillin', flags.FOUND_SAIYANS),
+    ('Defeat Nappa', flags.NAPPA_DEAD),
+    ('Talk to Vegeta and defeat him', flags.VEGETA_GONE),
+    ('Ask Dr. Brief for his ship and fly to Namek', flags.LANDED_ON_NAMEK),
+    ('Find the temple north of the ruined village', flags.SAW_TEMPLE),
+    ('Put the three artifacts back in the temple', flags.TEMPLE_DONE),
+    ("Leave through the temple's north hall and find Gohan", flags.SAW_SQUAD),
+    ('Defeat the Ginyu Squad', flags.SQUAD_DONE),
+    ("Find Frieza's ship, east of the islands, and get in", flags.REGROUPED),
+    ("Rest in the rejuvenation chamber on Frieza's ship", flags.RESTED),
+    ("Leave Frieza's ship and find Frieza", flags.FACED_FRIEZA),
+    ('Defeat Frieza', flags.HOME_AGAIN),
 ]
 
 
@@ -51,35 +40,35 @@ def same(first, second):
 
 
 # Goku can't go back for a quest while these are false.
-ON_ISLAND = same(story.TRUCE, story.HOME_AGAIN)
-IN_WOODS = same(story.RADITZ_DEAD, story.HOME_AGAIN)
-NEAR_TOWN = same(saiyans.LANDED, story.HOME_AGAIN)
-IN_HFIL = unset(otherworld.LEFT_HFIL)
-ON_NAMEK = unset(frieza.FACED)
+ON_ISLAND = same(flags.TRUCE, flags.HOME_AGAIN)
+IN_WOODS = same(flags.RADITZ_DEAD, flags.HOME_AGAIN)
+NEAR_TOWN = same(flags.PICCOLO_DEAD, flags.HOME_AGAIN)
+IN_HFIL = unset(flags.LEFT_HFIL)
+ON_NAMEK = unset(flags.FACED_FRIEZA)
 # Each quest, the flags that begin and complete it, and when it can be done.
 QUESTS = [
-    ("Find Master Roshi's three magazines", sidequests.ASKED_FOR_MAGAZINES,
-     sidequests.RETURNED_MAGAZINES, ON_ISLAND),
-    ("Find the old man's cat Neko", sidequests.ASKED_FOR_NEKO, sidequests.RETURNED_NEKO,
+    ("Find Master Roshi's three magazines", flags.ASKED_FOR_MAGAZINES,
+     flags.RETURNED_MAGAZINES, ON_ISLAND),
+    ("Find the old man's cat Neko", flags.ASKED_FOR_NEKO, flags.RETURNED_NEKO,
      IN_WOODS),
-    ('Bring Chi-Chi the big fish from the lake', story.CAUGHT_FISH, story.ATE_FISH, IN_WOODS),
-    ('Look for Sue on the cliffs north of the village', village.ASKED_FOR_SUE,
-     village.SUE_HOME, IN_WOODS),
-    ('Bring Cory flowers for Sue', village.ASKED_FOR_FLOWERS, village.GAVE_FLOWERS, IN_WOODS),
-    ("Get the boy's boat out of the pond", village.ASKED_FOR_BOAT, village.RETURNED_BOAT,
+    ('Bring Chi-Chi the big fish from the lake', flags.CAUGHT_FISH, flags.ATE_FISH, IN_WOODS),
+    ('Look for Sue on the cliffs north of the village', flags.ASKED_FOR_SUE,
+     flags.SUE_HOME, IN_WOODS),
+    ('Bring Cory flowers for Sue', flags.ASKED_FOR_FLOWERS, flags.GAVE_FLOWERS, IN_WOODS),
+    ("Get the boy's boat out of the pond", flags.ASKED_FOR_BOAT, flags.RETURNED_BOAT,
      IN_WOODS),
-    ('Find three flat stones for the old man by the river', river.ASKED_FOR_STONES,
-     river.CROSSED, IN_WOODS),
-    ("Bring back the pterodactyl's stolen egg", river.ASKED_FOR_EGG, river.EGG_HOME, IN_WOODS),
-    ('Find the three lost spirits in HFIL', sidequests.ASKED_FOR_SPIRITS,
-     sidequests.RETURNED_SPIRITS, IN_HFIL),
-    ('Beat Raditz once more in HFIL', otherworld.FOUND_BROTHER, otherworld.REMATCH_OVER, IN_HFIL),
-    ('Stop the robbers in Pepper Town', sidequests.HEARD_OF_ROBBERS, sidequests.SAVED_BANK,
+    ('Find three flat stones for the old man by the river', flags.ASKED_FOR_STONES,
+     flags.CROSSED, IN_WOODS),
+    ("Bring back the pterodactyl's stolen egg", flags.ASKED_FOR_EGG, flags.EGG_HOME, IN_WOODS),
+    ('Find the three lost spirits in HFIL', flags.ASKED_FOR_SPIRITS,
+     flags.RETURNED_SPIRITS, IN_HFIL),
+    ('Beat Raditz once more in HFIL', flags.FOUND_BROTHER, flags.REMATCH_OVER, IN_HFIL),
+    ('Stop the robbers in Pepper Town', flags.HEARD_OF_ROBBERS, flags.SAVED_BANK,
      NEAR_TOWN),
-    ('Find the boy in the North woods', sidequests.ASKED_FOR_BOY, sidequests.BOY_HOME, NEAR_TOWN),
-    ('Plant the four saplings on Namek', saplings.ASKED_FOR_TREES, saplings.SAVED_TREES,
+    ('Find the boy in the North woods', flags.ASKED_FOR_BOY, flags.BOY_HOME, NEAR_TOWN),
+    ('Plant the four saplings on Namek', flags.ASKED_FOR_TREES, flags.SAVED_TREES,
      ON_NAMEK),
-    ('Find who fled from the empty house on Namek', heights.MISSED_BOY, heights.BOY_HOME,
+    ('Find who fled from the empty house on Namek', flags.MISSED_NAMEK_BOY, flags.NAMEK_BOY_HOME,
      ON_NAMEK),
 ]
 

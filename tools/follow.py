@@ -12,7 +12,7 @@ from struct import pack
 
 from rom import BASE
 
-STEPS = 16  # How many steps he is behind. Goku makes one of about 1.4 pixels in each frame.
+# He is 16 steps behind, as the code below says. Goku makes one of about 1.4 pixels in each frame.
 # A behavior is an object with a table of routines, counted from the table itself. These are the
 # table of someone who always turns to Goku, and the place of its routine for each frame.
 TURN_TO_GOKU, TABLE_SIZE, EACH_FRAME = 0x4B338, 16, 8

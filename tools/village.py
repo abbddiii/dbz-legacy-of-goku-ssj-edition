@@ -5,6 +5,8 @@ docs/SIDEQUESTS.md lists its quests.
 """
 from cast import (APRON_MOTHER, BOAT, CORY, FLOWERS, GOKU, LOST_BOY, MOTHER, SUE, SUES_FATHER,
                   WOLF)
+from flags import (ASKED_FOR_BOAT, ASKED_FOR_FLOWERS, ASKED_FOR_SUE, FOUND_SUE, GAVE_FLOWERS,
+                   PICKED_FLOWERS, RETURNED_BOAT, SUE_HOME, WOLVES_BEATEN)
 from follow import follow
 from places import ALWAYS, NAME_FIELD, ON_ARRIVAL, Place, name_place, once, open_place, until
 from river import add_river
@@ -17,11 +19,8 @@ FOREST, FORK, CLIFFS, POND = (15, 2), (15, 3), (15, 4), (15, 7)
 ENTRANCE, WAY_OUT = (400, 660), (288, 696, 512, 712)
 HOME_FROM_HOLLOW = 272, 356
 
-WOLVES_BEATEN = range(346, 349)
-FOUND_SUE, SUE_HOME, PICKED_FLOWERS, GAVE_FLOWERS, RETURNED_BOAT = range(349, 354)
 LEADING_SUE = both(flag(FOUND_SUE), unset(SUE_HOME))
 NOT_LEADING_SUE = flag(FOUND_SUE) + flag(SUE_HOME) + bytes([EQUAL])
-ASKED_FOR_SUE, ASKED_FOR_FLOWERS, ASKED_FOR_BOAT = range(366, 369)  # For the journal.
 # Everywhere Goku can lead her, besides the cliffs where she waits.
 WITH_SUE = [VILLAGE, HUT, FOREST, FORK, *((15, n) for n in range(5, 12))]
 

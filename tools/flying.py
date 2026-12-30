@@ -8,7 +8,7 @@ all his energy, and landing gives him back what he had. So he can always leave a
 from struct import pack, unpack_from
 from typing import NamedTuple
 
-from lessons import LEARNED_TO_FLY
+from flags import LEARNED_TO_FLY
 from maps import open_air
 from places import Place
 from rom import BASE

@@ -3,16 +3,16 @@
 Three soldiers are all that is left of it. Nobody fights here, as in the original.
 """
 from cast import ARMY, CAPSULE, GOKU
+from flags import FOUND_WEIGHTS, NAPPA_DEAD
 from log1 import read_map
 from maps import door, replace_map
 from places import NAME_FIELD, Place, name_place, open_place, until
-from saiyans import CAMP, NAPPA_DEAD, PATH
+from saiyans import CAMP, PATH
 from script import (FANFARE, RIGHT, UP, When, flag, play_sound, raise_flag, say, unset, vanish)
 from sidequests import reward
 
 BASE, LOG1_BASE = (20, 10), 22
 SPARE_NAME = (0, 55)  # A place that Goku never sees.
-FOUND_WEIGHTS = 380
 GUARD, SCOUT, RECRUIT = ARMY
 # The original keeps the road closed here until its story opens it.
 BARRIER, ROAD = 26, range(25, 32)

@@ -8,8 +8,8 @@ import math
 
 import cast
 import check_story
+import flags
 import otherworld as chapter
-import sidequests as quests
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
 from emulator import A, B, DOWN, GOKU, LEFT, UP, check, read_build
 from kaioken import RED_GOKU
@@ -66,16 +66,16 @@ def rematch(p):
     """Rest on the save pad in the grove, as a hurt player would, then meet Raditz."""
     leave(p, (360, 308), chapter.GROVE)
     quiet = p.song()
-    check('Raditz lets Goku save first', not p.flag(chapter.FOUND_BROTHER))
+    check('Raditz lets Goku save first', not p.flag(flags.FOUND_BROTHER))
     p.use_pad(144, 88)
     p.free()
-    step_into(p, (130, 136), DOWN, chapter.FOUND_BROTHER, 'finding Raditz')
+    step_into(p, (130, 136), DOWN, flags.FOUND_BROTHER, 'finding Raditz')
     p.free()
     p.look_on('otherworld-raditz', BROTHERS)
     p.win(cast.RADITZ, 'Goku can beat Raditz alone', tries=4)
-    p.press_until(lambda: p.flag(chapter.BEAT_BROTHER), 'beating Raditz')
+    p.press_until(lambda: p.flag(flags.BEAT_BROTHER), 'beating Raditz')
     points = p.e.read(POINTS, 1)[0]
-    p.press_until(lambda: p.flag(chapter.REMATCH_OVER), 'the talk after the fight')
+    p.press_until(lambda: p.flag(flags.REMATCH_OVER), 'the talk after the fight')
     check('the rematch gives stat points',
           p.e.read(POINTS, 1)[0] == points + chapter.REMATCH, report(p))
     p.free()
@@ -91,12 +91,12 @@ def dance(p):
     x, y = p.find(cast.PRINCESS_SNAKE)[0]
     p.go(x, y + 28)
     p.e.run(20, UP)
-    p.press_until(lambda: p.flag(quests.DANCED), 'the dance')
+    p.press_until(lambda: p.flag(flags.DANCED), 'the dance')
     p.free()
     p.look_on('otherworld-snake-fight', DANCE)
     p.win(cast.PRINCESS_SNAKE, 'Goku can beat Princess Snake', tries=4)
     points = p.e.read(POINTS, 1)[0]
-    p.press_until(lambda: p.flag(quests.SNAKE_OVER), 'the talk after the dance')
+    p.press_until(lambda: p.flag(flags.SNAKE_OVER), 'the talk after the dance')
     p.e.run(200)
     check('the song ends with the dance', p.song() == quiet, p.song())
     p.e.capture('otherworld-snake')
@@ -108,16 +108,16 @@ def lost_spirits(p):
     """Search the dead end above the landing, and lead each spirit back to the attendant."""
     ways, back = [(80, 4), (100, 4), (100, 4)], [(148, 236), (48, 316), (176, 316)]
     paths = [chapter.LANDING, *chapter.SIDE_PATHS]
-    p.talk(cast.ATTENDANT, lambda: p.flag(quests.ASKED_FOR_SPIRITS))
+    p.talk(cast.ATTENDANT, lambda: p.flag(flags.ASKED_FOR_SPIRITS))
     p.free()
-    for n, found in enumerate(quests.SPIRITS):
+    for n, found in enumerate(flags.SPIRITS_BACK):
         for way, key in zip(ways, paths[1:n+2]):
             leave(p, way, key)
             p.repeat('Goku survives the side path', 4, lambda n: beat_all(p)[0])
             p.spend_points()
             if key == paths[2]:
                 p.use_pad(128, 172)
-        p.talk(cast.SPIRIT, lambda: p.flag(quests.LED[n]))
+        p.talk(cast.SPIRIT, lambda: p.flag(flags.SPIRITS_LED[n]))
         p.free()
         for way, key in zip(back[n::-1], paths[n::-1]):
             leave(p, way, key)
@@ -139,7 +139,7 @@ def ask_too_early(p):
     p.go(x, y + 28)
     p.talk(cast.GOZ, p.reading)
     p.free()
-    check('Goz has no time yet', p.find(cast.GOZ) and not p.flag(chapter.GOZ_LEFT_BEND))
+    check('Goz has no time yet', p.find(cast.GOZ) and not p.flag(flags.GOZ_LEFT_BEND))
     leave(p, (300, 100), chapter.LEDGE)
     beat_all(p)
     leave(p, (190, 8), chapter.LAKE)
@@ -151,7 +151,7 @@ def ask_too_early(p):
     p.e.capture('otherworld-barrier')
     p.e.run(90, UP)
     p.e.tap(A, 30)
-    check('the barrier keeps Goku from the fruit', p.reading() and not p.flag(chapter.PICKED_FRUIT),
+    check('the barrier keeps Goku from the fruit', p.reading() and not p.flag(flags.PICKED_FRUIT),
           p.e.position())
     p.free()
 
@@ -233,30 +233,30 @@ def play(core, raw):
     leave(p, (344, 308), (1, 2))
     leave(p, (4, 156), chapter.SNAKE_WAY)
     aside(p, dance)
-    step_into(p, (180, 172), LEFT, chapter.LONG_WALK, 'road')
+    step_into(p, (180, 172), LEFT, flags.LONG_WALK, 'road')
     e.run(200)
     check('the road repeats', p.here() == chapter.SNAKE_WAY and e.position()[0] > 800)
-    step_into(p, (180, 172), LEFT, chapter.LANDED, 'fall')
+    step_into(p, (180, 172), LEFT, flags.LANDED_IN_HFIL, 'fall')
     p.free()
     check('Goku is in HFIL', p.here() == chapter.LANDING, p.here())
 
-    meet(cast.MEZ, chapter.MET_MEZ, 'mez')
+    meet(cast.MEZ, flags.MET_MEZ, 'mez')
     p.free()
     aside(p, ask_too_early)
     lost_spirits(p)
     p.use_pad(116, 250)
     p.free()
     leave(p, (322, 8), chapter.BEND, around=p.find(cast.MEZ)[0])
-    meet(cast.GOZ, chapter.GOZ_LEFT_BEND, 'goz')
+    meet(cast.GOZ, flags.GOZ_LEFT_BEND, 'goz')
     p.free()
     check('Goz runs off', not p.find(cast.GOZ))
     leave(p, (300, 100), chapter.LEDGE)
     survive(p, 'the ledge')
-    meet(cast.GOZ, chapter.GOZ_LEFT_LEDGE)
+    meet(cast.GOZ, flags.GOZ_LEFT_LEDGE)
     p.free()
     check('Goz runs off again', not p.find(cast.GOZ))
     leave(p, (190, 8), chapter.LAKE)
-    meet(cast.GOZ, chapter.CAUGHT_GOZ, 'caught')
+    meet(cast.GOZ, flags.CAUGHT_GOZ, 'caught')
     p.free()
     check('Goz sits down', p.find(cast.GOZ))
     leave(p, (4, 200), chapter.SHORE, around=p.find(cast.GOZ)[0])
@@ -266,30 +266,30 @@ def play(core, raw):
     check('the barrier is gone', not p.find(cast.BARRIER))
     p.go(455, 280)
     e.run(20, UP)
-    p.press_until(lambda: p.flag(chapter.PICKED_FRUIT), 'taking the fruit')
+    p.press_until(lambda: p.flag(flags.PICKED_FRUIT), 'taking the fruit')
     e.run(200)
     e.capture('otherworld-fruit')
     p.press_until(lambda: p.here() == chapter.PLANET, 'the crack to King Kai')
     e.run(200)
 
     points = e.read(POINTS, 1)[0]
-    meet(cast.KING_KAI, chapter.MET_KAI, 'kai')
+    meet(cast.KING_KAI, flags.MET_KAI, 'kai')
     p.free()
     lunch(p)
-    for flag in chapter.BUBBLES_RAN:
+    for flag in flags.BUBBLES_RAN:
         meet(cast.BUBBLES, flag, 'bubbles')
         p.free()
     check('Bubbles is caught', not p.find(cast.BUBBLES))
-    meet(cast.KING_KAI, chapter.GREGORY_STARTED)
+    meet(cast.KING_KAI, flags.GREGORY_STARTED)
     p.free()
-    for flag in chapter.GREGORY_RAN:
+    for flag in flags.GREGORY_RAN:
         meet(cast.GREGORY, flag, 'gregory')
         p.free()
-    meet(cast.KING_KAI, chapter.TRAINED, 'trained')
+    meet(cast.KING_KAI, flags.TRAINED, 'trained')
     check('King Kai teaches his attacks',
           p.skills()[1:] == [KAMEHAMEHA, KAIOKEN, SPIRIT_BOMB], p.skills())
     check('Goku has stat points to spend', e.read(POINTS, 1)[0] == points + chapter.TRAINING)
-    p.press_until(lambda: p.flag(chapter.HOME), "Kami's welcome")
+    p.press_until(lambda: p.flag(flags.BACK_ON_EARTH), "Kami's welcome")
     p.free()
     check('Goku is on the Lookout', p.here() == chapter.LOOKOUT, p.here())
     check('he is alive again', e.read(LOOK, 1) == b'\0')

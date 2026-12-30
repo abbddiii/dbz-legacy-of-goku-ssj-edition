@@ -9,7 +9,7 @@ from struct import pack, pack_into, unpack_from
 from typing import NamedTuple
 
 from places import ENEMY_SIZE, ENEMY_TYPES
-from rom import BASE, CODE_END, pointers
+from rom import BASE, pointers
 
 PLANS, STEP_COUNT, STEP_SIZE = 0x70F514, 940, 8
 PLANS_POINTER = 0xAB50  # One of the code's two pointers to the list of steps.
