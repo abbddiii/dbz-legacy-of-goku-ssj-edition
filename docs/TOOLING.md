@@ -49,3 +49,15 @@ Catalog generates ignored local/catalog/index.html and actors.json. Sprite inven
     & vendor/postboy-advance/.venv/Scripts/python.exe tools/check_krillin.py > local/krillin-check.txt
 
 SDK os.link requires the same approved build environment as trial. Standalone tools/krillin.py regenerates ignored sheets. Replay samples every seventh frame from 9450 through 13000. Match tuples are (slot, direction, frame) followed by first observed (emulator frame, top left). Expect 24 matches and exit 0. Earlier 25-frame sampling missed poses. Captures are local and must be regenerated before checking a changed build.
+
+## Portrait and capacity commands after the exact Krillin build
+    $py = 'vendor/postboy-advance/.venv/Scripts/python.exe'
+    & $py tools/portrait.py
+    & $py tools/capacity.py
+    foreach ($name in 'portrait','probe31','probe212') { python tools/boot.py "build/$name.gba" --talk }
+    python tools/boot.py build/portrait.gba --krillin
+    & $py tools/check_krillin.py --capture portrait > local/portrait-walk.txt
+
+Expect two matches per talk trace and 24 sheet cells on the final check. Default check_krillin.py reads older krillin captures so specify --capture portrait. Confirmed 24 after correcting this. Walk right from first control to enter island, approach Krillin on right and press A.
+The portrait script verifies input hashes before touching build-specific offsets. Found ALFE pointer run by looking for sequences of pointers to 4096-byte Webfoot containers, inspecting 64x64 images with ALFE object palette. SDK dialogue limit 162 in conversations.py. The experiment moves the table, appends slot 163 and changes only the cloned Krillin speech to reference it. Both scripts require exact layout and unused tail ranges. No upstream changes.
+Capacity reproduction in a temporary CreatorProject: call CharacterMaker.create twice with distinct names, WALKS and size 32 by 32 pixels. Second call raises CreatorError. See AuthoredSprites.__post_init__ in tools/webfoot/project/model.py. The probe clones a native header and animation references and changes one NPC ID. Compare local/probe31-talk-9450.png and local/probe212-talk-9450.png.

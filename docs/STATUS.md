@@ -16,3 +16,7 @@ VERIFIED build/cast.gba SHA256 4a1c08a398d1da65182e375d233af16846aa03f88aa68bc3c
 
 ## Early Krillin proof
 VERIFIED build/krillin.gba SHA256 26f6fe887de686355d7cf8c6cd630705f4373e42aa4904d62c04ff7d56a0b157 and build/krillin.bps 15fc9f1a7871af8beeeb961e662427bfe705c708d37f94a85c886a39857acf92 round trip. Base unchanged. Verified early orange-gi NPC from ALFE in BG3E and all 24 converted sheet cells. UNVERIFIED portrait, dialogue and source timing. See CHARACTERS.md for period report.
+
+## Portrait and capacity follow-up
+VERIFIED build/portrait.gba fb537d0efb9cd9f5d00710353a434129a0ec8e4df171475e6a4af0b2658dd136 and build/portrait.bps eeb4ecbc0a3d99dae86b8b01a324387be22fb7017ccd7c678c7f178f26b419d2. Two builds matched and BPS reapplied. Talk and idle/walk replays passed using portrait-specific captures. Native portrait table entries 0 through 162 preserved. Use this ROM for playtesting, not the diagnostic variants.
+VERIFIED two mGBA checkpoints each for portrait, probe31 and probe212. The latter two are isolated experiments. Postboy refuses a second created character. The game displayed 307 and 308 together using a separate expanded registry. UNVERIFIED independent second imported animation set, other campaigns and save/reload.

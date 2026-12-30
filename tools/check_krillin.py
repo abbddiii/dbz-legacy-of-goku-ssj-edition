@@ -43,10 +43,14 @@ def locate(screen, mask):
 
 
 if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--capture', choices=('krillin', 'portrait'), default='krillin')
+    capture = parser.parse_args().capture
     sheets = list(poses())
     seen = {}
     for frame in sorted(set(range(9450, 13001, 7))):
-        rgb, width, height, _ = decode_truecolour((local / f'krillin-{frame}.png').read_bytes())
+        rgb, width, height, _ = decode_truecolour((local / f'{capture}-{frame}.png').read_bytes())
         assert (width, height) == (240, 160)
         screen = quantize(rgb)
         for slot, direction, n, mask in sheets:

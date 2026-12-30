@@ -5,3 +5,4 @@ Use map 33 as a reachable template and a temporary SDK project. The right exit f
 Prefer native BG3E maps when suitable. SDK rejected editing inherited clone doors in place. Remove each and recreate using its original template to preserve direction, especially the ground floor exit. Allocate all clones before linking sorted appended IDs.
 Track art per scene and period in CHARACTERS.md. Native placeholders test placement and speaking only. Keep ALFE Krillin as a separate candidate until validated with a compatible portrait.
 Reserve the one new Postboy identity for the early Krillin experiment. Use ALFE published counts, preserve native palette and keep the cast control separate. See AGENTS.md standing era-report rule.
+Keep build-specific table expansion separate from Postboy. Preserve native portrait slots. Use the two-ID test as evidence of engine behavior only. Replace hardcoded placement and tail offsets with validated build allocation before generalizing.

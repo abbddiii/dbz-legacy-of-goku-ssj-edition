@@ -40,7 +40,7 @@ def video(data, w, h, pitch):
         rgb.append(0)
         for p in (c.c_uint16*w).from_address(data+y*pitch):
             rgb.extend(((p>>11)*255//31, ((p>>5)&63)*255//63, (p&31)*255//31))
-    if (island or cast) and frame in checkpoints:
+    if verify and frame in checkpoints:
         observed[frame] = sha256(rgb).hexdigest()
     header = struct.pack('>2I5B', w,h,8,2,0,0,0)
     png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR',header) + chunk(b'IDAT',zlib.compress(rgb)) + chunk(b'IEND',b'')
@@ -57,6 +57,9 @@ def buttons(port, device, index, button):
     if frame >= 9200:
         if device != 1 or port != 0:
             return 0
+        if talk:
+            return int((button == 7 and (frame < 9340 or 9440 <= frame < 9460)) or
+                       (button == 8 and frame == 9461))
         if krillin:
             return int(button == 7 and frame < 9340)
         if cast:
@@ -77,6 +80,7 @@ def buttons(port, device, index, button):
     return int(port == 0 and device == 1 and button == (3 if frame < 960 else 8) and frame >= 600 and frame%60 < 5)
 
 rom = Path(sys.argv[1])
+talk = '--talk' in sys.argv[2:]
 krillin = '--krillin' in sys.argv[2:]
 island = '--island' in sys.argv[2:]
 # Libretro directions, start frame, exclusive end. Walk around the couch both ways.
@@ -87,6 +91,8 @@ route = [
 ]
 combat = '--combat' in sys.argv[2:]
 label = rom.stem + ('-combat' if combat else '')
+if talk:
+    label += '-talk'
 cast = '--cast' in sys.argv[2:]
 if rom.suffix.lower() == '.zip':
     from zipfile import ZipFile
@@ -121,6 +127,18 @@ if cast:
         9450: '294eb164aa754db9206de18ba4efd715c5f3403c83ef89db8d3bd84038756006',
         9600: '4eaa282f790c4d0be5c2027364cc290d147096c992139a464989ce1e681ba0ce',
     }
+verify = island or cast
+if talk and rom.stem in ('portrait', 'probe31', 'probe212'):
+    verify = True
+    checkpoints = {
+        9450: '6734c39711e984481c16184e417d205017c90593fcb83f9fd5411a747605ef06',
+        9600: '4793bc498aaf052b62dfd02519e3cb0d6d032dbdd9b1e0cedd4ad8e0e1efeae0',
+    }
+    if rom.stem == 'probe212':
+        checkpoints = {
+            9450: 'af15a3f027dcea6e2c7da930ac4fcd1d73a7883f6f1518d5db9b218b574c4187',
+            9600: 'c5f41abcb3520dd46842210a664ea120b252e8270e3ec4a6b54b10af4565426e',
+        }
 frame = 0
 lib.retro_init()
 lib.retro_load_game.restype = c.c_bool
@@ -132,7 +150,7 @@ lib.retro_get_memory_size.restype = size
 print(rom,sha256(raw).hexdigest(),'save RAM bytes',lib.retro_get_memory_size(0))
 lib.retro_unload_game()
 lib.retro_deinit()
-if island or cast:
+if verify:
     changed = [n for n in checkpoints if observed.get(n) != checkpoints[n]]
     if changed:
         raise SystemExit(f'Reference frames need visual review: {changed}')
