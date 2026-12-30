@@ -35,6 +35,9 @@ ALFE_GOKU, ALFE_XP = 0x1D9548 + 4*28, 0x1D9834
 # Legacy II has no speed stat, so keep Goku's Buu's Fury value. Its 20 energy would never
 # recover here, because this engine rounds recovery down to 0 at 30. At 40 it works.
 ENERGY, SPEED = 40, 50
+STAT_ROOM = 10
+# Journal goals are 16-byte rows.
+GOALS = 0x720564
 # The first chapter's name on the save screens.
 CHAPTER, OLD_CHAPTER, NEW_CHAPTER = 0x5DE1C, 'Other World Saga', 'Saiyan Saga'
 
@@ -122,6 +125,38 @@ def allow_missing_skills(image):
     swap(image, 0x13BEE, 'ff22' '8e32', 'ff20' '10bd')
 
 
+def allow_early_stat_points(image):
+    """Let each stat reach the level plus STAT_ROOM.
+
+    The status screen stops a stat at the character's level. Goku starts above that, so he
+    could not spend his first points until level 6.
+    """
+    # The game reads the unspent points twice here. Dropping one read makes room to add.
+    swap(image, 0x15866, '2968' '8842' '08dd' '2069' '0028' '05dd' '0131' '2960' '2069',
+         f'{STAT_ROOM:02x}30' '2968' '8842' '07dd' '2069' '0028' '04dd' '0131' '2960')
+
+
+def refuse_retail_saves(image):
+    """Show a Buu's Fury save as an empty slot, because its experience means other levels here.
+
+    Saves carry an Adler-32 checksum that starts from 1. Starting from 2 rejects retail saves.
+    """
+    swap(image, 0x3FC5A, '0124', '0224')
+
+
+def clear_first_goal(image):
+    """Hide the retail journal's first goal, King Yemma's castle.
+
+    A journal row is a text number and three scripts. The last one says whether to show it,
+    and always answers 1 here. The first always answers 0.
+    """
+    never, _, always = unpack_from('<3I', image, GOALS + 4)
+    if image[never-BASE:never-BASE+3] != bytes([0, 0, 17]) \
+            or image[always-BASE:always-BASE+3] != bytes([0, 1, 17]):
+        raise ValueError('Unexpected journal row')
+    pack_into('<I', image, GOALS + 12, never)
+
+
 def rename_chapter(image):
     old, new = (name.encode('utf-16le') for name in (OLD_CHAPTER, NEW_CHAPTER))
     swap(image, CHAPTER, old.hex(), new.ljust(len(old), b'\0').hex())
@@ -143,6 +178,9 @@ def build(parent, alfe):
     pack_into('<I', image, INTRO_POOL, BASE + SPACE)
     level_from_one(image, alfe)
     allow_missing_skills(image)
+    allow_early_stat_points(image)
+    refuse_retail_saves(image)
+    clear_first_goal(image)
     rename_chapter(image)
     _, max_hp, _, _, _, _, *stats = unpack_from('<4H2B3H', alfe, ALFE_GOKU)
     pack_into('<BxHH4B', image, GOKU_DEFAULTS, 1, max_hp, ENERGY,
