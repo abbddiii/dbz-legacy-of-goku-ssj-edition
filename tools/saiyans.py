@@ -33,6 +33,7 @@ SAIBAMEN_AT = {PATH[0]: [(170, 330), (180, 220), (130, 110)],
 GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
 BEAMS_MET, APE_TALKED = 305, 307  # Before Vegeta changes, and before he attacks.
 ATE_HERB = 270
+SAW_SAIBAMEN, SAW_YAMCHA, SAW_TIEN, FELT_GOHAN = range(381, 385)
 
 # Enemy types that nothing else in the story uses, and original ones they fight like.
 SAIBAMAN_TYPE, NAPPA_TYPE, APE_TYPE, VEGETA_TYPE = 47, 48, 62, 70
@@ -60,6 +61,23 @@ def set_enemies(image):
     Plan(image, APE_TYPE, DESTROYER).hunt()
 
 
+# What Goku says as he comes to each map: a flag, where he walks first and his words. He stops in
+# the upper half of the screen, clear of the words, and too far off for a Saibaman to come.
+REMARKS = {
+    PATH[0]: (SAW_SAIBAMEN, (120, 380), [
+        'What are those green things? They look like angry vegetables!',
+        'They stand between me and Gohan. Sorry, guys, no time to play!']),
+    PATH[1]: (SAW_YAMCHA, (110, 130), [
+        "Yamcha's power ended right around here... One of them must have blown himself up with "
+        'him.',
+        'You held them off this long, Yamcha. I will do the rest.']),
+    PATH[2]: (SAW_TIEN, (60, 300), [
+        'The ground is torn wide open. Only Tien hits that hard. He used up all he had...',
+        "And Chiaotzu was right beside him. Rest easy, you two. I won't let it be for nothing."]),
+    PATH[3]: (FELT_GOHAN, (204, 376), [
+        "I can feel Gohan now! He's scared, but he isn't running. Just a little longer, son!"])}
+
+
 def fill_path(image, text):
     landing = open_place(image, text, WASTES)
     landing.scene([
@@ -74,6 +92,9 @@ def fill_path(image, text):
         place = open_place(image, text, key)
         for spot in spots:
             place.enemy(SAIBAMAN_TYPE, SAIBAMAN, spot)
+        said, stop, words = REMARKS[key]
+        place.scene([walk(PLAYER, *stop), *(say(GOKU, line) for line in words),
+                     raise_flag(said)], until(said))
         if key == PATH[2]:  # Halfway between the save pads.
             place.person(HERB, (240, 128), when=until(ATE_HERB), steps=[
                 play_sound(FANFARE), say(GOKU, 'A healing herb, way out here? Lucky me!'),
