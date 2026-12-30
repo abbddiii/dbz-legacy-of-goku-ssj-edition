@@ -97,7 +97,7 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - Townspeople, native sprites 36, 37, 69 and 101 with portraits 14, 15, 21 and 33. Buu's Fury uses them for its own towns.
 - The boy on the ledge, sprite 343, portrait 182, from ALGE art 3 and portrait 7. His mother, sprite 344, portrait 183, from ALGE art 49 and portrait 64. Both only stand. Which art the original uses for them was judged by eye.
 - The inventor who collects capsules, native sprite 19 with portrait 120. Not compared with the original's townsman.
-- The capsule, sprite 346, is a new drawing in white and blue, after the look of Buu's Fury's own capsule in the bag. No portrait.
+- The capsule, sprite 357, is a new drawing in white and blue, after the look of Buu's Fury's own capsule in the bag. No portrait.
 - Wolves, sprite 345, from ALGE art 82 with its standing, walking, hurt and biting poses. No portrait.
 
 ### Namek chapter
@@ -109,3 +109,7 @@ VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in th
 - Frieza's soldiers, sprites 337 to 339, no portrait. Sprites from ALGE art 35 to 37: standing, walking, punching, kicking, energy attack and pain. The first frame of pain stands for blocking.
 - King Kai speaks without being seen, native portrait 87. Goku keeps the living look (sprite 115).
 - The three artifacts, sprites 340 to 342, are new drawings: a round jewel in a gold ring, in red, green and blue.
+- Vegeta on Namek, sprite 346, portrait 184. Sprite from ALGE art 79, in armor without shoulder pads. The portrait is native portrait 144 with the armor of art 79.
+- The Ginyu Squad: Recoome, sprite 349 and portrait 185, Burter, 350 and 186, Jeice, 351 and 187, and Captain Ginyu, 352 and 188. Sprites 353 to 356 show them beaten. Sprites from ALGE art 66, 7, 41 and 27, used like Vegeta's in the Saiyan chapter. Their portraits follow ALGE portraits 85, 12, 56 and 46: Recoome's is a redrawn Buu's Fury face, Idasa's, Jeice's is Olibu's, Ginyu's is Tien's, and Burter's is a new drawing. Reviewed in local/ginyu-*.png.
+- Krillin in his gi and Gohan at five, sprites 307 and 323, stand in the valley before they change into armor.
+- Krillin and Gohan in Saiyan armor, sprites 347 and 348. Sprites from ALGE art 47 and 31. They keep portraits 163 and 174, which show their earlier clothes.

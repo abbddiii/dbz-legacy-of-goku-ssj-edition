@@ -15,9 +15,9 @@ Put ZIPs of the three USA games in roms/ and run setup.ps1 once, then from the r
 
     python tools/start.py
     python tools/check_start.py
-    python tools/check_namek.py
+    python tools/check_ship.py
 
-Each chapter's check plays the ones before it too, so check_namek.py runs check_story.py, check_otherworld.py and check_saiyans.py. It takes a few minutes.
+Each chapter's check plays the ones before it too, so check_ship.py runs them all, from check_story.py to check_ginyu.py. It takes a few minutes.
 
 The build needs only Python 3.10 or newer and takes a few seconds. It uses the SDK in vendor/ for its codecs, not its project builder.
 - tools/rom.py reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables. Everything after the build's own data stays erased.

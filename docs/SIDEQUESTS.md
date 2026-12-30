@@ -43,4 +43,5 @@ VERIFIED the 6 early points do not make Raditz easy. With them Goku came to him 
 VERIFIED by eye that the magazines, Neko, the herb and the new people draw correctly before Goku reaches them.
 VERIFIED the bank robbers in one-off fights begun at four moments. Goku came from the Lookout with 140 health, won all four and kept 42 to 55.
 VERIFIED the herb helps a weak Goku, in one-off runs of the last clearing begun at six moments. Coming from the fifth clearing with 25 health he won every time, but fell to 13 to 25. With the herb he never fell below 105.
-UNVERIFIED how the points change the balance for a player who spends them on endurance or fights with energy attacks, the last fights of the Saiyan chapter with all 13 points, and how much easier four beans make them.
+VERIFIED a bean can be eaten in the middle of a fight, in one-off fights with Recoome begun at six moments. Goku carried one and ate it below 50 health. He needed it in three of the six and won them all. He can take four beans to Namek and get no more there, so they save a few fights but do not replace the save pads.
+UNVERIFIED how the points change the balance for a player who spends them on endurance or fights with energy attacks, the last fights of the Saiyan chapter with all 13 points.
