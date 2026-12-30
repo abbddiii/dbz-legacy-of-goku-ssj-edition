@@ -47,6 +47,7 @@ All are in tools/.
 | lessons.py | The lines that explain the controls. key() gives a button's name the game's own color |
 | **Tools for chapters** | |
 | places.py | A map's people, enemies, scenes and exits |
+| signs.py | Paints over Hercule's name and face in Pepper Town |
 | maps.py | Turns a map of the original into one for this game, and changes where Goku can walk and fly |
 | script.py | The game's bytecode, conversations and text |
 | steps.py | Steps that many conversations share, such as goku() and reward() |
@@ -101,6 +102,7 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - wall_off() closes chosen cells of a map to walkers. Energy blasts still cross them, because the game keeps a second grid for shots. The front layer of a map is drawn over people, so ground that lies behind it is a good place to close.
 - keep_in_reach() walls off the edge of a map and moves its exits to just inside. Use it where Goku fights someone strong near a way out. Otherwise a blow can knock the enemy into the exit, where Goku leaves the map before he can hit him.
 - warp() takes Goku elsewhere as soon as he steps into an area, whichever way he faces. An exit only works in the direction it faces. log1.read_exits() lists the original's exits.
+- Picture reads one layer of one of this game's own maps, and paint() changes pixels on that map alone. The layers don't begin at the same place: the one overhead starts at the map's left edge, the next 64 pixels further left, and so on. tools/signs.py is an example.
 - close_exits() shuts every way out of a map, for scenes that end in travel().
 - A new map needs a song, see MUSIC.md. A new place on Earth needs a line in tools/worldmap.py.
 
