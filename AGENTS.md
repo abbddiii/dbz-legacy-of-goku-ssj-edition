@@ -1,5 +1,5 @@
 # Local workspace
-Read docs/STATUS.md, docs/DECISIONS.md, docs/TOOLING.md, docs/ROADMAP.md, rag/INDEX.md and docs/CLAUDE_TAKEOVER.md before work. Confirm Git state and update these notes after changes. Use VERIFIED, UNVERIFIED and BLOCKED with evidence.
+Read docs/CLAUDE_TAKEOVER.md, docs/STATUS.md, docs/ROADMAP.md, docs/DECISIONS.md and docs/TOOLING.md before work. rag/INDEX.md says where to look for anything else. Confirm Git state and update these notes after changes. Use VERIFIED, UNVERIFIED and BLOCKED with evidence.
 Keep all binary inputs, saves and captures under local/, outputs under build/ and upstreams under vendor/. Never stage them. The GitHub remote is public and the license is MIT, both chosen by the owner. Everything pushed, including branches and pull requests, is public at once, so keep personal details, device names and home folder paths out. Releasing builds, renaming the repository or changing the license still needs the owner's approval. Use only owner-selected inputs and original contributions. Owner directs design and judges gameplay.
 
 ## Standing character reporting rule

@@ -30,7 +30,7 @@ All maps are native, without their retail people and scenes. Save pads stay, at 
 | Kami's Lookout | (6, 1) |
 
 Goku can't cross the ledges and walls on (18, 4), (18, 7) and (18, 8), so the exits go around those maps. They also go around the maze on (18, 10), whose spikes and boulders only open in the retail story.
-Story flags 169 to 186, 216 and 217 are used. The rematch uses 300 to 302 and the Kaio-ken 303 and the Spirit Bomb 306, away from the story's flags so that chapters can grow. Save flags end at 447, see TOOLING.md. All are named in tools/otherworld.py. The next chapter starts at 218.
+tools/flags.py names the save flags that mark each step. The chapter ends once Goku lands in the wastelands.
 
 ## Choices made for the owner to review
 - King Kai's planet is the original's map, with its road, car and house. Buu's Fury has none. Colors are the closest ones in Buu's Fury's palette. Walking off one side comes back on the other.

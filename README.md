@@ -77,7 +77,7 @@ To have the game play itself as a test, follow the emulator notes in [docs/TOOLI
 | Path | What it holds |
 |---|---|
 | `tools/` | Scripts that import characters, patch the engine, build and check |
-| `docs/` | Player's guide, chapters, side quests, status, roadmap and tooling |
+| `docs/` | Player's guide, chapters, side quests, status, roadmap, tooling and engine facts |
 | `rag/` | An index of where each piece of evidence lives |
 | `.githooks/` | Checks that keep game data out of commits |
 
