@@ -11,6 +11,7 @@ VERIFIED one direct build from the original ROMs, without offsets that depend on
 VERIFIED the story from the island to King Yemma. See RADITZ.md.
 VERIFIED the story from King Yemma to Kami's Lookout. See OTHERWORLD.md.
 VERIFIED the story from the Lookout to Vegeta's escape. See SAIYANS.md.
+VERIFIED the first side quests. SIDEQUESTS.md lists them and what the original has that is still missing.
 1. Polish the Raditz chapter after the owner has played it.
 2. Polish the Other World chapter after the owner has played it. Use more of the original's maps where they suit the story better.
 3. Tune the level 1 stats and balance the first enemies around them, with owner playtests. Keep timing parity, palette review and campaign compatibility UNVERIFIED until measured.

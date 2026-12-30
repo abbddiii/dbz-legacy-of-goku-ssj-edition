@@ -6,6 +6,8 @@ visual review.
 import struct
 import zlib
 
+import cast
+from check_story import Player
 from emulator import (A, B, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT, START, UP, check,
                       open_slot, read_build)
 
@@ -155,20 +157,22 @@ if __name__ == '__main__':
         e.run(120)
         check(f'attack {turn} causes no transformation', e.read(GOKU + 0x14, 1) == b'\0')
 
-    # Fixed routes from the opening position. A conversation holds Goku still.
-    for name, key, frames, back in (('bulma', LEFT, 20, RIGHT), ('krillin', RIGHT, 20, LEFT),
-                                    ('gohan', DOWN, 35, UP)):
-        e.restore(begin)
-        e.run(frames, key)
-        e.run(4)
-        e.run(3, A)
-        e.run(70)
-        held = e.position()
-        e.run(12, back)
-        check(f'talking to {name} opens a conversation', e.position() == held)
-        e.run(60)
-        e.capture(f'start-{name}')
+    # A conversation holds Goku still.
+    p = Player(core, raw)
+    begin = p.e.state()
+    for who, name in ((cast.BULMA, 'bulma'), (cast.KRILLIN, 'krillin'), (cast.GOHAN, 'gohan')):
+        p.e.restore(begin)
+        while not p.close_in(*p.find(who)[0]):
+            pass
+        p.e.tap(A, 70)
+        held = p.e.position()
+        for key in (LEFT, RIGHT, UP, DOWN):
+            p.e.run(12, key)
+        check(f'talking to {name} opens a conversation', p.e.position() == held)
+        p.e.run(60)
+        p.e.capture(f'start-{name}')
 
+    e = p.e
     e.restore(begin)
     e.maps = [e.here()]
     for key, wanted in ((UP, HOUSE), (DOWN, ISLAND)):

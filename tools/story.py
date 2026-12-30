@@ -7,6 +7,7 @@ from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KR
                   RADITZ, ROSHI, YEMMA)
 from opening import ISLAND
 from places import Place, once, open_place, tune, until
+from sidequests import MAGAZINE_TALK, add_friends, add_magazines
 from script import (BIG_BLAST, DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both,
                     face, first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag,
                     say, stand_up, travel, unset, wait, walk, wear)
@@ -58,6 +59,7 @@ def fill_island(image, text):
         When(after,
              say(KRILLIN, 'He knocked me flat with his tail. Get Gohan back, Goku.'))])
     island.person(ROSHI, (328, 408), wander=(224, 392, 376, 480), steps=[
+        *MAGAZINE_TALK,
         When(before,
              say(ROSHI, 'You named the boy after your grandpa. He would be proud.')),
         When(after,
@@ -216,7 +218,9 @@ def fill_other_world(image, text):
 def add_story(image, text):
     set_enemies(image)
     fill_island(image, text)
+    add_magazines(image, text)
     fill_home(image, text)
     join_woods(image, text)
+    add_friends(image, text, WOODS)
     fill_crater(image, text)
     fill_other_world(image, text)

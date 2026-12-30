@@ -143,6 +143,8 @@ class Player:
             self.e.run(2, along)
             return True
         self.e.run(3, along if abs(dy) > 8 else sideways)
+        if self.e.position() == here:  # Caught on a corner.
+            self.e.run(3, sideways if abs(dy) > 8 else along)
         return False
 
     def step_back(self, here):
@@ -152,7 +154,9 @@ class Player:
 
     def talk(self, who, done):
         """Walk up to someone and press A until the story moves on."""
-        for _ in range(600):
+        for step in range(600):
+            if step % 100 == 99:  # Someone else was in the way, and is talking.
+                self.free()
             if self.close_in(*self.find(who)[0]):
                 for _ in range(16):
                     self.e.tap(A, 30)

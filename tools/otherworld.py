@@ -10,9 +10,9 @@ from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import door, joined_exit, replace_map
 from places import ALWAYS, ON_ARRIVAL, find_map, once, open_place, tune, until
-from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, both, call, face, first_choice, flag,
-                    heal, lie_down, raise_flag, reload, say, stand_up, travel, unset, wait, walk,
-                    wear)
+from script import (DOWN, GIVE_POINTS, LEFT, PLAYER, RIGHT, UP, Say, When, both, face,
+                    first_choice, flag, give_points, heal, lie_down, raise_flag, reload, say,
+                    stand_up, travel, unset, wait, walk, wear)
 from story import RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
@@ -39,8 +39,7 @@ ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this
 GOKU = LIVING_GOKU.portrait
 # King Kai's planet borrows a map whose name is text the rest of the story does not show.
 PLACE_NAMES, NAME_FIELD = 0x6BCE8, 12
-# A script command that no script here uses, replaced by one that adds stat points.
-COMMANDS, GIVE_POINTS = 0x55098, 153
+COMMANDS = 0x55098  # The table of script commands.
 TRAINING, REMATCH = 10, 5
 
 
@@ -188,7 +187,7 @@ def fill_rematch(image, text):
         say(RADITZ, 'Twice... And this time you did it alone.'),
         goku('That was a great match! Come and train with me. King Kai lives right up there!'),
         say(RADITZ, 'Save your pity. Next to Vegeta and Nappa, I am nothing. You will see.'),
-        call(GIVE_POINTS, REMATCH),
+        give_points(REMATCH),
         goku("Then I'd better keep going. I feel stronger already! I have 5 points to spend."),
         raise_flag(REMATCH_OVER)], both(flag(BEAT_BROTHER), unset(REMATCH_OVER)))
     grove.save()
@@ -219,7 +218,7 @@ def fill_planet(image, text, alge):
     planet.person(KING_KAI, (300, 290), [
         When(both(flag(bopped), unset(TRAINED)),
              say(KING_KAI, 'Remarkable! It took King Yemma far longer than that!'),
-             call(GIVE_POINTS, TRAINING),
+             give_points(TRAINING),
              say(KING_KAI, 'All that running made you much stronger. Look at your status screen, '
                            'you have 10 points to spend!'),
              say(KING_KAI, 'Wait... My antennae are buzzing. Your friends have all seven Dragon '

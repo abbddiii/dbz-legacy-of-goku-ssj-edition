@@ -21,7 +21,8 @@ DROP = bytes([SKIP_IF_ZERO, 0, 2])  # Forget the last number, by skipping nothin
 NO = bytes([PUSH, 0, END])  # A condition script that always refuses.
 # Songs and sounds, numbered as in the game's own tables.
 DANGER = 32  # Plays when Majin Buu arrives in the original.
-HEAVY_BLOW, BIG_BLAST = 51, 32
+HEAVY_BLOW, BIG_BLAST, FANFARE = 51, 32, 42
+GIVE_POINTS = 153  # A command the original has no use for here. add_give_points replaces it.
 
 
 def number(value):
@@ -81,6 +82,11 @@ def show_bars():
 
 def hide_bars():
     return call(48)
+
+
+def give_points(points):
+    """Add to Goku's unspent stat points."""
+    return call(GIVE_POINTS, points)
 
 
 def play_music(song):
