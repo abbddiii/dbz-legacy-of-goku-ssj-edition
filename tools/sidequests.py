@@ -9,7 +9,7 @@ from cast import (ATTENDANT, CHIAOTZU, GOKU, HERB, KORIN, LOST_BOY, MAGAZINE, MO
 from opening import ISLAND
 from places import Place, once, open_place, until
 from script import (FANFARE, Say, When, both, first_choice, flag, give_points, heal, play_sound,
-                    raise_flag, reload, say, travel, unset, wait)
+                    raise_flag, reload, say, travel, unset, wait, walk)
 
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
@@ -161,7 +161,8 @@ def add_spirits(image, text, landing, side_paths):
     for found, key, spot, line in zip(SPIRITS, side_paths, spots, lines):
         path = Place(image, text, key)
         path.person(SPIRIT, spot, when=until(found), steps=[
-            say(SPIRIT, line), raise_flag(found), reload(key)])
+            # It floats out of sight. Loading the map again would bring the zombies back.
+            say(SPIRIT, line), raise_flag(found), walk(SPIRIT, spot[0], -40, 200)])
         path.save()
 
 

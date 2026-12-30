@@ -12,7 +12,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 | Yamcha and Puar | Last clearing, by the save pad | Yamcha shows Goku a trick. | 1 point |
 | Healing herb | Fifth clearing, by the way out | One herb fills health and energy. The scripted player arrives here with as little as a fifth of his health. | Health |
 | Princess Snake | Snake Way, halfway along | She asks Goku to dance. If he says yes, she tries to eat him and he fights her. He can also walk past. | 1 point |
-| The lost spirits | HFIL, the dead end above the landing | An attendant lost three spirits, one on each side path. In the original Goku leads them back one by one. Here they go back by themselves. Zombies return each time a path loads, and the middle path has a save pad. | 2 points |
+| The lost spirits | HFIL, the dead end above the landing | An attendant lost three spirits, one on each side path. In the original Goku leads them back one by one. Here they float back by themselves. Zombies return each time Goku comes to a path, and the middle path has a save pad. | 2 points |
 | Korin and Mr. Popo | Kami's Lookout | Korin gives Goku a Senzu Bean, as often as he asks. Mr. Popo tells of trouble in Pepper Town and can send him there. | Health |
 | The bank robbers | Pepper Town, from Mr. Popo on the Lookout | Three robbers keep the police away from the bank. Four townspeople and a second officer have something to say before and after. The street leads back to the Lookout. | 2 points |
 | The boy on the ledge | Pepper Town and the North woods | His mother asks Goku to look for him. Three wolves chased him up a rock. Goku can also leave without him and come back. | 2 points |

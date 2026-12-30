@@ -95,6 +95,7 @@ def lost_spirits(p):
         p.e.run(200)
         p.free()
         check('the spirit goes back', not p.find(cast.SPIRIT))
+        check('no zombie returns with it', not p.find(chapter.ZOMBIE[1], standing=True))
     for way, key in zip(back, paths[-2::-1]):
         fight_on(way, key)
     points = p.e.read(POINTS, 1)[0]
