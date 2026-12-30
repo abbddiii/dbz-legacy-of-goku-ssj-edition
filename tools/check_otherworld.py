@@ -85,6 +85,9 @@ def lost_spirits(p):
     def fight_on(way, key):
         """Whoever was beaten here is back each time the map loads."""
         leave(p, way, key)
+        if key == paths[2] and p.flag(quests.SPIRITS[-1]):  # He comes back weak.
+            p.use_pad(128, 172)
+            p.free()
         survive(p, 'the side path')
         if key == paths[2]:
             p.use_pad(128, 172)
