@@ -38,4 +38,4 @@ VERIFIED level-up in a one-off fight on a Buu's Fury map, not in the committed c
 UNVERIFIED the same checks on the pinned Windows core, audio, saving and reloading, spending stat points, balance against early enemies, other characters' levels, and any later scene. Retail saves are unsupported on this build because their experience now reads as a different level. Zenie starts at 0 because the retail opening grants its 100.
 
 ## Phone delivery
-VERIFIED tools/to_phone.py finds the owner's phone, ignores phones shared by other people, refuses a non-GBA file and reports a disconnected phone. UNVERIFIED a completed transfer, opening the build in Delta, and carrying a save from one build to the next.
+VERIFIED tools/to_phone.py finds the owner's phone, ignores phones shared by other people, refuses a non-GBA file, reports a disconnected phone and waits for it. Tailscale reported one build sent to an iPhone. UNVERIFIED the file on the phone, opening the build in Delta, and carrying a save from one build to the next.
