@@ -185,6 +185,7 @@ def fill_gate(image, text, alge):
 
 
 def fill_temple(image, text, alge):
+    # Regions appear only while they are needed, to stay within places.LOADED_LIMIT.
     temple = open_original(image, text, alge, TEMPLE, [
         door((776, 1904, 920, 1920), DOWN, TEMPLE_GATE, (476, 470))])
     for area, place, spot in read_exits(alge, ORIGINALS[TEMPLE]):
@@ -202,11 +203,11 @@ def fill_temple(image, text, alge):
             goku(f'That soldier had the {color} artifact! It belongs on its pedestal.'),
             raise_flag(FOUND[n])], both(flag(carrier), unset(FOUND[n])))
         temple.person(ARTIFACTS[n], spot, when=once(PLACED[n]))
+        temple.desk([goku(f'An empty pedestal, with a {color} mark on it.')], area, until(carrier))
         temple.desk([
-            When(unset(FOUND[n]), goku(f'An empty pedestal, with a {color} mark on it.')),
-            When(both(flag(FOUND[n]), unset(PLACED[n])),
-                 goku(f'The {color} artifact goes here!'),
-                 raise_flag(PLACED[n]) + play_sound(HEAVY_BLOW) + reload(TEMPLE))], area)
+            goku(f'The {color} artifact goes here!'),
+            raise_flag(PLACED[n]) + play_sound(HEAVY_BLOW) + reload(TEMPLE)],
+            area, both(flag(FOUND[n]), unset(PLACED[n])))
     placed = both(*map(flag, PLACED))
     temple.scene([
         wait(40), goku('That was the last one. Huh? The floor is shaking!'),
@@ -214,10 +215,10 @@ def fill_temple(image, text, alge):
         raise_flag(TEMPLE_DONE) + travel(TEMPLE, *TEMPLE_HALL)],
         both(placed, unset(TEMPLE_DONE)))
     temple.desk([
-        When(flag(TEMPLE_DONE),
-             goku('The statue is warm. It can take me to the north hall again.\n- Touch it.\n'
-                  '- Leave it.'),
-             When(first_choice(), travel(TEMPLE, *TEMPLE_HALL)))], (1376, 1800, 1448, 1900))
+        goku('The statue is warm. It can take me to the north hall again.\n- Touch it.\n'
+             '- Leave it.'),
+        When(first_choice(), travel(TEMPLE, *TEMPLE_HALL))],
+        (1376, 1800, 1448, 1900), once(TEMPLE_DONE))
     temple.save()
 
 
