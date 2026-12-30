@@ -79,3 +79,11 @@ VERIFIED extraction, conversion, rendering and animation in build/start.gba, rev
 - Krillin, sprite 307 and portrait 163, as on the island.
 - Yajirobe, native sprite 299 and portrait 157. The native sprite only stands. Not compared with ALGE art 83.
 - King Kai speaks without being seen, native portrait 87. Goku keeps the living look (sprite 115).
+
+### Side quests
+VERIFIED rendering in build/start.gba, reviewed in captures of the four places. All are candidates pending owner review and apply to the Raditz chapter only. No transformations.
+- Tien, native sprite 264 and portrait 135, and Chiaotzu, native sprite 65 and portrait 19. Not compared with period references.
+- Yamcha, native sprite 302 and portrait 159, and Puar, native sprite 233 and portrait 118. Buu's Fury draws Yamcha for a later saga, so his hair and clothes need checking against this one.
+- Neko the cat, sprite 325, portrait 175. Sprite from ALGE art 44. The portrait is ALGE portrait 60 doubled, so it is coarser than the others. Walking animation is converted but UNVERIFIED, because he sits still.
+- The old man of the forest, sprite 326, portrait 176. Sprite from ALGE art 81, which only stands. The portrait is ALGE portrait 75 doubled. Which art the original uses for him was judged by eye.
+- Roshi's magazine, sprite 324, new art drawn by tools/cast.py.

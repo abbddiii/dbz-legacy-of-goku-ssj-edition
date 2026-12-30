@@ -24,6 +24,7 @@ class Look(NamedTuple):
 GOKU, DEAD_GOKU = Look(115, 57), Look(117, 57)
 ROSHI, PICCOLO, YEMMA = Look(186, 97), Look(222, 112), Look(163, 88)
 YAJIROBE = Look(299, 157)
+TIEN, CHIAOTZU, YAMCHA, PUAR = Look(264, 135), Look(65, 19), Look(302, 159), Look(233, 118)
 BANDIT = Look(70, 0)
 KING_KAI, BUBBLES, GREGORY = Look(161, 87), Look(40, 0), Look(135, 0)
 # New art, numbered in the order add_cast makes it.
@@ -34,6 +35,7 @@ MEZ, GOZ, KAMI = Look(314, 168), Look(315, 169), Look(316, 170)
 NAPPA, FALLEN_NAPPA = Look(317, 171), Look(318, 171)
 VEGETA, FALLEN_VEGETA = Look(319, 172), Look(320, 172)
 GREAT_APE, SAIBAMAN, YOUNG_GOHAN = Look(321, 173), Look(322, 0), Look(323, 174)
+MAGAZINE, NEKO, WISE_MAN = Look(324, 0), Look(325, 175), Look(326, 176)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -41,6 +43,7 @@ FIGHTER, GIANT, BRAWLER = 72, 78, 70
 LOG1_BULMA, LOG1_GOHAN, LOG1_RADITZ, LOG1_CHICHI = (6, 11), (29, 49), (65, 84), (10, 15)
 LOG1_MEZ, LOG1_GOZ, LOG1_KAMI = (20, 31), (19, 30), (42, 57)
 LOG1_NAPPA, LOG1_VEGETA, LOG1_APE, LOG1_YOUNG_GOHAN = (56, 73), (80, 103), (60, 103), (30, 50)
+LOG1_NEKO, LOG1_WISE_MAN = (44, 60), (81, 75)
 # Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
@@ -69,12 +72,12 @@ def add_walker(art, alge, number, fixed=None):
         art.match(log1.art_colors(alge, number), fixed))
 
 
-def add_kami(art, alge):
-    """Kami never walks in the original, so he has one pose."""
-    number, portrait = LOG1_KAMI
+def add_stander(art, alge, source, name):
+    """Someone who never walks in the original, and so has one pose."""
+    number, portrait = source
     sprite = art.add_sprite({STAND: log1.pose(alge, number, 0, (0, 1))},
                             art.match(log1.art_colors(alge, number)))
-    return Look(sprite, add_portrait(art, alge, portrait, 'kami'))
+    return Look(sprite, add_portrait(art, alge, portrait, name))
 
 
 def read_new_art(path, digest):
@@ -184,6 +187,19 @@ def add_beam(art):
     return Look(art.add_sprite({STAND: spin[:2], WALK: spin}, art.match(colors)), 0)
 
 
+def add_magazine(art):
+    """Draw a small magazine lying open on the ground."""
+    colors = [(0, 0, 0), (40, 32, 48), (248, 248, 240), (240, 120, 160), (72, 144, 224),
+              (176, 176, 184)]
+    rows = ['.1111111111111.', '122222212222221', '123333212444221', '123333212444221',
+            '123333212222221', '122222212555221', '125552212222221', '122222212555221',
+            '.1111111111111.']
+    cells = ('.' * 32,)*20 + tuple(row.center(32, '.') for row in rows) + ('.' * 32,)*3
+    pixels = bytes(int(cell) if cell != '.' else 0 for row in cells for cell in row)
+    frame = [Piece(-8, -24, 32, 32, False, pixels)]*4
+    return Look(art.add_sprite({STAND: [frame, frame]}, art.match(colors)), 0)
+
+
 def add_krillin(art, alfe):
     source = sprite_import.RomImage(root, GAMES['ALFE'], alfe)
 
@@ -219,14 +235,18 @@ def add_cast(art, games):
             add_beam(art),
             add_from_log1(art, alge, LOG1_MEZ, 'mez'),
             add_from_log1(art, alge, LOG1_GOZ, 'goz'),
-            add_kami(art, alge),
+            add_stander(art, alge, LOG1_KAMI, 'kami'),
             add_fighter(art, alge, LOG1_NAPPA, 'nappa'),
             add_fallen(art, alge, LOG1_NAPPA, NAPPA),
             add_fighter(art, alge, LOG1_VEGETA, 'vegeta'),
             add_fallen(art, alge, LOG1_VEGETA, VEGETA),
             add_great_ape(art, alge),
             add_saibaman(art, alge),
-            add_from_log1(art, alge, LOG1_YOUNG_GOHAN, 'young-gohan')]
+            add_from_log1(art, alge, LOG1_YOUNG_GOHAN, 'young-gohan'),
+            add_magazine(art),
+            add_from_log1(art, alge, LOG1_NEKO, 'neko'),
+            add_stander(art, alge, LOG1_WISE_MAN, 'wise-man')]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
-                NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN]:
+                NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
+                MAGAZINE, NEKO, WISE_MAN]:
         raise ValueError(f'Cast numbers changed: {made}')
