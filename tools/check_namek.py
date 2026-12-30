@@ -24,14 +24,13 @@ def visit(p, door, house, who):
 
 
 def walk_past(p, spot, wanted, name):
-    """Fight through to an exit, starting at different moments. Go on from a success."""
+    """Fight through to an exit, taking on soldiers at different distances. Go on from a success."""
     start, here, done = p.e.state(), p.here(), []
     for n in range(TRIES):
         p.e.restore(start)
-        p.e.run(1 + 37*n)
         for _ in range(3):  # A scene can carry him off his way.
             if p.here() == here and p.health() > 0:
-                p.go(*spot, frames=9000, reach=130)
+                p.go(*spot, frames=9000, reach=70 + 30*n)
         if p.here() == wanted and p.health() > 0:
             done.append(p.e.state())
         print('  came to', p.here(), 'with', report(p))
@@ -125,7 +124,7 @@ def temple(p):
     ride(p, (64, 1872), (960, 1008), (1184, 1392), (1616, 144), (1400, 1880))
     p.e.capture('namek-throne')
     for n, (_, (x, y), _) in enumerate(chapter.PEDESTALS):
-        p.go(x, y + 24)
+        p.go(x, y + 16)
         p.e.run(4, UP)
         p.press_until(lambda: p.flag(chapter.PLACED[n]), 'placing an artifact', 10)
         p.e.run(200)

@@ -72,7 +72,7 @@ def leave_earth(image, text):
     lab.scene([
         face(PLAYER, LEFT), face(BRIEF, RIGHT),
         say(BRIEF, 'Goku! Out of the hospital already? You looked like a mummy last week!'),
-        goku("Korrin sent me Senzu beans. I'm all better! Where is everybody?"),
+        goku("Korin sent me Senzu beans. I'm all better! Where is everybody?"),
         say(BRIEF, 'Bulma, Krillin and Gohan left for Namek. Its Dragon Balls are the only hope '
                    'for your friends now.'),
         goku("Then I have to catch up. Is that my ship?"),
