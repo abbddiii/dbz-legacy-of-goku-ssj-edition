@@ -3,14 +3,14 @@
 Each function fills one or more original maps. A flag marks each step of the story, and a map
 loads again whenever its people have to change.
 """
-from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KRILLIN, PICCOLO,
-                  RADITZ, ROSHI, YEMMA)
+from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KAMI, KRILLIN,
+                  PICCOLO, RADITZ, ROSHI, YEMMA)
 from opening import ISLAND, SAVE_MENU
 from places import Place, once, open_place, tune, until
 from sidequests import MAGAZINE_TALK, add_friends, add_magazines
 from script import (BIG_BLAST, DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, both,
                     face, first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag,
-                    say, stand_up, travel, unset, wait, walk, wear)
+                    say, stand_up, travel, unset, vanish, wait, walk, wear)
 from village import ENTRANCE, VILLAGE, add_village
 
 # Maps, by group and number.
@@ -233,13 +233,21 @@ def fill_other_world(image, text):
         face(PLAYER, UP) + wait(30),
         say(YEMMA, 'NEXT! Goku of Earth. Hmm, you saved a lot of people.'),
         say(GOKU, 'Huh? So this is the Other World?'),
-        say(YEMMA, 'Kami says your friends will wish you back with the Dragon Balls. Until then, '
-                   'keep your body and train with King Kai.'),
-        say(GOKU, 'Someone even stronger to train with? Where do I sign up?'),
-        say(YEMMA, 'He lives at the end of Snake Way. In a hundred million years, nobody but me '
-                   'has made it that far. Good luck!'),
+        face(PLAYER, RIGHT) + wait(20),
+        say(KAMI, 'It is. That was a brave sacrifice, Goku. Gohan is safe.'),
+        say(GOKU, "Kami! I'd do anything for my son."),
+        say(KAMI, 'You will have to. The two Saiyans on their way to Earth want the Dragon Balls, '
+                  'to live forever.'),
+        say(KAMI, 'Your friends will gather them first, and wish you back. Until then, train '
+                  'with King Kai. He can make you strong enough.'),
+        say(GOKU, "Someone even stronger to train with? I'm on my way!"),
+        face(PLAYER, UP),
+        say(YEMMA, 'Hold on! You can keep your body, because Kami asked so nicely.'),
+        say(YEMMA, 'King Kai lives at the end of Snake Way. In a hundred million years, nobody '
+                   'but me has made it that far. Good luck!'),
         say(YEMMA, 'Talk to my assistants before you go. They can save your place in the book.'),
-        raise_flag(MET_YEMMA)], unset(MET_YEMMA))
+        vanish(KAMI) + raise_flag(MET_YEMMA)], unset(MET_YEMMA))
+    office.person(KAMI, (264, 416), when=until(MET_YEMMA))
     office.desk([say(YEMMA, 'Snake Way is out front. Try not to fall off.')],
                 (161, 353, 304, 368))
     office.save()

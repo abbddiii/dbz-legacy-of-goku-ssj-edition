@@ -3,14 +3,16 @@ from struct import pack, unpack_from
 
 from places import find_map
 from rom import BASE
-from script import NO, SCRIPT, forget_skill, heal, join_party, put_script, show_bars, travel
+from script import (KAMEHAMEHA, NO, SCRIPT, forget_skill, heal, join_party, put_script, show_bars,
+                    travel)
 
 ISLAND = (5, 1)  # Map group and number.
 
 # A new save plays the script array the code names here.
 RETAIL_OPENING = 0x77CBF0
 DOORSTEP = (396, 368)
-LATER_SKILLS = (20, 14)  # 20 is removed by retail too. 14 is Instant Transmission.
+# 20 is removed by retail too. 14 is Instant Transmission. King Kai teaches the Kamehameha.
+LATER_SKILLS = 20, 14, KAMEHAMEHA
 # The first chapter's name on the save screens.
 CHAPTER, OLD_CHAPTER, NEW_CHAPTER = 0x5DE1C, 'Other World Saga', 'Saiyan Saga'
 # The conversation that every save pad opens, and its first step's script.

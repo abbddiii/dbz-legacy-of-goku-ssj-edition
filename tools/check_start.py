@@ -32,7 +32,7 @@ def play(core, raw, slot):
     check('inventory is empty', not any(save[0xE4:0xE8]))
     goku = e.read(GOKU, 0x18)
     check('Goku is active in his living form', goku[0] & 1 and goku[0x14] == 0)
-    check('skills are Energy Blast and Kamehameha', goku[12:15] == bytes([2, 7, 15]),
+    check('Energy Blast is the only skill', goku[12:14] == bytes([1, 7]),
           goku[12:18].hex(' '))
     hp, max_hp, energy, max_energy = struct.unpack('<4h', e.read(GOKU + 0x16, 8))
     stats = e.read(GOKU + 0x28, 4)

@@ -30,7 +30,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 | In the original | Where | Notes |
 |---|---|---|
 | Herbs to carry, and flight charges | Everywhere | The bag can hold Buu's Fury's own food. Its flight pads were not looked into yet. |
-| Solar Flare from the old man, Kamehameha from King Kai | Forest, King Kai's planet | Goku knows the Kamehameha from the start here. Solar Flare is not in the build. |
+| Solar Flare from the old man | Forest | Not in the build. |
 
 ## Choices made for the owner to review
 - Pepper Town is one street of Buu's Fury's Hercule City, renamed. The bank's sign still says Hercule City Bank. The original's own town map is not used.

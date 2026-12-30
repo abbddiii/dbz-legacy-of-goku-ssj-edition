@@ -7,7 +7,7 @@ The whole game, read as a player would play it and compared with the original, f
 | The game began without a word about who Goku is or why he is there. The original opens with narration. | Roshi's Island | Two lines set the scene. |
 | Goku ate a Senzu Bean that nobody had given him. | Crash site | Krillin gives him his last one at the truce. |
 | Piccolo knew of two more Saiyans without having heard of them. | Crash site | Raditz says so before he dies. |
-| Nobody said that Goku's friends would wish him back until it had happened. | King Yemma's office | Yemma says so. |
+| Nobody said that Goku's friends would wish him back until it had happened. | King Yemma's office | Kami says so. |
 | Yemma said nobody had ever reached King Kai. King Kai then compared Goku with Yemma. | King Yemma's office | Yemma is the only one who got there before him. |
 | Chiaotzu was missing among the fallen. | Wastelands and battlefield | Named with Piccolo, Tien and Yamcha. |
 | The story jumped from the battlefield to Goku leaving a hospital. | Battlefield | Krillin sends him there, and says the others fly ahead. |
@@ -18,6 +18,8 @@ The whole game, read as a player would play it and compared with the original, f
 | No place to save between the last clearing and HFIL. Losing to Princess Snake meant fighting Raditz again. | King Yemma's office | Either assistant in front of the desk opens the save menu. |
 | Twelve Saibamen between two save pads, with nothing to heal Goku. The scripted player fell in 2 of 24 walks. One of them stood in a pocket behind a rock, where Goku was cornered. | Wastelands | That one stands in the open, and a healing herb grows halfway. |
 | Picking up the capsule in the North woods brought back every wolf Goku had beaten there. | Side quest of the lost boy | A beaten wolf stays gone. |
+| Goku could fire the Kamehameha from the first minute. In the original, King Kai teaches it. | King Kai's planet | He teaches it after the race with Bubbles and Gregory. |
+| Kami never spoke to Goku after his death, as he does in the original. | King Yemma's office | He stands beside Goku, and tells him about the Saiyans and the wish. |
 
 ## How hard it is
 Health and wins of the scripted player, who only punches and never dodges. A person can use energy attacks and step aside.
@@ -45,11 +47,10 @@ Save pads are on the island, at Goku's house, in the last clearing, at King Yemm
 ## Still different from the original
 | In the original | Here |
 |---|---|
-| King Kai teaches the Kamehameha. | Goku has it from the start, and King Kai gives stat points. |
 | Vegeta's Gallick Gun is met with an attack of Goku's. | Not in the game. |
 | Gohan also turns into an ape. | Left out. |
 | Vegeta says he will look for Namek's Dragon Balls. | He only swears to come back. |
-| Kami talks to Goku after his death, and Korin gives him Senzu Beans on the way. | Yemma speaks for Kami. Korin is on the Lookout. |
+| Korin gives Goku Senzu Beans on his way through. | Korin waits on the Lookout, and gives one bean at a time. |
 | The army camp next to the woods. | Not in the game. The forest village and the river are, see SIDEQUESTS.md. |
 
 UNVERIFIED how the pace feels to a person, and whether the hints are enough for someone who doesn't know the story.
