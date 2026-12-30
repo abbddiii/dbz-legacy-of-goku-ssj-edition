@@ -17,8 +17,9 @@ ARRIVAL = 262, 100  # Beside Dr. Brief.
 # Maps inside a monster give way to Namek. Only ones without moving parts are used.
 LANDING, OLD_HOUSE, ROOFLESS, BROKEN, TEMPLE_GATE, TEMPLE = (
     (21, n) for n in (2, 3, 5, 7, 8, 9))
+VALLEY = 21, 10  # Where the Ginyu Squad waits, in tools/ginyu.py.
 ORIGINALS = {LANDING: 24, OLD_HOUSE: 25, ROOFLESS: 26, BROKEN: 27, TEMPLE_GATE: 28,
-             TEMPLE: 29}
+             TEMPLE: 29, VALLEY: 30}
 LANDING_PAD, GATE_PAD = (396, 588), (560, 520)
 MUSIC, WASTELAND = 0x24, (20, 2)  # Namek has the wasteland's song.
 # Story flags. The Saiyan chapter ends at 228.
@@ -187,7 +188,8 @@ def fill_gate(image, text, alge):
 def fill_temple(image, text, alge):
     # Regions appear only while they are needed, to stay within places.LOADED_LIMIT.
     temple = open_original(image, text, alge, TEMPLE, [
-        door((776, 1904, 920, 1920), DOWN, TEMPLE_GATE, (476, 470))])
+        door((776, 1904, 920, 1920), DOWN, TEMPLE_GATE, (476, 470)),
+        door((1305, 0, 1479, 31), UP, VALLEY, (664, 584))])
     for area, place, spot in read_exits(alge, ORIGINALS[TEMPLE]):
         if place == ORIGINALS[TEMPLE]:
             temple.warp(area, TEMPLE, spot)

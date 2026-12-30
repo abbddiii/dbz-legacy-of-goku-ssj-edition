@@ -19,8 +19,9 @@ from tools.webfoot.formats import map_collision
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 # Fields of a live character: its sprite, its position and, for an enemy, its health.
 SPRITE, PLACE, ENEMY_HEALTH = 0x58, 0x1A0, 0x28C
-# The first word of a character that the game has removed. The rest stays in memory for a while.
-REMOVED = 0x0804E454
+# The first word of an enemy, and of a character that the game has removed. The rest of that one
+# stays in memory for a while.
+FIGHTER, REMOVED = 0x0804C484, 0x0804E454
 # The song now playing, as a pointer into the song table.
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
 LOADED = 0x03002A64  # How many regions and exits the map has loaded.
@@ -60,7 +61,7 @@ class Player:
                 kind = struct.unpack_from('<I', memory, at - SPRITE)[0]
                 health = struct.unpack_from('<i', memory, at - SPRITE + ENEMY_HEALTH)[0]
                 if (kind != REMOVED and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048
-                        and (health > 0 or not standing)):
+                        and (not standing or kind == FIGHTER and health > 0)):
                     found.append((x >> 8, y >> 8))
             at = memory.find(wanted, at + 1)
         return found
@@ -248,15 +249,31 @@ class Player:
         loaded = self.e.word(LOADED)
         if loaded > LOADED_LIMIT:
             raise SystemExit(f'{loaded} regions and exits on {self.here()}')
-        for _ in range(40):
-            for key in (DOWN, UP):
+        for n in range(40):
+            # Something may stand above and below him.
+            for key in (DOWN, UP) if n < 20 else (LEFT, RIGHT):
                 before = self.e.position()
                 self.e.run(12, key)
                 self.e.run(2)
                 if self.e.position() != before:
                     return
             self.e.tap(A, 30)
-        raise SystemExit('A conversation never ended')
+        before = self.e.read(WORK_RAM, WORK_RAM_SIZE)
+        self.e.run(30)
+        frozen = self.e.read(WORK_RAM, WORK_RAM_SIZE) == before
+        raise SystemExit('The game froze' if frozen else 'Goku is stuck, or still talking')
+
+    def can_walk(self):
+        """Whether Goku can leave the spot he stands on."""
+        start, here = self.e.state(), self.e.position()
+        for way in (DOWN, UP, LEFT, RIGHT):
+            self.e.restore(start)
+            self.e.run(16, way)
+            if math.dist(here, self.e.position()) > 12:
+                break
+        moved = math.dist(here, self.e.position()) > 12
+        self.e.restore(start)
+        return moved
 
     def attack(self, enemies):
         """Take one step in a fight with the nearest of these enemies.

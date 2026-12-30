@@ -6,8 +6,8 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza. It foll
 |---|---|---|---|
 | 1. The trip and the ruined village | 24 to 28 | Dr. Brief's ship, King Kai's news, the elder's plea and the way to the temple. | Built |
 | 2. The temple | 29 | Three artifacts go back on their pedestals. | Built |
-| 3. The Ginyu Squad | 30 | Recoome, Burter, Jeice and Ginyu, with Krillin, Gohan and Vegeta. | Planned, in tools/ginyu.py |
-| 4. Frieza's ship | 31 to 39 | Saiyan armor, the healing chamber and the news of Vegeta. | Planned |
+| 3. The Ginyu Squad | 30 | Recoome, Burter, Jeice and Ginyu, with Krillin, Gohan and Vegeta. | Built in tools/ginyu.py |
+| 4. Frieza's ship | 31 to 39 | Saiyan armor, the healing chamber and the news of Vegeta. | Built in tools/ship.py |
 | 5. Frieza | 40, 41 | All of Frieza's forms, and the Super Saiyan. | Planned, in tools/frieza.py |
 
 ## Scenes
@@ -19,7 +19,16 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza. It foll
 | 4 | Three houses | The elder asks Goku to put three artifacts back. Two children hide in the others. | Any time |
 | 5 | Outside the temple | More soldiers, and a second save pad. | Any time |
 | 6 | The temple | A maze of rooms joined by warp pads, with 21 looters. Three of them carry the red, green and blue artifacts. | All three are on their pedestals around the throne |
-| 7 | The north hall | The temple shakes, and Goku stands in the hall that leads north. | Part 3 |
+| 7 | The north hall | The temple shakes, and Goku stands in the hall that leads north. | Any time |
+| 8 | The valley | Goku finds Gohan, Krillin and Vegeta worn out by the Ginyu Squad, and shares his Senzu Beans. A save pad is on the east side. | Any time |
+| 9 | The valley's bridge | Recoome blocks it, and fights Goku. | Recoome is beaten |
+| 10 | The cliffs | Burter and Jeice fight together. | Both are beaten |
+| 11 | The middle of the valley | Captain Ginyu has been practicing a pose all along. Now he fights. | Ginyu is beaten |
+| 12 | The valley | The others go ahead to Frieza's ship, and the northwest corner leads to the islands. | The talk ends |
+| 13 | The islands | Goku flies from shore to shore, past an outpost of Frieza's. A save pad is on the east island. | Any time |
+| 14 | The crater | Frieza's ship and its guards, with a save pad. Goku flies in through the hatch on top. | Any time |
+| 15 | Frieza's ship | Gohan, Krillin and Vegeta wait in the corridor. The armory has a vest, and the throne room a hole that leads back out. | He rests in the rejuvenation chamber, which works once |
+| 16 | Frieza's ship | Vegeta is dead. King Kai tells of the wish and warns that Namek is falling apart. | Part 5 |
 
 ## Maps and flags
 | Place | Map group and number |
@@ -29,10 +38,14 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza. It foll
 | Elder's house, roofless house and broken house, 25 to 27 | (21, 3), (21, 5) and (21, 7) |
 | Outside the temple, 28 | (21, 8) |
 | The temple, 29 | (21, 9) |
+| The Ginyu Squad's valley, 30 | (21, 10) |
+| Islands, 31, and the crater, 34 | (21, 12) and (21, 13) |
+| Barracks, outpost and empty house, 32, 33 and 35 | (21, 21), (21, 19) and (20, 8) |
+| Corridor, chamber, throne room and armory, 36 to 39 | (21, 15) to (21, 18) |
 
-Namek takes the place of the maps inside a monster, which this story does not use. Rows with moving parts, such as (21, 1), (21, 4) and (21, 6), show those parts on the new map, so they are left out. The later parts have (21, 10), (21, 12), (21, 13), (21, 15) to (21, 19), (21, 21), (21, 23) and (21, 25).
-Story flags 400 to 410 and 419 are used, named in tools/namek.py. 419 goes up when the temple opens its north hall. Flags 230 to 250 remember each beaten looter, because every warp pad loads the map again. Set aside for the next parts: the Ginyu Squad has 251 to 260, Frieza's ship 430 to 444, and Frieza 261 to 299.
-Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like the retail cyborg.
+Namek takes the place of the maps inside a monster, which this story does not use. Rows with moving parts, such as (21, 1), (21, 4) and (21, 6), show those parts on the new map, so they are left out. Frieza will have (21, 23) and (21, 25).
+Story flags 400 to 410 and 419 are used, named in tools/namek.py. 419 goes up when the temple opens its north hall. Flags 230 to 250 remember each beaten looter, because every warp pad loads the map again. The islands and the ship use 430 to 434, and 444 when Goku is ready for Frieza, named in tools/ship.py. The Ginyu Squad uses 251 to 258 and 260, named in tools/ginyu.py, and Frieza will have 261 to 299.
+Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like the retail cyborg. Types 97, 98, 99 and 101 are Recoome, Burter, Jeice and Ginyu. Jeice fights like the gunmen of the woods and the others like the cyborg.
 
 ## Choices made for the owner to review
 - Namek uses the original's own maps, because Buu's Fury has no Namek. Grass and sky use the closest colors in its palette.
@@ -44,11 +57,22 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - The artifacts are new drawings, round jewels in a gold ring.
 - The elder dies in his sleep once the artifacts are back, as in the original.
 - The eight wall tablets in the temple keep the original's sayings in new words.
+- In the original, Goku flies between the islands by himself. Here he flies as soon as he reaches a shore that has another one close by.
+- Four soldiers guard Frieza's ship instead of ten, because they all come running at once.
+- Goku flies forward over the water as soon as he reaches a shore. To fly back, face up at the shore and press A. When that was automatic too, fights beside the shore kept sending him back.
+- The vest from the armory only fills Goku's health for now.
 - The gardener asks about saplings, as in the original. That side quest is not built.
+- In the original the squad can be fought in any order. Here Recoome blocks the bridge to the cliffs, and Ginyu waits for the other three.
+- Burter and Jeice fight side by side, as in the show. The original has them apart.
+- Ginyu does not swap bodies with Goku, as in the original game. The original has no Guldo either.
+- The squad stays where it fell. Vegeta complains about that instead of finishing them off.
 - Dialogue is written fresh.
 
 ## Evidence
+VERIFIED tools/check_ginyu.py in headless mGBA 0.9.3 on Linux. Goku goes on from the temple in the same playthrough, rests at the save pad before each fight, can walk on after it, and leaves the valley at level 11 with 7026 experience. Captures are local/ginyu-*.png.
+VERIFIED the squad's fights from many starting moments, none of which froze. Goku won 19 of 24 fights against Recoome and 15 of 24 against Ginyu, and 51 of 56 against Burter and Jeice together.
 VERIFIED tools/check_namek.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all chapters by the controls alone, to the end of the temple. Goku leaves Earth at 180 health, reaches the temple in 4 of 4 walks past the soldiers with 104 to 135 left, and ends the temple with 109 of 193. In each walk he takes the soldiers on at a different distance, because they stand still until he comes near. Captures are local/namek-*.png.
 VERIFIED in one-off checks: all three houses both ways, the way between the landing and the temple both ways, and the save pad, which fills Goku's health.
 VERIFIED by tracing the temple's walls and its 34 warp pads: every looter, tablet and pedestal can be reached, and every room a pad leads to has a way back out.
+VERIFIED tools/check_ship.py on the same emulator, going on from the valley with the same Goku. He reaches the ship in 4 of 4 walks and gets in in 4 of 4, visits all four rooms, rests and hears the news. Captures are local/ship-*.png.
 UNVERIFIED two strips at the top corners outside the temple, which Goku can't reach on foot, the soldiers' energy attacks up close, and how much a player enjoys the walk.
