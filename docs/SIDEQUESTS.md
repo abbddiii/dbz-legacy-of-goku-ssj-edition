@@ -1,7 +1,7 @@
 # Side quests
 Optional content of The Legacy of Goku, compared with this build. The list comes from the text in the owner's ZIP and from published walkthroughs. Dialogue here is written fresh. Built in tools/sidequests.py, which the chapters call for their own places.
 
-Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village and the river 7, and the Other World and Pepper Town 7. Save flags 320 to 399 are for side quests. The saplings use 372 to 377. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flag 371 is for the lesson in fighting, see tools/lessons.py. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
+Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village and the river 7, and the Other World and Pepper Town 7. Save flags 320 to 399 are for side quests. The saplings use 372 to 377. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flag 371 is for the lesson in fighting, see tools/lessons.py, and 378 goes up when Goku learns the Solar Flare. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
 
 ## In the build
 | Quest | Where | What happens | Reward |
@@ -14,7 +14,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 | Sue who is lost | Forest village, north of the third clearing | Her father waits by the hut Goku can enter. She is on the cliffs north of the village, kept there by three wolves. Once they are beaten, Goku flies her home on Nimbus. | 2 points |
 | Cory's flowers | Forest village | Cory wants to give Sue something once she is home. The flowers grow in a hollow that only Nimbus reaches. | 1 point |
 | The toy boat | Pond north-west of the village | Cory's little brother stands on the shore. His boat drifts out of his reach, and Goku floats over the water for it. | 1 point |
-| The stepping stones | River north of the village, reached past the pond or the cliffs | A bridge broke behind an old man who hates water and flying. Three flat stones lie in the clearings around. Once Goku has them all, he throws them into the gap and the old man walks over. | 1 point |
+| The stepping stones | River north of the village, reached past the pond or the cliffs | A bridge broke behind an old man who hates water and flying. Three flat stones lie in the clearings around. Once Goku has them all, he throws them into the gap and the old man walks over. As thanks, he teaches Goku the Solar Flare, as in the original. In a save from before he taught it, Goku only has to talk to him. | 1 point and the Solar Flare |
 | The stolen egg | East of the river | A mother pterodactyl cries by her empty nest. Another one further east has her egg and fights for it. Goku takes it back to her. | 2 points |
 | The village itself | Forest village | Sue's mother has chocolate cake for Goku, as often as he asks. The brothers' mother stands outside another hut. There is a save pad. | Health |
 | Princess Snake | Snake Way, halfway along | She asks Goku to dance. If he says yes, she tries to eat him and he fights her. He can also walk past. | 1 point |
@@ -31,7 +31,6 @@ Rewards are stat points, because experience on the original's scale would skip l
 | In the original | Where | Notes |
 |---|---|---|
 | Herbs to carry, and flight charges | Everywhere | The bag can hold Buu's Fury's own food. Its flight pads were not looked into yet. |
-| Solar Flare from the old man | Forest | Not in the build. |
 
 ## Choices made for the owner to review
 - The original counts four saplings too. Where they lie there is not known, so the places are this build's. The torn-out tree and the planted one are new drawings after the round trees on Namek's maps.
@@ -47,7 +46,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 ## Evidence
 VERIFIED the saplings in tools/check_namek.py. The scripted player fights his way to all four, the gardener isn't satisfied with three, the journal shows the quest and then counts it as done, and the 2 points arrive. A planted tree still stands after the map loads again.
 VERIFIED tools/check_sidequests.py in headless mGBA 0.9.3 on Linux. A scripted player finishes every quest on the island and in the woods in one new game, with no help to his stats, and beats Raditz in 8 of 8 fights. It passed on Windows too before the forest village was added. Captures are local/sidequests-*.png.
-VERIFIED the forest village in the same check. The scripted player comes from the third clearing with 248 experience, does its quests, wins the egg back in 4 of 4 fights, helps the old man, eats the cake, rests on the save pad and walks back.
+VERIFIED the forest village in the same check. The scripted player comes from the third clearing with 248 experience, does its quests, wins the egg back in 4 of 4 fights, helps the old man, stops a wolf with the Solar Flare, eats the cake, rests on the save pad and walks back.
 VERIFIED with all 13 early points, stats 15, 13, 15, in 12 different fights against Raditz for each health Goku arrives with. He won 12 with 141 of 141, 10 with 70 and 6 with 42. In them his lowest health was 45 to 113 from full health and 3 to 51 from half.
 VERIFIED the egg thief is no wall. In 12 different fights a new Goku with 100 health won all, and his lowest health was 61 to 89.
 VERIFIED by eye that the village, the hut, the people, the flowers and the boat draw correctly. In a one-off run of random input from eighteen places on these maps, twice each, Goku never got stuck, and he can walk between all open spots of the outdoor maps, except the far bank of the river. A game saved on the village's pad loads there again.
