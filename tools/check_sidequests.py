@@ -1,15 +1,14 @@
 """Play the side quests of build/start.gba with a scripted player.
 
-Goku's stats and health are raised for the woods, because tools/check_story.py covers the fights.
+It does every quest up to Raditz and then fights him with the stat points they gave. The quests of
+the Other World are in tools/check_otherworld.py.
 Pass a libretro mGBA core to override the default. Captures go to local/sidequests-*.png for
 visual review.
 """
-from struct import pack
-
 import cast
 import sidequests as quests
 import story
-from check_story import HEALTH, POINTS, STATS, Player
+from check_story import EXPERIENCE, HEALTH, POINTS, STATS, Player
 from emulator import LEFT, UP, check, read_build
 
 
@@ -60,26 +59,31 @@ def play(core, raw):
     p.talk(cast.PICCOLO, lambda: p.here() == story.HOME)
     e.run(150)
     go(story.WOODS[0], 248, 460)
-    e.write(STATS, bytes([60, 60, 60]))
-    e.write(HEALTH, pack('<2H', 999, 999))
+    p.spend_points()
 
-    ways = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120)
+    ways = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
     for n, place in enumerate(story.WOODS):
-        p.clear_map()
+        check(f'Goku survives clearing {n + 1}', p.clear_map(),
+              f'health {p.health()}, experience {e.word(EXPERIENCE)}')
         if n == 0:
             check('Tien gives a stat point', meet(p, cast.TIEN, quests.MET_TIEN, 'tien') == 1)
         if n == 2:
             meet(p, cast.NEKO, quests.FOUND_NEKO, 'neko')
             check('Neko comes along', not p.find(cast.NEKO))
-            p.clear_map()
         if n == 4:
             points = meet(p, cast.WISE_MAN, quests.RETURNED_NEKO, 'wise man')
             check('the wise man gives stat points', points == 2, points)
+            p.talk(cast.HERB, lambda: p.flag(quests.ATE_HERB))
+            e.run(200)
+            check('the herb fills his health', e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))
         if n == 5:
             points = meet(p, cast.YAMCHA, quests.MET_YAMCHA, 'yamcha')
             check('Yamcha gives a stat point', points == 1, points)
-        else:
-            go(story.WOODS[n + 1], *ways[n])
+        p.spend_points()
+        go((*story.WOODS, story.CRATER)[n + 1], *ways[n])
+    p.press_until(lambda: p.flag(story.FOUND_RADITZ), 'meeting Raditz')
+    print('Goku meets Raditz with health', p.health(), 'stats', list(e.read(STATS, 3)))
+    p.win(cast.RADITZ, 'Goku can beat Raditz with every side quest done')
     print('Review local/sidequests-*.png')
 
 

@@ -13,12 +13,13 @@ from places import ALWAYS, ON_ARRIVAL, find_map, once, open_place, tune, until
 from script import (DOWN, GIVE_POINTS, LEFT, PLAYER, RIGHT, UP, Say, When, both, face,
                     first_choice, flag, give_points, heal, lie_down, raise_flag, reload, say,
                     stand_up, travel, unset, wait, walk, wear)
-from story import RADITZ_TYPE
+from sidequests import add_lookout_friends, add_princess_snake, add_spirits
+from story import BANDITS, RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
 LANDING, BEND, LEDGE, LAKE, SHORE = (18, 1), (18, 2), (18, 3), (18, 5), (18, 6)
 ORCHARD, MAZE, GROVE = (18, 9), (18, 10), (18, 11)  # Spikes block the maze.
-SIDE_PATHS = {(18, 12): [(130, 120)], (18, 13): [(100, 80)],
+SIDE_PATHS = {(18, 12): [(130, 120)], (18, 13): [(120, 264)],
               (18, 14): [(120, 200), (220, 200), (170, 260)]}
 # Ledges and walls cannot be crossed on these, so the paths go around them.
 LEDGES, BRIDGE, FALLS = (18, 4), (18, 7), (18, 8)
@@ -36,6 +37,7 @@ TRAINED, HOME = 216, 217  # The original scripts use 187 to 215.
 # Optional scenes take flags from 300 up, clear of the story's.
 FOUND_BROTHER, BEAT_BROTHER, REMATCH_OVER = 300, 301, 302
 ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this chapter uses it.
+SNAKE_TYPE = 71  # Nothing else in the story uses it either.
 GOKU = LIVING_GOKU.portrait
 # King Kai's planet borrows a map whose name is text the rest of the story does not show.
 PLACE_NAMES, NAME_FIELD = 0x6BCE8, 12
@@ -285,6 +287,8 @@ def add_otherworld(image, text, alge):
     add_give_points(image)
     name_planet(image)
     tune(image, ZOMBIE[0], experience=30, hp=45, level=5, strength=12, power=0, endurance=6)
+    tune(image, SNAKE_TYPE, like=BANDITS, level=6, hp=110, experience=90, strength=12, power=0,
+         endurance=5)
     fill_snake_way(image, text)
     fill_landing(image, text)
     fill_race(image, text)
@@ -293,3 +297,6 @@ def add_otherworld(image, text, alge):
     fill_planet(image, text, alge)
     fill_room(image, text, alge)
     fill_lookout(image, text)
+    add_princess_snake(image, text, SNAKE_WAY, SNAKE_TYPE)
+    add_spirits(image, text, LANDING, SIDE_PATHS)
+    add_lookout_friends(image, text, LOOKOUT)

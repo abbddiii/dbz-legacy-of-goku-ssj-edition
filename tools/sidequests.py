@@ -3,15 +3,19 @@
 They are optional, so nothing in the story waits for them. Each chapter calls the functions here
 for its own places.
 """
-from cast import CHIAOTZU, GOKU, MAGAZINE, NEKO, PUAR, ROSHI, TIEN, WISE_MAN, YAMCHA
+from cast import (ATTENDANT, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO, PRINCESS_SNAKE,
+                  PUAR, ROSHI, SPIRIT, TIEN, WISE_MAN, YAMCHA)
 from opening import ISLAND
 from places import Place, once, until
-from script import (FANFARE, Say, When, both, flag, give_points, play_sound, raise_flag, reload,
-                    say, unset)
+from script import (FANFARE, Say, When, both, first_choice, flag, give_points, heal, play_sound,
+                    raise_flag, reload, say, unset, wait)
 
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
 RETURNED_MAGAZINES, MET_TIEN, MET_YAMCHA, FOUND_NEKO, RETURNED_NEKO = range(323, 328)
+DANCED, BEAT_SNAKE, SNAKE_OVER, ASKED_FOR_SPIRITS = range(328, 332)
+SPIRITS, RETURNED_SPIRITS = range(332, 335), 335
+ATE_HERB = 336
 UPSTAIRS = (5, 3)
 MAGAZINE_AT = (ISLAND, (600, 330)), (ISLAND, (250, 200)), (UPSTAIRS, (60, 190))
 
@@ -82,6 +86,10 @@ def add_friends(image, text, woods):
              say(WISE_MAN, 'Neko likes you, and he is a fine judge of people. You will find '
                            'your son.'))])
     glade.person(NEKO, (84, 112), when=once(RETURNED_NEKO), steps=[say(NEKO, 'Meow!')])
+    # Two clearings of fights come before this one, and the save pad only after the next.
+    glade.person(HERB, (192, 104), when=until(ATE_HERB), steps=[
+        play_sound(FANFARE), say(GOKU, 'A healing herb! *munch munch* I feel great again!'),
+        heal(), raise_flag(ATE_HERB), reload(woods[4])])
     glade.save()
 
     camp = Place(image, text, woods[5])
@@ -96,3 +104,69 @@ def add_friends(image, text, woods):
              raise_flag(MET_YAMCHA), *reward(1)),
         say(YAMCHA, 'Rest on that pad before you go in. You will need it.')])
     camp.save()
+
+
+def add_princess_snake(image, text, road, kind):
+    """She waits on Snake Way, and Goku can walk right past her."""
+    spot = 560, 144
+    place = Place(image, text, road)
+    place.person(PRINCESS_SNAKE, spot, when=until(DANCED), steps=[
+        say(PRINCESS_SNAKE, 'A visitor! Nobody handsome has come down this road in a century. '
+                            'Will you dance with me?\n'
+                            '- Sure, why not?\n- Sorry, I am in a hurry.'),
+        When(first_choice(),
+             say(GOKU, 'Okay! Is there food at this dance?'),
+             say(PRINCESS_SNAKE, 'Oh, yes. You are the food!'),
+             raise_flag(DANCED), reload(road))])
+    place.enemy(kind, PRINCESS_SNAKE, spot, both(flag(DANCED), unset(BEAT_SNAKE)),
+                defeated=raise_flag(BEAT_SNAKE) + wait(60) + reload(road))
+    place.person(PRINCESS_SNAKE, spot, when=once(BEAT_SNAKE), steps=[
+        say(PRINCESS_SNAKE, 'Hmph! Go and find your King Kai. See if he dances.')])
+    place.scene([
+        say(PRINCESS_SNAKE, 'Ow, ow, ow! You could have just said no!'),
+        say(GOKU, 'Sorry! You move really well, though. I learned something.'),
+        raise_flag(SNAKE_OVER), *reward(1)], both(flag(BEAT_SNAKE), unset(SNAKE_OVER)))
+    place.save()
+
+
+def add_spirits(image, text, landing, side_paths):
+    """Three spirits hide on the side paths. Their attendant waits where Goku lands."""
+    place = Place(image, text, landing)
+    place.person(ATTENDANT, (160, 88), [
+        When(both(*map(flag, SPIRITS), unset(RETURNED_SPIRITS)),
+             say(ATTENDANT, 'That is all of them! King Yemma never has to hear about this.'),
+             say(GOKU, 'They just wanted a walk, I think.'),
+             say(ATTENDANT, 'Then the walk did you good, too. Take this for your trouble.'),
+             raise_flag(RETURNED_SPIRITS) + raise_flag(ASKED_FOR_SPIRITS), *reward(2)),
+        When(flag(RETURNED_SPIRITS),
+             say(ATTENDANT, 'All spirits present. I am never taking my eyes off them again.')),
+        When(both(flag(ASKED_FOR_SPIRITS), unset(RETURNED_SPIRITS)),
+             say(ATTENDANT, 'Still missing some. Three spirits, up the path behind me.')),
+        When(unset(ASKED_FOR_SPIRITS),
+             say(ATTENDANT, 'Three spirits slipped away while I did my filing. I am so fired!'),
+             say(GOKU, 'Where did they go?'),
+             say(ATTENDANT, 'Up the path behind me, where the zombies are. If you find them, '
+                            'send them back to me. Please!'),
+             raise_flag(ASKED_FOR_SPIRITS))])
+    place.save()
+    spots = (200, 104), (128, 112), (160, 128)
+    lines = ('Is it filing time already? Fine, I am going.',
+             'I was here first! ...Oh, you mean back there. All right.',
+             'They called me evil! I only bite sometimes. I will go if you ask nicely.')
+    for found, key, spot, line in zip(SPIRITS, side_paths, spots, lines):
+        path = Place(image, text, key)
+        path.person(SPIRIT, spot, when=until(found), steps=[
+            say(SPIRIT, line), raise_flag(found), reload(key)])
+        path.save()
+
+
+def add_lookout_friends(image, text, lookout):
+    place = Place(image, text, lookout)
+    place.person(KORIN, (220, 300), [
+        say(KORIN, 'It has been a while, Goku. You look worn out. Eat this Senzu Bean.'), heal(),
+        say(GOKU, 'Thanks, Korin! I feel great!'),
+        say(KORIN, 'The rest went to your friends. They will need every one.')])
+    place.person(POPO, (430, 300), [
+        say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.'),
+        say(GOKU, 'Thanks, Mr. Popo! They look nice.')])
+    place.save()

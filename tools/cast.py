@@ -26,6 +26,7 @@ ROSHI, PICCOLO, YEMMA = Look(186, 97), Look(222, 112), Look(163, 88)
 YAJIROBE = Look(299, 157)
 TIEN, CHIAOTZU, YAMCHA, PUAR = Look(264, 135), Look(65, 19), Look(302, 159), Look(233, 118)
 BANDIT = Look(70, 0)
+KORIN, POPO, SPIRIT = Look(165, 89), Look(193, 99), Look(249, 124)
 KING_KAI, BUBBLES, GREGORY = Look(161, 87), Look(40, 0), Look(135, 0)
 # New art, numbered in the order add_cast makes it.
 KRILLIN, BULMA, GOHAN = Look(307, 163), Look(308, 164), Look(309, 165)
@@ -36,6 +37,7 @@ NAPPA, FALLEN_NAPPA = Look(317, 171), Look(318, 171)
 VEGETA, FALLEN_VEGETA = Look(319, 172), Look(320, 172)
 GREAT_APE, SAIBAMAN, YOUNG_GOHAN = Look(321, 173), Look(322, 0), Look(323, 174)
 MAGAZINE, NEKO, WISE_MAN = Look(324, 0), Look(325, 175), Look(326, 176)
+PRINCESS_SNAKE, ATTENDANT, HERB = Look(327, 177), Look(328, 178), Look(329, 0)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -44,6 +46,7 @@ LOG1_BULMA, LOG1_GOHAN, LOG1_RADITZ, LOG1_CHICHI = (6, 11), (29, 49), (65, 84), 
 LOG1_MEZ, LOG1_GOZ, LOG1_KAMI = (20, 31), (19, 30), (42, 57)
 LOG1_NAPPA, LOG1_VEGETA, LOG1_APE, LOG1_YOUNG_GOHAN = (56, 73), (80, 103), (60, 103), (30, 50)
 LOG1_NEKO, LOG1_WISE_MAN = (44, 60), (81, 75)
+LOG1_SNAKE, LOG1_ATTENDANT = (64, 91), (77, 4)
 # Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
@@ -124,6 +127,17 @@ def add_fighter(art, alge, source, name, hurt=2):
     return Look(fighter, add_portrait(art, alge, portrait, name))
 
 
+def add_brawler(art, alge, source, name):
+    """Someone who fights with blows alone."""
+    number, portrait = source
+    stand, walk, hurt, punch = (
+        log1.pose(alge, number, which, order)
+        for which, order in enumerate(((0, 1), range(4), (0, 0, 0), range(4))))
+    sprite = art.add_sprite({STAND: stand, WALK: walk, PUNCH: punch, HURT: hurt},
+                            art.match(log1.art_colors(alge, number)), BRAWLER)
+    return Look(sprite, add_portrait(art, alge, portrait, name))
+
+
 def add_fallen(art, alge, source, fighter):
     number, _ = source
     return Look(art.add_sprite({STAND: log1.pose(alge, number, 2, (3, 3))},
@@ -187,17 +201,29 @@ def add_beam(art):
     return Look(art.add_sprite({STAND: spin[:2], WALK: spin}, art.match(colors)), 0)
 
 
-def add_magazine(art):
-    """Draw a small magazine lying open on the ground."""
-    colors = [(0, 0, 0), (40, 32, 48), (248, 248, 240), (240, 120, 160), (72, 144, 224),
-              (176, 176, 184)]
-    rows = ['.1111111111111.', '122222212222221', '123333212444221', '123333212444221',
-            '123333212222221', '122222212555221', '125552212222221', '122222212555221',
-            '.1111111111111.']
-    cells = ('.' * 32,)*20 + tuple(row.center(32, '.') for row in rows) + ('.' * 32,)*3
+def add_drawing(art, colors, rows):
+    """A small thing on the ground, drawn as rows of color numbers with dots around them."""
+    empty = '.' * 32
+    cells = [empty]*(29 - len(rows)) + [row.center(32, '.') for row in rows] + [empty]*3
     pixels = bytes(int(cell) if cell != '.' else 0 for row in cells for cell in row)
     frame = [Piece(-8, -24, 32, 32, False, pixels)]*4
-    return Look(art.add_sprite({STAND: [frame, frame]}, art.match(colors)), 0)
+    return Look(art.add_sprite({STAND: [frame, frame]}, art.match([(0, 0, 0), *colors])), 0)
+
+
+def add_magazine(art):
+    return add_drawing(
+        art, [(40, 32, 48), (248, 248, 240), (240, 120, 160), (72, 144, 224), (176, 176, 184)],
+        ['.1111111111111.', '122222212222221', '123333212444221', '123333212444221',
+         '123333212222221', '122222212555221', '125552212222221', '122222212555221',
+         '.1111111111111.'])
+
+
+def add_herb(art):
+    return add_drawing(
+        art, [(24, 56, 24), (40, 136, 40), (128, 232, 80), (248, 72, 72)],
+        ['.....111.....', '....14441....', '.11.14441.11.', '1331.141.1331', '1233112113321',
+         '.12332123321.', '..1223232211.', '...1122211...', '....13231....', '...1332331...',
+         '....11111....'])
 
 
 def add_krillin(art, alfe):
@@ -245,8 +271,12 @@ def add_cast(art, games):
             add_from_log1(art, alge, LOG1_YOUNG_GOHAN, 'young-gohan'),
             add_magazine(art),
             add_from_log1(art, alge, LOG1_NEKO, 'neko'),
-            add_stander(art, alge, LOG1_WISE_MAN, 'wise-man')]
+            add_stander(art, alge, LOG1_WISE_MAN, 'wise-man'),
+            add_brawler(art, alge, LOG1_SNAKE, 'princess-snake'),
+            add_stander(art, alge, LOG1_ATTENDANT, 'attendant'),
+            add_herb(art)]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
-                MAGAZINE, NEKO, WISE_MAN]:
+                MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT,
+                HERB]:
         raise ValueError(f'Cast numbers changed: {made}')
