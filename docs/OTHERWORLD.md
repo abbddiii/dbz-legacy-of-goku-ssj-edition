@@ -56,7 +56,7 @@ VERIFIED what it does for a scripted player, in one-off tries that each began di
 | Recoome | 24 | 24 | 20 | 22 |
 | Burter with Jeice | 24 | 24 | 22 | 24 |
 | Ginyu | 24 | 24 | 23 | 23 |
-| Frieza, each of the first three forms | 24 | 24 | 24 | 24 |
+| Frieza, each of the first three forms, before they were made harder | 24 | 24 | 24 | 24 |
 
 VERIFIED in one-off checks: the side path both ways, every way back from the orchard to the landing, all four edges of King Kai's planet, the way out of King Kai's house from seven spots across the room, and that the fruit can't be taken before Goz is caught. A save made on the pads at the landing and at the Lookout loads back in the same place.
 VERIFIED in one-off runs with different timing, from the landing with that same Goku: four of four cleared the ledge and the shore and had 85 of 124 left, and four of four cleared the side path, where health fell as low as 68 before the last zombie brought level 5.
