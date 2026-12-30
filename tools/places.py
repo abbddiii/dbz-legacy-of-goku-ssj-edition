@@ -87,13 +87,19 @@ class Place:
             pack_into('<I', record, 12, BASE + talk)
         return BASE + self.image.put(record)
 
-    def person(self, who, spot, steps=(), when=ALWAYS, wander=None):
-        """Place someone, wandering inside left, top, right, bottom if given."""
-        behavior = STILL
+    def person(self, who, spot, steps=(), when=ALWAYS, wander=None, behavior=STILL):
+        """Place someone, wandering inside left, top, right, bottom if given.
+
+        For someone who follows Goku, take the behavior from follow.py.
+        """
         if wander:
             behavior = BASE + self.image.put(pack('<2I4H', WANDER, 0x40, *wander))
         self.add(pack('<2I2H4I', PERSON, self.rule(when), *spot, self.talk(steps), who.sprite, 1,
                       behavior))
+
+    def follower(self, who, behavior, when):
+        """Someone who already follows Goku when this map loads, and starts where he does."""
+        self.person(who, (0, 0), when=when, behavior=behavior)
 
     def enemy(self, kind, who, spot, when=ALWAYS, defeated=b''):
         """Place an enemy, with a script to run when it is beaten."""

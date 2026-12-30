@@ -11,7 +11,7 @@ from tools.webfoot.formats import webfoot_lz
 from tools.webfoot.handles import DialogueHandle
 
 TEXTS, TEXT_COUNT = 0x123CC, 7  # The code's pointer to the text table, and its size.
-TEXT_SIZE = 65536
+TEXT_SIZE = 65536  # The most that a container can hold.
 # Bytecode, and the two kinds of conversation record used here.
 PUSH, NATIVE, SET, AND, ADD, DIVIDE, EQUAL, END = 0, 2, 3, 4, 7, 10, 11, 17
 SKIP_IF_ZERO, PUSH_MANY = 19, 29
@@ -223,24 +223,28 @@ class When:
 
 
 class Text:
-    """Collects all new speech in one container after the original ones."""
+    """Collects all new speech in containers after the original ones."""
 
     def __init__(self, image):
-        self.image, self.body, self.known = image, bytearray(), {}
+        self.image, self.bodies, self.known = image, [bytearray()], {}
 
     def handle(self, text):
         raw = text.encode('utf-16-le')
         if text not in self.known:
-            self.known[text] = len(self.body)
-            self.body += raw
-        return DialogueHandle(TEXT_COUNT, self.known[text], len(raw)).encode()
+            if len(self.bodies[-1]) + len(raw) > TEXT_SIZE:
+                self.bodies.append(bytearray())
+            self.known[text] = len(self.bodies) - 1, len(self.bodies[-1])
+            self.bodies[-1] += raw
+        body, start = self.known[text]
+        return DialogueHandle(TEXT_COUNT + body, start, len(raw)).encode()
 
     def save(self):
-        if len(self.body) > TEXT_SIZE:
-            raise ValueError('Too much speech for one container')
-        packed = webfoot_lz.pack(bytes(self.body))
-        webfoot_lz.validate_retail_termination(packed)
-        self.image.extend_table(TEXTS, TEXT_COUNT, [self.image.put(packed)])
+        containers = []
+        for body in self.bodies:
+            packed = webfoot_lz.pack(bytes(body))
+            webfoot_lz.validate_retail_termination(packed)
+            containers.append(self.image.put(packed))
+        self.image.extend_table(TEXTS, TEXT_COUNT, containers)
 
 
 def put_conversation(image, text, steps):
