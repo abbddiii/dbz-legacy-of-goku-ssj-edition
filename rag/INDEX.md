@@ -9,3 +9,4 @@ Island connections in tools/island.py. See vendor/postboy-advance/tools/webfoot/
 Character IDs and era choices in docs/CHARACTERS.md. Editable test cast in cast.toml. Generate local/catalog/actors.json via tools/catalog.py.
 ALFE Krillin to BG3E NPC in tools/krillin.py, placement in tools/island.py, replay and frame matching in tools/boot.py and tools/check_krillin.py. See docs/CHARACTERS.md.
 See tools/portrait.py, tools/capacity.py and docs/TOOLING.md for ALFE portrait discovery, two-ID playback and limits.
+Latest island roster in tools/roster.py and roster.ps1. Source art IDs and visual differences in docs/CHARACTERS.md. Use docs/TOOLING.md for reproduction.

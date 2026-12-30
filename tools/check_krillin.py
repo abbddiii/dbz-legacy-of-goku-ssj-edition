@@ -10,9 +10,9 @@ def quantize(rgb):
     return bytes(v >> 3 for v in rgb)
 
 
-def poses():
+def poses(actor='krillin'):
     for slot, count in enumerate((2, 4)):
-        rgb, width, height, alpha = decode_truecolour((local / f'krillin-{slot}.png').read_bytes())
+        rgb, width, height, alpha = decode_truecolour((local / f'{actor}-{slot}.png').read_bytes())
         assert (width, height) == (128 * count, 32)
         pixels = quantize(rgb)
         for cell in range(4 * count):
@@ -45,11 +45,16 @@ def locate(screen, mask):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--capture', choices=('krillin', 'portrait'), default='krillin')
-    capture = parser.parse_args().capture
-    sheets = list(poses())
+    parser.add_argument('--capture', choices=('krillin', 'portrait', 'roster'), default='krillin')
+    parser.add_argument('--actor', choices=('krillin','bulma','gohan'), default='krillin')
+    args = parser.parse_args()
+    capture = args.capture
+    sheets = list(poses(args.actor))
     seen = {}
-    for frame in sorted(set(range(9450, 13001, 7))):
+    frames = list(range(9450, 13001, 7))
+    if capture == 'roster':
+        frames.extend(range(13001, 16501, 7))
+    for frame in frames:
         rgb, width, height, _ = decode_truecolour((local / f'{capture}-{frame}.png').read_bytes())
         assert (width, height) == (240, 160)
         screen = quantize(rgb)
@@ -57,6 +62,8 @@ if __name__ == '__main__':
             pos = locate(screen, mask)
             if pos:
                 seen.setdefault((slot, direction, n), (frame, pos))
+        if len(seen) == len(sheets):
+            break
     for key, evidence in sorted(seen.items()):
         print(key, evidence)
     required = {(1, d, n) for d in range(4) for n in range(4)}

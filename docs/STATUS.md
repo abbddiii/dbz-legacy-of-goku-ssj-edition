@@ -20,3 +20,7 @@ VERIFIED build/krillin.gba SHA256 26f6fe887de686355d7cf8c6cd630705f4373e42aa4904
 ## Portrait and capacity follow-up
 VERIFIED build/portrait.gba fb537d0efb9cd9f5d00710353a434129a0ec8e4df171475e6a4af0b2658dd136 and build/portrait.bps eeb4ecbc0a3d99dae86b8b01a324387be22fb7017ccd7c678c7f178f26b419d2. Two builds matched and BPS reapplied. Talk and idle/walk replays passed using portrait-specific captures. Native portrait table entries 0 through 162 preserved. Use this ROM for playtesting, not the diagnostic variants.
 VERIFIED two mGBA checkpoints each for portrait, probe31 and probe212. The latter two are isolated experiments. Postboy refuses a second created character. The game displayed 307 and 308 together using a separate expanded registry. UNVERIFIED independent second imported animation set, other campaigns and save/reload.
+
+## Roster build (latest playable test)
+VERIFIED build/roster.gba 60c174496b3e624bb854aaa4a33b5659650c8f4cdec31237dbec4227576e2ad0 and build/roster.bps 2866c136352d3411b4eaa5e02d1b2ec4b1fba920197c2530215cb52d4d4b7dad. Two final builds matched. BPS reapplied to the clean 8 MiB BG3E source. Source and portrait proof retained their original hashes. pwsh -NoProfile -File roster.ps1 exited 0. Three dialogue checks and 72 converted sheet cells passed in mGBA. Evidence in local/roster-{bulma,gohan,krillin}.txt and local/roster-{bulma,gohan,talk}-9600.png.
+UNVERIFIED exact source playback timing, Gohan and Bulma portraits, save persistence and campaign initialization. The scene remains a test warp off Snake Way.

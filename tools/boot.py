@@ -57,6 +57,17 @@ def buttons(port, device, index, button):
     if frame >= 9200:
         if device != 1 or port != 0:
             return 0
+        if speaker:
+            if speaker == 'gohan':
+                return int((button == 7 and frame < 9340) or (button == 6 and 9440 <= frame < 9462) or
+                           (button == 5 and 9462 <= frame < 9494) or (button == 8 and frame == 9495))
+            direction, stop = 6, 9481
+            return int((button == 7 and frame < 9340) or
+                       (button == direction and 9440 <= frame < stop) or
+                       (button == 8 and frame == stop+1))
+        if talk and rom.stem == 'roster':
+            return int((button == 7 and (frame < 9340 or 9440 <= frame < 9470)) or
+                       (button == 5 and 9470 <= frame < 9483) or (button == 8 and frame == 9484))
         if talk:
             return int((button == 7 and (frame < 9340 or 9440 <= frame < 9460)) or
                        (button == 8 and frame == 9461))
@@ -80,6 +91,7 @@ def buttons(port, device, index, button):
     return int(port == 0 and device == 1 and button == (3 if frame < 960 else 8) and frame >= 600 and frame%60 < 5)
 
 rom = Path(sys.argv[1])
+speaker = next((name for name in ('bulma', 'gohan') if '--' + name in sys.argv[2:]), None)
 talk = '--talk' in sys.argv[2:]
 krillin = '--krillin' in sys.argv[2:]
 island = '--island' in sys.argv[2:]
@@ -91,6 +103,8 @@ route = [
 ]
 combat = '--combat' in sys.argv[2:]
 label = rom.stem + ('-combat' if combat else '')
+if speaker:
+    label += '-' + speaker
 if talk:
     label += '-talk'
 cast = '--cast' in sys.argv[2:]
@@ -114,6 +128,8 @@ if label == 'ALGE':
     captures = set(range(300, 9001, 150))
 if krillin:
     captures = set(range(9450, 13001, 7))
+    if label == 'roster':
+        captures.update(range(13001, 16501, 7))
 observed = {}
 checkpoints = {
     9450: '7393e99f9baee5aecaf58d715084b3ad3ab5be8c0c35f2662418957690db7b6c',
@@ -139,12 +155,19 @@ if talk and rom.stem in ('portrait', 'probe31', 'probe212'):
             9450: 'af15a3f027dcea6e2c7da930ac4fcd1d73a7883f6f1518d5db9b218b574c4187',
             9600: 'c5f41abcb3520dd46842210a664ea120b252e8270e3ec4a6b54b10af4565426e',
         }
+if rom.stem == 'roster' and (speaker or talk):
+    verify = True
+    checkpoints = {9600: {
+        'bulma': '228071936252e1ba5b9b27612acc74637813e2f27c751c408d5d07ae80cd084f',
+        'gohan': '3e7b96217efe5503fb21f2f2a79b76b05bbad45d6dd8557c4bdb3413d870c744',
+        'talk': '493448421126c932ccc0e6786a67778f021e6ccbeedbcecaef97c6fc9c137aeb',
+    }[speaker or 'talk']}
 frame = 0
 lib.retro_init()
 lib.retro_load_game.restype = c.c_bool
 if not lib.retro_load_game(c.byref(game)):
     raise SystemExit('load failed')
-for frame in range(13001):
+for frame in range(max(13001, max(captures)+1)):
     lib.retro_run()
 lib.retro_get_memory_size.restype = size
 print(rom,sha256(raw).hexdigest(),'save RAM bytes',lib.retro_get_memory_size(0))
