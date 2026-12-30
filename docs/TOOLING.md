@@ -27,6 +27,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/script.py writes the game's bytecode, conversations and text.
 - tools/places.py edits a map's people, enemies, scenes and exits.
 - tools/story.py, tools/otherworld.py, tools/saiyans.py and tools/namek.py hold the story itself, one file per chapter: who stands where and what they say.
+- tools/kaioken.py makes the Kaio-ken from Super Saiyan 3.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
 - tools/start.py runs these and writes build/start.gba and build/start.bps.
@@ -52,6 +53,7 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - Some engine calls leave a number behind, which the game takes as the next step of the conversation. End those with DROP, as heal() does.
 - replace_map() gives a map of this game new graphics, walls and exits from log1.read_map(). It keeps its group and number. The most a map can hold is 896 different tiles, as in Buu's Fury's own maps. Numbers 2, 17 and 29 of the original have more, so trim() gives their rarest tiles the pixels of the most similar ones. door() is an exit to one spot, given as the place where Goku ends up, and joined_exit() keeps Goku's place along the edge. `pads` draws save pads on open ground and makes them work. Use rows whose graphics record has 0 at 0x24, because others keep their own moving parts.
 - warp() takes Goku elsewhere as soon as he steps into an area, whichever way he faces. An exit only works in the direction it faces. log1.read_exits() lists the original's exits.
+- learn_skill() gives Goku a skill. Skills are 24-byte rows from file 0x71DAFC: two icons, the numbers of its name and explanation, the routines that allow and use it, and 255 or 2. 20 is the Super Saiyan and 22 was Super Saiyan 3, now the Kaio-ken. A character's look is a 24-byte row at file 0x6B82EC. Bytes 14 and 15 are its sprite, byte 22 the look a transformation leads to and byte 23 the look it returns to, with 255 for none. The meter is at 0x1E of the character's save record and holds as much as the energy bar. Animation 10 gathers it, 16 ticks for each frame, so its number of frames sets the time. The word at 4 of that record counts the rest down.
 - close_exits() shuts every way out of a map, for scenes that end in travel().
 - scene() plays steps when the map appears and hides the health bars meanwhile. Characters walk through walls in scenes.
 - play_music() changes the song until a map loads, and each map then starts its own, the number at 0x24 of its record. Songs are 20-byte rows from file 0x3BB78C, and 0x030038B0 points at the one playing. In the original, 32 plays as Majin Buu arrives, 44 between Goku's and Vegeta's lines before their fight, and 39 as bandits attack. 8 is for losing.

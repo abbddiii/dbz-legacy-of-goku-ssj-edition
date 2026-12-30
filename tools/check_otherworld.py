@@ -10,8 +10,9 @@ import check_story
 import otherworld as chapter
 import sidequests as quests
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
-from emulator import DOWN, GOKU, LEFT, UP, check, read_build
-from script import DYNA_CAP, SENZU_BEAN
+from emulator import B, DOWN, GOKU, LEFT, UP, check, read_build
+from kaioken import RED_GOKU
+from script import DYNA_CAP, KAIOKEN, SENZU_BEAN
 
 LOOK = GOKU + 0x14
 
@@ -233,6 +234,33 @@ def lunch(p):
     leave(p, (124, 148), chapter.PLANET)
 
 
+REST = 1000  # Frames. After one transformation Goku can't start another for 15 seconds.
+
+
+def kaioken(p):
+    """Hold B to use the Kaio-ken, and wait until he could do it again."""
+    e = p.e
+
+    def look():
+        return e.read(LOOK, 1)[0]
+
+    check('Goku knows the Kaio-ken', KAIOKEN in p.skills(), p.skills())
+    p.choose(KAIOKEN)
+    e.run(60, B)
+    e.capture('otherworld-gathering')
+    e.run(90, B)
+    e.run(40)
+    e.capture('otherworld-kaioken')
+    check('holding B turns Goku red', look() == RED_GOKU, look())
+    for seconds in range(1, 61):
+        e.run(60)
+        if look() != RED_GOKU:
+            break
+    check('the Kaio-ken runs out', look() == 0, f'after {seconds} seconds')
+    e.run(REST)
+    check('Goku can walk on', p.can_walk())
+
+
 def play(core, raw):
     p = check_story.play(core, raw)
     e = p.e
@@ -309,6 +337,7 @@ def play(core, raw):
     p.free()
     check("Korin's Senzu Bean fills his health", e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))
     aside(p, eat_bean)
+    aside(p, kaioken)
     aside(p, bank_robbery)
     print('Review local/otherworld-*.png')
     return p

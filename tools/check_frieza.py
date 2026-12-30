@@ -6,12 +6,14 @@ import cast
 import check_ship
 import frieza as chapter
 import ship
-from check_otherworld import leave, report
+from check_otherworld import kaioken, leave, report
 from check_ship import look_up
-from emulator import B, GOKU, L, check, read_build
+from check_story import MANY_TRIES
+from emulator import B, GOKU, check, read_build
+from frieza import SUPER_SAIYAN
 from story import HOME, HOME_AGAIN, ISLAND
 
-TRIES = 6  # Fights with each form. At least half should be won.
+TRIES = 6  # Fights with each of the first three forms. At least half should be won.
 LOOK, SUPER_LOOKS = GOKU + 0x14, (3, 4)
 
 
@@ -19,10 +21,10 @@ def is_super(p):
     return p.e.read(LOOK, 1)[0] in SUPER_LOOKS
 
 
-def fight(p, n, done):
+def fight(p, n, done, tries=TRIES):
     p.free()
     p.e.capture(f'frieza-{n + 1}')
-    p.win(cast.FRIEZA[n], f'Goku can beat form {n + 1} of Frieza', TRIES)
+    p.win(cast.FRIEZA[n], f'Goku can beat form {n + 1} of Frieza', tries)
     print(f'After form {n + 1}:', report(p))
     p.press_until(lambda: p.flag(done), 'the end of the fight')
     p.e.run(200)  # The map loads again.
@@ -49,14 +51,14 @@ def play(core, raw):
     p.e.run(200)
     p.free()
     check('Goku is a Super Saiyan', is_super(p))
-    fight(p, 3, chapter.FRIEZA_BEATEN)
+    fight(p, 3, chapter.FRIEZA_BEATEN, MANY_TRIES)
     p.press_until(lambda: p.flag(HOME_AGAIN), 'the end of Namek')
     p.press_until(lambda: p.flag(chapter.ENDED), 'the end of the story')
     p.free()
     p.e.capture('frieza-home')
     check('Goku is back on Earth, and himself again', p.here() == ISLAND and not is_super(p))
-    p.e.tap(L, 20)
-    p.e.tap(L, 20)
+    kaioken(p)
+    p.choose(SUPER_SAIYAN)
     p.e.run(240, B)
     p.e.capture('frieza-super')
     check('Goku can turn into a Super Saiyan', is_super(p))

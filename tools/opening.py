@@ -13,8 +13,8 @@ DOORSTEP = (396, 368)
 LATER_SKILLS = (20, 14)  # 20 is removed by retail too. 14 is Instant Transmission.
 # The first chapter's name on the save screens.
 CHAPTER, OLD_CHAPTER, NEW_CHAPTER = 0x5DE1C, 'Other World Saga', 'Saiyan Saga'
-# The conversation that every save pad opens, and the end of its first step's script.
-SAVE_MENU, SAVE_STEP_END = 0x77CE00, 0x77CDC4
+# The conversation that every save pad opens, and its first step's script.
+SAVE_MENU, SAVE_STEP, SAVE_STEP_END = 0x77CE00, 0x77CD90, 0x77CDC4
 GOALS = 0x720564  # The journal's 16-byte rows.
 PAD = (0x08007387, 0x0800770D)  # The classes of a flight pad's region record.
 ALWAYS = bytes([0, 1, 17])  # A condition script that always agrees.
@@ -38,16 +38,16 @@ def refuse_retail_saves(image):
     image.swap(0x3FC5A, '0124', '0224')
 
 
-def rest_at_save_pads(image):
+def rest_at_save_pads(image, also=b''):
     """Restore health before the save menu opens.
 
-    Little else heals Goku between levels, so a save made at low health could be hopeless.
+    Little else heals Goku between levels, so a save made at low health could be hopeless. Another
+    script can run as well.
     """
-    first = image.follow(SAVE_MENU)
-    header, rest = image.data[first:first+3], image.data[first+3:SAVE_STEP_END]
+    header, rest = image.data[SAVE_STEP:SAVE_STEP+3], image.data[SAVE_STEP+3:SAVE_STEP_END]
     if header != pack('<HB', 1, SCRIPT):
         raise ValueError('Unexpected save menu')
-    image.point(SAVE_MENU, image.put(header + heal() + rest))
+    image.point(SAVE_MENU, image.put(header + heal() + also + rest))
 
 
 def hide_first_goal(image, never):

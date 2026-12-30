@@ -9,7 +9,7 @@ The chapter after RADITZ.md, from King Yemma's office to Kami's Lookout. It foll
 | 3 | HFIL, wilds | Goz runs off twice and gives up beside the water. | He has caught Goz |
 | 4 | HFIL, orchard | Goku eats King Yemma's fruit. Goz was joking, and lets him leave in return for silence. | He has eaten the fruit |
 | 5 | King Kai's planet | Catch Bubbles, then bop Gregory. Each runs off twice. | Both are caught |
-| 6 | King Kai's planet | Goku gets 10 stat points and news of the wish that revives him. | The talk ends |
+| 6 | King Kai's planet | Goku learns the Kaio-ken, and gets 10 stat points and news of the wish that revives him. | The talk ends |
 | 7 | Kami's Lookout | The halo is gone. Kami sends him to his friends. | Start of the next chapter |
 
 A path from the landing leads up through three clearings with zombies, for players who want to grow stronger.
@@ -30,12 +30,14 @@ All maps are native, without their retail people and scenes. Save pads stay, at 
 | Kami's Lookout | (6, 1) |
 
 Goku can't cross the ledges and walls on (18, 4), (18, 7) and (18, 8), so the exits go around those maps. They also go around the maze on (18, 10), whose spikes and boulders only open in the retail story.
-Story flags 169 to 186, 216 and 217 are used. The rematch uses 300 to 302, away from the story's flags so that chapters can grow. Save flags end at 447, see TOOLING.md. All are named in tools/otherworld.py. The next chapter starts at 218.
+Story flags 169 to 186, 216 and 217 are used. The rematch uses 300 to 302 and the Kaio-ken 303, away from the story's flags so that chapters can grow. Save flags end at 447, see TOOLING.md. All are named in tools/otherworld.py. The next chapter starts at 218.
 
 ## Choices made for the owner to review
 - King Kai's planet is the original's map, with its road, car and house. Buu's Fury has none. Colors are the closest ones in Buu's Fury's palette. Walking off one side comes back on the other.
 - King Kai's house is the original's room. Lunch on the table fills Goku's health and energy, as often as he likes. The original's garage has no room, so it stays locked.
-- Goku already knows the Kamehameha, which the original teaches here, so King Kai gives stat points instead.
+- Goku already knows the Kamehameha, which the original teaches here, so King Kai teaches the Kaio-ken and gives stat points instead.
+- The Kaio-ken is new. No text of the original names it. It works like Buu's Fury's Super Saiyan in red, made in tools/kaioken.py. Holding B gathers power, and it costs no energy. A full bar takes 1.3 seconds and not 2.9 as in Buu's Fury, for the Super Saiyan too, because the bosses here come at Goku at once. It wears off by itself, or when B is pressed again, and then Goku needs 15 seconds of rest, as in Buu's Fury. It takes the place of Super Saiyan 3, with that skill's icon. After the ending Goku has the Super Saiyan as well, and L switches between them. The Kaio-ken can't be used in the last fight, where he already is a Super Saiyan. To take it out, remove add_kaioken() from tools/start.py, and learn_skill() and raise_flag(TAUGHT_KAIOKEN) with their two lines from King Kai's scene.
+- A save made after King Kai's training in an earlier build gets the Kaio-ken at the next save pad Goku uses, without a word about it.
 - One enemy type, the zombie (66), tuned for the level 4 Goku who beat Raditz. There are two on the ledge and two on the shore. Three on the shore killed Goku in three of four test runs. On the last side path one stood so close to the way in that it could knock Goku back out, so it was moved up. The retail ghost was tried and hit from too far away.
 - The rematch is new. The original has no Raditz in HFIL. He fights exactly as he did on Earth.
 - The fruit has no picture. Goku eats it from the big tree.
@@ -43,6 +45,19 @@ Story flags 169 to 186, 216 and 217 are used. The rematch uses 300 to 302, away 
 
 ## Evidence
 VERIFIED tools/check_otherworld.py in headless mGBA 0.9.3 on Linux, and with the Windows core. A scripted player starts a new game, beats Raditz, and carries the health, stats and experience earned there through every scene above. Apart from one change of health before lunch, it uses the controls alone. Goku arrives with 128 of 128 health, leaves the ledge with 120 of 136 and the shore with 113. He rests on the save pad in the grove, which lies on the way to Raditz, and then beats him alone in four of four fights that each begin differently. Without that rest it depends on how hurt he arrives: from 34 health he won 3 of 48, from 73 health 36 of 48. Lunch in King Kai's house fills his health, which the check first sets to 20 in memory. The stat points arrive and the halo goes. Captures are local/otherworld-*.png.
+VERIFIED the Kaio-ken, also in tools/check_otherworld.py: Goku has the skill after the training, turns red, turns back when it runs out and can walk on. One-off checks: B ends it early, the Kamehameha and the status screen work meanwhile, losing while red ends the game as usual, and a save made while red loads red and then wears off. A battery save made with the build of commit 8ef34a5, before the Kaio-ken, loads and learns it once at a save pad, and tools/check_saiyans.py checks the same with a save changed in memory. A blow takes 1.85 times as much from Nappa with it.
+VERIFIED what it does for a scripted player, in one-off tries that each began differently. It gathered nothing, a little from a distance, or a full bar at the start of the fight. Fights in which the change came through were shorter: 12 seconds instead of 16 against Nappa, 15 to 17 instead of 19 against Vegeta and 15 instead of 22 against the Great Ape for the full bar. One hit while gathering ends it, so the wins stay about the same.
+
+| Boss | Tries | Won without | A little | A full bar |
+|---|---|---|---|---|
+| Nappa | 48 | 43 | 44 | 47 |
+| Vegeta | 48 | 36 | 39 | 40 |
+| Great Ape | 48 | 46 | 44 | 46 |
+| Recoome | 24 | 24 | 20 | 22 |
+| Burter with Jeice | 24 | 24 | 22 | 24 |
+| Ginyu | 24 | 24 | 23 | 23 |
+| Frieza, each of the first three forms | 24 | 24 | 24 | 24 |
+
 VERIFIED in one-off checks: the side path both ways, every way back from the orchard to the landing, all four edges of King Kai's planet, the way out of King Kai's house from seven spots across the room, and that the fruit can't be taken before Goz is caught. A save made on the pads at the landing and at the Lookout loads back in the same place.
 VERIFIED in one-off runs with different timing, from the landing with that same Goku: four of four cleared the ledge and the shore and had 85 of 124 left, and four of four cleared the side path, where health fell as low as 68 before the last zombie brought level 5.
 VERIFIED in one-off fights: a Goku who comes to Raditz with 43 of 124 health, without using the pad, wins five of eight.

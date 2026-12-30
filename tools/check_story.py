@@ -12,8 +12,8 @@ import struct
 import cast
 import story
 from art import FIRST_SPRITE, SPRITES
-from emulator import (A, B, DOWN, GOKU, LEFT, MAP, R, RIGHT, SAVE, START, UP, check, open_slot,
-                      read_build)
+from emulator import (A, B, DOWN, GOKU, L, LEFT, MAP, R, RIGHT, SAVE, START, UP, check,
+                      open_slot, read_build)
 from places import ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, Place, find_map
 from rom import BASE, Image
 from script import DANGER
@@ -29,8 +29,10 @@ FIGHTER, REMOVED = 0x0804C484, 0x0804E454
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
 LOADED = 0x03002A64  # How many regions and exits the map has loaded.
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
+SKILLS, CHOSEN_SKILL = GOKU + 0x0C, GOKU + 0x15  # The list starts with its length.
 
 TRIES = 8  # Fights with someone strong. At least half should be won.
+MANY_TRIES = 12  # For the closest fights, so that chance fails a good build less often.
 QUIET = 3000  # A fight without a blow for this many frames goes nowhere.
 
 
@@ -257,8 +259,11 @@ class Player:
 
     def step_back(self, here):
         """Leave an enemy's spot, where blows miss, toward open ground."""
-        right = self.open(here[0]//8 + 3, here[1]//8)
-        self.e.run(12, RIGHT if right else LEFT)
+        x, y = here[0]//8, here[1]//8
+        for key, *cell in ((RIGHT, x + 3, y), (LEFT, x - 3, y), (UP, x, y - 3), (DOWN, x, y + 3)):
+            if self.open(*cell):
+                break
+        self.e.run(12, key)
 
     def nearest(self, who):
         return min(self.find(who), key=lambda spot: math.dist(spot, self.e.position()))
@@ -419,15 +424,22 @@ class Player:
     def clear_map(self, frames=3000):
         """Fight whoever can be reached here. False if Goku falls."""
         place, end, unreachable = self.here(), self.e.frame + frames, set()
-        while (self.e.frame < end and self.here() == place and self.health() > 0
-               and (near := [spot for spot in self.targets() if spot not in unreachable])):
-            before = self.e.word(EXPERIENCE)
+        quiet = 0  # Frames without anyone to fight. Someone knocked to the edge comes back.
+        while (self.e.frame < end and quiet < 150 and self.here() == place
+               and self.health() > 0):
+            near = [spot for spot in self.targets() if spot not in unreachable]
+            if not near:
+                self.e.run(5)
+                quiet += 5
+                continue
+            quiet, before = 0, self.e.word(EXPERIENCE)
             unreachable.add(self.attack(near))
             if self.e.word(EXPERIENCE) > before:
                 self.e.run(60)
                 self.free()
-        self.e.run(150)
-        if self.here() == place and self.health() > 0:
+        if self.here() != place:
+            self.e.run(150)
+        elif self.health() > 0:
             self.free()  # A blow struck on a save pad opens its menu.
             self.settle()  # That can take him into an exit.
         return self.health() > 0
@@ -443,6 +455,16 @@ class Player:
                     self.e.tap(key, 5)
             self.e.tap(A, 20)
             self.e.tap(START, 120)
+
+    def skills(self):
+        return list(self.e.read(SKILLS + 1, self.e.read(SKILLS, 1)[0]))
+
+    def choose(self, skill):
+        """Press L until this skill is the one that B uses."""
+        skills = self.skills()
+        for _ in skills:
+            if self.e.read(CHOSEN_SKILL, 1)[0] != skills.index(skill):
+                self.e.tap(L, 20)
 
     def use_pad(self, x, y):
         """Save on a pad, which also restores health. A blow can interrupt him."""

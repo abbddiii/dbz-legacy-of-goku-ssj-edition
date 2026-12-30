@@ -2,7 +2,7 @@
 from struct import pack, pack_into, unpack_from
 from typing import NamedTuple
 
-from rom import BASE, pointers
+from rom import BASE, SIZE, pointers
 from tools.webfoot.formats import webfoot_lz
 from tools.webfoot.formats.sprite_graphics import decode_palette, swizzle_tiles
 
@@ -18,6 +18,8 @@ STAND, WALK, PUNCH, KICK, STRIKE, BLOCK, HURT, SHOOT = 0, 1, 4, 5, 6, 7, 9, 18
 SHAPES = {(16, 16): (0x2000, 0x4000), (16, 32): (0xA000, 0x8000), (32, 32): (0x2000, 0x8000),
           (32, 64): (0xA000, 0xC000), (64, 32): (0x6000, 0xC000)}  # Hardware attributes.
 FLIPPED = 0x1000
+FRAME_TILES = 16  # Where a frame of one piece names its tiles.
+FRAME = 16  # A frame of an animation is four pointers, one for each direction.
 
 
 class Piece(NamedTuple):
@@ -69,9 +71,7 @@ class Art:
         Animations maps numbers to frames. The model is an original sprite to copy the body
         size from. Any other animation it has shows this character standing.
         """
-        image = self.image
-        source = image.follow(image.follow(SPRITES) + 4*(model - FIRST_SPRITE))
-        header = bytearray(image.data[source:source+HEADER])
+        header, original = self.read_sprite(model)
         # Someone who is hit flashes, drawn from a copy that has only this many bytes.
         size, = unpack_from('<H', header, FRAME_BYTES)
         size = max(size, *(len(piece.pixels) for frames in animations.values()
@@ -81,11 +81,35 @@ class Art:
         pack_into('<H', header, FRAME_BYTES, size)
         made = {number: self.put_animation(frames, table)
                 for number, frames in animations.items()}
-        slots = [made.get(n, made[STAND] if image.word(source + HEADER + 4*n) else None)
-                 for n in range(header[0])]
-        self.sprites.append(image.put(header + b''.join(
-            bytes(4) if slot is None else pointers([slot]) for slot in slots)))
+        return self.put_sprite(header, [
+            made.get(n, made[STAND] if at else None) for n, at in enumerate(original)])
+
+    def read_sprite(self, number):
+        """An original sprite's header and its animations' places, or None for a missing one."""
+        image = self.image
+        at = image.follow(image.follow(SPRITES) + 4*(number - FIRST_SPRITE)) + HEADER
+        return bytearray(image.data[at-HEADER:at]), [
+            image.follow(slot) if image.word(slot) else None
+            for slot in range(at, at + 4*image.data[at-HEADER], 4)]
+
+    def put_sprite(self, header, animations):
+        """Add a sprite whose animations are stored already."""
+        self.sprites.append(self.image.put(header + b''.join(
+            bytes(4) if at is None else pointers([at]) for at in animations)))
         return FIRST_SPRITE + SPRITE_COUNT + len(self.sprites) - 1
+
+    def copy_animation(self, at, table):
+        """Copy an animation in other colors. Return its place."""
+        image, count = self.image, self.image.word(at)
+        frames = [self.copy_frame(image.follow(frame), table)
+                  for frame in range(at + 4, at + 4 + FRAME*count, 4)]
+        return image.put(pack('<I', count) + pointers(frames))
+
+    def copy_frame(self, at, table):
+        image = self.image
+        tiles = webfoot_lz.unpack(bytes(image.data[:SIZE]), image.follow(at + FRAME_TILES)).data
+        return image.put(image.data[at:at+FRAME_TILES]
+                         + pointers([self.put_pixels(tiles.translate(table))]))
 
     def add_portrait(self, pixels, table):
         """Add a 64x64 portrait, doubling a 32x32 one. Return its number."""
