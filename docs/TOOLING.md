@@ -9,3 +9,20 @@ VERIFIED from checkout LICENSE files and documentation, runtime UNVERIFIED excep
 - Arefu/Legacy README.md, Scripts and OpCodes.csv are research leads. No root LICENSE found. Reuse permission and BG3E coverage UNVERIFIED. Keep isolated, checkout includes saves.
 - DragonByteZ MIT with THIRD_PARTY_NOTICES.md. README documents BG3E USA rev 0 analysis, graphics inspection and decompression CLI. Windows build_windows.bat with VS 2022 developer environment. No build attempted or writer assumed.
 - DragonBallZBuusFuryRecomp PolyForm Noncommercial 1.0.0. Experimental per README. See PERMISSIONS.md, game.toml and .gitmodules. No submodule setup or build. Secondary tools are not dependencies of smoke tests.
+
+## Local ROM run from repository root
+Use setup.ps1 first. Owner ZIPs stay in roms/. Run in PowerShell.
+
+    $py = "$PWD/vendor/postboy-advance/.venv/Scripts/python.exe"
+    & $py tools/prepare.py
+    $env:WEBFOOT_BUU_ROM="$PWD/local/base.gba"
+    Push-Location vendor/postboy-advance
+    & $py -m pytest -q tests/unit/test_map_enemy_model.py tests/integration/test_creator_maps_rom.py tests/integration/test_events_rom.py
+    Pop-Location
+    & $py tools/trial.py
+    python tools/boot.py local/base.gba
+    python tools/boot.py build/trial.gba
+    python tools/boot.py build/trial.gba --combat
+
+SDK publish_new_files uses os.link. Sandbox WinError 5 caused 6 failures and 21 passes. Approved retry outside sandbox passed 27 in 130.33s. Temporary project builds regenerate both outputs.
+Portable mGBA Libretro Windows x64 core in local/core. Downloaded via Invoke-WebRequest https://buildbot.libretro.com/nightly/windows/x86_64/latest/mgba_libretro.dll.zip -OutFile local/mgba.zip then Expand-Archive local/mgba.zip local/core. Rolling URL, archive SHA256 3b96b0f1c8873e15d7eb6507777b0d8a11eacc7cbf4cc0f750230c9a82ac443f. Keep existing local copy. boot.py pins DLL digest and refuses changed builds. Checks require visual review of PNGs, no audio output or persistent saves. No emulator installed globally.
