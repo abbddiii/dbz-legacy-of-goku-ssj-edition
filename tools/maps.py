@@ -7,16 +7,19 @@ from struct import pack, pack_into
 
 from art import match
 from log1 import flip
+from places import DOOR
 from rom import BASE
 from tools.webfoot.formats import map_collision, webfoot_lz
 
 PALETTE = 0x701B0  # 256 colors shared by every map, three bytes each.
 # Fields of a map's graphics record.
 RECORD_SIZE = 0x50
-SCROLL, MOVING_TILES, LAYERS, WALLS, EXITS, TILES = 8, 0xC, 0x18, 0x34, 0x40, 0x48
+SCROLL, MOVING_TILES, FRONT_LAYER, LAYERS = 8, 0xC, 0x14, 0x18
+WALLS, EXITS, TILES = 0x34, 0x40, 0x48
+NO_LAYER = 0x080707FC
 LAYER, CHUNK = 0x08008087, 32  # A layer is made of square chunks this many tiles wide.
 VIEW = 240, 160
-MOST_TILES, SET_TILES = 1024, 256
+MOST_TILES, SET_TILES = 896, 256  # No original map uses more.
 FLIPS = (0, False, False), (0x400, True, False), (0x800, False, True), (0xC00, True, True)
 # An exit between joined maps keeps Goku's position along the edge.
 JOINED, EXIT_EVENT = 0x080072CD, 0x0800776D
@@ -71,9 +74,14 @@ def put_grid(image, cells, width):
     return image.put(map_collision.encode(map_collision.with_cells(empty, allowed, True)))
 
 
-def joined_exit(area, facing, place, spot):
+def joined_exit(area, facing, place, spot, kind=JOINED):
     """An exit to a place (group, number), given as left, top, right and bottom."""
-    return pack('<2I4H4B2H', JOINED, EXIT_EVENT, *area, facing, *place, 0, *spot)
+    return pack('<2I4H4B2H', kind, EXIT_EVENT, *area, facing, *place, 0, *spot)
+
+
+def door(area, facing, place, spot):
+    """An exit that leads to one spot. Goku then takes 16 pixels in the direction it faces."""
+    return joined_exit(area, facing, place, spot, DOOR)
 
 
 def replace_map(image, place, source, exits):
@@ -87,8 +95,11 @@ def replace_map(image, place, source, exits):
         at = put_layer(image, tiles, [tile.translate(colors) for tile in layer],
                        source.width, source.height)
         pack_into('<I', record, LAYERS + 4*slot, BASE + at)
-    pack_into('<2H', record, SCROLL, 8*source.width - VIEW[0], 8*source.height - VIEW[1])
+    # Zero would let the view leave a map that is just as big as the screen.
+    pack_into('<2H', record, SCROLL, max(1, 8*source.width - VIEW[0]),
+              max(1, 8*source.height - VIEW[1]))
     pack_into('<2I', record, MOVING_TILES, 0, 0)
+    pack_into('<I', record, FRONT_LAYER, NO_LAYER)
     pack_into('<2I', record, WALLS, *(BASE + put_grid(image, cells, source.width)
                                       for cells in (source.walk, source.shots)))
     listed = image.put(b''.join(pack('<I', BASE + image.put(exit)) for exit in exits))
