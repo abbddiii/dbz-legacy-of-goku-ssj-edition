@@ -14,7 +14,7 @@ HEADER = 84  # A sprite's header. Its first byte counts the animations that foll
 FRAME_BYTES = 2  # Where the header keeps the size of a frame.
 MOST_FRAME_BYTES = 4096  # The engine unpacks a frame into a space this big.
 # Animations by number. An enemy asks for the ones its behavior needs.
-STAND, WALK, PUNCH, KICK, STRIKE, BLOCK, HURT, SHOOT = 0, 1, 4, 5, 6, 7, 9, 18
+STAND, WALK, BLAST, PUNCH, KICK, STRIKE, BLOCK, HURT, SHOOT = 0, 1, 3, 4, 5, 6, 7, 9, 18
 SHAPES = {(16, 16): (0x2000, 0x4000), (16, 32): (0xA000, 0x8000), (32, 32): (0x2000, 0x8000),
           (32, 64): (0xA000, 0xC000), (64, 32): (0x6000, 0xC000)}  # Hardware attributes.
 FLIPPED = 0x1000

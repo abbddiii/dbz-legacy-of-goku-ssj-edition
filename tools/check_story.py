@@ -25,6 +25,7 @@ from tools.webfoot.formats import map_collision
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 # Fields of a live character: its sprite, its position and, for an enemy, its health.
 SPRITE, PLACE, ENEMY_HEALTH = 0x58, 0x1A0, 0x28C
+ANIMATION = 0x50  # Zero when the sprite lacks the animation. Nothing is drawn then.
 # The first word of an enemy, and of a character that the game has removed. The rest of that one
 # stays in memory for a while.
 FIGHTER, REMOVED = 0x0804C484, 0x0804E454
@@ -42,6 +43,10 @@ SKILLS, CHOSEN_SKILL = GOKU + 0x0C, GOKU + 0x15  # The list starts with its leng
 TRIES = 8  # Fights with someone strong. At least half should be won.
 MANY_TRIES = 12  # For the closest fights, so that chance fails a good build less often.
 QUIET = 3000  # A fight without a blow for this many frames goes nowhere.
+
+
+def position(record):
+    return tuple(n >> 8 for n in struct.unpack_from('<2i', record, PLACE))
 
 
 class Player:
@@ -91,23 +96,33 @@ class Player:
                 if self.e.word(channel + STATE) & REPEATING == REPEATING]
         return {(row - SOUND_TABLE)//SOUND_SIZE for row in rows}
 
-    def characters(self, who):
-        """The position, class and health of everyone with this look."""
+    def records(self, who):
+        """The working record of everyone with this look."""
         look = self.image.word(self.image.follow(SPRITES) + 4*(who.sprite - FIRST_SPRITE))
         memory, wanted = self.e.read(WORK_RAM, WORK_RAM_SIZE), struct.pack('<I', look)
         at, found = memory.find(wanted), []
         while at >= 0:
             if at % 4 == 0 and SPRITE <= at < WORK_RAM_SIZE - ENEMY_HEALTH:
-                x, y = (n >> 8 for n in struct.unpack_from('<2i', memory, at - SPRITE + PLACE))
-                kind = struct.unpack_from('<I', memory, at - SPRITE)[0]
-                health = struct.unpack_from('<i', memory, at - SPRITE + ENEMY_HEALTH)[0]
+                record = memory[at - SPRITE:at - SPRITE + ENEMY_HEALTH + 4]
+                kind = struct.unpack_from('<I', record)[0]
+                x, y = position(record)
                 # An empty record is at 0, 0. A blow can knock someone right to the edge, but
                 # beyond it are only people who have left.
                 if kind >> 24 == 8 and kind != REMOVED and (x, y) != (0, 0) and (
                         0 <= x < 2048 and 0 <= y < 2048):
-                    found.append(((x, y), kind, health))
+                    found.append(record)
             at = memory.find(wanted, at + 1)
         return found
+
+    def characters(self, who):
+        """The position, class and health of everyone with this look."""
+        return [(position(record), struct.unpack_from('<I', record)[0],
+                 struct.unpack_from('<i', record, ENEMY_HEALTH)[0])
+                for record in self.records(who)]
+
+    def drawn(self, who):
+        """Whether everyone with this look has the animation the engine asks for."""
+        return all(any(record[ANIMATION:ANIMATION + 4]) for record in self.records(who))
 
     def find(self, who, standing=False):
         """Positions of everyone with this look, or only of enemies that are not beaten."""
@@ -460,6 +475,19 @@ class Player:
               f'{len(wins)} of {tries} {what}, {len(ends)} of them different')
         self.e.restore(wins[-1])
 
+    def look_for_shots(self, who, frames=3000):
+        """Stand still until this enemy hits Goku from afar, and see that he is always drawn."""
+        moment, end, full = self.e.state(), self.e.frame + frames, self.health()
+        hits, drawn = 0, True
+        while self.e.frame < end and hits < 3:
+            self.e.run(2)
+            enemies, drawn = self.find(who), drawn and self.drawn(who)
+            if self.health() < full:
+                hits += bool(enemies) and math.dist(enemies[0], self.e.position()) > 40
+                self.e.write(HEALTH, full.to_bytes(2, 'little'))
+        check('he shoots from afar and stays in sight', hits and drawn, f'{hits} hits')
+        self.e.restore(moment)
+
     def win(self, who, name, tries=TRIES):
         """Fight the same enemy several times, and go on from a fight Goku won."""
         self.repeat(name, tries, lambda n: self.fight(who))
@@ -613,6 +641,7 @@ def play(core, raw):
     stats = list(e.read(STATS, 3))
     print('Goku meets Raditz with health', p.health(), 'stats', stats, 'experience',
           e.word(EXPERIENCE))
+    p.look_for_shots(cast.RADITZ)
     p.win(cast.RADITZ, 'a player who fought through the woods can beat Raditz')
     beam = set()
     p.press_until(lambda: beam.update(p.find(cast.BEAM)) or p.flag(story.RADITZ_DEAD),

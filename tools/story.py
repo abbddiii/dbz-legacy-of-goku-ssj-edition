@@ -6,6 +6,7 @@ loads again whenever its people have to change.
 from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KAMI, KRILLIN,
                   PICCOLO, RADITZ, ROSHI, YEMMA)
 from lessons import FIRST_STEPS, SAVING, explain_points, teach_fighting
+from moves import Plan
 from opening import ISLAND, SAVE_MENU
 from places import Place, once, open_place, tune, until
 from sidequests import MAGAZINE_TALK, add_friends, add_magazines
@@ -43,6 +44,7 @@ def set_enemies(image):
     tune(image, MERCENARIES, level=3, hp=24, experience=48, strength=9, power=7, endurance=2)
     tune(image, RADITZ_TYPE, like=CYBORGS, level=7, hp=260, experience=150, strength=13,
          power=9, endurance=5)
+    Plan(image, RADITZ_TYPE).fire(shots=1, charge=45, pause=20)
 
 
 def fill_island(image, text):

@@ -30,7 +30,7 @@ Snake Way is open but empty until the next chapter, and nothing there leads into
 Story flags 158 to 168 are used, and 269 for the opening lines. They are named in tools/story.py. The next chapter starts at 169.
 
 ## Enemies
-Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17. The numbers are in set_enemies. A level 1 Goku loses about 3 health a blow in the woods and about 10 to Raditz. Beating every enemy in the woods once gives 484 experience.
+Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17, except from afar. There he lines up with Goku, stands still to charge for 45 frames and fires one energy blast, as guides describe him in the original. That leaves time to step aside or hit him. The cyborg fires a thin red laser instead. The numbers are in set_enemies. A level 1 Goku loses about 3 health a blow in the woods and about 10 to Raditz. Beating every enemy in the woods once gives 484 experience.
 A blow can knock Goku through an exit, and everybody he beat is back when he returns. Where Buu's Fury has its bandits, that happened in 50 of 96 varied fights in the fourth clearing, and in 16 of 80 fights after he came back into the first one. With five of them moved it was 13 of 96 and none of 80. He reaches Raditz with the same experience, 454, and about the same health.
 Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energy. So does his death, because he used to reach HFIL with only what the fight had left him.
 
@@ -49,5 +49,6 @@ VERIFIED in one-off checks that the first chapter does not get harder without th
 VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux, and with the Windows core. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 424 experience. It never dodges or uses energy attacks, and wins 8 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
 VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.
 VERIFIED tools/check_story.py also saves with an assistant in King Yemma's office, and that save loads there with the same Goku.
+VERIFIED on Linux that the energy blast leaves Raditz about as hard. Goku won 24 of 24 fights here and 23 of 24 in HFIL, the same as before it. Someone who never hits back for a minute, standing still or keeping on the move, loses from 10% less to 11% more health in HFIL than before.
 UNVERIFIED the feel of the fight, and how its music and sounds seem to a listener.
 Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side. The retail walking code does this.

@@ -8,7 +8,7 @@ from struct import unpack_from
 from typing import NamedTuple
 
 import log1
-from art import BLOCK, HURT, KICK, PUNCH, SHOOT, STAND, STRIKE, WALK, Piece
+from art import BLAST, BLOCK, HURT, KICK, PUNCH, SHOOT, STAND, STRIKE, WALK, Piece
 from rom import BASE, GAMES, root
 from tools.webfoot import sprite_import
 from tools.webfoot.formats import webfoot_lz
@@ -182,7 +182,8 @@ def fighter_sprite(art, alge, number, hurt=2, shots=(1, 2)):
     return art.add_sprite({
         STAND: pose(0, (0, 1)), WALK: pose(1, range(4)), PUNCH: pose(3, range(4)),
         KICK: pose(4, range(4)), STRIKE: pose(3, range(4)), BLOCK: pose(hurt, (0,)),
-        HURT: pose(hurt, (0, 0, 0)), SHOOT: pose(5, shots)}, table, FIGHTER)
+        HURT: pose(hurt, (0, 0, 0)), BLAST: pose(5, (1, 1, 2)),
+        SHOOT: pose(5, shots)}, table, FIGHTER)
 
 
 def add_fighter(art, alge, source, name, **poses):
