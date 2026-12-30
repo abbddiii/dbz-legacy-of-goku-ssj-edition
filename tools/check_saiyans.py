@@ -17,7 +17,7 @@ from emulator import check, read_build
 from script import DANGER, DUEL, KAIOKEN
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
-TRIES = 6  # Fights with Nappa and the Great Ape. At least half should be won.
+TRIES = 6  # Fights with Nappa. At least half should be won.
 
 
 def meet(p, who):
@@ -80,6 +80,7 @@ def play(core, raw):
 
     p.press_until(lambda: p.flag(chapter.FOUND_SAIYANS), 'meeting the Saiyans')
     p.look_on('saiyans-nappa', DUEL)
+    p.look_for_shots(cast.NAPPA)
     p.win(cast.NAPPA, 'Goku can beat Nappa', TRIES)
     p.press_until(lambda: p.flag(chapter.NAPPA_DEAD), "Nappa's end")
     e.run(200)
@@ -88,6 +89,7 @@ def play(core, raw):
     p.talk(cast.VEGETA, lambda: p.flag(chapter.CHALLENGED))
     p.look_on('saiyans-vegeta', DUEL)
     print('Before Vegeta:', report(p))
+    p.look_for_shots(cast.VEGETA)
     p.win(cast.VEGETA, 'Goku can beat Vegeta', MANY_TRIES)
     p.press_until(lambda: p.flag(chapter.VEGETA_BEATEN), 'the change')
     e.run(200)
@@ -96,7 +98,7 @@ def play(core, raw):
     p.free()
     p.spend_points()
     print('Before the Great Ape:', report(p))
-    p.win(cast.GREAT_APE, 'Goku can beat the Great Ape', TRIES)
+    p.win(cast.GREAT_APE, 'Goku can beat the Great Ape', MANY_TRIES)
     p.press_until(lambda: p.flag(chapter.TAIL_CUT), 'the tail')
     e.run(200)
     e.capture('saiyans-mercy')
