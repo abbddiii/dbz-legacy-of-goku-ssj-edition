@@ -1,5 +1,5 @@
 # Namek chapter
-The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza. It follows The Legacy of Goku and is built in tools/namek.py. The original's beats come from the text in the owner's ZIP.
+The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza and the end of the story. It follows The Legacy of Goku and is built in tools/namek.py. The original's beats come from the text in the owner's ZIP.
 
 ## Plan
 | Part | Original maps | What happens | State |
@@ -8,7 +8,7 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza. It foll
 | 2. The temple | 29 | Three artifacts go back on their pedestals. | Built |
 | 3. The Ginyu Squad | 30 | Recoome, Burter, Jeice and Ginyu, with Krillin, Gohan and Vegeta. | Built in tools/ginyu.py |
 | 4. Frieza's ship | 31 to 39 | Saiyan armor, the healing chamber and the news of Vegeta. | Built in tools/ship.py |
-| 5. Frieza | 40, 41 | All of Frieza's forms, and the Super Saiyan. | Planned, in tools/frieza.py |
+| 5. Frieza | 40, 41 | All of Frieza's forms, and the Super Saiyan. | Built in tools/frieza.py |
 
 ## Scenes
 | # | Place | What happens | Goku can move on when |
@@ -28,7 +28,12 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza. It foll
 | 13 | The islands | Goku flies from shore to shore, past an outpost of Frieza's. A save pad is on the east island. | Any time |
 | 14 | The crater | Frieza's ship and its guards, with a save pad. Goku flies in through the hatch on top. | Any time |
 | 15 | Frieza's ship | Gohan, Krillin and Vegeta wait in the corridor. The armory has a vest, and the throne room a hole that leads back out. | He rests in the rejuvenation chamber, which works once |
-| 16 | Frieza's ship | Vegeta is dead. King Kai tells of the wish and warns that Namek is falling apart. | Part 5 |
+| 16 | Frieza's ship | Vegeta is dead. King Kai tells of the wish and warns that Namek is falling apart. | Any time. The way to Frieza opens at the front of the ship |
+| 17 | The plains | Frieza fights in three forms, one after the other. Goku's health is full again after each. Krillin and Gohan watch. | The third form is beaten |
+| 18 | The plains | Frieza shows his last form and kills Krillin. | The talk ends |
+| 19 | The dying plains | Goku becomes a Super Saiyan, sends Gohan away and fights Frieza for the last time. | Frieza is beaten |
+| 20 | The dying plains | King Kai tells of Earth's Dragon Balls, and Goku runs for the Ginyu Squad's pods. | The talk ends |
+| 21 | Kame House | A year later, everybody is alive and Goku comes back. He can now turn into a Super Saiyan. THE END. | Any time. Gohan flies him home, and Earth stays open |
 
 ## Maps and flags
 | Place | Map group and number |
@@ -42,10 +47,11 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza. It foll
 | Islands, 31, and the crater, 34 | (21, 12) and (21, 13) |
 | Barracks, outpost and empty house, 32, 33 and 35 | (21, 21), (21, 19) and (20, 8) |
 | Corridor, chamber, throne room and armory, 36 to 39 | (21, 15) to (21, 18) |
+| The plains, 40, and the dying plains, 41 | (21, 23) and (21, 25) |
 
-Namek takes the place of the maps inside a monster, which this story does not use. Rows with moving parts, such as (21, 1), (21, 4) and (21, 6), show those parts on the new map, so they are left out. Frieza will have (21, 23) and (21, 25).
-Story flags 400 to 410 and 419 are used, named in tools/namek.py. 419 goes up when the temple opens its north hall. Flags 230 to 250 remember each beaten looter, because every warp pad loads the map again. The islands and the ship use 430 to 434, and 444 when Goku is ready for Frieza, named in tools/ship.py. The Ginyu Squad uses 251 to 258 and 260, named in tools/ginyu.py, and Frieza will have 261 to 299.
-Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like the retail cyborg. Types 97, 98, 99 and 101 are Recoome, Burter, Jeice and Ginyu. Jeice fights like the gunmen of the woods and the others like the cyborg.
+Namek takes the place of the maps inside a monster, which this story does not use. Rows with moving parts, such as (21, 1), (21, 4) and (21, 6), show those parts on the new map, so they are left out. 
+Story flags 400 to 410 and 419 are used, named in tools/namek.py. 419 goes up when the temple opens its north hall. Flags 230 to 250 remember each beaten looter, because every warp pad loads the map again. The islands and the ship use 430 to 434, and 444 when Goku is ready for Frieza, named in tools/ship.py. The Ginyu Squad uses 251 to 258 and 260, named in tools/ginyu.py, and Frieza 261 to 268, named in tools/frieza.py. 267 is HOME_AGAIN in tools/story.py, which gives the people on Earth new things to say.
+Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like the retail cyborg. Types 97, 98, 99 and 101 are Recoome, Burter, Jeice and Ginyu. Jeice fights like the gunmen of the woods and the others like the cyborg. Types 102 to 105 are Frieza's forms, which fight like the cyborg too.
 
 ## Choices made for the owner to review
 - Namek uses the original's own maps, because Buu's Fury has no Namek. Grass and sky use the closest colors in its palette.
@@ -58,7 +64,7 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - The elder dies in his sleep once the artifacts are back, as in the original.
 - The eight wall tablets in the temple keep the original's sayings in new words.
 - In the original, Goku flies between the islands by himself. Here he flies as soon as he reaches a shore that has another one close by.
-- Four soldiers guard Frieza's ship instead of ten, because they all come running at once.
+- Four soldiers guard Frieza's ship instead of ten, because they all come running at once. They are gone when Goku leaves to face Frieza, because they kept pushing him off the spot he flies from.
 - Goku flies forward over the water as soon as he reaches a shore. To fly back, face up at the shore and press A. When that was automatic too, fights beside the shore kept sending him back.
 - The vest from the armory only fills Goku's health for now.
 - The gardener asks about saplings, as in the original. That side quest is not built.
@@ -66,12 +72,19 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - Burter and Jeice fight side by side, as in the show. The original has them apart.
 - Ginyu does not swap bodies with Goku, as in the original game. The original has no Guldo either.
 - The squad stays where it fell. Vegeta complains about that instead of finishing them off.
+- Frieza's forms each fill Goku's health when they are beaten, because the original has no save pad there either. Losing means starting again from the pad beside the ship.
+- Krillin dies on the plains, and the Dragon Balls bring him back, as in the original.
+- The Super Saiyan has no time limit in the last fight. Goku can use energy attacks as well, and hits much harder.
+- Afterwards the Super Saiyan is a skill, as in Buu's Fury: choose it with L and hold B. It uses up its own energy.
+- The original ends with a few lines of text. Here they lead into a scene at Kame House, and the game goes on after it.
 - Dialogue is written fresh.
 
 ## Evidence
+VERIFIED tools/check_frieza.py on the same emulator, going on from the ship with the same Goku, at level 12 with 220 health and 22 in each stat. He wins 6 of 6 fights with each form, is a Super Saiyan in the last one, gets home as himself, turns into a Super Saiyan with L and B, and flies home with Gohan. Captures are local/frieza-*.png.
 VERIFIED tools/check_ginyu.py in headless mGBA 0.9.3 on Linux. Goku goes on from the temple in the same playthrough, rests at the save pad before each fight, can walk on after it, and leaves the valley at level 11 with 7026 experience. Captures are local/ginyu-*.png.
 VERIFIED the squad's fights from many starting moments, none of which froze. Goku won 19 of 24 fights against Recoome and 15 of 24 against Ginyu, and 51 of 56 against Burter and Jeice together.
 VERIFIED tools/check_namek.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all chapters by the controls alone, to the end of the temple. Goku leaves Earth at 180 health, reaches the temple in 4 of 4 walks past the soldiers with 104 to 135 left, and ends the temple with 109 of 193. In each walk he takes the soldiers on at a different distance, because they stand still until he comes near. Captures are local/namek-*.png.
+VERIFIED in a one-off check that fought each of Frieza's forms 24 times from different moments, at the same level: 23, 23, 22 and 22 wins, and no freeze.
 VERIFIED in one-off checks: all three houses both ways, the way between the landing and the temple both ways, and the save pad, which fills Goku's health.
 VERIFIED by tracing the temple's walls and its 34 warp pads: every looter, tablet and pedestal can be reached, and every room a pad leads to has a way back out.
 VERIFIED tools/check_ship.py on the same emulator, going on from the valley with the same Goku. He reaches the ship in 4 of 4 walks and gets in in 4 of 4, visits all four rooms, rests and hears the news. Captures are local/ship-*.png.

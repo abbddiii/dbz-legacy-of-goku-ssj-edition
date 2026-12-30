@@ -24,6 +24,7 @@ SNAKE_WAY = [(1, n) for n in (1, 2, 4, 5)]
 MET_BULMA, MET_KRILLIN, MET_GOHAN = 158, 159, 160
 RADITZ_LANDED, GOHAN_TAKEN, TRUCE, LEFT_HOME = 161, 162, 163, 164
 FOUND_RADITZ, RADITZ_BEATEN, RADITZ_DEAD, MET_YEMMA = 165, 166, 167, 168
+HOME_AGAIN = 267  # Raised after Namek, at the end of the story.
 
 # Enemy types. The woods reuse the ones already placed there. Raditz takes a spare one and
 # fights like the original cyborg.
@@ -48,7 +49,8 @@ def fill_island(image, text):
         say(KRILLIN, 'Whoa... Goku, do you feel that? Something huge is coming!'),
         say(GOKU, "It's heading right for us. Everybody, stay back!"),
         raise_flag(RADITZ_LANDED) + travel(ISLAND, *BEACH))
-    before, after = unset(GOHAN_TAKEN), flag(GOHAN_TAKEN)
+    before, after = unset(GOHAN_TAKEN), both(flag(GOHAN_TAKEN), unset(HOME_AGAIN))
+    at_last = flag(HOME_AGAIN)
     island = Place(image, text, ISLAND)
     island.people = []
     island.person(KRILLIN, (448, 368), wander=(416, 344, 480, 408), steps=[
@@ -57,13 +59,17 @@ def fill_island(image, text):
              say(GOKU, 'Nope! Chi-Chi still chases me with a frying pan.'),
              raise_flag(MET_KRILLIN), landing),
         When(after,
-             say(KRILLIN, 'He knocked me flat with his tail. Get Gohan back, Goku.'))])
+             say(KRILLIN, 'He knocked me flat with his tail. Get Gohan back, Goku.')),
+        When(at_last,
+             say(KRILLIN, 'Blown up and wished back. I am never leaving this island again!'))])
     island.person(ROSHI, (328, 408), wander=(224, 392, 376, 480), steps=[
         *MAGAZINE_TALK,
         When(before,
              say(ROSHI, 'You named the boy after your grandpa. He would be proud.')),
         When(after,
-             say(ROSHI, "Even all of us together couldn't match him. Use your head."))])
+             say(ROSHI, "Even all of us together couldn't match him. Use your head.")),
+        When(at_last,
+             say(ROSHI, 'A Super Saiyan! And to think I taught you how to carry milk.'))])
     island.person(BULMA, (344, 368), wander=(312, 344, 368, 392), steps=[
         When(before,
              say(BULMA, "Goku! It's been five years! And who's the little guy?"),
@@ -72,7 +78,9 @@ def fill_island(image, text):
              raise_flag(MET_BULMA), landing),
         When(after,
              say(BULMA, "That thing on his face was reading everyone's strength. "
-                        'Be careful, Goku.'))])
+                        'Be careful, Goku.')),
+        When(at_last,
+             say(BULMA, 'The Namekians are staying at my house. All of them. Dad is thrilled.'))])
     island.person(GOHAN, (392, 416), when=until(GOHAN_TAKEN), wander=(368, 392, 424, 440), steps=[
         say(GOHAN, "Daddy, there's a turtle! He talked to me!"),
         say(GOKU, 'Ha ha! Stay close to the house, okay?'),
@@ -100,12 +108,14 @@ def fill_island(image, text):
         raise_flag(GOHAN_TAKEN) + travel(ISLAND, *BEACH)], landed)
 
     island.person(PICCOLO, (396, 440), when=once(GOHAN_TAKEN), steps=[
-        say(PICCOLO, 'He flew off to the east. I can still feel his power.'),
-        say(PICCOLO, "Are you ready to go?\n- Let's go!\n- Not yet."),
-        When(first_choice(),
-             say(GOKU, "Flying Nimbus! I'll stop at home first. Chi-Chi has to know."),
-             say(PICCOLO, "Make it quick. I'll wait where he landed, past the woods."),
-             travel(HOME, 248, 424))])
+        When(at_last, say(PICCOLO, 'Enjoy the quiet, Goku. It never lasts.')),
+        When(after,
+             say(PICCOLO, 'He flew off to the east. I can still feel his power.'),
+             say(PICCOLO, "Are you ready to go?\n- Let's go!\n- Not yet."),
+             When(first_choice(),
+                  say(GOKU, "Flying Nimbus! I'll stop at home first. Chi-Chi has to know."),
+                  say(PICCOLO, "Make it quick. I'll wait where he landed, past the woods."),
+                  travel(HOME, 248, 424)))])
     island.scene([
         walk(PICCOLO, 396, 424) + face(PLAYER, DOWN) + face(PICCOLO, UP),
         say(PICCOLO, "You can't beat him alone, Goku. Neither can I."),
@@ -131,8 +141,13 @@ def fill_home(image, text):
              say(CHICHI, 'He WHAT?! Then why are you standing here? Go and get my baby!'),
              say(GOKU, 'I will. I promise.'),
              raise_flag(LEFT_HOME)),
-        say(CHICHI, 'Eat something first! Then cross the bridge to the south and follow the path '
-                    'through the woods. Watch out for bandits!'),
+        When(flag(HOME_AGAIN),
+             say(CHICHI, 'Dinner is ready! The whole island can come over, but no fighting at '
+                         'the table.\n- Fly to Kame House.\n- Stay for dinner.'),
+             When(first_choice(), travel(ISLAND, *BEACH))),
+        When(unset(HOME_AGAIN),
+             say(CHICHI, 'Eat something first! Then cross the bridge to the south and follow the '
+                         'path through the woods. Watch out for bandits!')),
         heal()])
     home.save()
 
@@ -169,7 +184,7 @@ def fill_crater(image, text):
     # The last blow is on open ground, away from the rocks.
     ending = both(flag(RADITZ_BEATEN), unset(RADITZ_DEAD))
     crater.person(RADITZ, (232, 352), when=ending)
-    crater.person(PICCOLO, (128, 352), when=once(RADITZ_BEATEN))
+    crater.person(PICCOLO, (128, 352), when=both(flag(RADITZ_BEATEN), unset(MET_YEMMA)))
     crater.person(BEAM, (40, 356), when=ending)  # Waits out of view.
     crater.scene([
         face(PLAYER, RIGHT) + face(PICCOLO, RIGHT) + face(RADITZ, LEFT),
@@ -182,15 +197,16 @@ def fill_crater(image, text):
         play_sound(BIG_BLAST) + walk(BEAM, 480, 356, 600) + lie_down() + wait(50),
         raise_flag(RADITZ_DEAD) + travel(CRATER, 256, 352)], ending)
 
-    crater.person(FALLEN_RADITZ, (216, 352), when=once(RADITZ_DEAD))
-    crater.person(GOHAN, (288, 344), when=once(RADITZ_DEAD))
+    over = both(flag(RADITZ_DEAD), unset(MET_YEMMA))
+    crater.person(FALLEN_RADITZ, (216, 352), when=over)
+    crater.person(GOHAN, (288, 344), when=over)
     crater.scene([
         lie_down() + face(PICCOLO, RIGHT) + face(GOHAN, LEFT) + wait(60),
         say(PICCOLO, "It's done. He held on to the end, the fool."),
         say(GOHAN, 'Daddy...? Daddy, wake up!'),
         say(GOKU, 'Gohan... be good... for your mom...'),
         say(PICCOLO, 'Two stronger Saiyans are coming in a year. The boy trains with me.'),
-        stand_up() + heal() + wear(DEAD_GOKU) + travel(OFFICE, 232, 416)], flag(RADITZ_DEAD))
+        stand_up() + heal() + wear(DEAD_GOKU) + travel(OFFICE, 232, 416)], over)
     crater.save()
 
 

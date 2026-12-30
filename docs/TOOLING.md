@@ -15,9 +15,9 @@ Put ZIPs of the three USA games in roms/ and run setup.ps1 once, then from the r
 
     python tools/start.py
     python tools/check_start.py
-    python tools/check_ship.py
+    python tools/check_frieza.py
 
-Each chapter's check plays the ones before it too, so check_ship.py runs them all, from check_story.py to check_ginyu.py. It takes a few minutes.
+Each chapter's check plays the ones before it too, so check_frieza.py runs them all, from check_story.py to check_ship.py. It takes a few minutes.
 
 The build needs only Python 3.10 or newer and takes a few seconds. It uses the SDK in vendor/ for its codecs, not its project builder.
 - tools/rom.py reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables. Everything after the build's own data stays erased.
@@ -92,8 +92,8 @@ Offsets are in the original files.
 - ALFE portraits are named at 0x3EC9F4, with the object palette at 0x1DA6C8. Krillin is portrait 65 and the sprite definition at 0x2E94B4.
 
 ## Living Goku start
-How a new game starts, traced in BG3E. The save block is at 0x03001068 and the active map's group and number at 0x0300197C. The branch at 0x5C44 clears the save through 0x42FC, then plays the script array named at 0x5DEC, normally 0x0877CBF0. That array and the scripts it leads to run the recap maps and Snake Way. Party defaults are nine 18-byte rows at 0x6FDA4C, with the appearance in byte 10. A party record is 0x68 bytes from save + 0x4F8, with flags at +0, the skill count and list at +0x0C and the appearance at +0x14. Appearances are 24-byte rows at 0x6B82EC with the runtime sprite in the halfword at +0x0E.
-Native slots used by the opening script, named by observed effect: 151 activates a party member, 165 removes a skill, 47 shows the HUD, 118 loads a playable map with a fade. Slot 119 takes the same arguments but kept the menu's palettes when used here. The replacement script is in tools/opening.py.
+How a new game starts, traced in BG3E. The save block is at 0x03001068 and the active map's group and number at 0x0300197C. The branch at 0x5C44 clears the save through 0x42FC, then plays the script array named at 0x5DEC, normally 0x0877CBF0. That array and the scripts it leads to run the recap maps and Snake Way. Party defaults are nine 18-byte rows at 0x6FDA4C, with the appearance in byte 10. A party record is 0x68 bytes from save + 0x4F8, with flags at +0, the skill count and list at +0x0C and the appearance at +0x14. Appearances are 24-byte rows at 0x6B82EC with the runtime sprite in the halfword at +0x0E. In the first byte, bits 0 and 1 are the level of the transformation, and bit 6 makes the engine undo the look after a scene. At +8 is the record of the rules the character follows: 0x03001B70 for plain ones, 0x03001B78 for a Super Saiyan, whose energy at party record +0x1E runs down. At +0x16 and +0x17 are the rows to change into and back to, or 255. Row 0 is Goku, 2 Goku with a halo, 3 and 4 their Super Saiyan looks and 5 the third level. The build turns row 4 into a Super Saiyan that lasts. Skill 20 is the transformation.
+Native slots used by the opening script, named by observed effect: 151 activates a party member, 164 teaches a skill, 165 removes one, 47 shows the HUD, 118 loads a playable map with a fade. Slot 119 takes the same arguments but kept the menu's palettes when used here. The replacement script is in tools/opening.py.
 
 ## Levels below 50
 Buu's Fury starts at level 50. Its 151 thresholds are at file 0x6B7084, right after a save pointer word at 0x6B7080. Literals at 0x13610 and 0x13908 name the table, and 0x13BA0 names the word. tools/levels.py writes that word and a 200-entry table in new space, repoints the literals, lowers two level guards at 0x13378 and 0x13414, adjusts two word-to-table offsets at 0x1378A and 0x13A0E, and rewrites the level lookup at 0x135D2 to search from level 1. A 28-byte party default row in ALFE starts at 0x1D9548, Goku is row 4, and the ALFE thresholds are at 0x1D9834.
