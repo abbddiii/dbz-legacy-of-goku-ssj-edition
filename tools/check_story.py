@@ -40,6 +40,7 @@ class Player:
     def __init__(self, core, raw):
         self.image, self.e, self.stuck = Image(raw), open_slot(core, raw), 0
         self.waiting = 0  # Steps beside an enemy without a blow.
+        self.tight = set()  # Cells where something stopped Goku since his last blow.
         self.grids, self.exits, self.crowding = {}, {}, {}  # What is known of each map.
         self.avoid_doors = False  # Whether routes keep away from exits that lead elsewhere.
 
@@ -319,11 +320,11 @@ class Player:
         """
         here = self.e.position()
         x, y = min(enemies, key=lambda p: abs(p[0]-here[0]) + abs(p[1]-here[1]))
-        dx, dy = abs(x - here[0]), abs(y - here[1])
+        dx, dy, route = abs(x - here[0]), abs(y - here[1]), []
         if dx < 10 and dy < 14:
             self.step_back(here)
         elif dx + dy > 40 and self.open(x//8, y//8):
-            route = self.route(x, y)
+            route = self.route(x, y, tight=self.tight)
             if not route:
                 return x, y
             self.follow(route, 3, self.stuck)
@@ -333,10 +334,12 @@ class Player:
                            any_side=self.waiting > 10):
             self.e.tap(A, 14)
             self.stuck = self.waiting = 0
+            self.tight.clear()
         else:
             self.waiting += 1
         self.stuck = self.stuck + 1 if self.e.position() == here else 0
-        if self.stuck > 8:  # A wall is in the way, so come from somewhere else.
+        if self.stuck > 8:  # Something is in the way, so come from somewhere else.
+            self.tight.update(route[1:2])
             self.e.run(30, (LEFT, DOWN, RIGHT, UP)[self.e.frame % 4])
             self.stuck = 0
 
@@ -369,6 +372,7 @@ class Player:
         for seed in itertools.count(n, 1000):
             self.e.restore(moment)
             self.stuck = self.waiting = 0
+            self.tight.clear()
             place, spot, dice = self.here(), self.e.position(), random.Random(seed)
             self.e.run(200)  # A scene may still be placing the enemy.
             for _ in range(dice.randint(2, 5)):
@@ -431,7 +435,7 @@ class Player:
     def spend_points(self):
         """Raise strength as far as the level allows, then endurance, then power."""
         if points := self.e.read(POINTS, 1)[0]:
-            self.e.run(30)  # Right after a move, the menu opens late.
+            self.e.run(90)  # Right after a move, the menu does not open.
             self.e.tap(START, 30)
             self.e.tap(A, 20)
             for moves in ((), (DOWN, DOWN), (UP,)):
