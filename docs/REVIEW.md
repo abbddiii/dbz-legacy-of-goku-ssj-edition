@@ -25,6 +25,7 @@ The whole game, read as a player would play it and compared with the original, f
 | The wastelands were four maps of Saibamen without a word about them, or about the friends who fell there. | Wastelands | Goku has something to say on each map. |
 | Nobody said which way leads out of the army base. | Army base | The guard at the gate does. |
 | Goku could fire the Kamehameha from the first minute. In the original, King Kai teaches it. | King Kai's planet | He teaches it after the race with Bubbles and Gregory. |
+| King Yemma's fruit had no barrier, nobody lifted it, and Goz let Goku go after a joke. | HFIL | The lost spirits, the assistant, the race and the trade belong together, as in the original. |
 | Kami never spoke to Goku after his death, as he does in the original. | King Yemma's office | He stands beside Goku, and tells him about the Saiyans and the wish. |
 
 ## How hard it is

@@ -5,22 +5,25 @@ up and the map loads again, with the runner somewhere else or gone.
 """
 from struct import pack
 
-from cast import BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ, Look
+from cast import (BARRIER, BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ,
+                  Look)
 from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import door, joined_exit, keep_in_reach, replace_map
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
-from script import (BROTHERS, DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER,
-                    RIGHT, SPIRIT_BOMB, UP, Say, When, both, face, first_choice, flag,
+from script import (BROTHERS, DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA, LEFT,
+                    PLAYER, RIGHT, SPIRIT_BOMB, UP, Say, When, both, face, first_choice, flag,
                     forget_skill, give_points, heal, learn_skill, lie_down, play_music, play_sound,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
-from sidequests import (HOME_AGAIN, NORTH_WOODS, add_lookout_friends, add_princess_snake,
-                        add_spirits, leads_no_one)
+from sidequests import (HOME_AGAIN, NORTH_WOODS, RETURNED_SPIRITS, add_lookout_friends,
+                        add_princess_snake, add_spirits, leads_no_one)
 from story import BANDITS, RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
 LANDING, BEND, LEDGE, LAKE, SHORE = (18, 1), (18, 2), (18, 3), (18, 5), (18, 6)
 ORCHARD, MAZE, GROVE = (18, 9), (18, 10), (18, 11)  # Spikes block the maze.
+# The barrier around King Yemma's tree.
+FENCE = [(432, 250), (432, 264), (448, 274), (464, 274), (480, 264), (480, 250)]
 SIDE_PATHS = {(18, 12): [(130, 120)], (18, 13): [(120, 264)],
               (18, 14): [(120, 200), (220, 200), (170, 210)]}
 # Ledges and walls cannot be crossed on these, so the paths go around them.
@@ -30,7 +33,7 @@ ROOM, LOG1_ROOM = (1, 15), 14  # Inside King Kai's house. Another clearing gives
 LOOKOUT, PALACE = (6, 1), (6, 2)
 WASTES, WASTES_START = (20, 1), (150, 250)  # Where the next chapter begins.
 # Story flags. The Raditz chapter ends at 168.
-(LONG_WALK, FELL, LANDED, MET_MEZ, GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, CAUGHT_GOZ, ATE_FRUIT,
+(LONG_WALK, FELL, LANDED, MET_MEZ, GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, CAUGHT_GOZ, PICKED_FRUIT,
  LEFT_HFIL, MET_KAI) = range(169, 179)
 BUBBLES_RAN = range(179, 182)  # The last one means caught.
 GREGORY_STARTED = 182
@@ -99,10 +102,14 @@ def fill_landing(image, text):
         When(unset(MET_MEZ),
              say(MEZ, 'Another one off the road! Welcome to the Home For Infinite Losers, pal!'),
              goku("Hi! I'm looking for King Kai. Which way is up?"),
-             say(MEZ, "For a little guy with a halo? There isn't one."),
-             say(MEZ, 'But my buddy Goz is bored. Catch him in a race and he might help you.'),
+             say(MEZ, 'My buddy Goz knows one. But he guards the fruit in the orchard, and he has '
+                      'no time for losers.'),
              raise_flag(MET_MEZ)),
-        say(MEZ, 'Goz took the path on the right. He never waits long.')])
+        When(both(unset(RETURNED_SPIRITS), unset(CAUGHT_GOZ)),
+             say(MEZ, 'Help out our assistant, the blue fellow over there. Then maybe Goz will '
+                      'have time for you.')),
+        When(flag(RETURNED_SPIRITS),
+             say(MEZ, 'Goz is on the path to the right. He never waits long.'))])
     landing.save()
     # A dead end to grow stronger in.
     for key, spots in SIDE_PATHS.items():
@@ -116,13 +123,19 @@ def fill_race(image, text):
     """Goz waits on two maps, and gives up on the third."""
     bend = open_place(image, text, BEND)
     bend.person(GOZ, (190, 110), when=until(GOZ_LEFT_BEND), steps=[
-        goku('Are you Goz? Mez says you like to race!'),
-        say(GOZ, 'Race ME? Ha! See you at the next bend, slowpoke!'),
-        raise_flag(GOZ_LEFT_BEND), reload(BEND)])
+        When(unset(RETURNED_SPIRITS),
+             say(GOZ, 'Ergh! What do you want, funny guy?'),
+             goku("I'm just trying to see King Kai."),
+             say(GOZ, "I guard King Yemma's fruit, and it has a magical barrier just for people "
+                      'like you! Go and help our assistant. He has lost his spirits again.')),
+        When(flag(RETURNED_SPIRITS),
+             goku("Hey, Goz! I bet I'm faster than you!"),
+             say(GOZ, 'Faster than ME? Ha! Try to catch me, slowpoke!'),
+             raise_flag(GOZ_LEFT_BEND), reload(BEND))])
     bend.save()
 
     ledge = open_place(image, text, LEDGE)
-    ledge.person(GOZ, (190, 90), when=until(GOZ_LEFT_LEDGE), steps=[
+    ledge.person(GOZ, (190, 90), when=both(flag(GOZ_LEFT_BEND), unset(GOZ_LEFT_LEDGE)), steps=[
         say(GOZ, 'Still behind me? I even stopped for a nap!'),
         raise_flag(GOZ_LEFT_LEDGE), reload(LEDGE)])
     for spot in (110, 120), (60, 100):
@@ -131,14 +144,14 @@ def fill_race(image, text):
     ledge.save()
 
     lake = open_place(image, text, LAKE)
-    lake.person(GOZ, (110, 170), [
+    lake.person(GOZ, (110, 170), when=once(GOZ_LEFT_LEDGE), steps=[
         When(unset(CAUGHT_GOZ),
              say(GOZ, '*huff* Okay... *puff* You win. Nobody ever kept up before.'),
-             goku('That was fun! So, how do I get to King Kai?'),
-             say(GOZ, 'You look hungry. Past the water there is an orchard, and one tree there '
-                      'has a very special fruit. Eat first!'),
+             goku('That was fun! You should sit down for a while. Take all the time you need!'),
+             say(GOZ, 'Good idea... Hey, who is watching the fruit now?'),
+             goku('Er... See you later, Goz!'),
              raise_flag(CAUGHT_GOZ)),
-        say(GOZ, 'Follow the water to the orchard. The fruit is on the big tree by the cracks.'),
+        say(GOZ, 'Five more minutes. *puff* Then I go back past the water, to my orchard.'),
         say(GOZ, 'Stay out of the grove below it. A sore loser with a tail is sulking there.')])
     # The way back is behind the fence on the right.
     lake.region([travel(LEDGE, 190, 40)], ALWAYS, ON_ARRIVAL, (272, 96, 304, 312))
@@ -157,22 +170,27 @@ def fill_orchard(image, text):
     orchard = open_place(image, text, ORCHARD)
     orchard.reroute(FALLS, SHORE, (280, 60))
     orchard.reroute(MAZE, GROVE, (30, 80))
+    for spot in FENCE:  # The assistant lifts it while Goz is away.
+        orchard.person(BARRIER, spot, when=until(CAUGHT_GOZ), steps=[
+            goku('Man, check out that fruit! But I can\'t get through this light. Somebody who '
+                 'works here must know how.')])
     orchard.desk([
-        When(both(flag(CAUGHT_GOZ), unset(ATE_FRUIT)),
-             goku('Wow, look at that fruit! Just one bite...'),
-             raise_flag(ATE_FRUIT), reload(ORCHARD)),
-        When(unset(CAUGHT_GOZ),
-             goku("That fruit looks tasty. I should ask somebody first."))], (420, 240, 490, 290))
-    chased = both(flag(ATE_FRUIT), unset(LEFT_HFIL))
+        When(both(flag(CAUGHT_GOZ), unset(PICKED_FRUIT)),
+             goku("The barrier is gone! And the fruit came right off. I'm so hungry..."),
+             raise_flag(PICKED_FRUIT), reload(ORCHARD))], (420, 240, 490, 290))
+    chased = both(flag(PICKED_FRUIT), unset(LEFT_HFIL))
     orchard.person(GOZ, (400, 268), when=chased)
     orchard.scene([
         face(PLAYER, LEFT),
-        say(GOZ, "STOP! That's King Yemma's own fruit! Nobody touches it!"),
-        goku('But you told me to eat it!'),
-        say(GOZ, 'Did I? Hahaha! You should see your face!'),
-        say(GOZ, 'All right, a deal. I never saw you, and you never saw that fruit. '
-                 'The crack behind you leads up to King Kai.'),
-        goku('Thanks, Goz! You two are all right!'),
+        say(GOZ, "WHAT?! Is that King Yemma's fruit? Give me that! It's only for King Yemma!"),
+        goku('Sure! If you show me the way to King Kai.'),
+        say(GOZ, 'Hey, wait a second! That race... You tricked me!'),
+        goku('It was a good race, though!'),
+        say(GOZ, 'Well, all right. Now, how do I get that crack to open...'),
+        play_sound(HEAVY_BLOW) + wait(40),
+        say(GOZ, 'Ah ha! Go through there. It takes you right to King Kai.'),
+        goku('Hey, thanks a lot, Goz!'),
+        say(GOZ, 'Hahaha... He has a surprise coming to him.'),
         raise_flag(LEFT_HFIL), travel(PLANET, 152, 400)], chased)
     orchard.save()
 
@@ -327,5 +345,5 @@ def add_otherworld(image, text, alge):
     fill_room(image, text, alge)
     fill_lookout(image, text)
     add_princess_snake(image, text, SNAKE_WAY, SNAKE_TYPE)
-    add_spirits(image, text, LANDING, SIDE_PATHS)
+    add_spirits(image, text, LANDING, SIDE_PATHS, CAUGHT_GOZ)
     add_lookout_friends(image, text, LOOKOUT)

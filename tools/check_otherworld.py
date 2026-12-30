@@ -11,7 +11,7 @@ import check_story
 import otherworld as chapter
 import sidequests as quests
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
-from emulator import B, DOWN, GOKU, LEFT, UP, check, read_build
+from emulator import A, B, DOWN, GOKU, LEFT, UP, check, read_build
 from kaioken import RED_GOKU
 from script import BROTHERS, DUEL, KAIOKEN, KAMEHAMEHA, SENZU_BEAN, SPIRIT_BOMB
 
@@ -131,6 +131,31 @@ def lost_spirits(p):
     check('the attendant gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
 
 
+def ask_too_early(p):
+    """Go straight on without helping anyone. Goz won't race, and the barrier holds."""
+    leave(p, (322, 8), chapter.BEND, around=p.find(cast.MEZ)[0])
+    x, y = p.find(cast.GOZ)[0]
+    p.go(x, y + 28)
+    p.talk(cast.GOZ, p.reading)
+    p.free()
+    check('Goz has no time yet', p.find(cast.GOZ) and not p.flag(chapter.GOZ_LEFT_BEND))
+    leave(p, (300, 100), chapter.LEDGE)
+    beat_all(p)
+    leave(p, (190, 8), chapter.LAKE)
+    check('nobody waits by the lake', not p.find(cast.GOZ))
+    leave(p, (4, 200), chapter.SHORE)
+    beat_all(p)
+    leave(p, (300, 60), chapter.ORCHARD)
+    p.go(456, 300)
+    p.e.capture('otherworld-barrier')
+    for _ in range(4):
+        p.e.run(30, UP)
+        p.e.tap(A, 30)
+    check('the barrier keeps Goku from the fruit', p.reading() and not p.flag(chapter.PICKED_FRUIT),
+          p.e.position())
+    p.free()
+
+
 def eat_bean(p):
     """Eat a Senzu Bean from the bag, and have Korin give Goku another."""
     p.talk(cast.KORIN, lambda: True)
@@ -215,8 +240,11 @@ def play(core, raw):
     p.free()
     check('Goku is in HFIL', p.here() == chapter.LANDING, p.here())
 
-    aside(p, lost_spirits)
     meet(cast.MEZ, chapter.MET_MEZ, 'mez')
+    p.free()
+    aside(p, ask_too_early)
+    lost_spirits(p)
+    p.use_pad(116, 250)
     p.free()
     leave(p, (322, 8), chapter.BEND, around=p.find(cast.MEZ)[0])
     meet(cast.GOZ, chapter.GOZ_LEFT_BEND, 'goz')
@@ -230,13 +258,15 @@ def play(core, raw):
     leave(p, (190, 8), chapter.LAKE)
     meet(cast.GOZ, chapter.CAUGHT_GOZ, 'caught')
     p.free()
+    check('Goz sits down', p.find(cast.GOZ))
     leave(p, (4, 200), chapter.SHORE, around=p.find(cast.GOZ)[0])
     survive(p, 'the shore')
     leave(p, (300, 60), chapter.ORCHARD)
     rematch(p)
+    check('the barrier is gone', not p.find(cast.BARRIER))
     p.go(455, 280)
     e.run(20, UP)
-    p.press_until(lambda: p.flag(chapter.ATE_FRUIT), 'taking the fruit')
+    p.press_until(lambda: p.flag(chapter.PICKED_FRUIT), 'taking the fruit')
     e.run(200)
     e.capture('otherworld-fruit')
     p.press_until(lambda: p.here() == chapter.PLANET, 'the crack to King Kai')

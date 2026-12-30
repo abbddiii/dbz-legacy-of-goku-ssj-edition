@@ -86,13 +86,18 @@ def throw_bomb(p, who):
     return before - p.characters(who)[0][2] >= BOMB*HEALTH_UNIT
 
 
+def hear_ape(p):
+    p.e.run(200)
+    check('the Great Ape has his own song', p.song() == DANGER, p.song())
+
+
 def play(core, raw):
     p = check_north_road.play(core, raw)
     e = p.e
-    p.spend_points()
-    print('Goku comes to the wastelands with', report(p))
     p.press_until(lambda: p.flag(chapter.LANDED), 'landing')
     p.free()
+    p.spend_points()
+    print('Goku comes to the wastelands with', report(p))
     e.capture('saiyans-landing')
 
     ways = (60, 8), (140, 8), (620, 140), (380, 8), (4, 228), (80, 8), (104, 8)
@@ -140,10 +145,8 @@ def play(core, raw):
     e.run(200)
     e.capture('saiyans-ape')
     p.press_until(lambda: p.flag(chapter.APE_TALKED), "the Great Ape's words")
-    e.run(200)
-    check('the Great Ape has his own song', p.song() == DANGER, p.song())
-    p.free()
-    p.spend_points(settle=(20, 30))
+    aside(p, hear_ape)
+    p.spend_points()
     print('Before the Great Ape:', report(p))
     p.win(cast.GREAT_APE, 'Goku can beat the Great Ape', MANY_TRIES)
     p.press_until(lambda: p.flag(chapter.TAIL_CUT), 'the tail')
