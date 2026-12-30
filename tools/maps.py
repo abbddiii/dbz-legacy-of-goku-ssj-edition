@@ -31,6 +31,8 @@ FLIPS = (0, False, False), (0x400, True, False), (0x800, False, True), (0xC00, T
 # An exit between joined maps keeps Goku's position along the edge.
 JOINED, EXIT_EVENT = 0x080072CD, 0x0800776D
 STEP = {DOWN: (0, 16), UP: (0, -16), LEFT: (-16, 0), RIGHT: (16, 0)}
+RIM = 16  # How far keep_in_reach() moves the edge of a map inward.
+BODY = 16, 8  # The ground a character takes up. Its position is the top left corner.
 
 
 def packed(data):
@@ -195,3 +197,25 @@ def replace_map(image, place, source, exits, pads=()):
     pack_into('<2I', record, EXITS, len(exits), BASE + listed)
     pack_into('<2I', record, TILES, *(BASE + at for at in tiles.save(image)))
     image.point(variants, image.put(record))
+
+
+def keep_in_reach(image, place):
+    """Wall off the edge of a map where Goku fights someone strong.
+
+    A blow could knock an enemy so far into a way out that Goku left the map before he could hit
+    him again. The ways out now begin just inside the new walls, so only they lead Goku away.
+    """
+    record = image.follow(image.follow(place.at + GRAPHICS))
+    scroll = unpack_from('<2H', image.data, record + SCROLL)
+    width, height = ((a + b)//8*8 for a, b in zip(scroll, VIEW))
+    walls = map_collision.read_grid(bytes(image.data), BASE + record, map_collision.WALK).grid
+    rim = [(x, y) for x in range(256) for y in range(256)
+           if not (RIM <= 8*x < width - RIM and RIM <= 8*y < height - RIM)]
+    walls = map_collision.encode(map_collision.with_cells(walls, rim, False))
+    pack_into('<I', image.data, record + WALLS, BASE + image.put(walls))
+    near, right, bottom = RIM + 4, width - RIM - BODY[0] - 4, height - RIM - BODY[1] - 4
+    for at in place.exits():
+        area, facing = list(unpack_from('<4H', image.data, at + 8)), image.data[at+16] & 3
+        side, least = {LEFT: (2, near), UP: (3, near), RIGHT: (0, right), DOWN: (1, bottom)}[facing]
+        area[side] = (max if facing in (LEFT, UP) else min)(area[side], least)
+        pack_into('<4H', image.data, at + 8, *area)

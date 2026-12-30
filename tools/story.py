@@ -8,7 +8,7 @@ from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KA
 from opening import ISLAND, SAVE_MENU
 from places import Place, once, open_place, tune, until
 from sidequests import MAGAZINE_TALK, add_friends, add_magazines
-from script import (BIG_BLAST, DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, both,
+from script import (DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, blast, both,
                     face, first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag,
                     say, stand_up, travel, unset, vanish, wait, walk, wear)
 from village import ENTRANCE, VILLAGE, add_village
@@ -202,7 +202,7 @@ def fill_crater(image, text):
         say(RADITZ, 'Let go, Kakarot! It will hit you too!'),
         say(GOKU, 'I know. Do it, Piccolo!'),
         say(PICCOLO, 'Special Beam Cannon!'),
-        play_sound(BIG_BLAST) + walk(BEAM, 480, 356, 600) + lie_down() + wait(50),
+        blast(walk(BEAM, 480, 356, 600) + lie_down() + wait(50)),
         raise_flag(RADITZ_DEAD) + travel(CRATER, 256, 352)], ending)
 
     over = both(flag(RADITZ_DEAD), unset(MET_YEMMA))

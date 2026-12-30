@@ -6,13 +6,13 @@ marks each step, and the battlefield loads again whenever its people have to cha
 from cast import (FALLEN_NAPPA, FALLEN_VEGETA, GOKU, GREAT_APE, HERB, KING_KAI, KRILLIN, NAPPA,
                   SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
 from log1 import read_map
-from maps import door, replace_map
+from maps import door, keep_in_reach, replace_map
 from namek import ARRIVAL, LAB, MET_BRIEF
 from otherworld import WASTES
 from places import once, open_place, tune, until
-from script import (BIG_BLAST, DANGER, DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When,
-                    both, face, first_choice, flag, heal, play_music, play_sound, raise_flag,
-                    say, travel, unset, vanish, wait, walk)
+from script import (DANGER, DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, blast, both,
+                    face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
+                    travel, unset, vanish, wait, walk)
 from story import BANDITS, CYBORGS
 
 # The original's battlefield takes the place of the arena behind the last save pad.
@@ -109,7 +109,7 @@ def lose_nappa(field):
         walk(VEGETA, 336, 264) + face(VEGETA, DOWN),
         say(VEGETA, 'A Saiyan who cannot fight is of no use to me. Goodbye, Nappa.'),
         say(NAPPA, 'Vegeta! NO!'),
-        play_sound(BIG_BLAST) + wait(40),
+        blast(wait(40)),
         raise_flag(NAPPA_DEAD) + travel(FIELD, *START)], beaten)
 
 
@@ -207,6 +207,7 @@ def fill_field(image, text, alge):
     spare_vegeta(field)
     catch_up(field)
     field.save()
+    keep_in_reach(image, field)
 
 
 def add_saiyans(image, text, alge):

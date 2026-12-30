@@ -3,6 +3,7 @@
 Everything here is optional, and docs/SIDEQUESTS.md lists its quests.
 """
 from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN
+from maps import keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
 from script import (FANFARE, UP, When, both, face, flag, play_sound, raise_flag, reload, say,
                     travel, unset, vanish, walk)
@@ -41,6 +42,7 @@ def add_river(image, text, wolf):
         say(GOKU, 'That only leads deeper into the forest. Gohan is the other way!'),
         travel(LAIR, 152, 256)], ALWAYS, ON_ARRIVAL, (120, 288, 193, 313))
     lair.save()
+    keep_in_reach(image, lair)
 
 
 def add_old_man(river):

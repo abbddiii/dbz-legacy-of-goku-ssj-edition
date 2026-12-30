@@ -31,8 +31,11 @@ def step_into(p, spot, key, flag, name):
     p.press_until(lambda: p.flag(flag), name)
 
 
-def survive(p, name, back=None):
-    """Beat everyone on a map. `back` returns to it where no exit leads there."""
+def beat_all(p, back=None):
+    """Beat everyone on a map. `back` returns to it where no exit leads there.
+
+    Return whether Goku did, and whom he left standing.
+    """
     place, left = p.here(), []
     for _ in range(5):
         if not p.clear_map():
@@ -41,7 +44,12 @@ def survive(p, name, back=None):
             back() if back else p.go_back(place)
         elif not (left := [spot for spot in p.targets() if p.route(*spot)]):
             break
-    check(f'Goku survives {name}', p.health() > 0 and p.here() == place and not left,
+    return p.health() > 0 and p.here() == place and not left, left
+
+
+def survive(p, name, back=None):
+    done, left = beat_all(p, back)
+    check(f'Goku survives {name}', done,
           f'{report(p)}, left standing: {left}' if left else report(p))
     p.spend_points()
 
@@ -69,7 +77,7 @@ def rematch(p):
     p.free()
     p.e.capture('otherworld-rematch')
     p.spend_points()
-    leave(p, (4, 80), chapter.ORCHARD)
+    leave(p, (16, 80), chapter.ORCHARD)
 
 
 def dance(p):
@@ -101,7 +109,8 @@ def lost_spirits(p):
         if key == paths[2] and p.flag(quests.SPIRITS[-1]):  # He comes back weak.
             p.use_pad(128, 172)
             p.free()
-        survive(p, 'the side path')
+        p.repeat('Goku survives the side path', 4, lambda n: beat_all(p)[0])
+        p.spend_points()
         if key == paths[2]:
             p.use_pad(128, 172)
 
@@ -175,6 +184,8 @@ def lost_boy(p):
 
 
 def take_capsule(p, n):
+    if p.flag(quests.CAPSULES[n]):  # A punch beside it in the last fight already took it.
+        return
     x, y = p.find(cast.CAPSULE)[0]
     p.go(x, y + 20)
     standing = len(p.standing())

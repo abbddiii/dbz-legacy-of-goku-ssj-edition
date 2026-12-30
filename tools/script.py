@@ -21,7 +21,8 @@ DROP = bytes([SKIP_IF_ZERO, 0, 2])  # Forget the last number, by skipping nothin
 NO = bytes([PUSH, 0, END])  # A condition script that always refuses.
 # Songs and sounds, numbered as in the game's own tables.
 DANGER = 32  # Plays when Majin Buu arrives in the original.
-HEAVY_BLOW, BIG_BLAST, FANFARE = 51, 32, 42
+HEAVY_BLOW, FANFARE = 51, 42
+ROAR, ROAR_END = 32, 33  # Of the Kamehameha. The first repeats until it is stopped.
 # Items, numbered as in the game's own table.
 SENZU_BEAN, DYNA_CAP = 21, 22
 KAMEHAMEHA = 15  # A skill.
@@ -129,6 +130,15 @@ def play_music(song):
 
 def play_sound(sound):
     return call(31, sound)
+
+
+def stop_sound(sound):
+    return call(33, sound)
+
+
+def blast(script):
+    """Run a script to the roar of a great blast."""
+    return play_sound(ROAR) + script + stop_sound(ROAR) + play_sound(ROAR_END)
 
 
 def wait(frames):

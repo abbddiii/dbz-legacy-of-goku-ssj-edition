@@ -19,9 +19,7 @@ def challenge(p, who, spot, called, name):
     p.use_pad(*chapter.PAD)
     p.go(*spot)
     p.talk(who, lambda: p.flag(called))
-    p.e.run(200)
-    p.e.capture(f'ginyu-{name.lower()}')
-    check('the fight has its own song', p.song() == DUEL, p.song())
+    p.look_on(f'ginyu-{name.lower()}', DUEL)
     p.win(who, f'Goku can beat {name}', TRIES)
     p.e.run(200)
     p.free()
@@ -34,8 +32,7 @@ def fight_pair(p):
     p.use_pad(*chapter.PAD)
     p.go(624, 188)
     p.talk(cast.BURTER, lambda: p.flag(chapter.CALLED_PAIR))
-    p.e.run(200)
-    p.e.capture('ginyu-pair')
+    p.look_on('ginyu-pair', DUEL)
 
     def fight(n):
         return (p.clear_map(9000) and p.flag(chapter.BURTER_BEATEN)

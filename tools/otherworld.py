@@ -8,7 +8,7 @@ from struct import pack
 from cast import BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ, Look
 from cast import GOKU as LIVING_GOKU
 from log1 import read_map
-from maps import door, joined_exit, replace_map
+from maps import door, joined_exit, keep_in_reach, replace_map
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
 from script import (DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER, RIGHT, UP, Say,
                     When, both, face, first_choice, flag, forget_skill, give_points, heal,
@@ -197,6 +197,7 @@ def fill_rematch(image, text):
         goku("Then I'd better keep going. I feel stronger already! I have 5 points to spend."),
         raise_flag(REMATCH_OVER)], both(flag(BEAT_BROTHER), unset(REMATCH_OVER)))
     grove.save()
+    keep_in_reach(image, grove)
 
 
 def add_chase(place, key, who, flags, start, spots, lines):
