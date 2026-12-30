@@ -96,7 +96,7 @@ def play(core, raw):
     e.capture('saiyans-ape')
     check('the Great Ape has his own song', p.song() == DANGER, p.song())
     p.free()
-    p.spend_points()
+    p.spend_points(settle=(20, 30))
     print('Before the Great Ape:', report(p))
     p.win(cast.GREAT_APE, 'Goku can beat the Great Ape', MANY_TRIES)
     p.press_until(lambda: p.flag(chapter.TAIL_CUT), 'the tail')

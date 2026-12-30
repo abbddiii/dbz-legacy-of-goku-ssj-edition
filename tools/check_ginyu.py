@@ -20,6 +20,7 @@ def challenge(p, who, spot, called, name):
     p.go(*spot)
     p.talk(who, lambda: p.flag(called))
     p.look_on(f'ginyu-{name.lower()}', DUEL)
+    p.look_for_shots(who)
     p.win(who, f'Goku can beat {name}', TRIES)
     p.e.run(200)
     p.free()
@@ -33,6 +34,8 @@ def fight_pair(p):
     p.go(624, 188)
     p.talk(cast.BURTER, lambda: p.flag(chapter.CALLED_PAIR))
     p.look_on('ginyu-pair', DUEL)
+    p.look_for_shots(cast.BURTER)
+    p.look_for_shots(cast.JEICE)
 
     def fight(n):
         return (p.clear_map(9000) and p.flag(chapter.BURTER_BEATEN)
