@@ -95,5 +95,15 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - Bank robbers, sprite 330, portrait 179. Sprite from ALGE art 67, portrait from ALGE 86, not shown because they do not speak.
 - Police of Pepper Town, sprite 331, portrait 180. Sprite from ALGE art 16, which only stands, and portrait from ALGE 24.
 - Townspeople, native sprites 36, 37, 69 and 101 with portraits 14, 15, 21 and 33. Buu's Fury uses them for its own towns.
-- The boy on the ledge, sprite 332, portrait 181, from ALGE art 3 and portrait 7. His mother, sprite 333, portrait 182, from ALGE art 49 and portrait 64. Both only stand. Which art the original uses for them was judged by eye.
-- Wolves, sprite 334, from ALGE art 82 with its standing, walking, hurt and biting poses. No portrait.
+- The boy on the ledge, sprite 343, portrait 182, from ALGE art 3 and portrait 7. His mother, sprite 344, portrait 183, from ALGE art 49 and portrait 64. Both only stand. Which art the original uses for them was judged by eye.
+- Wolves, sprite 345, from ALGE art 82 with its standing, walking, hurt and biting poses. No portrait.
+
+### Namek chapter
+VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in the captures of tools/check_namek.py (local/namek-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.
+- Dr. Brief, native sprite 80 and portrait 26. Not compared with the original.
+- Namekian villager and gardener, sprites 332 and 333, portrait 181. Sprites from ALGE art 52 and 53, which only stand. The portrait is native portrait 135 recolored, with the ears and antennae of native portrait 25, after ALGE portrait 68.
+- Old Namekian and elder, sprites 334 and 335. Sprites from ALGE art 54 and 55, which only stand. Both use native portrait 101, which has a purple scarf.
+- Young Namekians, sprite 336. Sprite from ALGE art 18. Both use native portrait 25, which is Dende.
+- Frieza's soldiers, sprites 337 to 339, no portrait. Sprites from ALGE art 35 to 37: standing, walking, punching, kicking, energy attack and pain. The first frame of pain stands for blocking.
+- King Kai speaks without being seen, native portrait 87. Goku keeps the living look (sprite 115).
+- The three artifacts, sprites 340 to 342, are new drawings: a round jewel in a gold ring, in red, green and blue.

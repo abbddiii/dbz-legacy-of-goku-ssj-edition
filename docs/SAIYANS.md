@@ -27,14 +27,16 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - The battlefield is the original's own map. Its rocks and grass use the closest colors in Buu's Fury's palette.
 - The original has no Saibamen. These are drawn new for the walk to the battlefield, which is new too.
 - The original's Great Ape only stands and walks, so its blows are lunges.
-- Goku can leave for the save pad before the fight with Vegeta. After that he has to beat Vegeta and the ape in one go.
+- Goku can leave any of the three fights for the save pad. When he returns, that fight starts again, and the ape's opening scene heals him again.
 - Kaio-ken and the Spirit Bomb are not in the game yet. King Kai's help before the last fight stands in for them.
 - Yajirobe's art has no walk, so he is already behind the ape when it falls.
 - Gohan does not turn into an ape, as he does in the original.
 - Dialogue is written fresh.
 
 ## Evidence
-VERIFIED tools/check_saiyans.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all three chapters by the controls alone, with the health, stats and experience it earns. It never dodges or uses energy attacks. It beats all twelve Saibamen and reaches Nappa at level 6. Begun at six different moments, it wins 5 of 6 fights with Nappa, 5 of 6 with Vegeta and 6 of 6 with the Great Ape, and ends at level 8 with 3434 experience. The two songs play. Captures are local/saiyans-*.png.
+VERIFIED tools/check_saiyans.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all three chapters by the controls alone, with the health, stats and experience it earns. It never dodges or uses energy attacks. It beats all twelve Saibamen and reaches Nappa at level 6. Begun at six different moments, it wins 6 of 6 fights each with Nappa, Vegeta and the Great Ape, and ends at level 8 with 3464 experience. The two songs play and a Saibaman draws correctly. Captures are local/saiyans-*.png.
+VERIFIED the same check with the Windows core at commit dc0fc2b, where Nappa, Vegeta and the Great Ape each fell in 5 of 6 fights. At commit e0143f0 Nappa fell in only 3 of 6 there. The scripted player went on punching Saibamen that the game had already removed and stuck in narrow passages, so it left some standing and came to him weaker. Both are repaired, and the Saibamen's strength went from 12 to 10, because the walk could take nearly all of Goku's health. UNVERIFIED on Windows since.
+VERIFIED in one-off checks on Linux, with the build of commit e0143f0. Goku was walked through the exits between the wastelands and the battlefield every 8 pixels along their width, 79 crossings, and none left him stuck. Random input from nine points of the chapter, with his health held up, never left its maps or stopped the game. Losing to Nappa, Vegeta or the Great Ape plays the losing song and returns to the title. Goku can walk out of each fight, save on the pad and load that save, and the same fight and song start again when he returns. The maps' own song comes back after each fight.
 VERIFIED in one-off checks: the way back from the battlefield to the save pad and in again before Vegeta's fight, and the way back out of the last wasteland map.
 UNVERIFIED how much a player enjoys the fights, how the songs suit the fights, and the two sound effects.
 Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side, as in the first chapter.

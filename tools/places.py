@@ -2,7 +2,7 @@
 from struct import pack, pack_into, unpack_from
 
 from rom import BASE, pointers
-from script import hide_bars, put_conversation, put_script, show_bars
+from script import hide_bars, put_conversation, put_script, show_bars, travel
 
 MAPS, MAP_COUNT, MAP_SIZE = 0x8A58, 452, 56
 REGION_COUNT, PEOPLE_COUNT, REGIONS, PEOPLE, GRAPHICS, SCRIPTS = 3, 4, 0x10, 0x14, 0x2C, 0x30
@@ -11,6 +11,7 @@ EXIT_COUNT, EXITS = 0x40, 0x44  # In the map's graphics record.
 PERSON, ENEMY, STILL, WANDER = 0x08017DA3, 0x0800FD55, 0x080716EC, 0x0800A7A1
 NO_EVENT, ON_DEFEAT = 0x080555A0, 0x0800421F
 TALK, SAVE_PAD = 0x0800742D, 0x08007499
+STEPPED_ON = 0x0800770D
 ON_ARRIVAL, FACING_UP = 0x080077DF, 0x0800774F
 DOOR = 0x08007675  # The class of an exit that leads to one spot.
 ENEMY_TYPES, ENEMY_SIZE = 0x711274, 28
@@ -87,7 +88,7 @@ class Place:
         self.add(pack('<3I2H4I', ENEMY, self.rule(when), kind, *spot, who.sprite, event, 1,
                       STILL))
 
-    def scene(self, steps, when, start=ON_ARRIVAL, area=(0, 0, 1024, 1024)):
+    def scene(self, steps, when, start=ON_ARRIVAL, area=(0, 0, 2048, 2048)):
         """Play steps without the bars, as soon as the map appears."""
         self.region([hide_bars(), *steps, show_bars()], when, start, area)
 
@@ -95,15 +96,26 @@ class Place:
         """Talk when Goku faces up inside an area and the player presses A."""
         self.region(steps, ALWAYS, FACING_UP, area)
 
+    def warp(self, area, place, spot):
+        """Take Goku elsewhere as soon as he steps into an area, whichever way he faces."""
+        self.region([travel(place, *spot)], ALWAYS, ON_ARRIVAL, area)
+
+    def save_pad(self, spot):
+        x, y = spot
+        self.regions.append((ALWAYS, BASE + self.image.put(pack(
+            '<2I4HI', SAVE_PAD, STEPPED_ON, x - 26, y - 25, x + 9, y + 18, 0))))
+
     def region(self, steps, when, start, area):
         self.regions.append((self.rule(when), BASE + self.image.put(
             pack('<2I4HI', TALK, start, *area, self.talk(steps)))))
 
-    def exits_to(self, key):
+    def exits(self):
         graphics = self.image.follow(self.image.follow(self.at + GRAPHICS))
-        exits = [self.image.follow(self.image.follow(graphics + EXITS) + 4*i)
-                 for i in range(self.image.word(graphics + EXIT_COUNT))]
-        found = [at for at in exits if tuple(self.image.data[at+17:at+19]) == key]
+        return [self.image.follow(self.image.follow(graphics + EXITS) + 4*i)
+                for i in range(self.image.word(graphics + EXIT_COUNT))]
+
+    def exits_to(self, key):
+        found = [at for at in self.exits() if tuple(self.image.data[at+17:at+19]) == key]
         if not found:
             raise ValueError(f'No exit to {key}')
         return found
@@ -116,6 +128,15 @@ class Place:
             # Exits between joined maps add Goku's own position to the spot. A door does not.
             pack_into('<I', self.image.data, at, DOOR)
             pack_into('<BH2B', self.image.data, at + 19, 0, x, y & 255, y >> 8)
+
+    def close_exits(self):
+        pack_into('<I', self.image.data,
+                  self.image.follow(self.image.follow(self.at + GRAPHICS)) + EXIT_COUNT, 0)
+
+    def copy(self, field, key):
+        """Take one field from another map."""
+        source = find_map(self.image, key) + field
+        self.image.data[self.at+field:self.at+field+4] = self.image.data[source:source+4]
 
     def merge_exits(self, old, new):
         """Make the exits that lead to one map arrive just like the exit to another."""

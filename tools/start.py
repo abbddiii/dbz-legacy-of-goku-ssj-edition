@@ -5,6 +5,7 @@ from rom import Image, read_games, root
 from art import Art
 from cast import add_cast
 from levels import add_levels
+from namek import add_namek
 from opening import add_opening
 from otherworld import add_otherworld
 from saiyans import add_saiyans
@@ -22,6 +23,7 @@ def build(games):
     add_story(image, text)
     add_otherworld(image, text, games['ALGE'])
     add_saiyans(image, text, games['ALGE'])
+    add_namek(image, text, games['ALGE'])
     art.save()
     text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')

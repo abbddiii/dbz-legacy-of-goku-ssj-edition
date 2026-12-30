@@ -24,7 +24,7 @@
 
 ## Where it stands
 
-The first three chapters are playable as a draft. The rest of the story is still to come.
+The first three chapters and the start of the fourth are playable as a draft. The rest of the story is still to come.
 
 | Part | State |
 |---|---|
@@ -37,7 +37,7 @@ The first three chapters are playable as a draft. The rest of the story is still
 | Story from the opening through the Raditz fight | Working, first draft |
 | Snake Way, HFIL and King Kai | Working, first draft |
 | Nappa and Vegeta | Working, first draft |
-| Namek | Planned |
+| Namek | Started, playable to the end of the temple |
 
 [docs/STATUS.md](docs/STATUS.md) has the evidence behind each result, and [docs/ROADMAP.md](docs/ROADMAP.md) has the order of work.
 

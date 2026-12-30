@@ -215,7 +215,7 @@ def fill_planet(image, text, alge):
         joined_exit((688, 0, 720, 480), RIGHT, PLANET, (64, 0)),
         joined_exit((112, 0, 192, 40), UP, PLANET, (112, 416)),
         joined_exit((112, 448, 192, 480), DOWN, PLANET, (112, 32)),
-        door((288, 176, 324, 200), UP, ROOM, (120, 148))])
+        door((288, 176, 324, 200), UP, ROOM, (120, 132))])
     planet.desk([goku("Locked. King Kai must really love that car.")], (400, 152, 496, 184))
     caught, bopped = BUBBLES_RAN[-1], GREGORY_RAN[-1]
     # Later steps come first, so that none runs right after the one that unlocks it.
@@ -261,7 +261,7 @@ def fill_room(image, text, alge):
     room.regions = []
     # The doorway is just as wide as Goku, so the exit starts in front of it.
     replace_map(image, room, read_map(alge, LOG1_ROOM), [
-        door((96, 140, 144, 160), DOWN, PLANET, (306, 196))])
+        door((96, 140, 144, 160), DOWN, PLANET, (306, 212))])
     room.desk([goku("'Universal Joke Contest, second place.' I wonder who won?")],
               (24, 96, 80, 140))
     room.desk([goku('Lunch! He made enough for ten people. So, one for me.'), heal(),

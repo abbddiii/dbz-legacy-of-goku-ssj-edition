@@ -29,6 +29,7 @@ TIEN, CHIAOTZU, YAMCHA, PUAR = Look(264, 135), Look(65, 19), Look(302, 159), Loo
 BANDIT = Look(70, 0)
 KORIN, POPO, SPIRIT = Look(165, 89), Look(193, 99), Look(249, 124)
 KING_KAI, BUBBLES, GREGORY = Look(161, 87), Look(40, 0), Look(135, 0)
+BRIEF = Look(80, 26)
 # New art, numbered in the order add_cast makes it.
 KRILLIN, BULMA, GOHAN = Look(307, 163), Look(308, 164), Look(309, 165)
 RADITZ, CHICHI, FALLEN_RADITZ = Look(310, 166), Look(311, 167), Look(312, 166)
@@ -40,7 +41,13 @@ GREAT_APE, SAIBAMAN, YOUNG_GOHAN = Look(321, 173), Look(322, 0), Look(323, 174)
 MAGAZINE, NEKO, WISE_MAN = Look(324, 0), Look(325, 175), Look(326, 176)
 PRINCESS_SNAKE, ATTENDANT, HERB = Look(327, 177), Look(328, 178), Look(329, 0)
 ROBBER, POLICE = Look(330, 179), Look(331, 180)
-LOST_BOY, MOTHER, WOLF = Look(332, 181), Look(333, 182), Look(334, 0)
+# On Namek. Frieza's soldiers never talk.
+NAMEKIAN, GARDENER = Look(332, 181), Look(333, 181)
+OLD_NAMEKIAN, ELDER, YOUNG_NAMEKIAN = Look(334, 101), Look(335, 101), Look(336, 25)
+SOLDIER, HORNED_SOLDIER, BLUE_SOLDIER = Look(337, 0), Look(338, 0), Look(339, 0)
+ARTIFACTS = Look(340, 0), Look(341, 0), Look(342, 0)  # Red, green and blue.
+# In Pepper Town and the North woods.
+LOST_BOY, MOTHER, WOLF = Look(343, 182), Look(344, 183), Look(345, 0)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -52,6 +59,9 @@ LOG1_NEKO, LOG1_WISE_MAN = (44, 60), (81, 75)
 LOG1_SNAKE, LOG1_ATTENDANT = (64, 91), (77, 4)
 LOG1_ROBBER, LOG1_POLICE = (67, 86), (16, 24)
 LOG1_LOST_BOY, LOG1_MOTHER, LOG1_WOLF = (3, 7), (49, 64), (82, None)
+LOG1_NAMEKIAN = 52, 68
+LOG1_GARDENER, LOG1_OLD_NAMEKIAN, LOG1_ELDER, LOG1_YOUNG_NAMEKIAN = 53, 54, 55, 18
+LOG1_SOLDIERS = 35, 36, 37
 # Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
@@ -61,6 +71,7 @@ REMADE = root / 'local/portraits'
 SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32x32 a cell.
 SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
 REMADE_HASHES = {
+    'namekian': '504bc0eab56c9911e141b62cabe3d186312eda9d6b4200419bc24e8033de2464',
     'krillin': '425c1c331d612f662b512e3ae58c01f9d1827efe96305c83dcb1fdfc15119bcf',
     'bulma': 'eb6f75363e8e06434b767c38986fe2330614a062f0ab4eec3d197c239109c325',
     'gohan': '2de1d7834f03bb4c261edd6d990a20ca4b01033a1733f94dee14d77021ebee5d',
@@ -83,9 +94,13 @@ def add_walker(art, alge, number, fixed=None):
 def add_stander(art, alge, source, name):
     """Someone who never walks in the original, and so has one pose."""
     number, portrait = source
+    return add_standing(art, alge, number, add_portrait(art, alge, portrait, name))
+
+
+def add_standing(art, alge, number, portrait):
     sprite = art.add_sprite({STAND: log1.pose(alge, number, 0, (0, 1))},
                             art.match(log1.art_colors(alge, number)))
-    return Look(sprite, add_portrait(art, alge, portrait, name))
+    return Look(sprite, portrait)
 
 
 def read_new_art(path, digest):
@@ -117,19 +132,22 @@ def add_from_log1(art, alge, source, name, fixed=None):
     return Look(add_walker(art, alge, number, fixed), add_portrait(art, alge, portrait, name))
 
 
-def add_fighter(art, alge, source, name, hurt=2):
-    """Add someone who fights, and how they look once beaten. `hurt` is the pose for pain."""
-    number, portrait = source
+def fighter_sprite(art, alge, number, hurt=2):
+    """Add the art of someone who fights. `hurt` is the pose for pain."""
     table = art.match(log1.art_colors(alge, number))
 
     def pose(which, order):
         return log1.pose(alge, number, which, order)
 
-    fighter = art.add_sprite({
+    return art.add_sprite({
         STAND: pose(0, (0, 1)), WALK: pose(1, range(4)), PUNCH: pose(3, range(4)),
         KICK: pose(4, range(4)), STRIKE: pose(3, range(4)), BLOCK: pose(hurt, (0,)),
         HURT: pose(hurt, (0, 0, 0)), SHOOT: pose(5, (1, 2))}, table, FIGHTER)
-    return Look(fighter, add_portrait(art, alge, portrait, name))
+
+
+def add_fighter(art, alge, source, name, hurt=2):
+    number, portrait = source
+    return Look(fighter_sprite(art, alge, number, hurt), add_portrait(art, alge, portrait, name))
 
 
 def add_brawler(art, alge, source, name=None):
@@ -232,6 +250,21 @@ def add_herb(art):
          '....11111....'])
 
 
+def add_artifact(art, color):
+    """Draw a round jewel in a gold ring."""
+    dark = tuple(n//2 for n in color)
+    colors = [(0, 0, 0), (255, 255, 255), color, dark, (248, 200, 64), (120, 80, 16)]
+    pixels = bytearray(16*16)
+    for y in range(16):
+        for x in range(16):
+            away = (2*x - 15)**2 + (2*y - 15)**2
+            shade = 2 if x + y < 17 else 3
+            pixels[16*y + x] = (1 if 3 < x < 7 and 3 < y < 7 else shade if away < 90 else
+                                4 if away < 170 else 5 if away < 230 else 0)
+    jewel = [Piece(0, -16, 16, 16, False, bytes(pixels))]*4
+    return Look(art.add_sprite({STAND: [jewel, jewel]}, art.match(colors)), 0)
+
+
 def add_krillin(art, alfe):
     source = sprite_import.RomImage(root, GAMES['ALFE'], alfe)
 
@@ -283,11 +316,19 @@ def add_cast(art, games):
             add_herb(art),
             add_brawler(art, alge, LOG1_ROBBER, 'robber'),
             add_stander(art, alge, LOG1_POLICE, 'police'),
+            add_stander(art, alge, LOG1_NAMEKIAN, 'namekian'),
+            add_standing(art, alge, LOG1_GARDENER, NAMEKIAN.portrait),
+            add_standing(art, alge, LOG1_OLD_NAMEKIAN, OLD_NAMEKIAN.portrait),
+            add_standing(art, alge, LOG1_ELDER, ELDER.portrait),
+            add_standing(art, alge, LOG1_YOUNG_NAMEKIAN, YOUNG_NAMEKIAN.portrait),
+            *(Look(fighter_sprite(art, alge, number), 0) for number in LOG1_SOLDIERS),
+            *(add_artifact(art, color) for color in ((224, 40, 32), (40, 184, 56), (56, 88, 232))),
             add_stander(art, alge, LOG1_LOST_BOY, 'lost-boy'),
             add_stander(art, alge, LOG1_MOTHER, 'mother'),
             add_brawler(art, alge, LOG1_WOLF)]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
-                MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT,
-                HERB, ROBBER, POLICE, LOST_BOY, MOTHER, WOLF]:
+                MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT, HERB, ROBBER, POLICE,
+                NAMEKIAN, GARDENER, OLD_NAMEKIAN, ELDER, YOUNG_NAMEKIAN, SOLDIER, HORNED_SOLDIER,
+                BLUE_SOLDIER, *ARTIFACTS, LOST_BOY, MOTHER, WOLF]:
         raise ValueError(f'Cast numbers changed: {made}')

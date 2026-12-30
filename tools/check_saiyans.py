@@ -4,9 +4,11 @@ It plays the earlier chapters first, so Goku has the health, stats and experienc
 Pass a libretro mGBA core to override the default. Captures go to local/saiyans-*.png for visual
 review.
 """
+import math
 
 import cast
 import check_otherworld
+import namek
 import otherworld
 import saiyans as chapter
 from check_otherworld import leave, report, survive
@@ -15,6 +17,16 @@ from script import DANGER
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
 TRIES = 6  # Fights with each Saiyan. At least half should be won.
+
+
+def meet(p, who):
+    """Walk up to the nearest enemy of a kind."""
+    for _ in range(300):
+        enemies = p.find(who, standing=True)
+        if min(math.dist(at, p.e.position()) for at in enemies) < 50:
+            return
+        p.attack(enemies)
+    raise SystemExit('No enemy came near Goku')
 
 
 def play(core, raw):
@@ -31,6 +43,9 @@ def play(core, raw):
     ways = (60, 8), (140, 8), (620, 140), (380, 8), (4, 228), (104, 8)
     places = [otherworld.WASTES, *chapter.PATH, chapter.CAMP, chapter.FIELD]
     for n, way in enumerate(ways):
+        if places[n] == chapter.PATH[0]:
+            meet(p, cast.SAIBAMAN)
+            e.capture('saiyans-saibaman')
         survive(p, f'place {n + 1}')
         e.capture(f'saiyans-path-{n + 1}')
         if places[n] in PADS:
@@ -64,10 +79,11 @@ def play(core, raw):
     e.capture('saiyans-mercy')
     p.press_until(lambda: p.flag(chapter.SPARED), 'mercy')
     p.press_until(lambda: p.flag(chapter.ENDED), 'the end')
-    p.free()
     e.capture('saiyans-end')
+    p.press_until(lambda: p.here() == namek.LAB, 'the next chapter')
     print('At the end:', report(p))
     print('Review local/saiyans-*.png')
+    return p
 
 
 if __name__ == '__main__':

@@ -3,12 +3,14 @@
 A new map takes over the row of an original one, so it keeps that map's group and number. Its
 tiles, layers, walls and exits go to new space.
 """
-from struct import pack, pack_into
+from collections import Counter
+from struct import iter_unpack, pack, pack_into, unpack_from
 
 from art import match
 from log1 import flip
-from places import DOOR, GRAPHICS
+from places import DOOR, GRAPHICS, find_map
 from rom import BASE, pointers
+from script import DOWN, LEFT, RIGHT, UP
 from tools.webfoot.formats import map_collision, webfoot_lz
 
 PALETTE = 0x701B0  # 256 colors shared by every map, three bytes each.
@@ -17,12 +19,18 @@ RECORD_SIZE = 0x50
 SCROLL, MOVING_TILES, FRONT_LAYER, LAYERS = 8, 0xC, 0x14, 0x18
 WALLS, EXITS, TILES = 0x34, 0x40, 0x48
 NO_LAYER = 0x080707FC
+# How the layers blend, then their order: only the second layer is in front of characters.
+DRAWING = bytes.fromhex('42100c00 03020303')
+BEHIND = 1  # Of the three layers, the one just behind characters.
 LAYER, CHUNK = 0x08008087, 32  # A layer is made of square chunks this many tiles wide.
-VIEW = 240, 160
+VIEW, LAYER_SIZE = (240, 160), 0x18
+# A map with a save pad, the pad's middle on it and its size.
+PAD_MAP, PAD, PAD_WIDTH, PAD_HEIGHT = (18, 1), (116, 250), 66, 54
 MOST_TILES, SET_TILES = 896, 256  # No original map uses more.
 FLIPS = (0, False, False), (0x400, True, False), (0x800, False, True), (0xC00, True, True)
 # An exit between joined maps keeps Goku's position along the edge.
 JOINED, EXIT_EVENT = 0x080072CD, 0x0800776D
+STEP = {DOWN: (0, 16), UP: (0, -16), LEFT: (-16, 0), RIGHT: (16, 0)}
 
 
 def packed(data):
@@ -56,6 +64,36 @@ class TileList:
         return numbers, table
 
 
+def trim(layers, palette):
+    """Give the rarest tiles of a map that has too many the pixels of the most similar ones."""
+    def name(tile):  # One name for all mirror images.
+        return min(flip(tile, across, down) for _, across, down in FLIPS)
+
+    def distance(a, b):  # A see-through pixel is never like a solid one.
+        return sum(1 << 20 if not p or not q else sum((m - n)**2 for m, n in
+                                                      zip(palette[p], palette[q]))
+                   for p, q in zip(a, b) if p != q)
+
+    names = {tile: name(tile) for layer in layers for tile in layer}
+    counts = Counter(names[tile] for layer in layers for tile in layer)
+    extra = len(counts.keys() | {bytes(64)}) - MOST_TILES
+    if extra <= 0:
+        return layers
+    order = sorted(counts, key=lambda tile: (counts[tile], tile))
+    rare, common = order[:3*extra], order[3*extra:]
+    nearest = {tile: min((distance(tile, other), other) for other in common) for tile in rare}
+    swaps = {tile: nearest[tile][1] for tile in sorted(rare, key=nearest.get)[:extra]}
+
+    def swap(tile):
+        for _, across, down in FLIPS:
+            if (same := flip(tile, across, down)) in swaps:
+                return flip(swaps[same], across, down)
+        return tile
+
+    new = {tile: swap(tile) for tile in names}
+    return [[new[tile] for tile in layer] for layer in layers]
+
+
 def put_layer(image, tiles, source, width, height):
     across, down = -(-width // CHUNK), -(-height // CHUNK)
     chunks = []
@@ -80,21 +118,72 @@ def joined_exit(area, facing, place, spot, kind=JOINED):
 
 
 def door(area, facing, place, spot):
-    """An exit that leads to one spot. Goku then takes 16 pixels in the direction it faces."""
-    return joined_exit(area, facing, place, spot, DOOR)
+    """An exit that leads to one spot, wherever Goku walks through it."""
+    # The game moves him one step further in the direction he faces.
+    x, y = STEP[facing]
+    return joined_exit(area, facing, place, (spot[0] - x, spot[1] - y), DOOR)
 
 
-def replace_map(image, place, source, exits):
-    """Give a map new graphics, walls and exits. `place` is its Place, `source` a log1.Map."""
+def read_pad(image):
+    """The picture of a save pad as {(x, y) from its middle: color}."""
+    record = image.follow(image.follow(find_map(image, PAD_MAP) + GRAPHICS))
+    steps = webfoot_lz.unpack(image.data, image.follow(record + TILES), maximum_output=4096).data
+    numbers, last = [], -1
+    for step, in iter_unpack('<H', steps):
+        last += step + 1
+        numbers.append(last)
+    sets, pad = {}, {}
+    layer = image.follow(record + LAYERS + 4*BEHIND)
+    chunks = [unpack_from('<1024H', webfoot_lz.unpack(
+        image.data, image.follow(layer + LAYER_SIZE + 4*n*image.data[layer + 0x14]),
+        maximum_output=2048).data) for n in range(2)]  # The pad crosses into the second row.
+    for y in range(-PAD_HEIGHT//2, PAD_HEIGHT//2):
+        for x in range(-PAD_WIDTH//2, PAD_WIDTH//2):
+            left, top = PAD[0] + x, PAD[1] + y
+            row, line = divmod(top//8, CHUNK)
+            entry = chunks[row][line*CHUNK + left//8]
+            which, n = divmod(numbers[entry & 0x3FF], SET_TILES)
+            if which not in sets:
+                table = image.follow(record + TILES + 4)
+                sets[which] = webfoot_lz.unpack(image.data, image.follow(table + 4*which),
+                                                maximum_output=SET_TILES*64).data
+            column = 7 - left % 8 if entry & 0x400 else left % 8
+            row = 7 - top % 8 if entry & 0x800 else top % 8
+            color = sets[which][64*n + 8*row + column]
+            if color:
+                pad[x, y] = color
+    return pad
+
+
+def stamp(tiles, width, pixels, spot):
+    """Draw pixels over a layer of tiles."""
+    changed = {}
+    for (x, y), color in pixels.items():
+        x, y = spot[0] + x, spot[1] + y
+        at = y//8*width + x//8
+        changed.setdefault(at, bytearray(tiles[at]))[y % 8*8 + x % 8] = color
+    for at, tile in changed.items():
+        tiles[at] = bytes(tile)
+
+
+def replace_map(image, place, source, exits, pads=()):
+    """Give a map new graphics, walls and exits. `place` is its Place, `source` a log1.Map.
+
+    Save pads are drawn on open ground, given by their middles.
+    """
     variants = image.follow(place.at + GRAPHICS)
     record = bytearray(image.data[image.follow(variants):][:RECORD_SIZE])
     palette = [tuple(image.data[PALETTE + 3*i:][:3]) for i in range(256)]
     colors = match(source.colors, palette)
     tiles = TileList()
-    for slot, layer in enumerate(source.layers):
-        at = put_layer(image, tiles, [tile.translate(colors) for tile in layer],
-                       source.width, source.height)
+    layers = [[tile.translate(colors) for tile in layer] for layer in source.layers]
+    for spot in pads:
+        stamp(layers[BEHIND], source.width, read_pad(image), spot)
+        place.save_pad(spot)
+    for slot, layer in enumerate(trim(layers, palette)):
+        at = put_layer(image, tiles, layer, source.width, source.height)
         pack_into('<I', record, LAYERS + 4*slot, BASE + at)
+    record[:len(DRAWING)] = DRAWING
     # Zero would let the view leave a map that is just as big as the screen.
     pack_into('<2H', record, SCROLL, max(1, 8*source.width - VIEW[0]),
               max(1, 8*source.height - VIEW[1]))
