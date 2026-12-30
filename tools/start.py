@@ -2,17 +2,24 @@
 from hashlib import sha256
 
 from rom import Image, read_games, root
+from art import Art
 from cast import add_cast
 from levels import add_levels
 from opening import add_opening
+from script import Text
+from story import add_story
 from tools.webfoot.formats import bps
 
 
 def build(games):
     image = Image(games['BG3E'])
-    add_cast(image, games)
+    art, text = Art(image), Text(image)
+    add_cast(art, games)
     add_levels(image, games['ALFE'])
     add_opening(image)
+    add_story(image, text)
+    art.save()
+    text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')
     return bytes(image.data)
 

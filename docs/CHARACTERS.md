@@ -41,3 +41,9 @@ VERIFIED extraction, 2x nearest-neighbor conversion and in-game dialogue playbac
 Candidate pending owner review. Scene is the opening outside Kame House, before Raditz. Source is BG3E appearance 0, runtime sprite 115 (art 105), in place of the default appearance 2, sprite 117 (art 107), which has the halo. Native art, so no extraction or conversion was needed.
 - VERIFIED rendering without the halo, standing, walking and firing Kamehameha in mGBA. See local/start-slot1.png and local/start-status.png. The status portrait has no halo.
 - UNVERIFIED period match. This is Buu's Fury art of an older Goku. Hair, gi and body proportions have not been compared with the LOG1 opening, and no LOG1 player art was imported. No transformation is available from the selectable attacks.
+
+### First island visit, remade portraits
+VERIFIED conversion and in-game dialogue playback in build/start.gba. See local/start-bulma.png, local/start-gohan.png and local/start-krillin.png. These replace the doubled 32px portraits above. Sprites are unchanged. No other outfit or period is covered.
+- Bulma, portrait 164, owner-approved for this scene. Her native Buu's Fury head from portrait 17, unchanged, with the yellow top of ALGE portrait 11 instead of the scarf. The shoulders and collar are invented, because the original shows only a sliver. Her hair stays Buu's Fury teal.
+- Child Gohan, portrait 165, candidate pending owner review. The face starts from native portrait 63 (Goten) with new eyes, mouth and side hair. The hat, trim, ball and collar are redrawn after ALGE portrait 49. The background is Buu's Fury green instead of white.
+- Krillin, portrait 163, candidate pending owner review. The same ALFE portrait 65 with Buu's Fury's gold frame and blue glow in place of the gray frame.

@@ -1,0 +1,130 @@
+"""Edit the people, enemies, scenes and exits of a map."""
+from struct import pack, pack_into, unpack_from
+
+from rom import BASE, pointers
+from script import hide_bars, put_conversation, put_script, show_bars
+
+MAPS, MAP_COUNT, MAP_SIZE = 0x8A58, 452, 56
+REGION_COUNT, PEOPLE_COUNT, REGIONS, PEOPLE, GRAPHICS, SCRIPTS = 3, 4, 0x10, 0x14, 0x2C, 0x30
+EXIT_COUNT, EXITS = 0x40, 0x44  # In the map's graphics record.
+# Classes and behaviors of map objects and regions.
+PERSON, ENEMY, STILL, WANDER = 0x08017DA3, 0x0800FD55, 0x080716EC, 0x0800A7A1
+NO_EVENT, ON_DEFEAT = 0x080555A0, 0x0800421F
+TALK, SAVE_PAD = 0x0800742D, 0x08007499
+ON_ARRIVAL, FACING_UP = 0x080077DF, 0x0800774F
+ENEMY_TYPES, ENEMY_SIZE = 0x711274, 28
+# Strength is for blows and power for energy attacks.
+ENEMY_NUMBERS = {'experience': ('<I', 0), 'hp': ('<I', 4), 'level': ('B', 12),
+                 'strength': ('B', 13), 'power': ('B', 14), 'endurance': ('B', 15)}
+ALWAYS = 0
+
+
+def once(flag):
+    """Present after the flag is raised."""
+    return 1 << 16 | flag
+
+
+def until(flag):
+    """Present until the flag is raised."""
+    return 2 << 16 | flag
+
+
+def find_map(image, key):
+    maps = image.follow(MAPS)
+    for at in range(maps, maps + MAP_COUNT*MAP_SIZE, MAP_SIZE):
+        if tuple(image.data[at:at+2]) == key:
+            return at
+    raise ValueError(f'No map {key}')
+
+
+class Place:
+    """One original map. Changes take effect when saved."""
+
+    def __init__(self, image, text, key):
+        self.image, self.text, self.at = image, text, find_map(image, key)
+        count, people = image.data[self.at + REGION_COUNT], image.data[self.at + PEOPLE_COUNT]
+        self.regions = [unpack_from('<2I', image.data, image.follow(self.at + REGIONS) + 8*i)
+                        for i in range(count)]
+        self.people = [image.word(image.follow(self.at + PEOPLE) + 4*i) for i in range(people)]
+
+    def clear(self):
+        """Remove the retail story, keeping save pads and exits."""
+        self.people = []
+        self.regions = [(ALWAYS, record) for _, record in self.regions
+                        if self.image.word(record - BASE) == SAVE_PAD]
+        self.image.data[self.at + SCRIPTS:self.at + SCRIPTS + 8] = bytes(8)
+
+    def rule(self, when):
+        """Accept a flag rule, or a check written as a script."""
+        return BASE + put_script(self.image, when) if isinstance(when, bytes) else when
+
+    def talk(self, steps):
+        return BASE + put_conversation(self.image, self.text, steps) if steps else 0
+
+    def add(self, record):
+        self.people.append(BASE + self.image.put(record))
+
+    def always(self, address):
+        """Copy an original person or prop, present whatever its story said."""
+        record = self.image.data[address-BASE:address-BASE+28]
+        return BASE + self.image.put(record[:4] + pack('<I', ALWAYS) + record[8:])
+
+    def person(self, who, spot, steps=(), when=ALWAYS, wander=None):
+        """Place someone, wandering inside left, top, right, bottom if given."""
+        behavior = STILL
+        if wander:
+            behavior = BASE + self.image.put(pack('<2I4H', WANDER, 0x40, *wander))
+        self.add(pack('<2I2H4I', PERSON, self.rule(when), *spot, self.talk(steps), who.sprite, 1,
+                      behavior))
+
+    def enemy(self, kind, who, spot, when=ALWAYS, defeated=b''):
+        """Place an enemy, with a script to run when it is beaten."""
+        event = NO_EVENT
+        if defeated:
+            event = BASE + self.image.put(pack(
+                '<4I', ON_DEFEAT, BASE + put_script(self.image, defeated), 0, 0))
+        self.add(pack('<3I2H4I', ENEMY, self.rule(when), kind, *spot, who.sprite, event, 1,
+                      STILL))
+
+    def scene(self, steps, when, start=ON_ARRIVAL, area=(0, 0, 1024, 1024)):
+        """Play steps without the bars, as soon as the map appears."""
+        self.region([hide_bars(), *steps, show_bars()], when, start, area)
+
+    def desk(self, steps, area):
+        """Talk when Goku faces up inside an area and the player presses A."""
+        self.region(steps, ALWAYS, FACING_UP, area)
+
+    def region(self, steps, when, start, area):
+        self.regions.append((self.rule(when), BASE + self.image.put(
+            pack('<2I4HI', TALK, start, *area, self.talk(steps)))))
+
+    def reroute(self, old, new, spot):
+        """Point the exits that lead to one map at another."""
+        graphics = self.image.follow(self.image.follow(self.at + GRAPHICS))
+        exits = [self.image.follow(self.image.follow(graphics + EXITS) + 4*i)
+                 for i in range(self.image.word(graphics + EXIT_COUNT))]
+        exits = [at for at in exits if tuple(self.image.data[at+17:at+19]) == old]
+        if not exits:
+            raise ValueError(f'No exit to {old}')
+        x, y = spot
+        for at in exits:
+            self.image.data[at+17:at+19] = bytes(new)
+            pack_into('<H2B', self.image.data, at + 20, x, y & 255, y >> 8)
+
+    def save(self):
+        image = self.image
+        image.data[self.at + REGION_COUNT] = len(self.regions)
+        image.data[self.at + PEOPLE_COUNT] = len(self.people)
+        image.point(self.at + REGIONS, image.put(b''.join(pack('<2I', *r) for r in self.regions)))
+        image.point(self.at + PEOPLE, image.put(pointers(at - BASE for at in self.people)))
+
+
+def tune(image, kind, like=None, **numbers):
+    """Set an enemy type's numbers, optionally copying another type first."""
+    at = ENEMY_TYPES + ENEMY_SIZE*kind
+    if like is not None:
+        model = ENEMY_TYPES + ENEMY_SIZE*like
+        image.data[at:at+ENEMY_SIZE] = image.data[model:model+ENEMY_SIZE]
+    for name, value in numbers.items():
+        layout, field = ENEMY_NUMBERS[name]
+        pack_into(layout, image.data, at + field, value)

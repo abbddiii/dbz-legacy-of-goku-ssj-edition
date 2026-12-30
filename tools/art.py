@@ -1,0 +1,85 @@
+"""Add sprites and portraits to the game's tables, in its shared palette."""
+from struct import pack
+from typing import NamedTuple
+
+from rom import BASE, pointers
+from tools.webfoot.formats import webfoot_lz
+from tools.webfoot.formats.sprite_graphics import decode_palette, swizzle_tiles
+
+# The code's pointers to each table, and the object palette.
+SPRITES, PORTRAITS, PALETTE = 0x3C0, 0x12194, 0x5652C
+SPRITE_COUNT, PORTRAIT_COUNT = 297, 163
+FIRST_SPRITE = 10  # The first registry entry is sprite 10.
+HEADER = 84  # A sprite's header. Its first byte counts the animations that follow.
+# Animations by number. An enemy asks for the ones its behavior needs.
+STAND, WALK, PUNCH, KICK, STRIKE, BLOCK, HURT, SHOOT = 0, 1, 4, 5, 6, 7, 9, 18
+SHAPES = {(16, 32): (0xA000, 0x8000), (32, 32): (0x2000, 0x8000)}  # Hardware attributes.
+FLIPPED = 0x1000
+
+
+class Piece(NamedTuple):
+    x: int
+    y: int
+    width: int
+    height: int
+    flipped: bool
+    pixels: bytes  # Color numbers from the original game's palette.
+
+
+class Art:
+    def __init__(self, image):
+        self.image, self.sprites, self.portraits, self.tiles = image, [], [], {}
+        self.palette = decode_palette(bytes(image.data), PALETTE).rgb
+
+    def match(self, colors, fixed=None):
+        """A table from each original color to the closest one here. Color 0 is transparent."""
+        table = [0] + [min(range(1, 256), key=lambda i: sum(
+            (a-b)**2 for a, b in zip(rgb, self.palette[i]))) for rgb in colors[1:]]
+        for index, color in (fixed or {}).items():
+            table[index] = color
+        return bytes(table).ljust(256, b'\0')
+
+    def put_pixels(self, pixels):
+        if pixels not in self.tiles:
+            self.tiles[pixels] = self.image.put(webfoot_lz.build_stored(pixels))
+        return self.tiles[pixels]
+
+    def put_animation(self, frames, table):
+        records = []
+        for piece in (piece for frame in frames for piece in frame):
+            tiles = self.put_pixels(swizzle_tiles(piece.pixels.translate(table), piece.width,
+                                                  piece.height, colour_256=True))
+            box = pack('<bbBB', piece.x, piece.y, piece.width, piece.height)
+            shape, size = SHAPES[piece.width, piece.height]
+            records.append(self.image.put(
+                pack('<I', 1) + box + box
+                + pack('<HHI', shape, size | FLIPPED*piece.flipped, BASE + tiles)))
+        return self.image.put(pack('<I', len(frames)) + pointers(records))
+
+    def add_sprite(self, animations, table, model=FIRST_SPRITE):
+        """Add a character. Return its sprite number.
+
+        Animations maps numbers to frames. The model is an original sprite to copy the body
+        size from. Any other animation it has shows this character standing.
+        """
+        image = self.image
+        source = image.follow(image.follow(SPRITES) + 4*(model - FIRST_SPRITE))
+        header = image.data[source:source+HEADER]
+        made = {number: self.put_animation(frames, table)
+                for number, frames in animations.items()}
+        slots = [made.get(n, made[STAND] if image.word(source + HEADER + 4*n) else None)
+                 for n in range(header[0])]
+        self.sprites.append(image.put(header + b''.join(
+            bytes(4) if slot is None else pointers([slot]) for slot in slots)))
+        return FIRST_SPRITE + SPRITE_COUNT + len(self.sprites) - 1
+
+    def add_portrait(self, pixels, table):
+        """Add a 64x64 portrait, doubling a 32x32 one. Return its number."""
+        if len(pixels) == 32*32:
+            pixels = bytes(pixels[y//2*32 + x//2] for y in range(64) for x in range(64))
+        self.portraits.append(self.put_pixels(pixels.translate(table)))
+        return PORTRAIT_COUNT + len(self.portraits) - 1
+
+    def save(self):
+        self.image.extend_table(SPRITES, SPRITE_COUNT, self.sprites)
+        self.image.extend_table(PORTRAITS, PORTRAIT_COUNT, self.portraits)

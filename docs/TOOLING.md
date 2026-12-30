@@ -18,10 +18,31 @@ Put ZIPs of the three USA games in roms/ and run setup.ps1 once, then from the r
 
 The build needs only Python 3.10 or newer and takes a few seconds. It uses the SDK in vendor/ for its codecs, not its project builder.
 - tools/rom.py reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables. Everything after the build's own data stays erased.
-- tools/cast.py holds the island's characters: art, portrait, position, wander area and line.
+- tools/art.py adds sprites and portraits to the game's tables, and tools/log1.py decodes characters and portraits from the original.
+- tools/cast.py names everyone's sprite and portrait and adds the new ones.
+- tools/script.py writes the game's bytecode, conversations and text.
+- tools/places.py edits a map's people, enemies, scenes and exits.
+- tools/story.py holds the story itself: who stands where and what they say.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
 - tools/start.py runs these and writes build/start.gba and build/start.bps.
+
+The build looks for remade portraits in the ignored local/portraits folder, as NAME.raw with one shared palette color per byte, and checks each one's hash. They contain game art, so they are not in Git. Without them the original portraits are used and the hashes in STATUS.md will not match.
+
+## Add to the story
+Write a chapter as one file with a function per map, called from tools/start.py. Open a map with Place, clear() its retail people and scenes if it is new to the story, add people, enemies and scenes, then save() it.
+
+    place = Place(image, text, (2, 8))
+    place.clear()
+    place.person(ROSHI, (288, 256), [
+        When(unset(MET), say(ROSHI, 'Hello!'), raise_flag(MET)),
+        say(ROSHI, 'Hello again.')])
+    place.save()
+
+- A conversation is a list of steps: say(), an action such as walk() or travel(), or When(check, steps). Speech pages itself. A choice is speech ending in lines that start with "- ", and first_choice() tells which was taken. Its question and answers must fit one box.
+- Story progress is kept in save flags. until(flag) and once(flag) decide whether a person is there. This is settled when the map loads, so travel to the same map after raising the flag.
+- scene() plays steps when the map appears and hides the health bars meanwhile. Characters walk through walls in scenes.
+- New characters go in tools/cast.py, in the order they are numbered.
 
 Add to a pointer table with Image.extend_table. It copies the table to new space and repoints every use in the code, so nothing depends on where an earlier step put its data. Offsets in the scripts are only for the original ROMs, whose hashes are checked. Image.swap checks the original bytes before it patches code.
 
@@ -46,8 +67,12 @@ Offsets are in the original files.
 - A character is a 28-byte record: class 0x08017DA3, an optional condition, x and y, conversation, sprite number, 1 and a movement record. A wandering movement record is 0x0800A7A1, a pause and the left, top, right and bottom limits.
 - Sprites are named at 0x3C0 and 0x1715C, from number 10. Portraits are named at 0x12194 and packed text at 0x123CC.
 - A condition is 0 for always, or a pointer to a script that ends with 17. The bytes 0, 0, 17 answer no, and 0, 1, 17 answer yes.
+- An enemy is a 32-byte record: class 0x0800FD55, a condition, enemy type, x and y, sprite, an event for its defeat, 1 and a movement record. Enemy types are 28-byte rows at 0x711274. tools/places.py names the fields that are understood.
+- A sprite is an 84-byte header, whose first byte counts the animation pointers after it. Animation 0 is standing, 1 walking, 4 to 6 blows, 7 blocking, 9 hurt and 18 an energy attack. An animation is a frame count and four facings per frame.
+- A map's exits are 24-byte records listed in its graphics record at +0x44, with the destination group and number at +0x11 and the arrival place at +0x14.
+- Flags are bits from save + 0x55. A melee blow is A and an energy attack is B.
 - A region is a condition and a record pointer. The island's four are the flight pad, the door, the fishing pier and the save pad.
-- ALGE art is in the table at 0x5C0C80, read with the SDK's read_log1_art. ALGE portraits are named at 0x15A4E8. Each record points to a 16-color palette and tiles. The two used here are method 8, BIOS LZ77. Others use method 4 run lengths, or 20 and 24 with a Huffman layer, which the build does not read.
+- ALGE art is in the table at 0x5C0C80, decoded by tools/log1.py. ALGE portraits are named at 0x15A4E8. Each record points to a 16-color palette and tiles. The two used here are method 8, BIOS LZ77. Others use method 4 run lengths, or 20 and 24 with a Huffman layer, which tools/log1.py also reads.
 - ALFE portraits are named at 0x3EC9F4, with the object palette at 0x1DA6C8. Krillin is portrait 65 and the sprite definition at 0x2E94B4.
 
 ## Living Goku start

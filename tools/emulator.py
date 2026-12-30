@@ -99,14 +99,23 @@ class Emulator:
     def word(self, address):
         return struct.unpack('<I', self.read(address, 4))[0]
 
+    def player(self):
+        """The address of the character being played."""
+        for _ in range(60):  # The game now and then rebuilds the list that holds it.
+            actor = self.word(self.word(PLAYER) + 4)
+            if any(start <= actor < start + n for start, (_, n) in self.memory.items()):
+                return actor
+            self.run(1)
+        raise SystemExit(f'Nobody to play on {self.here()}')
+
     def position(self):
         """Goku's place on the map in pixels."""
-        actor = self.word(self.word(PLAYER) + 4)
+        actor = self.player()
         return self.word(actor + 0x1A0) >> 8, self.word(actor + 0x1A4) >> 8
 
     def place(self, x, y):
         """Move Goku without walking, so nothing on the way matters."""
-        actor = self.word(self.word(PLAYER) + 4)
+        actor = self.player()
         self.write(actor + 0x1A0, struct.pack('<2I', x << 8, y << 8))
         self.run(5)
 
