@@ -5,13 +5,13 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
 | 1 | Kami's Lookout | Kami asks if Goku is ready, and Nimbus takes him to the wastelands. | He says yes |
-| 2 | Wastelands | Goku feels that Piccolo, Tien and Yamcha are gone. Twelve Saibamen are on the way north. | Any time |
+| 2 | Wastelands | Goku feels that Piccolo, Tien, Yamcha and Chiaotzu are gone. Twelve Saibamen are on the way north, and a healing herb grows halfway. | Any time |
 | 3 | Battlefield | Goku reaches Gohan and Krillin and fights Nappa. | Nappa is beaten |
 | 4 | Battlefield | Vegeta finishes Nappa off and waits. | Goku takes up the challenge |
 | 5 | Battlefield | Krillin throws Goku the last Senzu Bean. The fight with Vegeta. | Vegeta is beaten |
 | 6 | Battlefield | Vegeta turns into a Great Ape. King Kai fills Goku's strength, and the fight goes straight on. | The ape is beaten |
 | 7 | Battlefield | Yajirobe cuts off the tail. Krillin could end it, but Goku asks him to let Vegeta go. | The talk ends |
-| 8 | Battlefield | Krillin tells of Namek. | Start of the next chapter |
+| 8 | Battlefield | Krillin tells of Namek, and sends Goku to a hospital. | Start of the next chapter |
 
 ## Maps and flags
 | Place | Map group and number |
@@ -20,7 +20,7 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | Battlefield, number 23 in the original | (20, 7) |
 
 Save pads are at the first and last wasteland maps, so there is one right before the battlefield.
-Story flags 218 to 222 and 224 to 228 are used, because the original scripts use 223. They are named in tools/saiyans.py. The next chapter starts when 228 is up.
+Story flags 218 to 222 and 224 to 228 are used, because the original scripts use 223. Flag 270 is for the herb. They are named in tools/saiyans.py. The next chapter starts when 228 is up.
 Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta. They fight like the retail bandit, cyborg, destroyer and cyborg.
 
 ## Choices made for the owner to review
@@ -37,6 +37,7 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 VERIFIED tools/check_saiyans.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all three chapters by the controls alone, with the health, stats and experience it earns. It never dodges or uses energy attacks. It beats all twelve Saibamen and reaches Nappa at level 6. Begun at six different moments, it wins 6 of 6 fights each with Nappa, Vegeta and the Great Ape, and ends at level 8 with 3464 experience. The two songs play and a Saibaman draws correctly. Captures are local/saiyans-*.png.
 VERIFIED the same check with the Windows core at commit dc0fc2b, where Nappa, Vegeta and the Great Ape each fell in 5 of 6 fights. At commit e0143f0 Nappa fell in only 3 of 6 there. The scripted player went on punching Saibamen that the game had already removed and stuck in narrow passages, so it left some standing and came to him weaker. Both are repaired, and the Saibamen's strength went from 12 to 10, because the walk could take nearly all of Goku's health. UNVERIFIED on Windows since.
 VERIFIED in one-off checks on Linux, with the build of commit e0143f0. Goku was walked through the exits between the wastelands and the battlefield every 8 pixels along their width, 79 crossings, and none left him stuck. Random input from nine points of the chapter, with his health held up, never left its maps or stopped the game. Losing to Nappa, Vegeta or the Great Ape plays the losing song and returns to the title. Goku can walk out of each fight, save on the pad and load that save, and the same fight and song start again when he returns. The maps' own song comes back after each fight.
+VERIFIED in a one-off check that walked from the first save pad to the last wasteland 24 times, begun at different moments. Goku came through 24 of 24 times with 94 to 129 of about 150 health. Before the herb, and with one Saibaman behind a rock, it was 22 of 24 with as little as 33.
 VERIFIED in one-off checks: the way back from the battlefield to the save pad and in again before Vegeta's fight, and the way back out of the last wasteland map.
 UNVERIFIED how much a player enjoys the fights, how the songs suit the fights, and the two sound effects.
 Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side, as in the first chapter.

@@ -373,12 +373,17 @@ class Player:
             self.e.tap(START, 120)
 
     def use_pad(self, x, y):
-        """Save on a pad, which also restores health."""
-        self.go(x, y)
-        self.e.tap(A, 30)
-        self.e.run(240)
-        self.e.tap(A)
-        self.e.run(40, UP)
+        """Save on a pad, which also restores health. A blow can interrupt him."""
+        for _ in range(TRIES):
+            self.go(x, y, reach=60)
+            self.e.tap(A, 30)
+            healed = self.health() == struct.unpack('<h', self.e.read(HEALTH + 2, 2))[0]
+            self.e.run(240)
+            self.e.tap(A)
+            self.e.run(40, UP)
+            if healed:
+                return
+        raise SystemExit(f'No rest on the save pad at {x, y} on {self.here()}')
 
 
 def play(core, raw):

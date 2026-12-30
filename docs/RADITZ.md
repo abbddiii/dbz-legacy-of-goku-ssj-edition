@@ -4,13 +4,13 @@ The first chapter, from Roshi's Island to King Yemma. It follows The Legacy of G
 ## Scenes
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
-| 1 | Roshi's Island | Goku greets his friends. Whoever he greets last among Bulma, Krillin and Gohan feels a strange power. | He has greeted all three |
+| 1 | Roshi's Island | A few lines set the scene. Goku greets his friends. Whoever he greets last among Bulma, Krillin and Gohan feels a strange power. | He has greeted all three |
 | 2 | Roshi's Island | Raditz lands, knocks Goku down and takes Gohan. Piccolo offers a truce. | He tells Piccolo he is ready |
 | 3 | Goku's house | Flying Nimbus drops him at home. Chi-Chi can be told what happened. | Any time |
 | 4 | The woods | Six clearings with weak enemies. The last one has a save pad. | Any time |
 | 5 | The crash site | Goku and Piccolo meet Raditz, and Goku fights him. | Raditz is beaten |
 | 6 | The crash site | Goku holds Raditz for Piccolo's Special Beam Cannon and dies with him. | The scene ends |
-| 7 | King Yemma's office | Goku wakes with a halo. Yemma sends him to Snake Way. | Start of the next chapter |
+| 7 | King Yemma's office | Goku wakes with a halo. Yemma sends him to Snake Way. His assistants can save the game. | Start of the next chapter |
 
 ## Maps and flags
 All maps are native. Retail people and scenes are removed, and save pads kept.
@@ -24,7 +24,7 @@ All maps are native. Retail people and scenes are removed, and save pads kept.
 
 Three woods exits led further into the retail game. The north one in the third clearing now leads to the fourth, and both in the last clearing lead to the crash site.
 Snake Way is open but empty until the next chapter, and nothing there leads into the retail story.
-Story flags 158 to 168 are used. They are named in tools/story.py. The next chapter starts at 169.
+Story flags 158 to 168 are used, and 269 for the opening lines. They are named in tools/story.py. The next chapter starts at 169.
 
 ## Enemies
 Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17. The numbers are in set_enemies. A level 1 Goku loses about 3 health a blow in the woods and about 10 to Raditz. Beating every enemy in the woods once gives 484 experience.
@@ -38,9 +38,11 @@ Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energ
 - Raditz has 260 health. The aim is a hard fight for a player who fought most of the woods, with no extra grinding.
 - Goku eats a Senzu Bean before the fight, so nobody arrives too hurt to win.
 - Save pads restore health and energy too.
+- The two assistants in front of King Yemma's desk open the same menu as a save pad, because no pad was near.
 
 ## Evidence
 VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux, and with the Windows core. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 424 experience. It never dodges or uses energy attacks, and wins 8 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
 VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.
+VERIFIED in a one-off check: a save made with an assistant in King Yemma's office loads there, and Goku can walk on.
 UNVERIFIED the feel of the fight, and how its music and sounds seem to a listener.
 Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side. The retail walking code does this.
