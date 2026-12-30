@@ -53,7 +53,13 @@ pwsh -NoProfile -File smoke.ps1
 
 **Build the test scene**
 
-Put ZIPs of your own USA copies of the three games in `roms/`, then follow the build order in [docs/CLAUDE_TAKEOVER.md](docs/CLAUDE_TAKEOVER.md#recreate-the-parent-only-if-necessary). The scripts check each game's hash and stop if it doesn't match. The emulator check also needs one exact mGBA core, described in [docs/TOOLING.md](docs/TOOLING.md), and that download may since have changed.
+Put ZIPs of your own USA copies of the three games in `roms/`, then run:
+
+```powershell
+python tools/start.py
+```
+
+It checks each game's hash and writes `build/start.gba`. To play it through automatically, follow the emulator notes in [docs/TOOLING.md](docs/TOOLING.md) and run `python tools/check_start.py`.
 
 Everything you build stays in ignored folders on your computer.
 
@@ -61,8 +67,7 @@ Everything you build stays in ignored folders on your computer.
 
 | Path | What it holds |
 |---|---|
-| `tools/` | Scripts that import characters, connect maps, build and check |
-| `cast.toml` | The test scene's characters, positions and lines |
+| `tools/` | Scripts that import characters, patch the engine, build and check |
 | `docs/` | Status, roadmap, decisions, character notes and tooling |
 | `rag/` | An index of where each piece of evidence lives |
 | `.githooks/` | Checks that keep game data out of commits |
