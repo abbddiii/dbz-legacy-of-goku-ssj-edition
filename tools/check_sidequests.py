@@ -8,6 +8,7 @@ visual review.
 import math
 
 import cast
+import herbs
 import journal
 import lessons
 import river
@@ -18,7 +19,7 @@ import worldmap
 from check_otherworld import survive
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
 from emulator import B, DOWN, LEFT, UP, check, read_build
-from script import DYNA_CAP, SOLAR_FLARE
+from script import DYNA_CAP, HERBS, SOLAR_FLARE
 
 
 def meet(p, who, flag, name):
@@ -32,6 +33,25 @@ def meet(p, who, flag, name):
     p.e.run(200)
     p.free()
     return p.e.read(POINTS, 1)[0] - before
+
+
+def pick_herb(p):
+    """Take the herb behind Goku's house along. Roshi already gave him one."""
+    x, y = p.find(cast.SMALL_HERB)[0]
+    p.go(x, y + 22)
+    p.talk(cast.SMALL_HERB, lambda: p.flag(herbs.PICKED[0]))
+    p.e.run(100)
+    p.free()
+    check('Goku carries herbs', p.holds(HERBS) == 2 and not p.find(cast.SMALL_HERB),
+          p.holds(HERBS))
+
+
+def eat_herb(p):
+    """Eat one herb. The wise man just gave Goku two more."""
+    before, most = p.health(), int.from_bytes(p.e.read(HEALTH + 2, 2), 'little')
+    p.use_item(HERBS)
+    check('a herb gives a quarter of his health', p.health() == before + most//4, p.health())
+    check('and three are left', p.holds(HERBS) == 3, p.holds(HERBS))
 
 
 def visit_village(p):
@@ -201,6 +221,7 @@ def play(core, raw):
     p.free()
     p.talk(cast.PICCOLO, lambda: p.here() == story.HOME)
     e.run(150)
+    pick_herb(p)
     go(story.WOODS[0], 248, 460)
     p.spend_points()
 
@@ -232,6 +253,7 @@ def play(core, raw):
             points = meet(p, cast.WISE_MAN, quests.RETURNED_NEKO, 'wise man')
             check('the wise man gives stat points', points == 2, points)
             e.write(HEALTH, bytes([20, 0]))  # As weak as a player may get here.
+            eat_herb(p)
             p.talk(cast.HERB, lambda: p.flag(quests.ATE_HERB))
             e.run(200)
             check('the herb fills his health', e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))

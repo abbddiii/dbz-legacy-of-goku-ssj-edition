@@ -21,7 +21,7 @@ GUNMAN, MERCENARY, BOMBER = Look(137, 0), Look(190, 0), Look(34, 0)
 # What lies around is no person, and can't be scanned.
 THINGS = (cast.BEAM, cast.MAGAZINE, cast.HERB, *cast.ARTIFACTS, cast.CAPSULE, cast.FLOWERS,
           cast.BOAT, cast.STEPPING_STONE, cast.EGG, cast.NEST, *cast.SAPLINGS,
-          cast.NAMEK_TREE, *cast.CLASH)
+          cast.NAMEK_TREE, *cast.CLASH, cast.SMALL_HERB)
 
 
 def looks(*people):
