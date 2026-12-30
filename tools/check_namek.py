@@ -29,11 +29,8 @@ def walk_past(p, spot, wanted, name):
     for n in range(TRIES):
         p.e.restore(start)
         for _ in range(3):  # A scene can carry him off his way.
-            if p.here() == here and p.health() > 0:
-                if p.route(*spot):
-                    p.go(*spot, frames=9000, reach=70 + 30*n)
-                else:  # Such as flying in at a door.
-                    p.e.run(360)
+            if p.here() == here and p.health() > 0 and p.route(*spot):
+                p.go(*spot, frames=9000, reach=70 + 30*n)
         if p.here() == wanted and p.health() > 0:
             done.append(p.e.state())
         print('  came to', p.here(), 'with', report(p))
@@ -121,6 +118,7 @@ def temple(p):
     ride(p, (1056, 1040), (64, 1872), (672, 1040), third)
     take_artifact(p, 2, (1760, 48))
     ride(p, (1760, 48), (840, 1904))
+    p.go(840, 1880)
     p.go(840, 1911)
     p.use_pad(*chapter.GATE_PAD)
     p.go(476, 424)

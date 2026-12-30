@@ -8,7 +8,7 @@ from cast import (ARTIFACTS, BLUE_SOLDIER, BRIEF, ELDER, GARDENER, HORNED_SOLDIE
 from log1 import read_exits, read_map
 from maps import door, replace_map
 from otherworld import goku, name_place
-from places import once, open_place, tune, until
+from places import ALWAYS, once, open_place, tune, until
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice,
                     flag, heal, play_sound, raise_flag, reload, say, travel, unset, wait)
 
@@ -112,9 +112,9 @@ def open_house(image, text, alge, key, outside):
         door((80, 140, 160, 160), DOWN, LANDING, outside)])
 
 
-def add_soldiers(place, soldiers):
+def add_soldiers(place, soldiers, when=ALWAYS):
     for who, spot in soldiers:
-        place.enemy(SOLDIERS[who], who, spot)
+        place.enemy(SOLDIERS[who], who, spot, when)
 
 
 def fill_landing(image, text, alge):

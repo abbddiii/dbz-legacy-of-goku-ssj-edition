@@ -79,7 +79,8 @@ def fill_crater(image, text, alge):
         until(SAW_SHIP))
     crater.scene([walk(PLAYER, 424, 200, 100) + travel(CORRIDOR, 80, 88)], until(SHIP_DONE),
                  area=(392, 304, 456, 330))
-    add_soldiers(crater, CRATER_SOLDIERS)
+    # They are gone once Goku goes to meet Frieza, or they would push him off his way.
+    add_soldiers(crater, CRATER_SOLDIERS, until(SHIP_DONE))
     crater.save()
 
 

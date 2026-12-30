@@ -164,6 +164,12 @@ class Player:
         self.e.run(1 if stuck else frames, key)
         return key
 
+    def settle(self):
+        """Wait until neither a scene nor a new map is moving Goku."""
+        before = None
+        while before != (before := (self.here(), self.e.position())):
+            self.e.run(120)
+
     def go(self, x, y, frames=4000, around=None, reach=0):
         """Walk to a point, or until an exit or a warp leads elsewhere.
 
@@ -190,7 +196,7 @@ class Player:
             if route[:1] != [cell]:
                 route = self.route(x, y, around, tight)
                 if not route and not self.open(*cell):
-                    self.e.run(240)  # The map is loading, or a scene is carrying him.
+                    self.e.run(120)  # The map is loading, or a scene is carrying him.
                     break
                 if not route:
                     raise SystemExit(f'No way from {self.e.position()} to {x, y} on {start}')
@@ -212,7 +218,7 @@ class Player:
                 frames, stuck = frames - 8, 0
         if frames <= 0:
             raise SystemExit(f'Stuck at {self.e.position()} on {start}')
-        self.e.run(120)
+        self.settle()
 
     def close_in(self, x, y, reach=20, any_side=True):
         """Take one step toward a point. True once beside it and facing it."""
