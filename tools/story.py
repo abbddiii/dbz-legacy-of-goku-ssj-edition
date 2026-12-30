@@ -10,7 +10,7 @@ from maps import wall_off
 from moves import Plan
 from opening import ISLAND, SAVE_MENU
 from places import Place, once, open_place, tune, until
-from sidequests import MAGAZINE_TALK, add_friends, add_magazines
+from sidequests import HOME_AGAIN, MAGAZINE_TALK, add_friends, add_magazines
 from script import (DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, blast, both,
                     face, first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag,
                     say, stand_up, travel, unset, vanish, wait, walk, wear)
@@ -30,7 +30,6 @@ MET_BULMA, MET_KRILLIN, MET_GOHAN = 158, 159, 160
 RADITZ_LANDED, GOHAN_TAKEN, TRUCE, LEFT_HOME = 161, 162, 163, 164
 FOUND_RADITZ, RADITZ_BEATEN, RADITZ_DEAD, MET_YEMMA = 165, 166, 167, 168
 PROLOGUE = 269  # Raised by the first lines of a new game.
-HOME_AGAIN = 267  # Raised after Namek, at the end of the story.
 
 # Enemy types. The woods reuse the ones already placed there. Raditz takes a spare one and
 # fights like the original cyborg.
@@ -156,9 +155,8 @@ def fill_home(image, text):
              say(GOKU, 'I will. I promise.'),
              raise_flag(LEFT_HOME)),
         When(flag(HOME_AGAIN),
-             say(CHICHI, 'Dinner is ready! The whole island can come over, but no fighting at '
-                         'the table.\n- Fly to Kame House.\n- Stay for dinner.'),
-             When(first_choice(), travel(ISLAND, *BEACH))),
+             say(CHICHI, 'There is always food for you here! And no training before Gohan has done '
+                         'his homework!')),
         When(unset(HOME_AGAIN),
              say(CHICHI, 'Eat something first! Then cross the bridge to the south and follow the '
                          'path through the woods. Watch out for bandits!')),

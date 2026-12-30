@@ -68,6 +68,10 @@ def first_choice():
     return call(24) + bytes([PUSH, 0, EQUAL])
 
 
+def second_choice():
+    return call(24) + bytes([PUSH, 1, EQUAL])
+
+
 def carries(item):
     """True if the bag holds at least one."""
     return call(127, item)
@@ -144,6 +148,11 @@ def stop_sound(sound):
 def blast(script):
     """Run a script to the roar of a great blast."""
     return play_sound(ROAR) + script + stop_sound(ROAR) + play_sound(ROAR_END)
+
+
+def roll_credits():
+    """Show the original game's credits, with their own song, and wait for their end."""
+    return call(209)
 
 
 def wait(frames):

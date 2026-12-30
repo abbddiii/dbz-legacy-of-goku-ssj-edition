@@ -1,34 +1,37 @@
-"""The last fight on Namek and the end of the story, following The Legacy of Goku.
+"""The last fight on Namek, following The Legacy of Goku.
 
 docs/NAMEK.md has the plan. Goku fights all four of Frieza's forms on the original's battlefield,
 which loads again whenever someone changes. The last fight is on its other map, where Namek is
-breaking apart.
+breaking apart. The story ends in homecoming.py.
 """
 from struct import unpack_from
 
 from art import FIRST_SPRITE, SPRITES
-from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BULMA, FALLEN_FRIEZA, FRIEZA, GOKU, KING_KAI,
-                  KRILLIN, PICCOLO, ROSHI, SUPER_GOKU, YOUNG_GOHAN)
+from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, FALLEN_FRIEZA, FRIEZA, GOKU, KING_KAI,
+                  SUPER_GOKU)
+from maps import wall_off
 from namek import ORIGINALS, open_original
 from otherworld import goku
-from places import Place, once, tune, until
-from script import (DANGER, DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When,
-                    blast, both, face, first_choice, flag, heal, learn_skill, play_music,
-                    play_sound, raise_flag, say, travel, unset, wait, walk, wear)
+from places import Place, tune, until
+from script import (DANGER, DOWN, DUEL, HEAVY_BLOW, LEFT, PLAYER, RIGHT, When, blast, both,
+                    face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
+                    travel, unset, wait, walk, wear)
 from ship import CRATER, SHIP_DONE
-from story import BEACH, CYBORGS, HOME, HOME_AGAIN, ISLAND
+from story import BEACH, CYBORGS, HOME_AGAIN, ISLAND
 
 PLAINS, DYING_PLAINS = (21, 23), (21, 25)
 ORIGINALS.update({PLAINS: 40, DYING_PLAINS: 41})
 # Story flags. The ship ends at 444, and HOME_AGAIN is 267.
 FACED, *BEATEN, KRILLIN_LOST, FRIEZA_BEATEN = range(261, 267)  # Three forms are beaten in turn.
-ENDED = 268
+TALKED = {1: 273, 2: 274, 3: 275}  # Each later form has had his say.
 
 # Enemy types that nothing else in the story uses.
 FORMS = 102, 103, 104, 105
 SUPER_SAIYAN = 20  # The skill to transform.
 # Rows of 24 bytes, one for each way a player's character can look.
 APPEARANCES, APPEARANCE_SIZE = 0x6B82EC, 24
+# Two columns of lava are drawn in front of the fighters: left, top, right and bottom.
+LAVA = (192, 72, 304, 128), (600, 88, 712, 384)
 # Where everyone stands, on open ground.
 START, RIVAL = (264, 480), (344, 464)
 FRIENDS = {ARMORED_KRILLIN: (176, 448), ARMORED_GOHAN: (168, 496)}
@@ -94,12 +97,21 @@ def face_frieza(plains):
         raise_flag(FACED) + travel(PLAINS, *START)], arriving)
 
 
-def change_form(plains, n, words):
-    """Fight one of Frieza's first three forms, then watch him change into the next."""
-    fighting = both(flag((FACED, *BEATEN)[n]), unset(BEATEN[n]))
-    plains.scene([play_music(DUEL), *words], fighting)
-    plains.enemy(FORMS[n], FRIEZA[n], RIVAL, fighting,
-                 defeated=raise_flag(BEATEN[n]) + heal() + wait(60) + travel(PLAINS, *START))
+def first_form(plains):
+    fighting = both(flag(FACED), unset(BEATEN[0]))
+    plains.scene([play_music(DUEL)], fighting)
+    plains.enemy(FORMS[0], FRIEZA[0], RIVAL, fighting, change(0))
+
+
+def change(n):
+    """What happens once one of Frieza's first three forms is beaten."""
+    return raise_flag(BEATEN[n]) + heal() + wait(60) + travel(PLAINS, *START)
+
+
+def next_form(plains, n, words):
+    """Frieza has changed. He talks about it and fights on."""
+    plains.talk_first(FORMS[n], FRIEZA[n], RIVAL, both(flag(BEATEN[n-1]), unset(BEATEN[n])),
+                      TALKED[n], [play_music(DUEL), *words], (PLAINS, *START), DUEL, change(n))
 
 
 def lose_krillin(plains):
@@ -120,8 +132,8 @@ def lose_krillin(plains):
 def turn_super(plains):
     """Goku transforms, sends Gohan away and fights on while the planet breaks up."""
     angry = both(flag(KRILLIN_LOST), unset(FRIEZA_BEATEN))
-    plains.person(ARMORED_GOHAN, FRIENDS[ARMORED_GOHAN], when=angry)
-    plains.scene([
+    plains.person(ARMORED_GOHAN, FRIENDS[ARMORED_GOHAN], when=both(angry, unset(TALKED[3])))
+    plains.talk_first(FORMS[3], FRIEZA[3], RIVAL, angry, TALKED[3], [
         play_music(DANGER) + face(PLAYER, RIGHT) + wait(40),
         goku('Krillin... He never hurt anybody. He was my best friend.'),
         say(FRIEZA[3], 'Was he? Then the boy is next.'),
@@ -132,10 +144,9 @@ def turn_super(plains):
         say(SUPER_GOKU, 'GO! While I can still think straight!'),
         walk(ARMORED_GOHAN, 40, 400, 200),
         say(SUPER_GOKU, 'I am the Saiyan you were always afraid of, Frieza. I am a Super Saiyan!'),
-        say(FRIEZA[3], 'Super or not, this planet has minutes left, and so do you. DIE!'),
-        play_music(DUEL)], angry)
-    plains.enemy(FORMS[3], FRIEZA[3], RIVAL, angry,
-                 defeated=raise_flag(FRIEZA_BEATEN) + wait(60) + travel(DYING_PLAINS, *START))
+        say(FRIEZA[3], 'Super or not, this planet has minutes left, and so do you. DIE!')],
+        (DYING_PLAINS, *START), DUEL,
+        defeated=raise_flag(FRIEZA_BEATEN) + wait(60) + travel(DYING_PLAINS, *START))
 
 
 def escape(plains):
@@ -155,31 +166,6 @@ def escape(plains):
         raise_flag(HOME_AGAIN) + heal() + travel(ISLAND, *BEACH)], over)
 
 
-def come_home(image, text):
-    """The end. The game goes on, with the island, home and the woods to walk through."""
-    island = Place(image, text, ISLAND)
-    island.person(YOUNG_GOHAN, (424, 416), when=once(HOME_AGAIN), steps=[
-        say(YOUNG_GOHAN, 'Mom says dinner is almost ready!\n- Fly home.\n- In a minute.'),
-        When(first_choice(), travel(HOME, 248, 424))])
-    island.scene([
-        Say(0, 'The wish brought back everyone Frieza had killed. The Namekians came to Earth '
-               'without a world of their own, and wondered what the future would hold.'),
-        Say(0, 'Of Goku there was no sign. Until one quiet morning, a year later...'),
-        walk(YOUNG_GOHAN, 396, 408, 200) + face(YOUNG_GOHAN, UP) + face(PLAYER, DOWN),
-        say(YOUNG_GOHAN, 'DADDY! You came back!'),
-        goku("Hey, Gohan! Look how big you've gotten!"),
-        face(KRILLIN, UP) + face(BULMA, RIGHT) + face(ROSHI, RIGHT) + face(PICCOLO, UP),
-        say(KRILLIN, 'Being dead is overrated, pal. Thanks for getting even.'),
-        say(BULMA, 'A YEAR, Goku! Do you know what a phone is?'),
-        say(PICCOLO, 'Hmph. I knew one planet could not finish you.'),
-        goku("It's a long story. Uh... Is there anything to eat?"),
-        play_sound(FANFARE) + learn_skill(SUPER_SAIYAN) + raise_flag(ENDED),
-        Say(0, 'THE END'),
-        Say(0, 'Goku can now turn into a Super Saiyan whenever he likes. Thank you for playing!')],
-        both(flag(HOME_AGAIN), unset(ENDED)))
-    island.save()
-
-
 def add_frieza(image, text, alge):
     set_enemies(image)
     keep_super_saiyan(image)
@@ -190,11 +176,11 @@ def add_frieza(image, text, alge):
         plains.person(friend, spot, when=until(KRILLIN_LOST), steps=[
             say(friend, 'Be careful! He keeps getting stronger!')])
     face_frieza(plains)
-    change_form(plains, 0, [])
-    change_form(plains, 1, [
+    first_form(plains)
+    next_form(plains, 1, [
         say(FRIEZA[1], 'Congratulations. Not many have made me change. My power is over a million '
                        'now!')])
-    change_form(plains, 2, [
+    next_form(plains, 2, [
         say(FRIEZA[2], 'Still smiling, monkey? Let us see if my third form can fix that.'),
         say(ARMORED_KRILLIN, 'Goku, catch! I kept one last Senzu Bean!')])
     lose_krillin(plains)
@@ -203,4 +189,5 @@ def add_frieza(image, text, alge):
     turn_super(dying)
     escape(dying)
     dying.save()
-    come_home(image, text)
+    wall_off(image, dying, lambda x, y: any(
+        left <= 8*x < right and top <= 8*y < bottom for left, top, right, bottom in LAVA))

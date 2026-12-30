@@ -136,6 +136,8 @@ def play(core, raw):
     p.press_until(lambda: p.flag(chapter.BEAMS_MET), 'the change')
     e.run(200)
     e.capture('saiyans-ape')
+    p.press_until(lambda: p.flag(chapter.APE_TALKED), "the Great Ape's words")
+    e.run(200)
     check('the Great Ape has his own song', p.song() == DANGER, p.song())
     p.free()
     p.spend_points(settle=(20, 30))
