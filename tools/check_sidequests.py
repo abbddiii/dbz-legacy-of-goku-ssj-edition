@@ -9,6 +9,7 @@ import math
 
 import cast
 import herbs
+import house
 import journal
 import lessons
 import river
@@ -88,16 +89,29 @@ def visit_village(p):
     cross_river(p, go, back)
     blind_wolves(p)
     survive(p, 'the wolves on the cliffs')
-    before = p.e.read(POINTS, 1)[0]
     x, y = p.nearest(cast.SUE)
     p.go(x, y + 28, around=(x, y))
     p.e.capture('sidequests-sue')
     p.talk(cast.SUE, lambda: p.flag(village.FOUND_SUE))
-    p.press_until(lambda: p.flag(village.SUE_HOME), 'the way home')
+    p.free()
+    for place in village.FORK, village.FOREST, village.VILLAGE:
+        back(place)
+    p.go(400, 704)
+    p.press_until(lambda: p.e.position()[1] < 690, 'Sue wants to go home')
+    p.free()
+    check('she does not leave the village', p.here() == village.VILLAGE, p.here())
+    before = p.e.read(POINTS, 1)[0]
+    x, y = p.nearest(cast.SUES_FATHER)
+    p.go(x, y + 28, around=(x, y))
+    near = math.dist(p.nearest(cast.SUE), p.e.position())
+    check('Sue follows Goku', near < 40, near)
+    p.e.capture('sidequests-sue-follows')
+    p.talk(cast.SUES_FATHER, lambda: p.flag(village.SUE_HOME))
     arrive(village.VILLAGE)
     p.free()
     points = p.e.read(POINTS, 1)[0] - before
     check('Sue gets home, and her father gives stat points', points == 2, points)
+    check('and stays there', p.nearest(cast.SUE) == (192, 248), p.find(cast.SUE))
     x, y = p.nearest(cast.CORY)
     p.go(x, y + 28, around=(x, y))
     p.talk(cast.CORY, lambda: p.here() == village.HOLLOW)
@@ -110,6 +124,21 @@ def visit_village(p):
     p.go(400, 704)
     arrive(story.WOODS[2])
     p.avoid_doors = False
+
+
+def visit_house(p, go):
+    """Goku can look around at home, and eat."""
+    go(house.LIVING_ROOM, 264, 210)
+    go(house.KITCHEN, 156, 272)
+    p.e.write(HEALTH, bytes([20, 0]))
+    p.go(130, 170)
+    p.e.run(20, UP)
+    p.press_until(lambda: p.health() > 20, 'a meal at home')
+    p.free()
+    p.e.capture('sidequests-house')
+    p.go_back(house.LIVING_ROOM)
+    p.go_back(story.HOME)
+    p.e.run(150)
 
 
 def blind_wolves(p):
@@ -247,6 +276,7 @@ def play(core, raw):
     p.talk(cast.PICCOLO, lambda: p.here() == story.HOME)
     e.run(150)
     pick_herb(p)
+    visit_house(p, go)
     go(story.WOODS[0], 248, 460)
     p.spend_points()
 

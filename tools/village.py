@@ -5,27 +5,36 @@ docs/SIDEQUESTS.md lists its quests.
 """
 from cast import (APRON_MOTHER, BOAT, CORY, FLOWERS, GOKU, LOST_BOY, MOTHER, SUE, SUES_FATHER,
                   WOLF)
-from places import NAME_FIELD, name_place, once, open_place, until
+from follow import follow
+from places import ALWAYS, NAME_FIELD, ON_ARRIVAL, Place, name_place, once, open_place, until
 from river import add_river
-from script import (FANFARE, PLAYER, UP, When, both, face, first_choice, flag, heal, play_sound,
-                    raise_flag, say, travel, unset, vanish, walk)
+from script import (EQUAL, FANFARE, PLAYER, When, both, first_choice, flag, heal, play_sound,
+                    raise_flag, reload, say, travel, unset, vanish, walk)
 from sidequests import reward, until_home
 
 VILLAGE, HUT, HOLLOW = (15, 1), (15, 33), (1, 13)
 FOREST, FORK, CLIFFS, POND = (15, 2), (15, 3), (15, 4), (15, 7)
 ENTRANCE, WAY_OUT = (400, 660), (288, 696, 512, 712)
-HOME_FROM_CLIFFS, HOME_FROM_HOLLOW = (160, 264), (272, 356)
+HOME_FROM_HOLLOW = 272, 356
 
 WOLVES_BEATEN = range(346, 349)
 FOUND_SUE, SUE_HOME, PICKED_FLOWERS, GAVE_FLOWERS, RETURNED_BOAT = range(349, 354)
+LEADING_SUE = both(flag(FOUND_SUE), unset(SUE_HOME))
+NOT_LEADING_SUE = flag(FOUND_SUE) + flag(SUE_HOME) + bytes([EQUAL])
 ASKED_FOR_SUE, ASKED_FOR_FLOWERS, ASKED_FOR_BOAT = range(366, 369)  # For the journal.
+# Everywhere Goku can lead her, besides the cliffs where she waits.
+WITH_SUE = [VILLAGE, HUT, FOREST, FORK, *((15, n) for n in range(5, 12))]
 
 
 def add_village(image, text, clearing, way_back, wolf):
     """Fill the village. It leads back to a clearing of the woods, at the spot `way_back`."""
     name_place(image, VILLAGE, 'Forest Village')
     village = open_place(image, text, VILLAGE)
-    village.warp(WAY_OUT, clearing, way_back)
+    village.region([
+        When(LEADING_SUE,
+             say(SUE, 'Not that way, mister! My papa is by our hut, over in the west.'),
+             travel(VILLAGE, *ENTRANCE)),
+        When(NOT_LEADING_SUE, travel(clearing, *way_back))], ALWAYS, ON_ARRIVAL, WAY_OUT)
     add_sue(village)
     add_cory(village)
     village.person(APRON_MOTHER, (272, 504), [
@@ -41,8 +50,11 @@ def add_village(image, text, clearing, way_back, wolf):
 
     hut = open_place(image, text, HUT)
     hut.person(MOTHER, (112, 72), [
+        When(LEADING_SUE,
+             say(MOTHER, 'Sue! My little girl! Go and show yourself to Papa, quick! And you, '
+                         'eat something first!')),
         When(flag(SUE_HOME), say(MOTHER, 'There is always a plate for you here, Goku. Eat!')),
-        When(unset(SUE_HOME),
+        When(unset(FOUND_SUE),
              say(MOTHER, 'I baked a chocolate cake for Sue, and she has not come home. You look '
                          'hungry. Here, have the first slice.')),
         heal(), say(GOKU, 'Mmm! Thank you!')])
@@ -50,12 +62,17 @@ def add_village(image, text, clearing, way_back, wolf):
     for key in FOREST, FORK:
         open_place(image, text, key).save()
     cliffs = open_place(image, text, CLIFFS)
-    add_wolves(cliffs, wolf)
+    behind, = follow(image, FOUND_SUE)
+    add_wolves(cliffs, wolf, behind)
     cliffs.save()
     pond = open_place(image, text, POND)
     add_boat(pond)
     pond.save()
     add_river(image, text, wolf)
+    for key in WITH_SUE:
+        place = Place(image, text, key)
+        place.follower(SUE, behind, LEADING_SUE)
+        place.save()
     hollow = open_place(image, text, HOLLOW)
     hollow.copy(NAME_FIELD, FOREST)  # It shares King Kai's name in Buu's Fury.
     for way_out in (1, 12), (1, 14):
@@ -67,36 +84,35 @@ def add_village(image, text, clearing, way_back, wolf):
 
 
 def add_sue(village):
-    village.scene([
-        face(PLAYER, UP),
-        say(SUES_FATHER, 'Sue! Where have you been? I was worried sick!'),
-        say(SUE, 'Goku saved me, Papa! He punched the wolves and we flew on a cloud!'),
-        say(SUES_FATHER, 'Then we owe you everything. I was a fighter once. Let me show you how I '
-                         'used to train.'),
-        raise_flag(SUE_HOME), *reward(2)], both(flag(FOUND_SUE), unset(SUE_HOME)))
     village.person(SUES_FATHER, (128, 248), [
         When(flag(SUE_HOME),
              say(SUES_FATHER, 'If you ever have a daughter, you will understand.'),
              say(GOKU, 'I have a son. He is as much as I can handle right now!')),
-        When(unset(SUE_HOME),
+        When(LEADING_SUE,
+             say(SUES_FATHER, 'Sue! Where have you been? I was worried sick!'),
+             say(SUE, 'Goku saved me, Papa! He punched the wolves and brought me all the way '
+                      'home!'),
+             say(SUES_FATHER, 'Then we owe you everything. I was a fighter once. Let me show you '
+                              'how I used to train.'),
+             raise_flag(SUE_HOME), *reward(2), reload(VILLAGE)),
+        When(unset(FOUND_SUE),
              say(SUES_FATHER, 'Have you seen my daughter Sue? She went to pick flowers up on the '
                               'cliffs, north of here. That was hours ago, and I heard wolves!'),
              raise_flag(ASKED_FOR_SUE))])
-    village.person(SUE, (192, 248), when=once(FOUND_SUE), steps=[
+    village.person(SUE, (192, 248), when=once(SUE_HOME), steps=[
         When(flag(GAVE_FLOWERS), say(SUE, 'Cory gave me flowers! They smell wonderful!')),
         When(unset(GAVE_FLOWERS),
              say(SUE, 'Hi, Goku! I am not allowed up the cliffs anymore.'))])
 
 
-def add_wolves(cliffs, wolf):
-    """Wolves keep Sue on the cliffs."""
+def add_wolves(cliffs, wolf, behind):
+    """Wolves keep Sue on the cliffs. Then she follows Goku home, as in the original."""
     for beaten, spot in zip(WOLVES_BEATEN, ((120, 104), (176, 144), (184, 72))):
         cliffs.enemy(wolf, WOLF, spot, until(beaten), defeated=raise_flag(beaten))
-    cliffs.person(SUE, (56, 72), when=until(FOUND_SUE), steps=[
+    cliffs.person(SUE, (56, 72), when=until(SUE_HOME), behavior=behind, steps=[
         When(both(*map(flag, WOLVES_BEATEN)),
              say(SUE, 'You beat them all! Can you take me home, mister?'),
-             say(GOKU, 'Sure! Hold on tight. Flying Nimbus!'),
-             raise_flag(FOUND_SUE), travel(VILLAGE, *HOME_FROM_CLIFFS)),
+             say(GOKU, 'Sure! Stay right behind me.'), raise_flag(FOUND_SUE)),
         When(unset(FOUND_SUE),
              say(SUE, 'I only wanted to pick flowers, and now there are wolves everywhere! Please '
                       'make them go away!'))])
@@ -116,7 +132,8 @@ def add_cory(village):
                        'grow in a hollow far from here. Can you get there?\n'
                        '- On my cloud, easy!\n- Maybe later.'),
              When(first_choice(), travel(HOLLOW, 168, 184))),
-        When(unset(SUE_HOME),
+        When(LEADING_SUE, say(CORY, 'Sue is back! H-hi, Sue! ...She did not hear me.')),
+        When(unset(FOUND_SUE),
              say(CORY, 'I thought Sue would come out to see me. I wonder where she is.'))])
 
 
