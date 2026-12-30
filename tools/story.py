@@ -35,7 +35,7 @@ def set_enemies(image):
     tune(image, BOMBERS, level=1, hp=12, experience=30, strength=6, power=6, endurance=1)
     tune(image, GUNMEN, level=2, hp=18, experience=38, strength=8, power=6, endurance=2)
     tune(image, MERCENARIES, level=3, hp=24, experience=48, strength=9, power=7, endurance=2)
-    tune(image, RADITZ_TYPE, like=CYBORGS, level=7, hp=340, experience=150, strength=13,
+    tune(image, RADITZ_TYPE, like=CYBORGS, level=7, hp=260, experience=150, strength=13,
          power=9, endurance=5)
 
 
