@@ -36,21 +36,30 @@ The whole game, read as a player would play it and compared with the original, f
 | One song played in nearly every big fight, and one on every map of Namek. | Everywhere | See MUSIC.md. |
 
 ## How hard it is
-Health and wins of the scripted player, who only punches and never dodges. A person can use energy attacks and step aside.
-| Fight | Goku's health | Wins |
-|---|---|---|
-| Raditz | 128 | 8 of 8 |
-| Princess Snake, optional | 128 | 4 of 4 |
-| Nappa | 154 | 6 of 6, and 4 of 6 in an earlier run |
-| Vegeta | 165 | 6 of 6, and 4 of 6 in two earlier runs |
-| Great Ape | 175 | 4 of 6, and 6 of 6 in an earlier run |
-| Recoome | 190 | 6 of 6 |
-| Burter and Jeice | 190 | 6 of 6 |
-| Ginyu | 200 | 6 of 6, and 4 of 6 in an earlier run |
-| Frieza, forms 1 to 3 | 209 | 6 of 6 each |
-| Frieza, last form | 209 | 12 of 12, and 41 of 48 in a longer run |
+Measured on Linux on 2026-12-30, before Goku could fly (start.gba 97b28dfe for the Great Ape, and a test build with only his numbers changed for the rest). Two scripted Gokus play from New Game to the end. One does everything on the way. The other only follows the story and skips every fight he can leave out. Both only punch.
+- The quick one punches without a pause. He had 48 tries at each boss.
+- The slow one waits a third of a second after every punch, which is closer to a person. He had 24 tries.
 
-Vegeta, Ginyu and Frieza's last form are the hardest. Frieza's first three forms were easier than Ginyu, and now rise step by step. The third takes more health than Ginyu, and the last one takes the most. NAMEK.md has the numbers.
+| Fight | Everything: level, health | Quick | Slow | Only the story: level, health | Quick | Slow |
+|---|---|---|---|---|---|---|
+| Raditz | 5, 139 | 48 | 24 | 4, 131 | 48 | 24 |
+| Nappa | 9, 183 | 48 | 24 | 7, 161 | 48 | 23 |
+| Vegeta | 9, 183 | 48 | 23 | 7, 161 | 48 | 18 |
+| Great Ape | 9, 183 | 47 | 10 | 8, 174 | 45 | 3 |
+| Recoome | 12, 214 | 48 | 24 | 10, 199 | 48 | 23 |
+| Burter and Jeice | 12, 214 | 48 | 20 | 10, 199 | 47 | 20 |
+| Ginyu | 12, 214 | 48 | 24 | 11, 212 | 48 | 24 |
+| Frieza, forms 1 and 2 | 13, 225 | 48 each | 24 each | 12, 226 | 48 each | 24 and 23 |
+| Frieza, form 3 | 13, 225 | 48 | 23 | 12, 226 | 48 | 23 |
+| Frieza, last form | 14, 235 | 45 | 17 | 12, 226 | 44 | 15 |
+
+- Doing everything gives one or two levels, and helps a slow player most against Vegeta. No boss becomes a walkover through it that isn't one for the other Goku too.
+- The Great Ape is the one boss out of line for a slow player. Goku also lost all 32 fights in which he stepped back after each punch, because he then stood in the ape's fire.
+- PROPOSED for him, not in the game: strength 22 instead of 26 for his blows, and power 3 instead of 14 for his fire, both in set_enemies() of tools/saiyans.py. Tried in a separate build. The quick Goku then won 48 of 48 in both games, the slow one 18 and 15 of 24, and the one who steps back 48 of 56. The owner decides after playing.
+- Burter and Jeice still beat whoever steps back from one into the other: 1 of 32. Weaker blows hardly changed that, so they stay as they are. A save pad is close by.
+- Recoome, Ginyu and Frieza's first two forms are the easiest for their place in the story. Recoome falls in five seconds to someone who never stops punching.
+
+What these numbers can't tell: the scripted Goku never dodges, blocks or eats, and uses no energy attack, no Kaio-ken and no Spirit Bomb, so a person has more ways to win. He also always finds his enemy, spends every stat point at once and rests at the save pads, which a person may not. UNVERIFIED with a person.
 
 ## Distance between places to save
 Save pads are on the island, at Goku's house, in the last clearing, at King Yemma's desk, where Goku lands in HFIL, on one side path there and in the grove, at Kami's Lookout, in the North woods, in the first and last wastelands, at the landing on Namek, outside the temple, in Ginyu's valley, on the east island and beside Frieza's ship.
