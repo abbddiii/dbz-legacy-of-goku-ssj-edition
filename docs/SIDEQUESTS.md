@@ -1,7 +1,7 @@
 # Side quests
 Optional content of The Legacy of Goku, compared with this build from the start to the Saiyan fight. The list comes from the text in the owner's ZIP and from published walkthroughs. Dialogue here is written fresh. Built in tools/sidequests.py, which the chapters call for their own places.
 
-Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, and the Other World and Pepper Town 7. Save flags 320 to 399 are for side quests.
+Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village 4, and the Other World and Pepper Town 7. Save flags 320 to 399 are for side quests. The village is in tools/village.py and uses 346 to 353.
 
 ## In the build
 | Quest | Where | What happens | Reward |
@@ -11,6 +11,10 @@ Rewards are stat points, because experience on the original's scale would skip l
 | The lost cat | Third and fifth clearing | An old man misses Neko, who sits south of the ledges. He can be found before or after meeting the man. | 2 points |
 | Yamcha and Puar | Last clearing, by the save pad | Yamcha shows Goku a trick. | 1 point |
 | Healing herb | Fifth clearing, by the way out | One herb fills health and energy. The scripted player arrives here with as little as a fifth of his health. | Health |
+| Sue who is lost | Forest village, north of the third clearing | Her father waits by the hut Goku can enter. She is on the cliffs north of the village, kept there by three wolves. Once they are beaten, Goku flies her home on Nimbus. | 2 points |
+| Cory's flowers | Forest village | Cory wants to give Sue something once she is home. The flowers grow in a hollow that only Nimbus reaches. | 1 point |
+| The toy boat | Pond north-west of the village | Cory's little brother stands on the shore. His boat drifts out of his reach, and Goku floats over the water for it. | 1 point |
+| The village itself | Forest village | Sue's mother has chocolate cake for Goku, as often as he asks. The brothers' mother stands outside another hut. There is a save pad. | Health |
 | Princess Snake | Snake Way, halfway along | She asks Goku to dance. If he says yes, she tries to eat him and he fights her. He can also walk past. | 1 point |
 | The lost spirits | HFIL, the dead end above the landing | An attendant lost three spirits, one on each side path. In the original Goku leads them back one by one. Here they float back by themselves. Zombies return each time Goku comes to a path, and the middle path has a save pad. | 2 points |
 | Korin and Mr. Popo | Kami's Lookout | Korin feeds Goku a Senzu Bean as often as he asks, and gives him one to carry if he has none. Mr. Popo tells of trouble in Pepper Town and can send him there. | Health, one bean |
@@ -23,7 +27,6 @@ Rewards are stat points, because experience on the original's scale would skip l
 ## Still missing
 | In the original | Where | Notes |
 |---|---|---|
-| Sue who is lost, Cory's flowers, the toy boat | Forest village | Needs a village next to the woods. |
 | The stolen egg and the mother pterodactyl | Forest | Needs new art. |
 | Stepping stones for the stranded old man | Forest | Goku would carry the stones in the bag, see TOOLING.md. |
 | Herbs to carry, and flight charges | Everywhere | The bag can hold Buu's Fury's own food. Its flight pads were not looked into yet. |
@@ -33,13 +36,19 @@ Rewards are stat points, because experience on the original's scale would skip l
 - Pepper Town is one street of Buu's Fury's Hercule City, renamed. The bank's sign still says Hercule City Bank. The original's own town map is not used.
 - The robbers' art fires a gun, but they fight up close like the bandits of the woods. With the gunmen's behavior they kept away from Goku in the open street and the fight dragged on.
 - The Z-Mart stays shut.
+- The forest village is Buu's Fury's own village with the forest around it, cleared of its retail people and enemies. The original's village looks different: its pond, Sue and both houses are on one map. The forest goes on in Buu's Fury, but here Goku turns back at its two far ends. The blue flight pad in the village does nothing.
+- In the original Goku leads Sue home from the next map and carries the flowers and the boat in his bag. Here Nimbus does the traveling, and nothing goes into the bag.
+- Which art belongs to which villager was judged by eye.
 - Senzu Beans are used from the Inventory page, as in Buu's Fury. The original's townsman wants capsules too, but what he gave for them is not known here, so the bean is this build's choice.
 - The North woods are a clearing Buu's Fury has beside the road to Raditz, closed off from it here. The name shown on arrival is East District 439, like the rest of those woods.
 
 ## Evidence
 VERIFIED tools/check_sidequests.py in headless mGBA 0.9.3 on Linux. A scripted player finishes every quest on the island and in the woods in one new game, with no help to his stats, and beats Raditz in 8 of 8 fights, on Windows too. Captures are local/sidequests-*.png.
+VERIFIED the forest village in the same check. The scripted player comes from the third clearing with 248 experience, does its three quests, eats the cake, rests on the save pad and walks back.
+VERIFIED with all 10 early points, stats 15, 10, 15, in 12 different fights against Raditz for each health Goku arrives with. He won 12 with 140 of 140, 12 with 105, 12 with 70 and 10 with 42. His lowest health was 68 to 121 from full health and 14 to 51 from half, so resting on the village's save pad makes Raditz safer but not trivial.
+VERIFIED by eye that the village, the hut, the people, the flowers and the boat draw correctly. In a one-off run of random input from eight places on these maps, twice each, Goku never got stuck, and he can walk between all open spots of the six outdoor maps. A game saved on the village's pad loads there again.
 VERIFIED tools/check_otherworld.py, same emulator. Korin gives one bean at a time, a bean eaten from the bag fills Goku's health, and the inventor trades two capsules for two beans. tools/check_sidequests.py picks up the third capsule, and tools/check_start.py saves and loads a bag with beans in it. Princess Snake falls in 4 of 4 fights, the bank robbers are beaten, the boy gets home, the spirits are found and reported, and Korin fills Goku's health. Each quest there is played and then undone, so the chapter itself is still checked without its rewards.
-VERIFIED the 6 early points do not make Raditz easy. With them Goku came to him with 129 health and stats 14, 7, 12, and won 7 of 8 fights. In a playthrough without them he had 119 health and stats 11, 7, 6, and won 8 of 8. The level caps strength, so most of the points went to power, which blows do not use. In the fights he won, his lowest health was 71 to 100 with them and 30 to 99 without.
+VERIFIED before the forest village was added: the 6 early points do not make Raditz easy. With them Goku came to him with 129 health and stats 14, 7, 12, and won 7 of 8 fights. In a playthrough without them he had 119 health and stats 11, 7, 6, and won 8 of 8. The level caps strength, so most of the points went to power, which blows do not use. In the fights he won, his lowest health was 71 to 100 with them and 30 to 99 without.
 VERIFIED by eye that the magazines, Neko, the herb and the new people draw correctly before Goku reaches them.
 VERIFIED the bank robbers in one-off fights begun at four moments. Goku came from the Lookout with 140 health, won all four and kept 42 to 55.
 VERIFIED the herb helps a weak Goku, in one-off runs of the last clearing begun at six moments. Coming from the fifth clearing with 25 health he won every time, but fell to 13 to 25. With the herb he never fell below 105.

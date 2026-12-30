@@ -9,7 +9,7 @@ from cast import BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADI
 from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import door, joined_exit, replace_map
-from places import ALWAYS, ON_ARRIVAL, find_map, once, open_place, tune, until
+from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
 from script import (DOWN, GIVE_POINTS, LEFT, PLAYER, RIGHT, UP, Say, When, both, face,
                     first_choice, flag, give_points, heal, lie_down, raise_flag, reload, say,
                     stand_up, travel, unset, wait, walk, wear)
@@ -41,7 +41,6 @@ ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this
 SNAKE_TYPE, ROBBER_TYPE, WOLF_TYPE = 71, 72, 73  # Nothing else in the story uses these either.
 GOKU = LIVING_GOKU.portrait
 # King Kai's planet borrows a map whose name is text the rest of the story does not show.
-PLACE_NAMES, NAME_FIELD = 0x6BCE8, 12
 COMMANDS = 0x55098  # The table of script commands.
 TRAINING, REMATCH = 10, 5
 
@@ -52,12 +51,6 @@ def add_give_points(image):
                          '024a 1378 5b18 1370 7047 c046')  # Add it to the byte named below.
     routine = image.put(code + pack('<I', 0x0300158C))
     image.point(COMMANDS + 4*GIVE_POINTS, routine + 1)  # The low bit marks Thumb code.
-
-
-def name_place(image, key, name):
-    """Rename a place, and all other maps that share its name."""
-    image.point(PLACE_NAMES + 4*image.word(find_map(image, key) + NAME_FIELD),
-                image.put(name.encode('utf-16-le') + bytes(2)))
 
 
 def goku(text):

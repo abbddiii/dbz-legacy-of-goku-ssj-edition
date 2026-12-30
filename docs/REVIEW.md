@@ -50,6 +50,6 @@ Save pads are on the island, at Goku's house, in the last clearing, at King Yemm
 | Gohan also turns into an ape. | Left out. |
 | Vegeta says he will look for Namek's Dragon Balls. | He only swears to come back. |
 | Kami talks to Goku after his death, and Korin gives him Senzu Beans on the way. | Yemma speaks for Kami. Korin is on the Lookout. |
-| The villages and the army camp next to the woods. | Only the side quests in SIDEQUESTS.md. |
+| The army camp and the river next to the woods. | Not in the game. The forest village is, see SIDEQUESTS.md. |
 
 UNVERIFIED how the pace feels to a person, and whether the hints are enough for someone who doesn't know the story.

@@ -10,6 +10,7 @@ EXIT_COUNT, EXITS = 0x40, 0x44  # In the map's graphics record.
 LOADED_LIMIT = 47  # Regions and exits on a map at once. One more freezes the game when Goku leaves.
 # Classes and behaviors of map objects and regions.
 PERSON, ENEMY, STILL, WANDER = 0x08017DA3, 0x0800FD55, 0x080716EC, 0x0800A7A1
+NAME_FIELD, PLACE_NAMES = 12, 0x6BCE8
 NO_EVENT, ON_DEFEAT = 0x080555A0, 0x0800421F
 TALK, SAVE_PAD = 0x0800742D, 0x08007499
 STEPPED_ON = 0x0800770D
@@ -38,6 +39,12 @@ def find_map(image, key):
         if tuple(image.data[at:at+2]) == key:
             return at
     raise ValueError(f'No map {key}')
+
+
+def name_place(image, key, name):
+    """Rename a place, and all other maps that share its name."""
+    image.point(PLACE_NAMES + 4*image.word(find_map(image, key) + NAME_FIELD),
+                image.put(name.encode('utf-16-le') + bytes(2)))
 
 
 class Place:
@@ -145,11 +152,13 @@ class Place:
         source = find_map(self.image, key) + field
         self.image.data[self.at+field:self.at+field+4] = self.image.data[source:source+4]
 
-    def merge_exits(self, old, new):
-        """Make the exits that lead to one map arrive just like the exit to another."""
-        model = self.exits_to(new)[0]
-        for at in self.exits_to(old):
-            self.image.data[at+16:at+24] = self.image.data[model+16:model+24]
+    def close_exits_to(self, key):
+        """Take out the exits that lead to one map."""
+        graphics = self.image.follow(self.image.follow(self.at + GRAPHICS))
+        closed = self.exits_to(key)
+        kept = [at for at in self.exits() if at not in closed]
+        pack_into('<I', self.image.data, graphics + EXIT_COUNT, len(kept))
+        self.image.point(graphics + EXITS, self.image.put(pointers(kept)))
 
     def save(self):
         image = self.image

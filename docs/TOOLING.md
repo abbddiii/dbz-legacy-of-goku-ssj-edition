@@ -26,6 +26,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/cast.py names everyone's sprite and portrait and adds the new ones.
 - tools/script.py writes the game's bytecode, conversations and text.
 - tools/places.py edits a map's people, enemies, scenes and exits.
+- tools/sidequests.py and tools/village.py hold optional content.
 - tools/story.py, tools/otherworld.py, tools/saiyans.py and tools/namek.py hold the story itself, one file per chapter: who stands where and what they say.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
@@ -91,7 +92,7 @@ Offsets are in the original files.
 - A region is a condition and a record pointer. The island's four are the flight pad, the door, the fishing pier and the save pad.
 - ALGE art is in the table at 0x5C0C80, decoded by tools/log1.py. ALGE portraits are named at 0x15A4E8. Each record points to a 16-color palette and tiles. The two used here are method 8, BIOS LZ77. Others use method 4 run lengths, or 20 and 24 with a Huffman layer, which tools/log1.py also reads.
 - ALGE maps are 42 rows of 52 bytes at 0x1C7C48. A row has halfwords for screens across and down and for width and height in tiles, then pointers: walking, flying and energy attack grids with one bit per tile, people, a byte per screen for its tile set, the list of those sets, three layers from front to back, 256 colors, and the shared tiles. A layer is a pointer per screen to 30 by 20 screen entries. Tiles are 64 bytes and compressed like portraits, with method 1 for differences between bytes. Shared tiles start at number 146 and a screen's own at 346.
-- Some ALGE map numbers, named by eye: 0 island, 2 Goku's woods, 3 and 11 Snake Way, 9 crash site, 10 King Yemma, 12 HFIL, 13 King Kai's planet, 15 the Lookout, 17 a city, 23 the wastelands, 24 to 41 Namek and spaceships.
+- Some ALGE map numbers, named by eye: 0 island, 2 Goku's woods, 3 and 11 Snake Way, 4 the river, 5 the forest village with houses 7 and 8, 9 crash site, 10 King Yemma, 12 HFIL, 13 King Kai's planet, 15 the Lookout, 17 a city, 23 the wastelands, 24 to 41 Namek and spaceships.
 - ALFE portraits are named at 0x3EC9F4, with the object palette at 0x1DA6C8. Krillin is portrait 65 and the sprite definition at 0x2E94B4.
 
 ## Living Goku start
