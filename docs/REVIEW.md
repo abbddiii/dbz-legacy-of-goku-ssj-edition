@@ -50,6 +50,6 @@ Save pads are on the island, at Goku's house, in the last clearing, at King Yemm
 | In the original | Here |
 |---|---|
 | Korin gives Goku Senzu Beans on his way through. | Korin waits on the Lookout, and gives one bean at a time. |
-| The army camp next to the woods. | Not in the game. The forest village and the river are, see SIDEQUESTS.md. |
+| Soldiers keep Goku out of the army base until the aliens come. | The base stands open, right before the battlefield, see SAIYANS.md. |
 
 UNVERIFIED how the pace feels to a person, and whether the hints are enough for someone who doesn't know the story.

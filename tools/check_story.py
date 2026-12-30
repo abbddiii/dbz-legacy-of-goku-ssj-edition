@@ -13,7 +13,7 @@ import cast
 import journal
 import lessons
 import story
-from art import FIRST_SPRITE, SPRITES
+from art import BLAST, FIRST_SPRITE, HEADER, SPRITES
 from emulator import (A, B, DOWN, GOKU, L, LEFT, MAP, R, RIGHT, SAVE, START, UP, check,
                       open_slot, read_build)
 from places import (ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, SAVE_PAD,
@@ -26,6 +26,7 @@ WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 # Fields of a live character: its sprite, its position and, for an enemy, its health.
 SPRITE, PLACE, ENEMY_HEALTH = 0x58, 0x1A0, 0x28C
 ANIMATION = 0x50  # Zero when the sprite lacks the animation. Nothing is drawn then.
+FLIGHT = 30  # Frames in which an energy blast reaches Goku, or misses him.
 # The first word of an enemy, and of a character that the game has removed. The rest of that one
 # stays in memory for a while.
 FIGHTER, REMOVED = 0x0804C484, 0x0804E454
@@ -124,6 +125,12 @@ class Player:
     def drawn(self, who):
         """Whether everyone with this look has the animation the engine asks for."""
         return all(any(record[ANIMATION:ANIMATION + 4]) for record in self.records(who))
+
+    def firing(self, who):
+        """Whether anyone with this look is in the middle of firing an energy blast."""
+        sprite = self.image.follow(self.image.follow(SPRITES) + 4*(who.sprite - FIRST_SPRITE))
+        blast = self.image.data[sprite + HEADER + 4*BLAST:][:4]
+        return any(record[ANIMATION:ANIMATION + 4] == blast for record in self.records(who))
 
     def find(self, who, standing=False):
         """Positions of everyone with this look, or only of enemies that are not beaten."""
@@ -493,14 +500,20 @@ class Player:
         self.e.restore(wins[-1])
 
     def look_for_shots(self, who, frames=12000):
-        """Stand still until this enemy hits Goku from afar, and see that he is always drawn."""
+        """Stand still until this enemy hits Goku from afar, and see that he is always drawn.
+
+        Somebody else may be firing too, so only a blow soon after his own shot counts.
+        """
         moment, end, full = self.e.state(), self.e.frame + frames, self.health()
-        hits, drawn = 0, True
+        hits, drawn, fired = 0, True, -FLIGHT
         while self.e.frame < end and hits < 3:
             self.e.run(2)
             enemies, drawn = self.find(who), drawn and self.drawn(who)
+            if self.firing(who):
+                fired = self.e.frame
             if self.health() < full:
-                hits += bool(enemies) and math.dist(enemies[0], self.e.position()) > 40
+                hits += (self.e.frame - fired < FLIGHT and bool(enemies)
+                         and math.dist(enemies[0], self.e.position()) > 40)
                 self.e.write(HEALTH, full.to_bytes(2, 'little'))
         check('he shoots from afar and stays in sight', hits and drawn, f'{hits} hits')
         self.e.restore(moment)

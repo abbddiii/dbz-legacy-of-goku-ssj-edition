@@ -199,6 +199,15 @@ def replace_map(image, place, source, exits, pads=()):
     image.point(variants, image.put(record))
 
 
+def wall_off(image, place, blocked):
+    """Stop walkers wherever `blocked(x, y)` says so for a cell of 8 pixels."""
+    record = image.follow(image.follow(place.at + GRAPHICS))
+    walls = map_collision.read_grid(bytes(image.data), BASE + record, map_collision.WALK).grid
+    cells = [(x, y) for x in range(256) for y in range(256) if blocked(x, y)]
+    walls = map_collision.encode(map_collision.with_cells(walls, cells, False))
+    pack_into('<I', image.data, record + WALLS, BASE + image.put(walls))
+
+
 def keep_in_reach(image, place):
     """Wall off the edge of a map where Goku fights someone strong.
 
@@ -208,11 +217,8 @@ def keep_in_reach(image, place):
     record = image.follow(image.follow(place.at + GRAPHICS))
     scroll = unpack_from('<2H', image.data, record + SCROLL)
     width, height = ((a + b)//8*8 for a, b in zip(scroll, VIEW))
-    walls = map_collision.read_grid(bytes(image.data), BASE + record, map_collision.WALK).grid
-    rim = [(x, y) for x in range(256) for y in range(256)
-           if not (RIM <= 8*x < width - RIM and RIM <= 8*y < height - RIM)]
-    walls = map_collision.encode(map_collision.with_cells(walls, rim, False))
-    pack_into('<I', image.data, record + WALLS, BASE + image.put(walls))
+    wall_off(image, place, lambda x, y: not (
+        RIM <= 8*x < width - RIM and RIM <= 8*y < height - RIM))
     near, right, bottom = RIM + 4, width - RIM - BODY[0] - 4, height - RIM - BODY[1] - 4
     for at in place.exits():
         area, facing = list(unpack_from('<4H', image.data, at + 8)), image.data[at+16] & 3

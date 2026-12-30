@@ -6,6 +6,7 @@ loads again whenever its people have to change.
 from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KAMI, KRILLIN,
                   PICCOLO, RADITZ, ROSHI, YEMMA)
 from lessons import FIRST_STEPS, SAVING, explain_points, teach_fighting
+from maps import wall_off
 from moves import Plan
 from opening import ISLAND, SAVE_MENU
 from places import Place, once, open_place, tune, until
@@ -17,6 +18,7 @@ from village import ENTRANCE, VILLAGE, add_village
 
 # Maps, by group and number.
 HOME, CRATER, OFFICE = (2, 8), (6, 16), (1, 3)
+CRATER_RIM = 46  # A row of cells.
 CITY, CAVE, DEEP_WOODS = (2, 33), (2, 90), (2, 15)  # Retail places that stay out of reach.
 BEACH = (396, 384)  # Where Goku stands on the island during scenes.
 HOUSE = [(2, n) for n in range(1, 6)]
@@ -237,6 +239,8 @@ def fill_crater(image, text):
         say(PICCOLO, 'A year. Then the boy trains with me. He has more power than he knows.'),
         stand_up() + heal() + wear(DEAD_GOKU) + travel(OFFICE, 232, 416)], over)
     crater.save()
+    # Below this the rim of the crater, drawn in front, hides whoever stands there.
+    wall_off(image, crater, lambda x, y: y >= CRATER_RIM)
 
 
 def fill_other_world(image, text):

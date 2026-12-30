@@ -50,5 +50,6 @@ VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux, and with the Wind
 VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.
 VERIFIED tools/check_story.py also saves with an assistant in King Yemma's office, and that save loads there with the same Goku.
 VERIFIED on Linux that the energy blast leaves Raditz about as hard. Goku won 24 of 24 fights here and 23 of 24 in HFIL, the same as before it. Someone who never hits back for a minute, standing still or keeping on the move, loses from 10% less to 11% more health in HFIL than before.
+VERIFIED on Linux that Raditz can't stand out of sight at the crater. On its three lowest rows the rim, drawn in front, covered much of a fighter, at the corners nearly all, and he once hit Goku from there with only his hair showing. That ground is closed now, and Goku won 40 of 40 fights.
 UNVERIFIED the feel of the fight, and how its music and sounds seem to a listener.
 Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side. The retail walking code does this.
