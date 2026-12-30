@@ -7,7 +7,7 @@ Read docs/CHARACTERS.md before character work. For every character or appearance
 
 ## Git and GitHub rules
 Hooks in .githooks check for game data once `git config core.hooksPath .githooks` is set, which setup.ps1 does unless another hooks folder is configured. Never skip them with --no-verify.
-Commit as abbddiii with the address 176079293+abbddiii@users.noreply.github.com. Work on a branch and open a pull request. Never push to main or merge without the owner's word for that specific pull request. Run python tools/check_repo.py before pushing.
+Commit as abbddiii with the address 176079293+abbddiii@users.noreply.github.com. Work on a branch and open a pull request. Never push to main. The project's own pull requests may be merged once their checks pass. Pull requests from anyone else need the owner's approval. Run python tools/check_repo.py before pushing.
 
 ## Phone builds
-When a new latest playable build passes its checks, send it to the owner's phone with `python tools/to_phone.py build/NAME.gba --wait 720`, run in the background, and tell the owner its file name. Send only to the owner's own device through this script. Never upload a build or put it behind a link.
+After about every tenth merged pull request, send the latest playable build that passes its checks to the owner's phone with `python tools/to_phone.py build/NAME.gba --wait 720`, run in the background, and tell the owner its file name. Send only to the owner's own device through this script. Never upload a build or put it behind a link.
