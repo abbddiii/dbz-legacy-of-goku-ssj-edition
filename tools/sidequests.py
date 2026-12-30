@@ -21,6 +21,7 @@ ATE_HERB = 336
 ROBBERS_BEATEN, SAVED_BANK = range(337, 340), 340
 FOUND_BOY, BOY_HOME = 341, 342
 CAPSULES = range(343, 346)
+WOLVES_BEATEN = range(346, 349)
 UPSTAIRS = (5, 3)
 TOWN = (3, 1)  # One street of Hercule City, with the bank.
 NORTH_WOODS = (2, 15)  # Cut off from the woods on the way to Raditz.
@@ -267,8 +268,8 @@ def add_lost_boy(image, text, kind):
     woods = open_place(image, text, NORTH_WOODS)
     for way_out in (2, 14), (2, 16):
         woods.reroute(way_out, TOWN, (232, 136))
-    for spot in (200, 184), (184, 128), (144, 80):
-        woods.enemy(kind, WOLF, spot, until(FOUND_BOY))
+    for beaten, spot in zip(WOLVES_BEATEN, ((200, 184), (184, 128), (144, 80))):
+        woods.enemy(kind, WOLF, spot, both(unset(FOUND_BOY), unset(beaten)), raise_flag(beaten))
     woods.person(LOST_BOY, (72, 88), when=until(FOUND_BOY), steps=[
         say(LOST_BOY, 'Mister! The wolves chased me up here, and now I am too scared to climb '
                       'down.'),

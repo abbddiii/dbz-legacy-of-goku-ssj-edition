@@ -418,7 +418,8 @@ class Player:
     def spend_points(self):
         """Raise strength as far as the level allows, then endurance, then power."""
         if points := self.e.read(POINTS, 1)[0]:
-            self.e.tap(START)
+            self.e.run(30)  # Right after a move, the menu opens late.
+            self.e.tap(START, 30)
             self.e.tap(A, 20)
             for moves in ((), (DOWN, DOWN), (UP,)):
                 for key in (*moves, *(RIGHT,)*points):

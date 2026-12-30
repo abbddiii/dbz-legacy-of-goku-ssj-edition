@@ -17,6 +17,7 @@ The whole game, read as a player would play it and compared with the original, f
 | No hint of where to go after the temple, after Ginyu and after the ship. The village only said north. | Namek | Goku feels Gohan's power in the north, Gohan names the path in the north-west, Goku names the hole in the throne room's window, and a villager names the corner the path starts in. |
 | No place to save between the last clearing and HFIL. Losing to Princess Snake meant fighting Raditz again. | King Yemma's office | Either assistant in front of the desk opens the save menu. |
 | Twelve Saibamen between two save pads, with nothing to heal Goku. The scripted player fell in 2 of 24 walks. One of them stood in a pocket behind a rock, where Goku was cornered. | Wastelands | That one stands in the open, and a healing herb grows halfway. |
+| Picking up the capsule in the North woods brought back every wolf Goku had beaten there. | Side quest of the lost boy | A beaten wolf stays gone. |
 
 ## How hard it is
 Health and wins of the scripted player, who only punches and never dodges. A person can use energy attacks and step aside.
@@ -24,11 +25,11 @@ Health and wins of the scripted player, who only punches and never dodges. A per
 |---|---|---|
 | Raditz | 128 | 8 of 8 |
 | Princess Snake, optional | 128 | 4 of 4 |
-| Nappa | 154 | 5 of 6 |
+| Nappa | 154 | 6 of 6, and 4 of 6 in an earlier run |
 | Vegeta | 165 | 6 of 6, and 4 of 6 in two earlier runs |
-| Great Ape | 175 | 6 of 6 |
+| Great Ape | 175 | 4 of 6, and 6 of 6 in an earlier run |
 | Recoome | 190 | 6 of 6 |
-| Burter and Jeice | 190 | 5 of 6 |
+| Burter and Jeice | 190 | 6 of 6 |
 | Ginyu | 200 | 6 of 6, and 4 of 6 in an earlier run |
 | Frieza, forms 1 to 3 | 225 | 6 of 6 each |
 | Frieza, last form | 225 | 6 of 6 |
