@@ -15,9 +15,9 @@ Put ZIPs of the three USA games in roms/ and run setup.ps1 once, then from the r
 
     python tools/start.py
     python tools/check_start.py
-    python tools/check_saiyans.py
+    python tools/check_namek.py
 
-Each chapter's check plays the ones before it too, so check_saiyans.py runs check_story.py and check_otherworld.py. It takes a minute or two.
+Each chapter's check plays the ones before it too, so check_namek.py runs check_story.py, check_otherworld.py and check_saiyans.py. It takes a few minutes.
 
 The build needs only Python 3.10 or newer and takes a few seconds. It uses the SDK in vendor/ for its codecs, not its project builder.
 - tools/rom.py reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables. Everything after the build's own data stays erased.
@@ -26,7 +26,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/cast.py names everyone's sprite and portrait and adds the new ones.
 - tools/script.py writes the game's bytecode, conversations and text.
 - tools/places.py edits a map's people, enemies, scenes and exits.
-- tools/story.py, tools/otherworld.py and tools/saiyans.py hold the story itself, one file per chapter: who stands where and what they say.
+- tools/story.py, tools/otherworld.py, tools/saiyans.py and tools/namek.py hold the story itself, one file per chapter: who stands where and what they say.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
 - tools/start.py runs these and writes build/start.gba and build/start.bps.
@@ -47,7 +47,9 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - reroute() points an exit at another place. It also turns the exit into a door (class 0x08007675), because an exit between joined maps (class 0x080072CD) adds Goku's own position to the arrival spot.
 - Script commands are Thumb routines named at file 0x55098. tools/otherworld.py replaces number 153, which our scripts don't use, with one that gives stat points.
 - Some engine calls leave a number behind, which the game takes as the next step of the conversation. End those with DROP, as heal() does.
-- replace_map() gives a map of this game new graphics, walls and exits from log1.read_map(). It keeps its group and number. The most a map can hold is 896 different tiles, as in Buu's Fury's own maps. Numbers 2, 17 and 29 of the original have more. door() is an exit to one spot, and joined_exit() keeps Goku's place along the edge.
+- replace_map() gives a map of this game new graphics, walls and exits from log1.read_map(). It keeps its group and number. The most a map can hold is 896 different tiles, as in Buu's Fury's own maps. Numbers 2, 17 and 29 of the original have more, so trim() gives their rarest tiles the pixels of the most similar ones. door() is an exit to one spot, given as the place where Goku ends up, and joined_exit() keeps Goku's place along the edge. `pads` draws save pads on open ground and makes them work. Use rows whose graphics record has 0 at 0x24, because others keep their own moving parts.
+- warp() takes Goku elsewhere as soon as he steps into an area, whichever way he faces. An exit only works in the direction it faces. log1.read_exits() lists the original's exits.
+- close_exits() shuts every way out of a map, for scenes that end in travel().
 - scene() plays steps when the map appears and hides the health bars meanwhile. Characters walk through walls in scenes.
 - play_music() changes the song until a map loads, and each map then starts its own, the number at 0x24 of its record. Songs are 20-byte rows from file 0x3BB78C, and 0x030038B0 points at the one playing. In the original, 32 plays as Majin Buu arrives, 44 between Goku's and Vegeta's lines before their fight, and 39 as bandits attack. 8 is for losing.
 - play_sound() plays one sound, a 12-byte row from file 0x3192A8. 48 and 49 are swings, 50 and 51 blows that land, 20 the energy blast, and 3, 32 and 33 the Kamehameha charging, firing and ending.
@@ -81,7 +83,7 @@ Offsets are in the original files.
 - An enemy is a 32-byte record: class 0x0800FD55, a condition, enemy type, x and y, sprite, an event for its defeat, 1 and a movement record. Enemy types are 28-byte rows at 0x711274. tools/places.py names the fields that are understood.
 - A sprite is an 84-byte header, whose first byte counts the animation pointers after it. Animation 0 is standing, 1 walking, 4 to 6 blows, 7 blocking, 9 hurt and 18 an energy attack. An animation is a frame count and four facings per frame.
 - A map's exits are 24-byte records listed in its graphics record at +0x44, with the destination group and number at +0x11 and the arrival place at +0x14.
-- Flags are bits from save + 0x55. A melee blow is A and an energy attack is B.
+- Flags are bits from save + 0x55. Story flags end at 447. From 448 on, the engine marks each map as visited when Goku enters it. A melee blow is A and an energy attack is B.
 - A region is a condition and a record pointer. The island's four are the flight pad, the door, the fishing pier and the save pad.
 - ALGE art is in the table at 0x5C0C80, decoded by tools/log1.py. ALGE portraits are named at 0x15A4E8. Each record points to a 16-color palette and tiles. The two used here are method 8, BIOS LZ77. Others use method 4 run lengths, or 20 and 24 with a Huffman layer, which tools/log1.py also reads.
 - ALGE maps are 42 rows of 52 bytes at 0x1C7C48. A row has halfwords for screens across and down and for width and height in tiles, then pointers: walking, flying and energy attack grids with one bit per tile, people, a byte per screen for its tile set, the list of those sets, three layers from front to back, 256 colors, and the shared tiles. A layer is a pointer per screen to 30 by 20 screen entries. Tiles are 64 bytes and compressed like portraits, with method 1 for differences between bytes. Shared tiles start at number 146 and a screen's own at 346.
