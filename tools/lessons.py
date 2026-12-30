@@ -1,0 +1,40 @@
+"""Tell a first-time player about the controls, each when it is first needed."""
+from places import Place
+from script import Say, raise_flag, unset
+
+LEARNED_TO_FIGHT = 371  # A save flag from the range of the side quests.
+# The step of the level-up message that counts the stat points. It names its text at the end.
+POINTS_TEXT, OLD_POINTS_TEXT = 0x77C6CC, '801f0004'
+
+
+def key(name):
+    """A button's name in the color the game gives to buttons."""
+    return f'\x08\x07{name}\x08\x02'
+
+
+FIRST_STEPS = [
+    Say(0, f'Press {key("A")} to talk to people and to pick things up. Tap the '
+           f'{key("+Control Pad")} twice to run.'),
+    Say(0, f'Press {key("START")} to open the menu. The journal there says what to do next.')]
+SAVING = (f'Do you see that round plate to the southeast? Stand on it and press {key("A")}. It '
+          'saves your game, and you will feel as good as new!')
+BAG = f'Press {key("START")}, then {key("R")}, to find it in your bag.'
+
+
+def teach_fighting(image, text, place):
+    """Explain blows, blocking and energy before the first enemies of the game."""
+    clearing = Place(image, text, place)
+    clearing.scene([
+        Say(0, f'Bandits live in these woods! Press {key("A")} to punch and kick. Hold '
+               f'{key("R")} to block, which stops most of the harm.'),
+        Say(0, f'Press {key("B")} to throw a ball of energy. It uses the lower bar, which slowly '
+               'refills. The upper bar is health.'),
+        raise_flag(LEARNED_TO_FIGHT)], unset(LEARNED_TO_FIGHT))
+    clearing.save()
+
+
+def explain_points(image, text):
+    """Say how to spend stat points each time Goku reaches a level."""
+    message = text.handle(f'%s has %d stat points. Press {key("START")}, then {key("A")}, to '
+                          'spend them.')
+    image.swap(POINTS_TEXT, OLD_POINTS_TEXT, message.to_bytes(4, 'little').hex())

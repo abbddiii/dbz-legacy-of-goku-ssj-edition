@@ -106,6 +106,16 @@ class Place:
         """Play steps without the bars, as soon as the map appears."""
         self.region([hide_bars(), *steps, show_bars()], when, start, area)
 
+    def move_enemy(self, old, new):
+        """Put an enemy of the original somewhere else on its map."""
+        for address in self.people:
+            at = address - BASE
+            if (self.image.word(at) == ENEMY
+                    and unpack_from('<2H', self.image.data, at + 12) == old):
+                pack_into('<2H', self.image.data, at + 12, *new)
+                return
+        raise ValueError(f'No enemy at {old}')
+
     def desk(self, steps, area, when=ALWAYS):
         """Talk when Goku faces up inside an area and the player presses A."""
         self.region(steps, when, FACING_UP, area)

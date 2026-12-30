@@ -6,6 +6,7 @@ for its own places.
 from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, INVENTOR, KORIN, LOST_BOY, MAGAZINE,
                   MOTHER, NEKO, POLICE, POPO, PRINCESS_SNAKE, PUAR, ROBBER, ROSHI, SPIRIT, TIEN,
                   TOWNSPEOPLE, WISE_MAN, WOLF, YAMCHA)
+from lessons import BAG
 from opening import ISLAND
 from places import Place, once, open_place, until
 from script import (DYNA_CAP, FANFARE, SENZU_BEAN, Say, When, both, carries, first_choice, flag,
@@ -191,7 +192,7 @@ def add_lookout_friends(image, text, lookout):
         When(carries(SENZU_BEAN), say(KORIN, 'You still carry a bean. Eat it when you must.')),
         When(lacks(SENZU_BEAN),
              say(KORIN, 'I kept one back for you. Put it in your bag, and do not waste it!'),
-             give_item(SENZU_BEAN))])
+             give_item(SENZU_BEAN), Say(0, BAG))])
     place.person(POPO, (430, 300), [
         say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.'),
         say(GOKU, 'Thanks, Mr. Popo! They look nice.'),
