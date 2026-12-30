@@ -44,5 +44,6 @@ VERIFIED by eye that the magazines, Neko, the herb and the new people draw corre
 VERIFIED the bank robbers in one-off fights begun at four moments. Goku came from the Lookout with 140 health, won all four and kept 42 to 55.
 VERIFIED the herb helps a weak Goku, in one-off runs of the last clearing begun at six moments. Coming from the fifth clearing with 25 health he won every time, but fell to 13 to 25. With the herb he never fell below 105.
 VERIFIED a bean can be eaten in the middle of a fight.
-UNVERIFIED how much easier beans make the fights.
+VERIFIED how much four beans help the scripted player, who ate one whenever he fell below 50 health and punched only from the side. Up to 120 different tries each, all from one saved moment per fight, won without and with beans: Nappa 106 and 120 of 120, Vegeta 98 and 120 of 120, the Great Ape 87 and 104 of 120, Recoome 118 and 120 of 120, Burter with Jeice 118 of 120 and 117 of 119, Ginyu 72 of 72 and 120 of 120. Another moment can give other numbers.
+UNVERIFIED how much beans help against Frieza.
 UNVERIFIED how the points change the balance for a player who spends them on endurance or fights with energy attacks, the last fights of the Saiyan chapter with all 13 points.

@@ -10,7 +10,7 @@ from opening import ISLAND
 from places import Place, once, open_place, until
 from script import (DYNA_CAP, FANFARE, SENZU_BEAN, Say, When, both, carries, first_choice, flag,
                     give_item, give_points, heal, lacks, play_sound, raise_flag, reload, say,
-                    take_item, travel, unset, wait, walk)
+                    take_item, travel, unset, vanish, wait, walk)
 
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
@@ -59,7 +59,7 @@ def add_capsule(image, text, n, key, spot):
     """Something Capsule Corporation lost. The inventor in Pepper Town trades for it."""
     place = Place(image, text, key)
     place.person(CAPSULE, spot, when=until(CAPSULES[n]), steps=[
-        raise_flag(CAPSULES[n]) + give_item(DYNA_CAP), reload(key)])
+        raise_flag(CAPSULES[n]) + give_item(DYNA_CAP) + vanish(CAPSULE)])
     place.save()
 
 
@@ -83,7 +83,7 @@ def add_friends(image, text, woods):
         say(NEKO, 'Meow...'),
         say(GOKU, "Hey, little guy. The tag says 'Neko'. Are you lost? Come on, I'll take you "
                   'home.'),
-        raise_flag(FOUND_NEKO), reload(woods[2])])
+        raise_flag(FOUND_NEKO) + vanish(NEKO)])
     ledges.save()
 
     add_capsule(image, text, 0, woods[0], (344, 56))
@@ -106,7 +106,7 @@ def add_friends(image, text, woods):
     # Two clearings of fights come before this one, and the save pad only after the next.
     glade.person(HERB, (192, 104), when=until(ATE_HERB), steps=[
         play_sound(FANFARE), say(GOKU, 'A healing herb! *munch munch* I feel great again!'),
-        heal(), raise_flag(ATE_HERB), reload(woods[4])])
+        heal(), raise_flag(ATE_HERB) + vanish(HERB)])
     glade.save()
 
     camp = Place(image, text, woods[5])

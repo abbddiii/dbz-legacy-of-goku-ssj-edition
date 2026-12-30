@@ -31,13 +31,16 @@ def step_into(p, spot, key, flag, name):
 
 
 def survive(p, name):
-    place, alive = p.here(), p.clear_map()
-    for _ in range(3):
-        if not alive or p.here() == place:
+    place, left = p.here(), []
+    for _ in range(5):
+        if not p.clear_map():
             break
-        p.go_back(place)  # A blow pushed him through an exit.
-        alive = p.clear_map()
-    check(f'Goku survives {name}', alive and p.here() == place, report(p))
+        if p.here() != place:  # A blow pushed him through an exit.
+            p.go_back(place)
+        elif not (left := [spot for spot in p.targets() if p.route(*spot)]):
+            break
+    check(f'Goku survives {name}', p.health() > 0 and p.here() == place and not left,
+          f'{report(p)}, left standing: {left}' if left else report(p))
     p.spend_points()
 
 
@@ -166,9 +169,12 @@ def lost_boy(p):
 def take_capsule(p, n):
     x, y = p.find(cast.CAPSULE)[0]
     p.go(x, y + 20)
+    standing = len(p.standing())
     p.talk(cast.CAPSULE, lambda: p.flag(quests.CAPSULES[n]))
     p.e.run(200)
     p.free()
+    check('only the capsule goes', not p.find(cast.CAPSULE) and len(p.standing()) == standing,
+          p.standing())
 
 
 def trade_capsules(p):

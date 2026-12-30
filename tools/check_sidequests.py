@@ -61,15 +61,16 @@ def play(core, raw):
     for n, place in enumerate(story.WOODS):
         check(f'Goku survives clearing {n + 1}', p.clear_map(),
               f'health {p.health()}, experience {e.word(EXPERIENCE)}')
-        if p.here() != place:  # A blow pushed him back through an exit.
-            go(place, *ways[n - 1])
+        if p.here() != place:  # A blow pushed him through an exit.
+            p.go_back(place)
         if n == 0:
             check('Tien gives a stat point', meet(p, cast.TIEN, quests.MET_TIEN, 'tien') == 1)
             meet(p, cast.CAPSULE, quests.CAPSULES[0], 'capsule')
             check('Goku carries a capsule', p.holds(DYNA_CAP) == 1)
+            check('nobody comes back when he takes it', not p.targets(), p.targets())
         if n == 2:
             meet(p, cast.NEKO, quests.FOUND_NEKO, 'neko')
-            check('Neko comes along', not p.find(cast.NEKO))
+            check('Neko comes along', not p.find(cast.NEKO) and not p.targets())
         if n == 4:
             points = meet(p, cast.WISE_MAN, quests.RETURNED_NEKO, 'wise man')
             check('the wise man gives stat points', points == 2, points)

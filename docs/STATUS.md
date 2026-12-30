@@ -12,11 +12,12 @@ VERIFIED the practice room in build/trial.gba, with tools/check_trial.py in mGBA
 The island, cast, krillin, portrait, roster and faces builds were steps toward the start build. Each was made from the last, and their scripts and hashes are in Git history up to commit b4ef973. VERIFIED that the direct build kept their art: all 72 sprite frames and the three portraits match the faces build pixel for pixel.
 
 ## Start build (latest playable)
-VERIFIED build/start.gba 662bbd18023b2dc6e4bf1347fd4dab7c3002a5b0b96df8ead8cb8e04abf9037c and build/start.bps d3c469d7c119b325880bb0514c10ad7adddfcb95d42a6403123cc34328df576f, made twice alike on Linux, where tools/check_start.py, tools/check_sidequests.py and tools/check_frieza.py pass, the last with a saved state between chapters. REVIEW.md has the wins in each fight. UNVERIFIED on Windows. These hashes include the remade portraits and the Saibamen described in TOOLING.md.
+VERIFIED build/start.gba fe11a0be9f26d52d172bd0a725a78cbb242d37f13a6250955e3deba20682e7d9 and build/start.bps 713b413c3c9ca1e7e07032221ae6e71d39fe17e9e9d87f3b5108ee0af3e92c09, made twice alike on Linux, where tools/check_start.py, tools/check_sidequests.py and tools/check_frieza.py pass, the last in eight parts joined by saved states. Goku won 5 of 6 fights against Ginyu and every try against everyone else. REVIEW.md has the wins on an earlier build. UNVERIFIED on Windows for this exact build. These hashes include the remade portraits and the Saibamen described in TOOLING.md.
 VERIFIED the story plays from New Game to King Yemma. See RADITZ.md for its scenes, evidence and open points.
 VERIFIED the story plays from King Yemma to Kami's Lookout. See OTHERWORLD.md.
 VERIFIED the story plays from the Lookout to Vegeta's escape. See SAIYANS.md.
 VERIFIED the story plays from Vegeta's escape to the end of the story. See NAMEK.md.
+VERIFIED fixed: taking a capsule, a herb or Neko loaded the map again, which also brought back every enemy Goku had just beaten there. Now only that one thing goes. See vanish() in tools/script.py.
 VERIFIED fixed: a sprite 64 pixels tall overran the memory its model sets aside for a frame, and hitting Frieza's second form could freeze the game. tools/art.py now asks for enough. See TOOLING.md.
 VERIFIED fixed: the temple could load 48 regions and exits, one more than the engine holds, once a soldier with an artifact was beaten, and leaving could then freeze the game. The build now stops at such a map, and the scripted player checks the count as it plays. See TOOLING.md.
 VERIFIED in a one-off check that tools/log1.py reads all 42 maps of the original, and all but numbers 2, 17 and 29 fit in one map here. King Kai's planet and the inside of his house are in the game.

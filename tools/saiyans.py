@@ -12,7 +12,7 @@ from otherworld import WASTES
 from places import once, open_place, tune, until
 from script import (BIG_BLAST, DANGER, DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When,
                     both, face, first_choice, flag, heal, play_music, play_sound, raise_flag,
-                    reload, say, travel, unset, wait, walk)
+                    say, travel, unset, vanish, wait, walk)
 from story import BANDITS, CYBORGS
 
 # The original's battlefield takes the place of the arena behind the last save pad.
@@ -64,7 +64,7 @@ def fill_path(image, text):
         if key == PATH[2]:  # Halfway between the save pads.
             place.person(HERB, (240, 128), when=until(ATE_HERB), steps=[
                 play_sound(FANFARE), say(GOKU, 'A healing herb, way out here? Lucky me!'),
-                heal(), raise_flag(ATE_HERB), reload(key)])
+                heal(), raise_flag(ATE_HERB) + vanish(HERB)])
         place.save()
     camp = open_place(image, text, CAMP)
     camp.reroute(FIELD, FIELD, (28, 476))
