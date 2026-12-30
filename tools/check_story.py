@@ -31,6 +31,7 @@ LOADED = 0x03002A64  # How many regions and exits the map has loaded.
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
 
 TRIES = 8  # Fights with someone strong. At least half should be won.
+QUIET = 3000  # A fight without a blow for this many frames goes nowhere.
 
 
 class Player:
@@ -39,6 +40,7 @@ class Player:
     def __init__(self, core, raw):
         self.image, self.e, self.stuck = Image(raw), open_slot(core, raw), 0
         self.waiting = 0  # Steps beside an enemy without a blow.
+        self.tight = set()  # Cells where something stopped Goku since his last blow.
         self.grids, self.exits, self.crowding = {}, {}, {}  # What is known of each map.
         self.avoid_doors = False  # Whether routes keep away from exits that lead elsewhere.
 
@@ -65,8 +67,8 @@ class Player:
     def song(self):
         return (self.e.word(SONG) - SONGS)//SONG_SIZE
 
-    def find(self, who, standing=False):
-        """Positions of everyone with this look, or only of enemies that are not beaten."""
+    def characters(self, who):
+        """The position, class and health of everyone with this look."""
         look = self.image.word(self.image.follow(SPRITES) + 4*(who.sprite - FIRST_SPRITE))
         memory, wanted = self.e.read(WORK_RAM, WORK_RAM_SIZE), struct.pack('<I', look)
         at, found = memory.find(wanted), []
@@ -75,11 +77,16 @@ class Player:
                 x, y = struct.unpack_from('<II', memory, at - SPRITE + PLACE)
                 kind = struct.unpack_from('<I', memory, at - SPRITE)[0]
                 health = struct.unpack_from('<i', memory, at - SPRITE + ENEMY_HEALTH)[0]
-                if (kind >> 24 == 8 and kind != REMOVED and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048
-                        and (not standing or kind == FIGHTER and health > 0)):
-                    found.append((x >> 8, y >> 8))
+                if (kind >> 24 == 8 and kind != REMOVED
+                        and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048):
+                    found.append(((x >> 8, y >> 8), kind, health))
             at = memory.find(wanted, at + 1)
         return found
+
+    def find(self, who, standing=False):
+        """Positions of everyone with this look, or only of enemies that are not beaten."""
+        return [spot for spot, kind, health in self.characters(who)
+                if not standing or kind == FIGHTER and health > 0]
 
     def open(self, x, y):
         grid = self.grids.get(self.here())
@@ -306,37 +313,40 @@ class Player:
         self.e.restore(start)
         return moved
 
-    def attack(self, enemies, any_side=False):
+    def attack(self, enemies):
         """Take one step in a fight with the nearest of these enemies.
 
-        Return where it is if there is no way to it. With `any_side`, punch from above or below
-        too when no blow has landed for a while.
+        Return where it is if there is no way to it.
         """
         here = self.e.position()
         x, y = min(enemies, key=lambda p: abs(p[0]-here[0]) + abs(p[1]-here[1]))
-        dx, dy = abs(x - here[0]), abs(y - here[1])
+        dx, dy, route = abs(x - here[0]), abs(y - here[1]), []
         if dx < 10 and dy < 14:
             self.step_back(here)
         elif dx + dy > 40 and self.open(x//8, y//8):
-            route = self.route(x, y)
+            route = self.route(x, y, tight=self.tight)
             if not route:
                 return x, y
             self.follow(route, 3, self.stuck)
-        # Blows land best from the side. Someone wide can keep Goku a little further off.
+        # Blows land best from the side, but there is not always room there. Someone wide can
+        # keep Goku a little further off.
         elif self.close_in(x, y, reach=26 if self.waiting > 20 else 20,
-                           any_side=any_side and self.waiting > 10):
+                           any_side=self.waiting > 10):
             self.e.tap(A, 14)
             self.stuck = self.waiting = 0
+            self.tight.clear()
         else:
             self.waiting += 1
         self.stuck = self.stuck + 1 if self.e.position() == here else 0
-        if self.stuck > 8:  # A wall is in the way, so come from somewhere else.
+        if self.stuck > 8:  # Something is in the way, so come from somewhere else.
+            self.tight.update(route[1:2])
             self.e.run(30, (LEFT, DOWN, RIGHT, UP)[self.e.frame % 4])
             self.stuck = 0
 
     def fight(self, who, frames=12000):
         """Punch the nearest enemy of this kind until one falls or Goku does."""
         end, count, before = self.e.frame + frames, len(self.find(who)), self.e.word(EXPERIENCE)
+        last, since = None, 0
         while self.e.frame < end:
             enemies = self.find(who)
             # A beaten enemy can stay in memory for a while.
@@ -344,7 +354,13 @@ class Player:
                 return True
             if self.health() <= 0:
                 return False
-            self.attack(enemies, any_side=True)
+            state = self.health(), [health for _, _, health in self.characters(who)]
+            if state != last:
+                last, since = state, self.e.frame
+            elif self.e.frame - since > QUIET:
+                raise SystemExit(f'Nobody lands a blow, with Goku at {self.e.position()} and '
+                                 f'{who} at {enemies}')
+            self.attack(enemies)
         raise SystemExit(f'No end to the fight with {who}')
 
     def start_over(self, moment, n):
@@ -356,6 +372,7 @@ class Player:
         for seed in itertools.count(n, 1000):
             self.e.restore(moment)
             self.stuck = self.waiting = 0
+            self.tight.clear()
             place, spot, dice = self.here(), self.e.position(), random.Random(seed)
             self.e.run(200)  # A scene may still be placing the enemy.
             for _ in range(dice.randint(2, 5)):
@@ -395,17 +412,17 @@ class Player:
         """Where the enemies still on their feet are."""
         return [spot for who in self.enemies() for spot in self.find(who, standing=True)]
 
+    def targets(self):
+        """Enemies to fight here. Near the edge a blow could push Goku through an exit."""
+        return [spot for spot in self.standing() if min(spot) > 48]
+
     def clear_map(self, frames=3000):
         """Fight whoever can be reached here. False if Goku falls."""
         place, end, unreachable = self.here(), self.e.frame + frames, set()
-
-        def standing():  # Near the edge of the map, a blow could push Goku through an exit.
-            return [spot for spot in self.standing() if spot not in unreachable and min(spot) > 48]
-
         while (self.e.frame < end and self.here() == place and self.health() > 0
-               and (near := standing())):
+               and (near := [spot for spot in self.targets() if spot not in unreachable])):
             before = self.e.word(EXPERIENCE)
-            unreachable.add(self.attack(near, any_side=True))
+            unreachable.add(self.attack(near))
             if self.e.word(EXPERIENCE) > before:
                 self.e.run(60)
                 self.free()
@@ -418,7 +435,7 @@ class Player:
     def spend_points(self):
         """Raise strength as far as the level allows, then endurance, then power."""
         if points := self.e.read(POINTS, 1)[0]:
-            self.e.run(30)  # Right after a move, the menu opens late.
+            self.e.run(90)  # Right after a move, the menu does not open.
             self.e.tap(START, 30)
             self.e.tap(A, 20)
             for moves in ((), (DOWN, DOWN), (UP,)):

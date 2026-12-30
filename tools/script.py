@@ -145,6 +145,14 @@ def walk(who, x, y, speed=100):
     return call(97, person(who), x, y, speed)
 
 
+def vanish(who):
+    """Take someone off the map. Loading it again would also bring back beaten enemies.
+
+    Only for a look that nobody else on the map has, because that is how the game finds them.
+    """
+    return call(77, person(who))
+
+
 def lie_down():
     return call(60, PLAYER, 16)
 

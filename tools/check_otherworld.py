@@ -32,14 +32,16 @@ def step_into(p, spot, key, flag, name):
 
 def survive(p, name, back=None):
     """Beat everyone on a map. `back` returns to it where no exit leads there."""
-    place, alive = p.here(), p.clear_map()
-    for _ in range(3):
-        if not alive or p.here() == place and not p.standing():
+    place, left = p.here(), []
+    for _ in range(5):
+        if not p.clear_map():
             break
         if p.here() != place:  # A blow pushed him through an exit.
             back() if back else p.go_back(place)
-        alive = p.clear_map()
-    check(f'Goku survives {name}', alive and p.here() == place, report(p))
+        elif not (left := [spot for spot in p.targets() if p.route(*spot)]):
+            break
+    check(f'Goku survives {name}', p.health() > 0 and p.here() == place and not left,
+          f'{report(p)}, left standing: {left}' if left else report(p))
     p.spend_points()
 
 
@@ -155,7 +157,7 @@ def lost_boy(p):
     p.e.capture('otherworld-wolves')
     survive(p, 'the wolves', back=fly_out)
     take_capsule(p, 2)
-    check('no wolf returns when the map loads again', not p.standing())
+    check('no wolf returns when Goku takes it', not p.standing())
     x, y = p.find(cast.LOST_BOY)[0]
     p.go(x + 24, y)
     p.e.capture('otherworld-boy')
@@ -174,9 +176,12 @@ def lost_boy(p):
 def take_capsule(p, n):
     x, y = p.find(cast.CAPSULE)[0]
     p.go(x, y + 20)
+    standing = len(p.standing())
     p.talk(cast.CAPSULE, lambda: p.flag(quests.CAPSULES[n]))
     p.e.run(200)
     p.free()
+    check('only the capsule goes', not p.find(cast.CAPSULE) and len(p.standing()) == standing,
+          p.standing())
 
 
 def trade_capsules(p):

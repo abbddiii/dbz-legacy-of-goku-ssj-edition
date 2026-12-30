@@ -10,7 +10,7 @@ from opening import ISLAND
 from places import Place, once, open_place, until
 from script import (DYNA_CAP, FANFARE, SENZU_BEAN, Say, When, both, carries, first_choice, flag,
                     give_item, give_points, heal, lacks, play_sound, raise_flag, reload, say,
-                    take_item, travel, unset, wait, walk)
+                    take_item, travel, unset, vanish, wait, walk)
 
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
@@ -21,7 +21,6 @@ ATE_HERB = 336
 ROBBERS_BEATEN, SAVED_BANK = range(337, 340), 340
 FOUND_BOY, BOY_HOME = 341, 342
 CAPSULES = range(343, 346)
-WOLVES_BEATEN = range(346, 349)
 UPSTAIRS = (5, 3)
 TOWN = (3, 1)  # One street of Hercule City, with the bank.
 NORTH_WOODS = (2, 15)  # Cut off from the woods on the way to Raditz.
@@ -60,7 +59,7 @@ def add_capsule(image, text, n, key, spot):
     """Something Capsule Corporation lost. The inventor in Pepper Town trades for it."""
     place = Place(image, text, key)
     place.person(CAPSULE, spot, when=until(CAPSULES[n]), steps=[
-        raise_flag(CAPSULES[n]) + give_item(DYNA_CAP), reload(key)])
+        raise_flag(CAPSULES[n]) + give_item(DYNA_CAP) + vanish(CAPSULE)])
     place.save()
 
 
@@ -84,7 +83,7 @@ def add_friends(image, text, woods):
         say(NEKO, 'Meow...'),
         say(GOKU, "Hey, little guy. The tag says 'Neko'. Are you lost? Come on, I'll take you "
                   'home.'),
-        raise_flag(FOUND_NEKO), reload(woods[2])])
+        raise_flag(FOUND_NEKO) + vanish(NEKO)])
     ledges.save()
 
     add_capsule(image, text, 0, woods[0], (344, 56))
@@ -107,7 +106,7 @@ def add_friends(image, text, woods):
     # Two clearings of fights come before this one, and the save pad only after the next.
     glade.person(HERB, (192, 104), when=until(ATE_HERB), steps=[
         play_sound(FANFARE), say(GOKU, 'A healing herb! *munch munch* I feel great again!'),
-        heal(), raise_flag(ATE_HERB), reload(woods[4])])
+        heal(), raise_flag(ATE_HERB) + vanish(HERB)])
     glade.save()
 
     camp = Place(image, text, woods[5])
@@ -268,8 +267,8 @@ def add_lost_boy(image, text, kind):
     woods = open_place(image, text, NORTH_WOODS)
     for way_out in (2, 14), (2, 16):
         woods.reroute(way_out, TOWN, (232, 136))
-    for beaten, spot in zip(WOLVES_BEATEN, ((200, 184), (184, 128), (144, 80))):
-        woods.enemy(kind, WOLF, spot, both(unset(FOUND_BOY), unset(beaten)), raise_flag(beaten))
+    for spot in (200, 184), (184, 128), (144, 80):
+        woods.enemy(kind, WOLF, spot, until(FOUND_BOY))
     woods.person(LOST_BOY, (72, 88), when=until(FOUND_BOY), steps=[
         say(LOST_BOY, 'Mister! The wolves chased me up here, and now I am too scared to climb '
                       'down.'),
