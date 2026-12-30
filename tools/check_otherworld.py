@@ -13,7 +13,8 @@ import sidequests as quests
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
 from emulator import A, B, DOWN, GOKU, LEFT, UP, check, read_build
 from kaioken import RED_GOKU
-from script import BROTHERS, DUEL, KAIOKEN, KAMEHAMEHA, SENZU_BEAN, SPIRIT_BOMB
+from music import BROTHERS, DANCE
+from script import KAIOKEN, KAMEHAMEHA, SENZU_BEAN, SPIRIT_BOMB
 
 LOOK = GOKU + 0x14
 
@@ -92,7 +93,7 @@ def dance(p):
     p.e.run(20, UP)
     p.press_until(lambda: p.flag(quests.DANCED), 'the dance')
     p.free()
-    p.look_on('otherworld-snake-fight', DUEL)
+    p.look_on('otherworld-snake-fight', DANCE)
     p.win(cast.PRINCESS_SNAKE, 'Goku can beat Princess Snake', tries=4)
     points = p.e.read(POINTS, 1)[0]
     p.press_until(lambda: p.flag(quests.SNAKE_OVER), 'the talk after the dance')
@@ -148,9 +149,8 @@ def ask_too_early(p):
     leave(p, (300, 60), chapter.ORCHARD)
     p.go(456, 300)
     p.e.capture('otherworld-barrier')
-    for _ in range(4):
-        p.e.run(30, UP)
-        p.e.tap(A, 30)
+    p.e.run(90, UP)
+    p.e.tap(A, 30)
     check('the barrier keeps Goku from the fruit', p.reading() and not p.flag(chapter.PICKED_FRUIT),
           p.e.position())
     p.free()

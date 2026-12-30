@@ -7,10 +7,11 @@ from cast import (BURTER, FALLEN_BURTER, FALLEN_GINYU, FALLEN_JEICE, FALLEN_RECO
                   KRILLIN, NAMEK_VEGETA, RECOOME, YOUNG_GOHAN)
 from maps import door, keep_in_reach
 from moves import GUNMAN, Plan
+from music import CANYON, CHAMPION, TOURNAMENT
 from namek import TEMPLE, VALLEY, open_original
 from otherworld import goku
 from places import once, tune, until
-from script import (DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face,
+from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face,
                     first_choice, flag, play_music, play_sound, raise_flag, reload, say, travel,
                     unset, wait, walk, when_true)
 from ship import ISLANDS, ISLANDS_START
@@ -48,15 +49,18 @@ def set_squad(image):
 
 
 def meet_friends(valley):
-    hints = [
-        When(unset(RECOOME_BEATEN), 'The big one on the bridge is Recoome. He hits like a truck!'),
-        When(both(flag(RECOOME_BEATEN), unset(JEICE_BEATEN)),
-             'Burter and Jeice are up on the cliffs. They always fight together!'),
-        When(both(flag(BURTER_BEATEN), flag(JEICE_BEATEN)),
-             'Only the captain is left. Watch out, he is the strongest!')]
-    for friend in (KRILLIN, YOUNG_GOHAN):
+    checks = (unset(RECOOME_BEATEN), both(flag(RECOOME_BEATEN), unset(JEICE_BEATEN)),
+              both(flag(BURTER_BEATEN), flag(JEICE_BEATEN)))
+    hints = {
+        KRILLIN: ('The big one on the bridge is Recoome. He hits like a truck!',
+                  'Burter and Jeice are up on the cliffs. They always fight together!',
+                  "Only the captain is left. Watch out, he's the strongest!"),
+        YOUNG_GOHAN: ("Recoome is on the bridge. He didn't even blink when I hit him!",
+                      'Two of them are up on the cliffs, Dad. I can hardly see the blue one move!',
+                      "That's their captain down there. The others all do what he says.")}
+    for friend, lines in hints.items():
         valley.person(friend, FRIENDS[friend], when=until(GINYU_BEATEN), steps=[
-            When(hint.check, *(say(friend, line) for line in hint.steps)) for hint in hints])
+            When(check, say(friend, line)) for check, line in zip(checks, lines)])
     valley.person(NAMEK_VEGETA, FRIENDS[NAMEK_VEGETA], when=until(GINYU_BEATEN), steps=[
         say(NAMEK_VEGETA, 'Do not talk to me, Kakarot. Fight!')])
     valley.scene([
@@ -67,7 +71,7 @@ def meet_friends(valley):
         say(KRILLIN, "Phew! Goku, it's the Ginyu Squad, Frieza's best fighters. They play with "
                      'us like toys!'),
         face(PLAYER, RIGHT),
-        goku('Vegeta? You are here too?'),
+        goku("Vegeta? You're here too?"),
         say(KRILLIN, 'He wants the Dragon Balls before Frieza gets them. So do we. For now, that '
                      'makes us a team.'),
         goku('Works for me. Vegeta, catch!'),
@@ -79,18 +83,18 @@ def meet_friends(valley):
 def fight_recoome(valley):
     waiting = unset(CALLED_RECOOME)
     valley.person(RECOOME, BRIDGE, when=waiting, steps=[
-        say(RECOOME, 'RE-COOOOOME! That was my best pose, and you did not even clap!'),
+        say(RECOOME, "RE-COOOOOME! That was my best pose, and you didn't even clap!"),
         say(RECOOME, 'Nobody crosses this bridge without playing with me first.\n'
                      "- Let's play.\n- Later."),
         When(first_choice(),
              goku('All right. But I play to win.'),
              raise_flag(CALLED_RECOOME) + reload(VALLEY))])
     fighting = both(flag(CALLED_RECOOME), unset(RECOOME_BEATEN))
-    valley.scene([play_music(DUEL)], fighting)
+    valley.scene([play_music(TOURNAMENT)], fighting)
     valley.enemy(RECOOME_TYPE, RECOOME, (544, 312), fighting,
                  defeated=raise_flag(RECOOME_BEATEN) + wait(60) + travel(VALLEY, *BY_RECOOME))
     valley.person(FALLEN_RECOOME, (488, 312), when=once(RECOOME_BEATEN), steps=[
-        say(RECOOME, 'Beaten by... a single man... How could this be?')])
+        say(RECOOME, 'Recoome is... out of poses...')])
 
 
 def fight_pair(valley):
@@ -114,9 +118,9 @@ def fight_pair(valley):
         valley.enemy(kind, who, PAIR[who], both(flag(CALLED_PAIR), unset(beaten)),
                      defeated=raise_flag(beaten) + when_true(
                          over, wait(60) + travel(VALLEY, *BY_PAIR)))
-        valley.scene([play_music(DUEL)], both(flag(CALLED_PAIR), unset(beaten)))
+        valley.scene([play_music(TOURNAMENT)], both(flag(CALLED_PAIR), unset(beaten)))
     valley.person(FALLEN_BURTER, (648, 188), when=over, steps=[
-        say(BURTER, "I don't get it... I'm the fastest there is...")])
+        say(BURTER, 'But... nobody is faster than me... Nobody...')])
     valley.person(FALLEN_JEICE, (704, 204), when=over, steps=[
         say(JEICE, 'Captain Ginyu will... wipe the floor with you, mate...')])
 
@@ -124,20 +128,19 @@ def fight_pair(valley):
 def fight_ginyu(valley):
     ready = both(flag(BURTER_BEATEN), flag(JEICE_BEATEN))
     valley.person(GINYU, STAGE, when=until(CALLED_GINYU), steps=[
-        When(unset(ARRIVED), goku('He is not even looking at me.')),
+        When(unset(ARRIVED), goku("He isn't even looking at me.")),
         When(ready,
-             say(GINYU, 'You defeated Recoome, Burter AND Jeice? Hmph.'),
-             say(GINYU, 'Then I, Captain Ginyu, will show you my marvelous strength. And my new '
-                        'pose!\n- Bring it on!\n- Not yet.'),
+             say(GINYU, 'Recoome, Burter AND Jeice? Hmph. A captain has to do everything himself.'),
+             say(GINYU, 'Then behold the might of Captain Ginyu! And his new pose!\n'
+                        '- Bring it on!\n- Not yet.'),
              When(first_choice(),
-                  goku('You are strong. I can feel it. This is going to be fun!'),
+                  goku("You're strong. I can feel it. This is going to be fun!"),
                   raise_flag(CALLED_GINYU) + reload(VALLEY))),
         When(both(flag(ARRIVED), unset(JEICE_BEATEN)),
-             say(GINYU, 'Flex both arms... backflip... land with a menacing grin...'),
-             say(GINYU, "Be quiet! Can't you see I am working on a pose for when my squad "
-                        'destroys you?'))])
+             say(GINYU, 'Left leg up... arms wide... now the smile. No, more teeth...'),
+             say(GINYU, 'Silence! A great pose takes time. This one is for your funeral.'))])
     fighting = both(flag(CALLED_GINYU), unset(GINYU_BEATEN))
-    valley.scene([play_music(DUEL)], fighting)
+    valley.scene([play_music(CHAMPION)], fighting)
     valley.enemy(GINYU_TYPE, GINYU, (456, 440), fighting,
                  defeated=raise_flag(GINYU_BEATEN) + wait(60) + travel(VALLEY, *END))
 
@@ -146,21 +149,20 @@ def move_on(valley):
     """The others go ahead to the ship, and the way to the islands opens."""
     ending = both(flag(GINYU_BEATEN), unset(SQUAD_DONE))
     valley.person(FALLEN_GINYU, (520, 440), when=once(GINYU_BEATEN), steps=[
-        say(GINYU, 'And nobody will ever see it...')])
+        say(GINYU, 'It had... a spin at the end...')])
     for friend, spot in AFTER.items():
         valley.person(friend, spot, when=ending)
     valley.scene([
         face(PLAYER, UP) + wait(30),
-        say(GINYU, 'Ugh! I had a fantastic new pose for when I beat you. Now nobody will see '
-                   'it...'),
+        say(GINYU, 'No... My victory pose... I practiced it for weeks...'),
         play_sound(HEAVY_BLOW) + wait(30),
         face(PLAYER, LEFT) + face(KRILLIN, RIGHT) + face(YOUNG_GOHAN, RIGHT)
         + face(NAMEK_VEGETA, LEFT),
         say(KRILLIN, "You're amazing, Goku! All four of them!"),
         say(NAMEK_VEGETA, 'Hmph. You let them live. That softness will kill you, Kakarot.'),
-        say(YOUNG_GOHAN, "Dad, Frieza's ship is past the islands, up that path in the north-west. "
-                         'There is armor in there!'),
-        goku('You three go ahead and get some. I will catch up, I need to catch my breath.'),
+        say(YOUNG_GOHAN, "Dad, Frieza's ship is past the islands, up that path in the "
+                         "north-west. Vegeta says there's armor in it!"),
+        goku("You three go ahead and get some. I'll be right there. I just need a minute."),
         walk(KRILLIN, 368, 440, 200) + walk(YOUNG_GOHAN, 368, 472, 200),
         raise_flag(SQUAD_DONE) + reload(VALLEY)], ending)
     corner = 0, 0, 208, 136
@@ -173,7 +175,7 @@ def move_on(valley):
 def add_squad(image, text, alge):
     set_squad(image)
     valley = open_original(image, text, alge, VALLEY, [
-        door((625, 617, 743, 647), DOWN, TEMPLE, (1384, 60))], pads=[PAD])
+        door((625, 617, 743, 647), DOWN, TEMPLE, (1384, 60))], pads=[PAD], song=CANYON)
     meet_friends(valley)
     fight_recoome(valley)
     fight_pair(valley)
