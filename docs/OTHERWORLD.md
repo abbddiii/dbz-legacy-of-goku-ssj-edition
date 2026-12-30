@@ -16,7 +16,7 @@ A path from the landing leads up through three clearings with zombies, for playe
 Below the orchard is a grove with a save pad, where Raditz waits for a rematch. Beating him alone gives 5 stat points. Goku can leave HFIL without meeting him. Goz mentions him after the race.
 
 ## Maps and flags
-Princess Snake, the lost spirits, Korin, Mr. Popo and Pepper Town are optional, see SIDEQUESTS.md.
+Princess Snake, the lost spirits, Korin and Mr. Popo are optional, see SIDEQUESTS.md.
 
 All maps are native, without their retail people and scenes. Save pads stay, at the landing and the Lookout among others.
 | Place | Map group and number |
@@ -64,6 +64,6 @@ VERIFIED what it does for a scripted player, in one-off tries that each began di
 VERIFIED in one-off checks: the side path both ways, every way back from the orchard to the landing, all four edges of King Kai's planet, the way out of King Kai's house from seven spots across the room, and that the fruit can't be taken before Goz is caught. A save made on the pads at the landing and at the Lookout loads back in the same place.
 VERIFIED in one-off runs with different timing, from the landing with that same Goku: four of four cleared the ledge and the shore and had 85 of 124 left, and four of four cleared the side path, where health fell as low as 68 before the last zombie brought level 5.
 VERIFIED in one-off fights: a Goku who comes to Raditz with 43 of 124 health, without using the pad, wins five of eight.
-VERIFIED the Spirit Bomb. tools/check_saiyans.py throws a full one at Vegeta from six different starts. It took more than 100 of his 400 health each time, and the check asks for that in at least half. A save pad teaches it once to a Goku from an older save. One-off checks, eight throws each, on an earlier build with the same attack: a full one took about 125 health from Vegeta and 145 of the Great Ape's 600, as much as a Kamehameha that hits for long, and a half-grown one about two thirds of that. Vegeta was hit every time and the ape four times in eight, and Recoome and Frieza's first and last form always struck Goku out of it or got out of its way. By eye, it grows and rolls right in all four directions.
+VERIFIED the Spirit Bomb. tools/check_saiyans.py throws a full one at Vegeta from six different starts. It took more than 100 of his 400 health each time, and the check asks for that in at least half. A save pad teaches it once to a Goku from an older save. One-off checks, eight throws each, on an earlier build with the same attack: a full one took about 125 health from Vegeta and 145 of the Great Ape's 600, as much as a Kamehameha that hits for long, and a half-grown one about two thirds of that. Vegeta was hit every time and the ape four times in eight, and Recoome and Frieza's first and last form always struck Goku out of it or got out of its way. By eye, it grows without shrinking back in between, and rolls right in all four directions.
 UNVERIFIED how the Spirit Bomb feels to a player.
 UNVERIFIED the planet's name on screen, how much a player enjoys the chases, and how its music seems to a listener.

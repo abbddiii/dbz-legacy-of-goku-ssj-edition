@@ -19,15 +19,17 @@ Rewards are stat points, because experience on the original's scale would skip l
 | The village itself | Forest village | Sue's mother has chocolate cake for Goku, as often as he asks. The brothers' mother stands outside another hut. There is a save pad. | Health |
 | Princess Snake | Snake Way, halfway along | She asks Goku to dance. If he says yes, she tries to eat him and he fights her. He can also walk past. | 1 point |
 | The lost spirits | HFIL, the dead end above the landing | An attendant lost three spirits, one on each side path. Each one follows Goku back to the attendant, and refuses while another does, as in the original. Zombies return each time Goku comes to a path alone, but stay away while a spirit is with him. That is this build's choice. The middle path has a save pad. | 2 points |
-| Korin and Mr. Popo | Kami's Lookout | Korin feeds Goku a Senzu Bean as often as he asks, and gives him one to carry if he has none. Mr. Popo tells of trouble in Pepper Town and can send him there. | Health, one bean |
-| The bank robbers | Pepper Town, from Mr. Popo on the Lookout | Three robbers keep the police away from the bank. Four townspeople and a second officer have something to say before and after. The street leads back to the Lookout. After the story Goku can fly to the Lookout again, see NAMEK.md. | 2 points |
-| The boy on the ledge | Pepper Town and the North woods | His mother asks Goku to look for him. Three wolves chased him up a rock. Goku can also leave without him and come back. | 2 points |
+| Korin and Mr. Popo | Kami's Lookout | Korin feeds Goku a Senzu Bean as often as he asks, and gives him one to carry if he has none. Mr. Popo tells of the robbers in Pepper Town, and after the story he can send Goku there. | Health, one bean |
+| The bank robbers | Pepper Town, the street south of the road to the wastelands | Three robbers keep the police away from the bank. An officer on the road tells of them. Four townspeople and a second officer have something to say before and after, and then Goku can look into the bank. After the story Mr. Popo can send Goku back here, see NAMEK.md. | 2 points |
+| The boy on the ledge | Pepper Town and the North woods | His mother asks Goku to look for him. Wolves chased him up the rocks in the north-west of the woods. Goku can also find him first, on his way through. | 2 points |
 | The saplings | Namek, around the ruined village and outside the temple | The gardener asks for baby trees that Frieza's soldiers tore out. There are four, two on each map. Goku plants each one where it lies, before or after meeting him. Works until the fight with Frieza. | 2 points |
 | Herbs to carry | Behind Goku's house, by the lake in HFIL, and on Namek by the ruined village, in the valley and on the islands | Each herb goes in the bag and gives back a quarter of Goku's health when he eats it, as in the original. Roshi gives one for his magazines, and the old man with the cat gives two. The bigger herbs in the woods and the wastelands are still eaten on the spot and heal him fully. | Up to eight herbs |
-| Capsules to trade | First clearing of the woods, Pepper Town and the North woods | Three Dyna-Caps lie on the ground. An inventor in Pepper Town trades a Senzu Bean for each. | One bean each |
+| Capsules to trade | First clearing of the woods, Pepper Town and the North woods | Three Dyna-Caps lie on the ground. The inventor in the workshop behind Pepper Town's TV shop trades a Senzu Bean for each. | One bean each |
 | Training weights | Army base, behind the barracks | They lie in the grass between the last hut and the fence. | 1 point |
 | Goz's race and King Yemma's fruit | HFIL | Part of the story, see OTHERWORLD.md. | None |
 | Bubbles and Gregory | King Kai's planet | Part of the story, see OTHERWORLD.md. | 10 points |
+
+The North woods and Pepper Town are in tools/north_road.py, see SAIYANS.md for the way through them.
 
 ## Still missing
 | In the original | Where | Notes |
@@ -36,14 +38,13 @@ Rewards are stat points, because experience on the original's scale would skip l
 
 ## Choices made for the owner to review
 - The original counts four saplings too. Where they lie there is not known, so the places are this build's. The torn-out tree and the planted one are new drawings after the round trees on Namek's maps.
-- Pepper Town is one street of Buu's Fury's Hercule City, renamed. The bank's sign still says Hercule City Bank. The original's own town map is not used.
+- Pepper Town is two streets of Buu's Fury's Hercule City, renamed. The signs still say Hercule Cafe and Hercule City Bank. The original's own town map is not used, but its bank and its workshop are, because Buu's Fury has neither.
 - The robbers' art fires a gun, but they fight up close like the bandits of the woods. With the gunmen's behavior they kept away from Goku in the open street and the fight dragged on.
 - The Z-Mart stays shut.
 - The forest village is Buu's Fury's own village with the forest around it, cleared of its retail people and enemies. The original's village looks different: its pond, Sue and both houses are on one map. The forest goes on in Buu's Fury, but here Goku turns back past the egg thief. He can't cross the river. The blue flight pad in the village does nothing.
 - In the original Goku leads Sue home from the next map and carries the flowers and the boat in his bag. Here Nimbus does the traveling, and nothing goes into the bag. The stepping stones and the egg are not shown there either.
 - Which art belongs to which villager was judged by eye.
 - Senzu Beans are used from the Inventory page, as in Buu's Fury. The original's townsman wants capsules too, but what he gave for them is not known here, so the bean is this build's choice.
-- The North woods are a clearing Buu's Fury has beside the road to Raditz, closed off from it here. The name shown on arrival is East District 439, like the rest of those woods.
 
 ## Evidence
 VERIFIED the saplings in tools/check_namek.py. The scripted player fights his way to all four, the gardener isn't satisfied with three, the journal shows the quest and then counts it as done, and the 2 points arrive. A planted tree still stands after the map loads again.
@@ -53,7 +54,7 @@ VERIFIED with all 13 early points, stats 15, 13, 15, in 12 different fights agai
 VERIFIED two wolves prowl near each stepping stone, in the same check. They come back when Goku does, so each gives 10 experience instead of a bandit's 30. Before, eight clearings north of the village had nobody to meet or fight.
 VERIFIED the egg thief is no wall. In 12 different fights a new Goku with 100 health won all, and his lowest health was 61 to 89.
 VERIFIED by eye that the village, the hut, the people, the flowers and the boat draw correctly. In a one-off run of random input from eighteen places on these maps, twice each, Goku never got stuck, and he can walk between all open spots of the outdoor maps, except the far bank of the river. A game saved on the village's pad loads there again.
-VERIFIED tools/check_otherworld.py, same emulator. Korin gives one bean at a time, a bean eaten from the bag fills Goku's health, and the inventor trades two capsules for two beans. tools/check_sidequests.py picks up the third capsule, and tools/check_start.py saves and loads a bag with beans in it. Princess Snake falls in 4 of 4 fights, the bank robbers are beaten, the boy gets home, the spirits follow Goku back over up to three maps, one at a time, and Korin fills Goku's health. Each quest there is played and then undone, so the chapter itself is still checked without its rewards.
+VERIFIED tools/check_otherworld.py and tools/check_north_road.py, same emulator. Korin gives one bean at a time, a bean eaten from the bag fills Goku's health, and the inventor trades two capsules for two beans. tools/check_sidequests.py picks up the third capsule, and tools/check_start.py saves and loads a bag with beans in it. Princess Snake falls in 4 of 4 fights, the bank robbers are beaten, the boy gets home, the spirits follow Goku back over up to three maps, one at a time, and Korin fills Goku's health. Each quest there is played and then undone, so the chapter itself is still checked without its rewards.
 VERIFIED in one-off runs with the lost spirits: a spirit stays behind when another follows, a game saved on the pad goes on with the spirit at Goku's side, and saves from builds where the spirits floated back by themselves still finish the quest, whether none, one or all of them had gone.
 VERIFIED before the forest village was added: the 6 early points do not make Raditz easy. With them Goku came to him with 129 health and stats 14, 7, 12, and won 7 of 8 fights. In a playthrough without them he had 119 health and stats 11, 7, 6, and won 8 of 8. The level caps strength, so most of the points went to power, which blows do not use. In the fights he won, his lowest health was 71 to 100 with them and 30 to 99 without.
 VERIFIED by eye that the magazines, Neko, the herb and the new people draw correctly before Goku reaches them.

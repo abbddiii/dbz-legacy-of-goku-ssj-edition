@@ -72,6 +72,7 @@ AT_GOKU, FIRED, NEAR, MIDDLE, AT_VEGETA = WALK, BLAST, PUNCH, KICK, STRIKE
 # At the army base. The original has no portraits of them.
 ARMY = tuple(Look(379 + n, 0) for n in range(3))
 SMALL_HERB = Look(382, 0)
+NURSE = Look(383, 201)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -87,6 +88,7 @@ LOG1_LOST_BOY, LOG1_MOTHER, LOG1_WOLF = (3, 7), (49, 64), (82, None)
 LOG1_SUE, LOG1_CORY, LOG1_SUES_FATHER, LOG1_APRON_MOTHER = (28, 47), (74, 9), (22, 33), (50, 65)
 LOG1_PTERODACTYL = 62, 80
 LOG1_ARMY = 0, 1, 2
+LOG1_NURSE = 57, 74
 LOG1_NAMEKIAN = 52, 68
 LOG1_GARDENER, LOG1_OLD_NAMEKIAN, LOG1_ELDER, LOG1_YOUNG_NAMEKIAN = 53, 54, 55, 18
 LOG1_SOLDIERS, LOG1_SOLDIER_PORTRAIT = (35, 36, 37), 38
@@ -524,11 +526,13 @@ def add_cast(art, games):
              add_sapling(art), add_sapling(art), add_drawing(art, TREE_COLORS, TREE),
              Look(add_walker(art, alge, LOG1_GOHAN_APE), GREAT_APE.portrait), *add_clash(art)]
     made += [add_standing(art, alge, number, 0) for number in LOG1_ARMY]
-    made.append(add_drawing(art, SPRIG_COLORS, SPRIG))
+    made += [add_drawing(art, SPRIG_COLORS, SPRIG),
+             add_standing(art, alge, LOG1_NURSE[0], NURSE.portrait)]
     # Added last, so that no other portrait's number changes.
     late = [add_portrait(art, alge, LOG1_ARMORED_GOHAN[1], 'gohan-armor'),
             add_portrait(art, alge, LOG1_SOLDIER_PORTRAIT, 'soldier'),
-            add_portrait(art, alge, LOG1_NAMEKIAN[1], 'dende')]
+            add_portrait(art, alge, LOG1_NAMEKIAN[1], 'dende'),
+            add_portrait(art, alge, LOG1_NURSE[1], 'nurse')]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
                 MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT, HERB, ROBBER, POLICE,
@@ -537,7 +541,9 @@ def add_cast(art, games):
                 ARMORED_GOHAN, RECOOME, BURTER, JEICE, GINYU, FALLEN_RECOOME, FALLEN_BURTER,
                 FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE, SUE, CORY,
                 SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST,
-                *SAPLINGS, NAMEK_TREE, GOHAN_APE, *CLASH, *ARMY, SMALL_HERB]:
+                *SAPLINGS, NAMEK_TREE, GOHAN_APE, *CLASH, *ARMY, SMALL_HERB,
+                NURSE]:
         raise ValueError(f'Cast numbers changed: {made}')
-    if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait]:
+    if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait,
+                NURSE.portrait]:
         raise ValueError(f'Portrait numbers changed: {late}')

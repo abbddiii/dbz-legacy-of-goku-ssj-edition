@@ -28,7 +28,7 @@ STORY_GOALS = [
     ('Find Goz the ogre in HFIL and win the race', otherworld.CAUGHT_GOZ),
     ("Get out of HFIL through King Yemma's orchard", otherworld.LEFT_HFIL),
     ('Train with King Kai: catch Bubbles, then Gregory', otherworld.TRAINED),
-    ('Talk to Kami at the Lookout', saiyans.LANDED),
+    ('Ask Kami the way, and go through Pepper Town to the wastelands', saiyans.LANDED),
     ('Go north through the wastelands to Gohan and Krillin', saiyans.FOUND_SAIYANS),
     ('Defeat Nappa', saiyans.NAPPA_DEAD),
     ('Talk to Vegeta and defeat him', saiyans.ENDED),
