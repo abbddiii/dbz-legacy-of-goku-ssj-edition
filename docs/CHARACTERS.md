@@ -113,15 +113,15 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 ### Namek chapter
 VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in the captures of tools/check_namek.py (local/namek-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.
 - Dr. Brief, native sprite 80 and portrait 26. Not compared with the original.
-- Namekian villager and gardener, sprites 332 and 333, portrait 181. Sprites from ALGE art 52 and 53, which only stand. The portrait is native portrait 135 recolored, with the ears and antennae of native portrait 25, after ALGE portrait 68.
+- Namekian villager and gardener, sprites 332 and 333, portrait 181. Sprites from ALGE art 52 and 53, which only stand. The portrait is ALFE portrait 77 in Buu's Fury's frame and colors.
 - Old Namekian and elder, sprites 334 and 335. Sprites from ALGE art 54 and 55, which only stand. Both use native portrait 101, which has a purple scarf.
 - Young Namekians, sprite 336. Sprite from ALGE art 18. Both use native portrait 25, which is Dende.
 - Frieza's soldiers, sprites 337 to 339, no portrait. Sprites from ALGE art 35 to 37: standing, walking, punching, kicking, energy attack and pain. The first frame of pain stands for blocking.
 - King Kai speaks without being seen, native portrait 87. Goku keeps the living look (sprite 115).
 - The three artifacts, sprites 340 to 342, are new drawings: a round jewel in a gold ring, in red, green and blue.
 - Vegeta on Namek, sprite 346, portrait 184. Sprite from ALGE art 79, in armor without shoulder pads. The portrait is native portrait 144 with the armor of art 79.
-- The Ginyu Squad: Recoome, sprite 349 and portrait 185, Burter, 350 and 186, Jeice, 351 and 187, and Captain Ginyu, 352 and 188. Sprites 353 to 356 show them beaten. Sprites from ALGE art 66, 7, 41 and 27, used like Vegeta's in the Saiyan chapter. Their portraits follow ALGE portraits 85, 12, 56 and 46: Recoome's is a redrawn Buu's Fury face, Idasa's, Jeice's is Olibu's, Ginyu's is Tien's, and Burter's is a new drawing. Reviewed in local/ginyu-*.png.
+- The Ginyu Squad: Recoome, sprite 349 and portrait 185, Burter, 350 and 186, Jeice, 351 and 187, and Captain Ginyu, 352 and 188. Sprites 353 to 356 show them beaten. Sprites from ALGE art 66, 7, 41 and 27, used like Vegeta's in the Saiyan chapter. Their portraits are new drawings after the show, with no game portrait as a base. Reviewed in local/ginyu-*.png.
 - Krillin in his gi and Gohan at five, sprites 307 and 323, stand in the valley before they change into armor.
-- Frieza's four forms, sprites 357 to 360 and portraits 189 to 192. Sprite 361 shows the last one beaten. Sprites from ALGE art 23 to 26, used like Vegeta's in the Saiyan chapter. The second form is 42 pixels tall. The portraits are remade after ALGE portraits 34 to 37. Reviewed in local/frieza-*.png.
+- Frieza's four forms, sprites 357 to 360 and portraits 189 to 192. Sprite 361 shows the last one beaten. Sprites from ALGE art 23 to 26, used like Vegeta's in the Saiyan chapter. The second form is 42 pixels tall. The portraits of the first three are new drawings after the show, with no game portrait as a base. The last one's is remade after ALGE portrait 37. Reviewed in local/frieza-*.png.
 - Super Saiyan Goku, sprite 119 and portrait 60, which is native sprite 118. Only used for the last fight. The skill he learns at the end shows sprite 118 itself.
 - Krillin and Gohan in Saiyan armor, sprites 347 and 348. Sprites from ALGE art 47 and 31. They keep portraits 163 and 174, which show their earlier clothes.

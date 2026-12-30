@@ -89,17 +89,20 @@ LOG2_PALETTE = 0x1DA6C8
 REMADE = root / 'local/portraits'
 SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32x32 a cell.
 SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
+# Which drawing of a portrait is used, if not the first. The second of ginyu is ginyu-v2.raw.
+VERSIONS = {'recoome': 2, 'burter': 2, 'jeice': 2, 'ginyu': 2, 'frieza1': 2, 'frieza2': 2,
+            'frieza3': 2, 'namekian': 2}
 REMADE_HASHES = {
-    'recoome': '5446c3c7adf78a835705c2b80e024d94501ef8afa08ae36294313b0be3a52bf7',
-    'burter': '300c118eaa20cc7214b4d8d2857f4a2951b0522f61c3cba57032df1f460f7398',
-    'jeice': 'a2fb2dd9e6c8336020d10e14edbc45eded78ca913d74e114ba0490b5570ab425',
-    'ginyu': '3bc2cf0da59a9ed3f46579da1dfb9cf1d69c46058f326730332b7220933ab9d5',
-    'frieza1': '0a7e430d363732e280e5a123e9e9921db0c7e756f4aa245d823bb19fd968a25b',
-    'frieza2': 'db0696f154956a6b17cfe6a5aee5b61a73857ca2cec634242ad4f24badd0e846',
-    'frieza3': '83dbbd30da8d691b66a08e6134254c9f79bd9ea599b8dc76c53f2297d153589d',
+    'recoome': '646d683aec66844cf05546a2734f4bb0bf46cf76dcadcfb62e624097d06a72dd',
+    'burter': '2a18a1787c603d883ed800fe4f4cbfa887a5176e0a88a6be04daede52d4c2ad0',
+    'jeice': '64760ed3b23235d8214b439a23fa79ea55f87358188bded8b476c5826c2a2842',
+    'ginyu': '519df8674a7eed6ac3dca7a24ef16ecb0b9ff2210caaee7b436b14c234e901fa',
+    'frieza1': 'f30d0113a495d684f8cee8e829a4f16c201f65b3ba2e7d4aaf83c32357d08cff',
+    'frieza2': '30889ddc12c40fad926e7e0eadec30997bd9deedd91195748e5e0a9f9ac7563e',
+    'frieza3': '6714b0e182efdea4bbe3ec5d46625df4bea7ff89c73cdc3927ca4fa2abe15ed9',
     'frieza4': '9cf702fcdc29b053e24277c3dae34d3ca06f07cf3e045686ff229b7f947cfe0a',
     'vegeta2': '2629aceae10f45c074f28951d0c7cb7362bf73a83b0a09b12ca3f2d9d028494f',
-    'namekian': '504bc0eab56c9911e141b62cabe3d186312eda9d6b4200419bc24e8033de2464',
+    'namekian': '47b55e02aa6d7f65f4549a4e4c22fdebbbc7f9be8969b22e1c05b6af46555f55',
     'krillin': '425c1c331d612f662b512e3ae58c01f9d1827efe96305c83dcb1fdfc15119bcf',
     'bulma': 'eb6f75363e8e06434b767c38986fe2330614a062f0ab4eec3d197c239109c325',
     'gohan': '2de1d7834f03bb4c261edd6d990a20ca4b01033a1733f94dee14d77021ebee5d',
@@ -144,7 +147,8 @@ def read_new_art(path, digest):
 
 def add_remade(art, name):
     """Add a remade portrait. Return None if this computer does not have it."""
-    pixels = REMADE_HASHES.get(name) and read_new_art(REMADE / f'{name}.raw', REMADE_HASHES[name])
+    path = REMADE / (f'{name}-v{VERSIONS[name]}.raw' if name in VERSIONS else f'{name}.raw')
+    pixels = REMADE_HASHES.get(name) and read_new_art(path, REMADE_HASHES[name])
     return pixels and art.add_portrait(pixels, bytes(range(256)))
 
 
