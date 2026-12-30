@@ -30,13 +30,14 @@ def step_into(p, spot, key, flag, name):
     p.press_until(lambda: p.flag(flag), name)
 
 
-def survive(p, name):
+def survive(p, name, back=None):
+    """Beat everyone on a map. `back` returns to it where no exit leads there."""
     place, left = p.here(), []
     for _ in range(5):
         if not p.clear_map():
             break
         if p.here() != place:  # A blow pushed him through an exit.
-            p.go_back(place)
+            back() if back else p.go_back(place)
         elif not (left := [spot for spot in p.targets() if p.route(*spot)]):
             break
     check(f'Goku survives {name}', p.health() > 0 and p.here() == place and not left,
@@ -51,9 +52,11 @@ def report(p):
 
 
 def rematch(p):
-    """Take the way through the grove, where Raditz waits."""
+    """Rest on the save pad in the grove, as a hurt player would, then meet Raditz."""
     leave(p, (360, 308), chapter.GROVE)
     check('Raditz lets Goku save first', not p.flag(chapter.FOUND_BROTHER))
+    p.use_pad(144, 88)
+    p.free()
     step_into(p, (130, 136), DOWN, chapter.FOUND_BROTHER, 'finding Raditz')
     p.free()
     p.win(cast.RADITZ, 'Goku can beat Raditz alone', tries=4)
@@ -145,12 +148,16 @@ def lost_boy(p):
         x, y = p.find(who)[0]
         p.go(x, y + 28)
 
-    visit(cast.MOTHER)
-    p.talk(cast.MOTHER, lambda: p.here() == quests.NORTH_WOODS)
-    p.e.run(200)
+    def fly_out():
+        visit(cast.MOTHER)
+        p.talk(cast.MOTHER, lambda: p.here() == quests.NORTH_WOODS)
+        p.e.run(200)
+
+    fly_out()
     p.e.capture('otherworld-wolves')
-    survive(p, 'the wolves')
+    survive(p, 'the wolves', back=fly_out)
     take_capsule(p, 2)
+    check('no wolf returns when Goku takes it', not p.standing())
     x, y = p.find(cast.LOST_BOY)[0]
     p.go(x + 24, y)
     p.e.capture('otherworld-boy')

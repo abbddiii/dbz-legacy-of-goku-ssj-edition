@@ -243,7 +243,7 @@ class Player:
         here = self.e.position()
         dx, dy = x - here[0], y - here[1]
         sideways, along = (RIGHT if dx > 0 else LEFT), (DOWN if dy > 0 else UP)
-        if abs(dy) <= 8 and abs(dx) <= reach:
+        if abs(dy) <= reach - 12 and abs(dx) <= reach:
             self.e.run(2, sideways)
             return True
         if any_side and abs(dx) <= 8 and abs(dy) <= reach + 12:
@@ -431,7 +431,8 @@ class Player:
     def spend_points(self):
         """Raise strength as far as the level allows, then endurance, then power."""
         if points := self.e.read(POINTS, 1)[0]:
-            self.e.tap(START)
+            self.e.run(30)  # Right after a move, the menu opens late.
+            self.e.tap(START, 30)
             self.e.tap(A, 20)
             for moves in ((), (DOWN, DOWN), (UP,)):
                 for key in (*moves, *(RIGHT,)*points):
