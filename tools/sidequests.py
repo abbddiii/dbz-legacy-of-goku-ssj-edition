@@ -3,8 +3,9 @@
 They are optional, so nothing in the story waits for them. Each chapter calls the functions here
 for its own places.
 """
-from cast import (ATTENDANT, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POLICE, POPO,
-                  PRINCESS_SNAKE, PUAR, ROBBER, ROSHI, SPIRIT, TIEN, TOWNSPEOPLE, WISE_MAN, YAMCHA)
+from cast import (ATTENDANT, CHIAOTZU, GOKU, HERB, KORIN, LOST_BOY, MAGAZINE, MOTHER, NEKO,
+                  POLICE, POPO, PRINCESS_SNAKE, PUAR, ROBBER, ROSHI, SPIRIT, TIEN, TOWNSPEOPLE,
+                  WISE_MAN, WOLF, YAMCHA)
 from opening import ISLAND
 from places import Place, once, open_place, until
 from script import (FANFARE, Say, When, both, first_choice, flag, give_points, heal, play_sound,
@@ -17,8 +18,10 @@ DANCED, BEAT_SNAKE, SNAKE_OVER, ASKED_FOR_SPIRITS = range(328, 332)
 SPIRITS, RETURNED_SPIRITS = range(332, 335), 335
 ATE_HERB = 336
 ROBBERS_BEATEN, SAVED_BANK = range(337, 340), 340
+FOUND_BOY, BOY_HOME = 341, 342
 UPSTAIRS = (5, 3)
 TOWN = (3, 1)  # One street of Hercule City, with the bank.
+NORTH_WOODS = (2, 15)  # Cut off from the woods on the way to Raditz.
 MAGAZINE_AT = (ISLAND, (600, 330)), (ISLAND, (250, 200)), (UPSTAIRS, (60, 190))
 
 
@@ -75,6 +78,9 @@ def add_friends(image, text, woods):
 
     glade = Place(image, text, woods[4])
     glade.person(WISE_MAN, (56, 104), [
+        When(flag(RETURNED_NEKO),
+             say(WISE_MAN, 'Neko likes you, and he is a fine judge of people. You will find '
+                           'your son.')),
         When(both(flag(FOUND_NEKO), unset(RETURNED_NEKO)),
              say(WISE_MAN, 'Neko! There you are, you little rascal!'),
              say(NEKO, 'Purrr...'),
@@ -83,10 +89,7 @@ def add_friends(image, text, woods):
              raise_flag(RETURNED_NEKO), *reward(2)),
         When(unset(FOUND_NEKO),
              say(WISE_MAN, 'Have you seen a small black cat? Neko wandered off to the ledges '
-                           'by the river, north of here. My legs are too old to follow.')),
-        When(flag(RETURNED_NEKO),
-             say(WISE_MAN, 'Neko likes you, and he is a fine judge of people. You will find '
-                           'your son.'))])
+                           'by the river, north of here. My legs are too old to follow.'))])
     glade.person(NEKO, (84, 112), when=once(RETURNED_NEKO), steps=[say(NEKO, 'Meow!')])
     # Two clearings of fights come before this one, and the save pad only after the next.
     glade.person(HERB, (192, 104), when=until(ATE_HERB), steps=[
@@ -135,13 +138,13 @@ def add_spirits(image, text, landing, side_paths):
     """Three spirits hide on the side paths. Their attendant waits where Goku lands."""
     place = Place(image, text, landing)
     place.person(ATTENDANT, (160, 88), [
+        When(flag(RETURNED_SPIRITS),
+             say(ATTENDANT, 'All spirits present. I am never taking my eyes off them again.')),
         When(both(*map(flag, SPIRITS), unset(RETURNED_SPIRITS)),
              say(ATTENDANT, 'That is all of them! King Yemma never has to hear about this.'),
              say(GOKU, 'They just wanted a walk, I think.'),
              say(ATTENDANT, 'Then the walk did you good, too. Take this for your trouble.'),
              raise_flag(RETURNED_SPIRITS) + raise_flag(ASKED_FOR_SPIRITS), *reward(2)),
-        When(flag(RETURNED_SPIRITS),
-             say(ATTENDANT, 'All spirits present. I am never taking my eyes off them again.')),
         When(both(flag(ASKED_FOR_SPIRITS), unset(RETURNED_SPIRITS)),
              say(ATTENDANT, 'Still missing some. Three spirits, up the path behind me.')),
         When(unset(ASKED_FOR_SPIRITS),
@@ -171,6 +174,10 @@ def add_lookout_friends(image, text, lookout):
     place.person(POPO, (430, 300), [
         say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.'),
         say(GOKU, 'Thanks, Mr. Popo! They look nice.'),
+        When(flag(SAVED_BANK),
+             say(POPO, 'Pepper Town is quiet now. Do you want to go back there?\n- Yes, please.\n'
+                       '- Not now.'),
+             When(first_choice(), travel(TOWN, 520, 48))),
         When(unset(SAVED_BANK),
              say(POPO, 'There is trouble in Pepper Town, on the way to the wastelands. Robbers. '
                        'Will you look?\n- I can spare a minute.\n- My friends need me first.'),
@@ -187,18 +194,18 @@ def add_town(image, text, kind, lookout):
         street.enemy(kind, ROBBER, spot, until(beaten), defeated=raise_flag(beaten))
     safe = both(*map(flag, ROBBERS_BEATEN))
     street.person(POLICE, (464, 104), [
+        When(flag(SAVED_BANK), say(POLICE, 'All quiet, sir! Thanks to you.')),
         When(both(safe, unset(SAVED_BANK)),
              say(POLICE, 'You beat all three with your bare hands? Citizen, that was amazing!'),
              say(GOKU, 'No problem! They were pretty slow.'),
              say(POLICE, 'The bank would like to thank you. And if you ever need a job, call us!'),
              raise_flag(SAVED_BANK), *reward(2)),
-        When(flag(SAVED_BANK), say(POLICE, 'All quiet, sir! Thanks to you.')),
         When(unset(SAVED_BANK),
              say(POLICE, 'Get back, sir! Three armed men came out of that bank, and they will '
                          'not let us near it!'))])
     street.person(POLICE, (464, 184), [
-        When(safe, say(POLICE, 'Between us, I was hiding.')),
-        When(flag(SAVED_BANK), say(POLICE, 'Please tell nobody.'))])
+        When(flag(SAVED_BANK), say(POLICE, 'Between us, I was hiding. Please tell nobody.')),
+        When(unset(SAVED_BANK), say(POLICE, 'My shots do nothing! Stay down, sir!'))])
     lines = [('Is it over? I only came to buy bread!', 'What a day! I am going home.'),
              ('Aliens on the news, robbers in the street. I want to live in South City!',
               'Did you see that? One man, no gun, three robbers!'),
@@ -209,4 +216,35 @@ def add_town(image, text, kind, lookout):
     for who, spot, (before, after) in zip(TOWNSPEOPLE, spots, lines):
         street.person(who, spot, [When(flag(SAVED_BANK), say(who, after)),
                                   When(unset(SAVED_BANK), say(who, before))])
+    street.person(LOST_BOY, (256, 104), when=once(FOUND_BOY), steps=[
+        say(LOST_BOY, 'I am never going into the woods again. Well, not this week.')])
+    street.person(MOTHER, (232, 104), [
+        When(flag(BOY_HOME), say(MOTHER, 'He is grounded until he is thirty.')),
+        When(both(flag(FOUND_BOY), unset(BOY_HOME)),
+             say(MOTHER, 'You found him! Oh, thank you! What were you thinking, young man?'),
+             say(LOST_BOY, 'Mom, he beat up the wolves and we flew on a cloud!'),
+             say(GOKU, 'Take care of him. I know how it feels to lose your son.'),
+             raise_flag(BOY_HOME), *reward(2)),
+        When(unset(FOUND_BOY),
+             say(MOTHER, 'My son went to play in the North woods and never came home. The police '
+                         'are busy, and there are wolves! Will you look for him?\n'
+                         '- I will find him!\n- I am sorry, I cannot.'),
+             When(first_choice(), travel(NORTH_WOODS, 112, 224)))])
     street.save()
+
+
+def add_lost_boy(image, text, kind):
+    """He climbed the rocks to get away from the wolves."""
+    woods = open_place(image, text, NORTH_WOODS)
+    for way_out in (2, 14), (2, 16):
+        woods.reroute(way_out, TOWN, (232, 136))
+    for spot in (200, 184), (184, 128), (144, 80):
+        woods.enemy(kind, WOLF, spot, until(FOUND_BOY))
+    woods.person(LOST_BOY, (72, 88), when=until(FOUND_BOY), steps=[
+        say(LOST_BOY, 'Mister! The wolves chased me up here, and now I am too scared to climb '
+                      'down.'),
+        say(GOKU, 'It is all right, your mom sent me. Do you like clouds?'),
+        say(LOST_BOY, 'Clouds?'),
+        say(GOKU, 'Flying Nimbus!'),
+        raise_flag(FOUND_BOY), travel(TOWN, 232, 136)])
+    woods.save()

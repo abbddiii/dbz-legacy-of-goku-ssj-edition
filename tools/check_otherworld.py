@@ -120,7 +120,35 @@ def bank_robbery(p):
     p.free()
     check('the police give stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
     leave(p, (140, 60), quests.TOWN)
+    lost_boy(p)
     leave(p, (520, 8), chapter.LOOKOUT)
+
+
+def lost_boy(p):
+    """Look for the boy in the North woods, past the wolves."""
+
+    def visit(who):
+        x, y = p.find(who)[0]
+        p.go(x, y + 28)
+
+    visit(cast.MOTHER)
+    p.talk(cast.MOTHER, lambda: p.here() == quests.NORTH_WOODS)
+    p.e.run(200)
+    p.e.capture('otherworld-wolves')
+    survive(p, 'the wolves')
+    x, y = p.find(cast.LOST_BOY)[0]
+    p.go(x + 24, y)
+    p.e.capture('otherworld-boy')
+    p.talk(cast.LOST_BOY, lambda: p.flag(quests.FOUND_BOY))
+    p.press_until(lambda: p.here() == quests.TOWN, 'the flight to town')
+    p.e.run(200)
+    points = p.e.read(POINTS, 1)[0]
+    visit(cast.MOTHER)
+    p.talk(cast.MOTHER, lambda: p.flag(quests.BOY_HOME))
+    p.e.run(200)
+    p.free()
+    p.e.capture('otherworld-mother')
+    check('the mother gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
 
 
 def aside(p, quest):

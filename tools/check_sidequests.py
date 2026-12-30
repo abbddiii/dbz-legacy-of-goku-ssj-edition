@@ -12,19 +12,14 @@ from check_story import EXPERIENCE, HEALTH, POINTS, STATS, Player
 from emulator import LEFT, UP, check, read_build
 
 
-def nearest(p, who):
-    x, y = p.e.position()
-    return min(p.find(who), key=lambda spot: abs(spot[0] - x) + abs(spot[1] - y))
-
-
 def meet(p, who, flag, name):
     """Go to someone, talk until a flag goes up, and return the stat points that brought."""
     before = p.e.read(POINTS, 1)[0]
-    x, y = nearest(p, who)
+    x, y = p.nearest(who)
     p.go(x, y + 28, around=(x, y))
     p.e.run(20, UP)
     p.e.capture(f'sidequests-{name}')
-    p.press_until(lambda: p.flag(flag), name)
+    p.talk(who, lambda: p.flag(flag))
     p.e.run(200)
     p.free()
     return p.e.read(POINTS, 1)[0] - before

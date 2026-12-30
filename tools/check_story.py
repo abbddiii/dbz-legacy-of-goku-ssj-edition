@@ -59,6 +59,10 @@ class Player:
             at = memory.find(wanted, at + 1)
         return found
 
+    def nearest(self, who):
+        x, y = self.e.position()
+        return min(self.find(who), key=lambda spot: abs(spot[0] - x) + abs(spot[1] - y))
+
     def open(self, x, y):
         grid = self.grids.get(self.here())
         if grid is None:
@@ -157,7 +161,7 @@ class Player:
         for step in range(600):
             if step % 100 == 99:  # Someone else was in the way, and is talking.
                 self.free()
-            if self.close_in(*self.find(who)[0]):
+            if self.close_in(*self.nearest(who)):
                 for _ in range(16):
                     self.e.tap(A, 30)
                     if done():
@@ -256,6 +260,8 @@ class Player:
                 self.e.run(60)
                 self.free()
         self.e.run(150)
+        if self.health() > 0:  # A blow struck on a save pad opens its menu.
+            self.free()
         return self.health() > 0
 
     def spend_points(self):
