@@ -102,14 +102,14 @@ REMADE = root / 'local/portraits'
 SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32x32 a cell.
 SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
 # Which drawing of a portrait is used, if not the first. The second of ginyu is ginyu-v2.raw.
-VERSIONS = {'recoome': 3, 'burter': 2, 'jeice': 3, 'ginyu': 2, 'frieza1': 3, 'frieza2': 3,
+VERSIONS = {'recoome': 4, 'burter': 2, 'jeice': 3, 'ginyu': 2, 'frieza1': 4, 'frieza2': 3,
             'frieza3': 2, 'namekian': 2, 'gohan-armor': 3, 'gohan-gi': 3}
 REMADE_HASHES = {
-    'recoome': 'fb45c156b3b6b65dee4ba6e028681daeda1922f8c35deeae1f98bc315cf02fb3',
+    'recoome': '8d8dbeb525a3b8bd610bc5966c46e6702603276393df29968cce8f9319a9c04e',
     'burter': '2a18a1787c603d883ed800fe4f4cbfa887a5176e0a88a6be04daede52d4c2ad0',
     'jeice': '9efb7f63fff9620971e9718d5c02255344b900589077a4ba5de698a0f418e443',
     'ginyu': '519df8674a7eed6ac3dca7a24ef16ecb0b9ff2210caaee7b436b14c234e901fa',
-    'frieza1': '58187500b137e5d99862ba4eccd8e6b63f7403c709a1a755bcbe102b0c6ca7b5',
+    'frieza1': '79ad1bf8a6e9a182f9239f78fd8018fbefa57adb5f526821d80933a9103f6c54',
     'frieza2': 'fb35fa4423375b0f271eef89cce19bf9890dede5ecc60377833801120354b5f0',
     'frieza3': '6714b0e182efdea4bbe3ec5d46625df4bea7ff89c73cdc3927ca4fa2abe15ed9',
     'frieza4': '9cf702fcdc29b053e24277c3dae34d3ca06f07cf3e045686ff229b7f947cfe0a',

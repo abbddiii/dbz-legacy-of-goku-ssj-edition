@@ -4,6 +4,7 @@ It plays the Raditz chapter first, so Goku arrives with the health, stats and ex
 earned. Pass a libretro mGBA core to override the default. Captures go to local/otherworld-*.png
 for visual review.
 """
+import math
 
 import cast
 import check_story
@@ -104,35 +105,30 @@ def dance(p):
 
 
 def lost_spirits(p):
-    """Search the dead end above the landing, and come back to the attendant."""
-    ways, back = [(80, 4), (100, 4), (100, 4)], [(176, 316), (48, 316), (148, 236)]
+    """Search the dead end above the landing, and lead each spirit back to the attendant."""
+    ways, back = [(80, 4), (100, 4), (100, 4)], [(148, 236), (48, 316), (176, 316)]
     paths = [chapter.LANDING, *chapter.SIDE_PATHS]
     p.talk(cast.ATTENDANT, lambda: p.flag(quests.ASKED_FOR_SPIRITS))
     p.free()
-
-    def fight_on(way, key):
-        """Whoever was beaten here is back each time the map loads."""
-        leave(p, way, key)
-        if key == paths[2] and p.flag(quests.SPIRITS[-1]):  # He comes back weak.
-            p.use_pad(128, 172)
-            p.free()
-        p.repeat('Goku survives the side path', 4, lambda n: beat_all(p)[0])
-        p.spend_points()
-        if key == paths[2]:
-            p.use_pad(128, 172)
-
-    for found, way, key in zip(quests.SPIRITS, ways, paths[1:]):
-        fight_on(way, key)
-        p.talk(cast.SPIRIT, lambda: p.flag(found))
-        p.e.run(200)
+    for n, found in enumerate(quests.SPIRITS):
+        for way, key in zip(ways, paths[1:n+2]):
+            leave(p, way, key)
+            p.repeat('Goku survives the side path', 4, lambda n: beat_all(p)[0])
+            p.spend_points()
+            if key == paths[2]:
+                p.use_pad(128, 172)
+        p.talk(cast.SPIRIT, lambda: p.flag(quests.LED[n]))
         p.free()
-        check('the spirit goes back', not p.find(cast.SPIRIT))
-        check('no zombie returns with it', not p.find(chapter.ZOMBIE[1], standing=True))
-    for way, key in zip(back, paths[-2::-1]):
-        fight_on(way, key)
-    points = p.e.read(POINTS, 1)[0]
-    p.talk(cast.ATTENDANT, lambda: p.flag(quests.RETURNED_SPIRITS))
-    p.free()
+        for way, key in zip(back[n::-1], paths[n::-1]):
+            leave(p, way, key)
+            check('no zombie comes near the spirit', not p.find(chapter.ZOMBIE[1], standing=True))
+        near = min(math.dist(spot, p.e.position()) for spot in p.find(cast.SPIRIT))
+        check('the spirit follows Goku', near < 40, near)
+        p.e.capture('otherworld-spirit')
+        points = p.e.read(POINTS, 1)[0]
+        p.talk(cast.ATTENDANT, lambda: p.flag(found))
+        p.press_until(lambda: len(p.find(cast.SPIRIT)) == n + 1, 'the spirit gets back in line')
+        p.free()
     check('the attendant gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
 
 
