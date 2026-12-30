@@ -13,7 +13,8 @@ from places import ALWAYS, ON_ARRIVAL, find_map, once, open_place, tune, until
 from script import (DOWN, GIVE_POINTS, LEFT, PLAYER, RIGHT, UP, Say, When, both, face,
                     first_choice, flag, give_points, heal, lie_down, raise_flag, reload, say,
                     stand_up, travel, unset, wait, walk, wear)
-from sidequests import TOWN, add_lookout_friends, add_princess_snake, add_spirits, add_town
+from sidequests import (TOWN, add_lookout_friends, add_lost_boy, add_princess_snake, add_spirits,
+                        add_town)
 from story import BANDITS, RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
@@ -37,7 +38,7 @@ TRAINED, HOME = 216, 217  # The original scripts use 187 to 215.
 # Optional scenes take flags from 300 up, clear of the story's.
 FOUND_BROTHER, BEAT_BROTHER, REMATCH_OVER = 300, 301, 302
 ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this chapter uses it.
-SNAKE_TYPE, ROBBER_TYPE = 71, 72  # Nothing else in the story uses these either.
+SNAKE_TYPE, ROBBER_TYPE, WOLF_TYPE = 71, 72, 73  # Nothing else in the story uses these either.
 GOKU = LIVING_GOKU.portrait
 # King Kai's planet borrows a map whose name is text the rest of the story does not show.
 PLACE_NAMES, NAME_FIELD = 0x6BCE8, 12
@@ -293,6 +294,8 @@ def add_otherworld(image, text, alge):
          endurance=5)
     tune(image, ROBBER_TYPE, like=BANDITS, level=5, hp=45, experience=60, strength=11, power=0,
          endurance=6)
+    tune(image, WOLF_TYPE, like=BANDITS, level=5, hp=35, experience=45, strength=10, power=0,
+         endurance=4)
     fill_snake_way(image, text)
     fill_landing(image, text)
     fill_race(image, text)
@@ -305,3 +308,4 @@ def add_otherworld(image, text, alge):
     add_spirits(image, text, LANDING, SIDE_PATHS)
     add_lookout_friends(image, text, LOOKOUT)
     add_town(image, text, ROBBER_TYPE, LOOKOUT)
+    add_lost_boy(image, text, WOLF_TYPE)

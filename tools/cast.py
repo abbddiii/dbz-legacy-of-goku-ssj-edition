@@ -46,6 +46,8 @@ NAMEKIAN, GARDENER = Look(332, 181), Look(333, 181)
 OLD_NAMEKIAN, ELDER, YOUNG_NAMEKIAN = Look(334, 101), Look(335, 101), Look(336, 25)
 SOLDIER, HORNED_SOLDIER, BLUE_SOLDIER = Look(337, 0), Look(338, 0), Look(339, 0)
 ARTIFACTS = Look(340, 0), Look(341, 0), Look(342, 0)  # Red, green and blue.
+# In Pepper Town and the North woods.
+LOST_BOY, MOTHER, WOLF = Look(343, 182), Look(344, 183), Look(345, 0)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -56,6 +58,7 @@ LOG1_NAPPA, LOG1_VEGETA, LOG1_APE, LOG1_YOUNG_GOHAN = (56, 73), (80, 103), (60, 
 LOG1_NEKO, LOG1_WISE_MAN = (44, 60), (81, 75)
 LOG1_SNAKE, LOG1_ATTENDANT = (64, 91), (77, 4)
 LOG1_ROBBER, LOG1_POLICE = (67, 86), (16, 24)
+LOG1_LOST_BOY, LOG1_MOTHER, LOG1_WOLF = (3, 7), (49, 64), (82, None)
 LOG1_NAMEKIAN = 52, 68
 LOG1_GARDENER, LOG1_OLD_NAMEKIAN, LOG1_ELDER, LOG1_YOUNG_NAMEKIAN = 53, 54, 55, 18
 LOG1_SOLDIERS = 35, 36, 37
@@ -147,8 +150,8 @@ def add_fighter(art, alge, source, name, hurt=2):
     return Look(fighter_sprite(art, alge, number, hurt), add_portrait(art, alge, portrait, name))
 
 
-def add_brawler(art, alge, source, name):
-    """Someone with one kind of attack, a blow or a shot."""
+def add_brawler(art, alge, source, name=None):
+    """Someone with one kind of attack, a blow or a shot. Animals have no portrait."""
     number, portrait = source
     stand, walk, hurt, punch = (
         log1.pose(alge, number, which, order)
@@ -156,7 +159,7 @@ def add_brawler(art, alge, source, name):
     sprite = art.add_sprite({STAND: stand, WALK: walk, PUNCH: punch, HURT: hurt,
                              SHOOT: punch[:2]},
                             art.match(log1.art_colors(alge, number)), BRAWLER)
-    return Look(sprite, add_portrait(art, alge, portrait, name))
+    return Look(sprite, add_portrait(art, alge, portrait, name) if portrait else 0)
 
 
 def add_fallen(art, alge, source, fighter):
@@ -319,10 +322,13 @@ def add_cast(art, games):
             add_standing(art, alge, LOG1_ELDER, ELDER.portrait),
             add_standing(art, alge, LOG1_YOUNG_NAMEKIAN, YOUNG_NAMEKIAN.portrait),
             *(Look(fighter_sprite(art, alge, number), 0) for number in LOG1_SOLDIERS),
-            *(add_artifact(art, color) for color in ((224, 40, 32), (40, 184, 56), (56, 88, 232)))]
+            *(add_artifact(art, color) for color in ((224, 40, 32), (40, 184, 56), (56, 88, 232))),
+            add_stander(art, alge, LOG1_LOST_BOY, 'lost-boy'),
+            add_stander(art, alge, LOG1_MOTHER, 'mother'),
+            add_brawler(art, alge, LOG1_WOLF)]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
                 MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT, HERB, ROBBER, POLICE,
                 NAMEKIAN, GARDENER, OLD_NAMEKIAN, ELDER, YOUNG_NAMEKIAN, SOLDIER, HORNED_SOLDIER,
-                BLUE_SOLDIER, *ARTIFACTS]:
+                BLUE_SOLDIER, *ARTIFACTS, LOST_BOY, MOTHER, WOLF]:
         raise ValueError(f'Cast numbers changed: {made}')

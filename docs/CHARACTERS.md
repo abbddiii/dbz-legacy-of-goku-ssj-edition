@@ -95,6 +95,8 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - Bank robbers, sprite 330, portrait 179. Sprite from ALGE art 67, portrait from ALGE 86, not shown because they do not speak.
 - Police of Pepper Town, sprite 331, portrait 180. Sprite from ALGE art 16, which only stands, and portrait from ALGE 24.
 - Townspeople, native sprites 36, 37, 69 and 101 with portraits 14, 15, 21 and 33. Buu's Fury uses them for its own towns.
+- The boy on the ledge, sprite 343, portrait 182, from ALGE art 3 and portrait 7. His mother, sprite 344, portrait 183, from ALGE art 49 and portrait 64. Both only stand. Which art the original uses for them was judged by eye.
+- Wolves, sprite 345, from ALGE art 82 with its standing, walking, hurt and biting poses. No portrait.
 
 ### Namek chapter
 VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in the captures of tools/check_namek.py (local/namek-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.
