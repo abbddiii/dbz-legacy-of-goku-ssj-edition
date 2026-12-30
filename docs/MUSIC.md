@@ -14,7 +14,7 @@ Which song of Buu's Fury plays where. The numbers are those of its own table, an
 | HFIL | 18 | The same |
 | Kami's Lookout | 21 | The same |
 | Pepper Town's streets | A script picks it | The same, in Hercule City |
-| Pepper Town's cafe, workshop and bank | 38 | The cafe |
+| Pepper Town's cafe, homes, workshop and bank | 38 | The cafe |
 | The wastelands, the battlefield, the army base | 27 | The wastelands |
 | Dr. Brief's lab and ship | 4 | The same |
 | Namek: the village, the islands, all houses | 35 | The Planet of the Kais |

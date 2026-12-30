@@ -137,6 +137,8 @@ ENTRIES = [
     ("Frieza's Officer", "He leads Frieza's soldiers and guards his ship.",
      [*((officer.who, officer.kind) for officer in ship.OFFICERS),
       *((officer.fallen, UNKNOWN) for officer in ship.OFFICERS)]),
+    ('Announcer', 'He has announced the World Tournament since Goku was a kid.',
+     looks(cast.ANNOUNCER)),
 ]
 
 
