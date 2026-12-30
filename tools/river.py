@@ -1,0 +1,94 @@
+"""The river north of the forest village, a stranded old man, and a stolen egg.
+
+Everything here is optional, and docs/SIDEQUESTS.md lists its quests.
+"""
+from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN
+from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
+from script import (FANFARE, UP, When, both, face, flag, play_sound, raise_flag, reload, say,
+                    travel, unset, vanish, walk)
+from sidequests import reward
+
+RIVER, NESTING_BANK, LAIR, DEEPER = (15, 9), (15, 10), (15, 11), (15, 12)
+FAR_BANKS = (15, 18), (15, 17)  # Goku can't get there, but the retail forest goes on there.
+STONES = {354: ((15, 5), (256, 72)), 355: ((15, 6), (248, 88)), 356: ((15, 8), (96, 208))}
+STONES_LAID, CROSSED, THIEF_BEATEN, FOUND_EGG, EGG_HOME = range(357, 362)
+THIEF_TYPE = 74  # An enemy type that Buu's Fury never places.
+BRIDGE, BANK = (240, 186), (136, 208, 272, 280)
+
+
+def add_river(image, text, wolf):
+    for found, (key, spot) in STONES.items():
+        clearing = open_place(image, text, key)
+        clearing.person(STEPPING_STONE, spot, when=until(found), steps=[
+            play_sound(FANFARE), say(GOKU, 'A big flat stone! This could be useful.'),
+            raise_flag(found) + vanish(STEPPING_STONE)])
+        clearing.save()
+
+    river = open_place(image, text, RIVER)
+    add_old_man(river)
+    river.close_exits_to(FAR_BANKS[0])
+    river.save()
+    bank = open_place(image, text, NESTING_BANK)
+    add_mother(bank)
+    bank.close_exits_to(FAR_BANKS[1])
+    bank.save()
+    tune(image, THIEF_TYPE, like=wolf, level=4, hp=80, experience=60, strength=10, endurance=3)
+    lair = open_place(image, text, LAIR)
+    add_thief(lair)
+    lair.close_exits_to(DEEPER)
+    lair.region([
+        say(GOKU, 'That only leads deeper into the forest. Gohan is the other way!'),
+        travel(LAIR, 152, 256)], ALWAYS, ON_ARRIVAL, (120, 288, 193, 313))
+    lair.save()
+
+
+def add_old_man(river):
+    across, ashore = (240, 272), (184, 280)
+    all_found = both(*map(flag, STONES))
+    river.person(WISE_MAN, BRIDGE, when=until(CROSSED))
+    river.desk([
+        When(all_found,
+             say(GOKU, 'Hey, mister! Stand back! I have some stones for you!'),
+             raise_flag(STONES_LAID), travel(RIVER, 280, 288)),
+        When(unset(STONES_LAID),
+             say(WISE_MAN, 'You there, boy! The bridge broke behind me, and I hate water!'),
+             say(GOKU, 'I can fly you over on my cloud!'),
+             say(WISE_MAN, 'In the air? That is even worse! Something flat to step on would do. '
+                           'Three big stones, I would say.'))], BANK, until(STONES_LAID))
+    for y in 192, 208, 224:
+        river.person(STEPPING_STONE, (240, y), when=once(STONES_LAID))
+    river.scene([
+        say(WISE_MAN, 'Well, look at that! Stones, just like a garden path!'),
+        walk(WISE_MAN, *across), walk(WISE_MAN, *ashore), face(WISE_MAN, UP),
+        say(WISE_MAN, 'Thank you, boy! My brother has a cat to keep him company. All I have is my '
+                      'old training. Let me teach you some of it.'),
+        raise_flag(CROSSED), *reward(1)], both(flag(STONES_LAID), unset(CROSSED)))
+    river.person(WISE_MAN, ashore, when=once(CROSSED), steps=[
+        say(WISE_MAN, 'I am staying on this side from now on!')])
+
+
+def add_mother(bank):
+    nest = 160, 240
+    bank.person(NEST, nest)
+    bank.person(EGG, (160, 241), when=once(EGG_HOME))
+    bank.person(PTERODACTYL, (128, 232), [
+        When(flag(EGG_HOME), say(PTERODACTYL, 'Shhh! My baby is sleeping. *happy squawk*')),
+        When(both(flag(FOUND_EGG), unset(EGG_HOME)),
+             say(PTERODACTYL, 'My egg! You brought my egg!'),
+             say(GOKU, 'I know how it feels. Somebody took my boy, too.'),
+             say(PTERODACTYL, 'Then find him! And hit that thief as hard as I would!'),
+             raise_flag(EGG_HOME), *reward(2), reload(NESTING_BANK)),
+        When(unset(FOUND_EGG),
+             say(PTERODACTYL, '*sniff* My egg... A big brute took it from my nest and flew off to '
+                              'the east. My poor little baby! *sniff*'))])
+
+
+def add_thief(lair):
+    lair.scene([say(PTERODACTYL, '*GROWL* GO AWAY! THIS EGG IS MINE!')], until(THIEF_BEATEN))
+    lair.enemy(THIEF_TYPE, PTERODACTYL, (144, 184), until(THIEF_BEATEN),
+               defeated=raise_flag(THIEF_BEATEN))
+    lair.person(EGG, (120, 224), when=until(FOUND_EGG), steps=[
+        When(unset(THIEF_BEATEN), say(GOKU, 'That big fellow will not let me take it!')),
+        When(flag(THIEF_BEATEN),
+             play_sound(FANFARE), say(GOKU, 'There you are, little egg. Your mother misses you!'),
+             raise_flag(FOUND_EGG) + vanish(EGG))])

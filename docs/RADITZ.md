@@ -19,10 +19,13 @@ All maps are native. Retail people and scenes are removed, and save pads kept.
 | Island and house | (5, 1) to (5, 3) |
 | Goku's house, inside and outside | (2, 1) to (2, 5), and (2, 8) |
 | Woods | (2, 9) to (2, 14). Retail enemies stay. |
+| Forest village and one of its huts, optional | (15, 1) and (15, 33) |
+| Forest north of the village, optional | (15, 2) to (15, 11) |
+| Flower hollow, optional | (1, 13) |
 | Crash site | (6, 16) |
 | King Yemma's office | (1, 3) |
 
-Three woods exits led further into the retail game. The north one in the third clearing now leads to the fourth, and both in the last clearing lead to the crash site.
+Three woods exits led further into the retail game. The north one in the third clearing now leads to the forest village of SIDEQUESTS.md, and both in the last clearing lead to the crash site.
 Snake Way is open but empty until the next chapter, and nothing there leads into the retail story.
 Story flags 158 to 168 are used, and 269 for the opening lines. They are named in tools/story.py. The next chapter starts at 169.
 
