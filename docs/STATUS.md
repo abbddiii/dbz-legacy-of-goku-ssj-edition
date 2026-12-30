@@ -13,3 +13,6 @@ VERIFIED build/island.gba SHA256 46f041b942e43bc393384d6d9cd3b8360f8d134028b5687
 
 ## Cast test
 VERIFIED build/cast.gba SHA256 4a1c08a398d1da65182e375d233af16846aa03f88aa68bc3cc6029f179d6851d, build/cast.bps 2542ea6648c3ff00033d4afef35cfa85941f754f6dbc9da830602d801aaf785e. Three staged NPCs at local/cast-9450.png and Bulma portrait event at local/cast-9600.png. Two cast and five island checkpoints matched. 297 sprite records indexed, no missing linked previews. UNVERIFIED remaining conversations, period accuracy and ALFE import. Existing campaign start retained.
+
+## Early Krillin proof
+VERIFIED build/krillin.gba SHA256 26f6fe887de686355d7cf8c6cd630705f4373e42aa4904d62c04ff7d56a0b157 and build/krillin.bps 15fc9f1a7871af8beeeb961e662427bfe705c708d37f94a85c886a39857acf92 round trip. Base unchanged. Verified early orange-gi NPC from ALFE in BG3E and all 24 converted sheet cells. UNVERIFIED portrait, dialogue and source timing. See CHARACTERS.md for period report.

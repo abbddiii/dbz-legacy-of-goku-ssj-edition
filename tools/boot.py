@@ -57,6 +57,8 @@ def buttons(port, device, index, button):
     if frame >= 9200:
         if device != 1 or port != 0:
             return 0
+        if krillin:
+            return int(button == 7 and frame < 9340)
         if cast:
             return int((button == 7 and frame < 9340) or
                        (button == 6 and 9450 <= frame < 9480) or
@@ -75,6 +77,7 @@ def buttons(port, device, index, button):
     return int(port == 0 and device == 1 and button == (3 if frame < 960 else 8) and frame >= 600 and frame%60 < 5)
 
 rom = Path(sys.argv[1])
+krillin = '--krillin' in sys.argv[2:]
 island = '--island' in sys.argv[2:]
 # Libretro directions, start frame, exclusive end. Walk around the couch both ways.
 route = [
@@ -103,6 +106,8 @@ if island:
     captures = set(range(9400, 10501, 50)) | {9865, 9875}
 if label == 'ALGE':
     captures = set(range(300, 9001, 150))
+if krillin:
+    captures = set(range(9450, 13001, 7))
 observed = {}
 checkpoints = {
     9450: '7393e99f9baee5aecaf58d715084b3ad3ab5be8c0c35f2662418957690db7b6c',

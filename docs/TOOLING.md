@@ -42,3 +42,10 @@ Expect five matching frames on the pinned core. Input trace starts a new game an
     python tools/boot.py (Get-ChildItem 'roms/*Legacy of Goku (*zip').FullName
 
 Catalog generates ignored local/catalog/index.html and actors.json. Sprite inventory now writes local/krillin2.png using the ALFE palette from SDK sprite_runtime_assets.py. ALGE boot reads the matching ZIP in memory. Cast uses cast.toml and the island route. Bulma donors 103/0 and 116/7 were absent on entry when inheriting conditions. Replacing the condition with !departed on made NPCs worked for 116/7. Frame hashes must be reviewed after intentional visual changes.
+
+## Early Krillin commands after prepare, with ALFE ZIP in roms/
+    & vendor/postboy-advance/.venv/Scripts/python.exe tools/trial.py --krillin
+    python tools/boot.py build/krillin.gba --krillin
+    & vendor/postboy-advance/.venv/Scripts/python.exe tools/check_krillin.py > local/krillin-check.txt
+
+SDK os.link requires the same approved build environment as trial. Standalone tools/krillin.py regenerates ignored sheets. Replay samples every seventh frame from 9450 through 13000. Match tuples are (slot, direction, frame) followed by first observed (emulator frame, top left). Expect 24 matches and exit 0. Earlier 25-frame sampling missed poses. Captures are local and must be regenerated before checking a changed build.

@@ -29,7 +29,7 @@ def connect_house(maps, origin):
     return rooms[113]
 
 
-def stage_cast(maps, room):
+def stage_cast(maps, room, early_krillin=False):
     """Replace inherited outdoor actors with the chosen lineup and talk events."""
     import tomllib
     from pathlib import Path
@@ -58,9 +58,17 @@ def stage_cast(maps, room):
             raise ValueError(f"Check donor and portrait for {row['name']}")
         if not walkable(grid, x // 8, y // 8):
             raise ValueError(f"Blocked position for {row['name']}")
-        key = maps.add_character(room, donor, slot, x, y)
+        portrait = row['portrait']
+        if early_krillin and row['name'] == 'Krillin':
+            walker = next(c for c in maps.character_choices() if c.new)
+            print(walker)
+            key = maps.add_character(room, walker.donor_map, walker.donor_slot, x, y, walker.sprite)
+            maps.set_box(room, key, (416, 344, 480, 408))
+            portrait = 0  # Avoid the later, haired portrait.
+        else:
+            key = maps.add_character(room, donor, slot, x, y)
         event = f'evt-{i}'
-        dialogue[event] = events.Event(row['name'], steps=(('say', row['portrait'], row['line']),))
+        dialogue[event] = events.Event(row['name'], steps=(('say', portrait, row['line']),))
         maps.set_says(room, key, event)
         maps.set_appears(room, key, '!departed')
     events.write_document(maps.directory, dialogue)

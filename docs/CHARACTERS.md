@@ -13,3 +13,12 @@ Use local/catalog/index.html to search sprite records by name or #number. Portra
 | Early battles | Piccolo and Raditz | Piccolo 212 / 112. No named native Raditz match. | Inspect unlabelled candidates and original references. |
 
 VERIFIED refers to decoded assets and observed playback only. Historical fit and owner art approval remain UNVERIFIED.
+
+## Standing report format
+Apply the AGENTS.md character rule to every appearance change. Include scene, source and IDs, visual differences, approval state, evidence for extraction, conversion, rendering and animation, then remaining work. Keep an entry for each distinct look.
+
+### Early Krillin, first island visit
+Candidate selected for the early orange gi. Owner supports this source. Final in-game appearance awaits review. ALFE definition 0x082E94B4 via krillin-art46.json, slots 0 and 1. BG3E new sprite 297 (runtime ID 307), wandering NPC model map 35 slot 6. Separate --krillin build only. Native cast build retains the later placeholder.
+- VERIFIED extraction and conversion. Bald, orange gi, shorter than Goku. Compare local/ALGE-5700.png and local/krillin-10276.png. Centered 16 or 32 pixel wide pieces on 32px sheets. Six of 17 opaque palette entries use nearest native RGB.
+- VERIFIED rendering and animation in mGBA. All 16 walk cells and eight idle cells matched opaque pixels at five bits per channel. Rear idle cells match the same image. UNVERIFIED exact timing parity with ALFE. See local/krillin-check.txt.
+- UNVERIFIED dialogue and period portrait. Requested portrait 0 to avoid the later hair. Check conversation before use. No combat or other outfit claim. The existing Bulma and Roshi remain provisional.

@@ -1,3 +1,6 @@
 # Local workspace
 Read docs/STATUS.md, docs/DECISIONS.md, docs/TOOLING.md, docs/ROADMAP.md, rag/INDEX.md and docs/CLAUDE_TAKEOVER.md before work. Confirm Git state and update these notes after changes. Use VERIFIED, UNVERIFIED and BLOCKED with evidence.
 Keep all binary inputs, saves and captures under local/, outputs under build/ and upstreams under vendor/. Never stage them. No remote, publishing, final name or licensing decision without owner approval. Use only owner-selected inputs and original contributions. Owner directs design and judges gameplay.
+
+## Standing character reporting rule
+Read docs/CHARACTERS.md before character work. For every character or appearance added, reused or changed, update that register and summarize it in the progress report and handoff. State the intended saga and scene, source game and asset IDs, differences from the period reference (hair, clothes, age, transformations and portrait), edits still required, and whether it is a placeholder, candidate or owner-approved. Report extraction, conversion, in-game rendering and animation separately with VERIFIED / UNVERIFIED / BLOCKED and evidence. A name match or successful build alone cannot establish visual accuracy. Recheck each costume change, even within one saga.

@@ -23,12 +23,16 @@ with TemporaryDirectory(dir=root / 'local') as temp:
     scenario = 'island' if '--island' in sys.argv else 'trial'
     if '--cast' in sys.argv:
         scenario = 'cast'
-    if scenario in ('island', 'cast'):
+    if '--krillin' in sys.argv:
+        scenario = 'krillin'
+        from krillin import import_krillin
+        import_krillin(project.directory, rom)
+    if scenario in ('island', 'cast', 'krillin'):
         from island import connect_house
         room = connect_house(maps, origin)
-        if scenario == 'cast':
+        if scenario in ('cast', 'krillin'):
             from island import stage_cast
-            stage_cast(maps, room)
+            stage_cast(maps, room, early_krillin=scenario == 'krillin')
     else:
         room = maps.create('practice', origin)
         maps.remove_door(room, 'game:0')
