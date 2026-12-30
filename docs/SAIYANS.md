@@ -35,7 +35,7 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - The original has no Saibamen. These are drawn new for the walk to the battlefield, which is new too.
 - The original's Great Ape only stands and walks, so its blows are lunges.
 - Goku can leave any of the three fights for the save pad. When he returns, that fight starts again, and the ape's opening scene heals him again.
-- Goku can use the Kaio-ken from OTHERWORLD.md, but the story does not ask for it. The Spirit Bomb is not in the game yet, and King Kai's help before the last fight stands in for it.
+- Goku can use the Kaio-ken from OTHERWORLD.md, but the story does not ask for it. King Kai tells him to use the Spirit Bomb before the last fight, where he heals him as well. It is a skill and not a scene, so the player chooses whether to use it, and the end of the fight is no longer than before.
 - Yajirobe's art has no walk, so he is already behind the ape when it falls.
 - The two beams are a scene and not a fight. The player only watches. The original's text calls Vegeta's attack Gambit Gun, and here it has its name from the show.
 - Nobody fights Gohan as an ape. The original's text doesn't say how he turns back. Here Krillin cuts off his tail.

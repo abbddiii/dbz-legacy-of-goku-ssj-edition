@@ -32,6 +32,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/story.py, tools/otherworld.py, tools/saiyans.py and tools/namek.py hold the story itself, one file per chapter: who stands where and what they say.
 - tools/moves.py gives a boss moves of his own.
 - tools/kaioken.py makes the Kaio-ken from Super Saiyan 3.
+- tools/spirit_bomb.py makes the Spirit Bomb from the Big Bang, with its code where Gohan's Masenkoha was.
 - tools/flare.py makes the Solar Flare from the Burning Attack.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
@@ -71,7 +72,7 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - play_sound() plays one sound, a 12-byte row from file 0x3192A8. 48 and 49 are swings, 50 and 51 blows that land, 20 the energy blast, and 3, 32 and 33 the Kamehameha charging, firing and ending. The byte at 4 tells whether a sound repeats, as 0, 3, 6, 22, 29, 32, 43, 54, 60 and 63 do. A repeating sound goes on across maps until stop_sound() or the title screen ends it, so use blast() for the roar of a great blast. The scripted player fails when a scene leaves one playing.
 - New characters go in tools/cast.py, in the order they are numbered.
 
-Add to a pointer table with Image.extend_table. It copies the table to new space and repoints every use in the code, so nothing depends on where an earlier step put its data. Offsets in the scripts are only for the original ROMs, whose hashes are checked. Image.swap checks the original bytes before it patches code.
+Add to a pointer table with Image.extend_table. It copies the table to new space and repoints every use in the code, so nothing depends on where an earlier step put its data. Offsets in the scripts are only for the original ROMs, whose hashes are checked. Image.swap checks the original bytes before it patches code, and Image.call puts a call to a routine in the place of two instructions.
 
 tools/check_story.py holds a scripted player that finds its way across maps, talks to people and fights. Import its Player class to check a new chapter.
 

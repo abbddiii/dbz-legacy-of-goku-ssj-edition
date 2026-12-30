@@ -11,9 +11,9 @@ from log1 import read_map
 from maps import door, joined_exit, keep_in_reach, replace_map
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
 from script import (BROTHERS, DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER,
-                    RIGHT, UP, Say, When, both, face, first_choice, flag, forget_skill,
-                    give_points, heal, learn_skill, lie_down, play_music, play_sound, raise_flag,
-                    reload, say, stand_up, travel, unset, wait, walk, wear)
+                    RIGHT, SPIRIT_BOMB, UP, Say, When, both, face, first_choice, flag,
+                    forget_skill, give_points, heal, learn_skill, lie_down, play_music, play_sound,
+                    raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
 from sidequests import (TOWN, add_lookout_friends, add_lost_boy, add_princess_snake, add_spirits,
                         add_town)
 from story import BANDITS, RADITZ_TYPE
@@ -38,7 +38,7 @@ GREGORY_RAN = range(183, 186)
 TRAINED, HOME = 216, 217  # The original scripts use 187 to 215.
 # Optional scenes take flags from 300 up, clear of the story's.
 FOUND_BROTHER, BEAT_BROTHER, REMATCH_OVER = 300, 301, 302
-TAUGHT_KAIOKEN = 303
+TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB = 303, 306
 ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this chapter uses it.
 SNAKE_TYPE, ROBBER_TYPE, WOLF_TYPE = 71, 72, 73  # Nothing else in the story uses these either.
 GOKU = LIVING_GOKU.portrait
@@ -64,6 +64,13 @@ KAIOKEN_LESSON = [
     learn_skill(KAIOKEN) + raise_flag(TAUGHT_KAIOKEN) + play_sound(FANFARE),
     say(KING_KAI, 'Choose it the same way, hold B, then let go. You are an easy target while you '
                   'do. When it wears off, catch your breath before you try again!')]
+
+SPIRIT_BOMB_LESSON = [
+    say(KING_KAI, 'And for the day when nothing else helps: the Spirit Bomb! Raise your hands, '
+                  'and every living thing will lend you some of its strength.'),
+    learn_skill(SPIRIT_BOMB) + raise_flag(TAUGHT_SPIRIT_BOMB) + play_sound(FANFARE),
+    say(KING_KAI, 'Hold B until it is big. It is slow, so keep away from your enemy while it '
+                  'grows, and let him walk right into it!')]
 
 
 def fill_snake_way(image, text):
@@ -239,7 +246,7 @@ def fill_planet(image, text, alge):
              forget_skill(KAMEHAMEHA) + learn_skill(KAMEHAMEHA) + play_sound(FANFARE),
              say(KING_KAI, 'Press L to choose it. Then hold B to gather energy, and let go to '
                            'fire.'),
-             *KAIOKEN_LESSON,
+             *KAIOKEN_LESSON, *SPIRIT_BOMB_LESSON,
              say(KING_KAI, 'Wait... My antennae are buzzing. Your friends have all seven Dragon '
                            'Balls, and they have made their wish!'),
              goku('Then I can go home! Thank you, King Kai. I hope I never have to come back!'),

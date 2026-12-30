@@ -18,6 +18,7 @@ from ship import add_ship
 from saiyans import add_saiyans
 from saplings import add_saplings
 from scouter import add_scouter
+from spirit_bomb import add_spirit_bomb
 from script import Text
 from story import add_story
 from tools.webfoot.formats import bps
@@ -41,6 +42,7 @@ def build(games):
     add_frieza(image, text, games['ALGE'])
     add_kaioken(image, art)
     add_solar_flare(image)
+    add_spirit_bomb(image)
     add_journal(image)
     add_scouter(image)
     mark_earth(image)
