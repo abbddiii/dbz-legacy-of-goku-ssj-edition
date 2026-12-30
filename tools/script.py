@@ -167,6 +167,11 @@ def vanish(who):
     return call(77, person(who))
 
 
+def pose(who, animation):
+    """Keep someone in one of the animations of their sprite, without waiting for its end."""
+    return call(61, person(who), animation)
+
+
 def lie_down():
     return call(60, PLAYER, 16)
 

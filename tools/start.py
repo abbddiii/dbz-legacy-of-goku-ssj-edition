@@ -14,6 +14,7 @@ from opening import add_opening
 from otherworld import add_otherworld
 from ship import add_ship
 from saiyans import add_saiyans
+from saplings import add_saplings
 from scouter import add_scouter
 from script import Text
 from story import add_story
@@ -30,6 +31,7 @@ def build(games):
     add_otherworld(image, text, games['ALGE'])
     add_saiyans(image, text, games['ALGE'])
     add_namek(image, text, games['ALGE'])
+    add_saplings(image, text)
     add_squad(image, text, games['ALGE'])
     add_ship(image, text, games['ALGE'])
     add_frieza(image, text, games['ALGE'])

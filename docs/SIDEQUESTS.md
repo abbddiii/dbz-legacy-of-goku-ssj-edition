@@ -1,7 +1,7 @@
 # Side quests
-Optional content of The Legacy of Goku, compared with this build from the start to the Saiyan fight. The list comes from the text in the owner's ZIP and from published walkthroughs. Dialogue here is written fresh. Built in tools/sidequests.py, which the chapters call for their own places.
+Optional content of The Legacy of Goku, compared with this build. The list comes from the text in the owner's ZIP and from published walkthroughs. Dialogue here is written fresh. Built in tools/sidequests.py, which the chapters call for their own places.
 
-Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village and the river 7, and the Other World and Pepper Town 7. Save flags 320 to 399 are for side quests. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flag 371 is for the lesson in fighting, see tools/lessons.py. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
+Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village and the river 7, and the Other World and Pepper Town 7. Save flags 320 to 399 are for side quests. The saplings use 372 to 377. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flag 371 is for the lesson in fighting, see tools/lessons.py. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
 
 ## In the build
 | Quest | Where | What happens | Reward |
@@ -22,6 +22,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 | Korin and Mr. Popo | Kami's Lookout | Korin feeds Goku a Senzu Bean as often as he asks, and gives him one to carry if he has none. Mr. Popo tells of trouble in Pepper Town and can send him there. | Health, one bean |
 | The bank robbers | Pepper Town, from Mr. Popo on the Lookout | Three robbers keep the police away from the bank. Four townspeople and a second officer have something to say before and after. The street leads back to the Lookout. | 2 points |
 | The boy on the ledge | Pepper Town and the North woods | His mother asks Goku to look for him. Three wolves chased him up a rock. Goku can also leave without him and come back. | 2 points |
+| The saplings | Namek, around the ruined village and outside the temple | The gardener asks for baby trees that Frieza's soldiers tore out. There are four, two on each map. Goku plants each one where it lies, before or after meeting him. Works until the fight with Frieza. | 2 points |
 | Capsules to trade | First clearing of the woods, Pepper Town and the North woods | Three Dyna-Caps lie on the ground. An inventor in Pepper Town trades a Senzu Bean for each. | One bean each |
 | Goz's race and King Yemma's fruit | HFIL | Part of the story, see OTHERWORLD.md. | None |
 | Bubbles and Gregory | King Kai's planet | Part of the story, see OTHERWORLD.md. | 10 points |
@@ -33,6 +34,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 | Solar Flare from the old man | Forest | Not in the build. |
 
 ## Choices made for the owner to review
+- The original counts four saplings too. Where they lie there is not known, so the places are this build's. The torn-out tree and the planted one are new drawings after the round trees on Namek's maps.
 - Pepper Town is one street of Buu's Fury's Hercule City, renamed. The bank's sign still says Hercule City Bank. The original's own town map is not used.
 - The robbers' art fires a gun, but they fight up close like the bandits of the woods. With the gunmen's behavior they kept away from Goku in the open street and the fight dragged on.
 - The Z-Mart stays shut.
@@ -43,6 +45,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 - The North woods are a clearing Buu's Fury has beside the road to Raditz, closed off from it here. The name shown on arrival is East District 439, like the rest of those woods.
 
 ## Evidence
+VERIFIED the saplings in tools/check_namek.py. The scripted player fights his way to all four, the gardener isn't satisfied with three, the journal shows the quest and then counts it as done, and the 2 points arrive. A planted tree still stands after the map loads again.
 VERIFIED tools/check_sidequests.py in headless mGBA 0.9.3 on Linux. A scripted player finishes every quest on the island and in the woods in one new game, with no help to his stats, and beats Raditz in 8 of 8 fights. It passed on Windows too before the forest village was added. Captures are local/sidequests-*.png.
 VERIFIED the forest village in the same check. The scripted player comes from the third clearing with 248 experience, does its quests, wins the egg back in 4 of 4 fights, helps the old man, eats the cake, rests on the save pad and walks back.
 VERIFIED with all 13 early points, stats 15, 13, 15, in 12 different fights against Raditz for each health Goku arrives with. He won 12 with 141 of 141, 10 with 70 and 6 with 42. In them his lowest health was 45 to 113 from full health and 3 to 51 from half.

@@ -62,6 +62,9 @@ CAPSULE = Look(362, 0)
 SUE, CORY, SUES_FATHER, APRON_MOTHER = (Look(363 + n, 193 + n) for n in range(4))
 FLOWERS, BOAT, STEPPING_STONE = Look(367, 0), Look(368, 0), Look(369, 0)
 PTERODACTYL, EGG, NEST = Look(370, 197), Look(371, 0), Look(372, 0)
+# Baby trees on Namek. The two saplings look the same, and can be shown planted.
+SAPLINGS, NAMEK_TREE = (Look(373, 0), Look(374, 0)), Look(375, 0)
+PLANTED_POSE = 1
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -267,13 +270,19 @@ def add_beam(art):
     return Look(art.add_sprite({STAND: spin[:2], WALK: spin}, art.match(colors)), 0)
 
 
-def add_drawing(art, colors, rows):
-    """A small thing on the ground, drawn as rows of color numbers with dots around them."""
+def draw(art, colors, rows):
+    """One animation of a small thing on the ground, and its table of colors."""
     empty = '.' * 32
     cells = [empty]*(29 - len(rows)) + [row.center(32, '.') for row in rows] + [empty]*3
     pixels = bytes(int(cell) if cell != '.' else 0 for row in cells for cell in row)
     frame = [Piece(-8, -24, 32, 32, False, pixels)]*4
-    return Look(art.add_sprite({STAND: [frame, frame]}, art.match([(0, 0, 0), *colors])), 0)
+    return [frame, frame], art.match([(0, 0, 0), *colors])
+
+
+def add_drawing(art, colors, rows):
+    """Something drawn as rows of color numbers with dots around them."""
+    animation, table = draw(art, colors, rows)
+    return Look(art.add_sprite({STAND: animation}, table), 0)
 
 
 def add_magazine(art):
@@ -304,6 +313,27 @@ def add_flowers(art):
         art, [(24, 72, 32), (72, 176, 64), (248, 120, 168), (255, 232, 96), (160, 104, 224)],
         ['..33......55..', '.3443..33.5445', '.3443.3443544.', '..33..3443.55.', '..12...33..21.',
          '..121..12.121.', '...121.12121..', '....1212121...', '.....11211....', '......121.....'])
+
+
+TREE_COLORS = [(16, 72, 40), (48, 176, 80), (152, 240, 120), (176, 120, 72), (88, 48, 24)]
+# A small one of the round trees on Namek's maps.
+TREE = ['....1111111....', '..11223332211..', '.1223333332221.', '.1233333322221.',
+        '122333332222221', '122333222222221', '122222222222221', '122222222222221',
+        '.1222222222221.', '.1122222222211.', '...112222211...', '.....11111.....',
+        '......545......', '......545......', '......545......', '......545......',
+        '......545......', '......545......', '.....55455.....', '...555444555...',
+        '..55555555555..']
+
+
+def add_sapling(art):
+    """A tree on its side with bare roots, and the same tree planted."""
+    torn, table = draw(art, TREE_COLORS, [
+        '...1111111............', '..123332211.........5.', '.12333322221.......55.',
+        '1233332222221.....55..', '1233322222221555555555', '1223222222221444444445',
+        '1222222222221555555555', '.12222222221......55..', '..112222211........55.',
+        '....11111...........5.'])
+    return Look(art.add_sprite({STAND: torn, PLANTED_POSE: draw(art, TREE_COLORS, TREE)[0]},
+                               table), 0)
 
 
 def add_boat(art):
@@ -430,7 +460,8 @@ def add_cast(art, games):
         (LOG1_SUE, 'sue'), (LOG1_CORY, 'cory'), (LOG1_SUES_FATHER, 'sues-father'),
         (LOG1_APRON_MOTHER, 'apron-mother'))]
     made += [add_flowers(art), add_boat(art), add_stepping_stone(art),
-             add_brawler(art, alge, LOG1_PTERODACTYL, 'pterodactyl'), add_egg(art), add_nest(art)]
+             add_brawler(art, alge, LOG1_PTERODACTYL, 'pterodactyl'), add_egg(art), add_nest(art),
+             add_sapling(art), add_sapling(art), add_drawing(art, TREE_COLORS, TREE)]
     # Added last, so that no other portrait's number changes.
     late = [add_portrait(art, alge, LOG1_ARMORED_GOHAN[1], 'gohan-armor'),
             add_portrait(art, alge, LOG1_SOLDIER_PORTRAIT, 'soldier'),
@@ -442,7 +473,8 @@ def add_cast(art, games):
                 BLUE_SOLDIER, *ARTIFACTS, LOST_BOY, MOTHER, WOLF, NAMEK_VEGETA, ARMORED_KRILLIN,
                 ARMORED_GOHAN, RECOOME, BURTER, JEICE, GINYU, FALLEN_RECOOME, FALLEN_BURTER,
                 FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE, SUE, CORY,
-                SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST]:
+                SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST,
+                *SAPLINGS, NAMEK_TREE]:
         raise ValueError(f'Cast numbers changed: {made}')
     if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait]:
         raise ValueError(f'Portrait numbers changed: {late}')
