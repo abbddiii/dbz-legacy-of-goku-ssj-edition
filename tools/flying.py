@@ -3,12 +3,14 @@
 Two quick taps of R take off and one lands. Each map where he can fly has a grid of open air, made
 by open_air() in tools/maps.py. Moving costs energy and hovering is free. When the energy runs out
 over water, or a scene starts there, he flies back to where he took off. Each flight starts with
-all his energy, and landing gives him back what he had. So he can always leave an island again.
+all his energy, and landing gives him back what he had. So he can always leave an island again. The
+Kaio-ken lasts until he lands, because changing back would drop him into the water.
 """
 from struct import pack, unpack_from
 from typing import NamedTuple
 
 from flags import LEARNED_TO_FLY
+from kaioken import GOKU_RECORD
 from maps import open_air
 from places import Place
 from rom import BASE
@@ -48,6 +50,9 @@ CODE = bytes.fromhex(
     # End the flight: give him the energy he had before it, and forget the object.
     '30b504000d00fff74effe169418320000c4bfff754ff30bd')
 FLY, END = (CODE.index(bytes.fromhex(start)) for start in ('f0b504000d00d026', '30b504000d00'))
+# Before each frame: while Goku is transformed, never let his meter run out.
+HOLD = bytes.fromhex('054b1a78002a04d05a89012a01d802225a81024b18470000')
+LOOK = GOKU_RECORD + 0x14  # The meter follows 10 bytes later.
 # The clock, the map, whether people talk, the grids of the map, which way Goku turns, then
 # routines that choose his pose, ask whether a place is open, and take energy.
 PLACES = (0x03000F94, 0x0300197C, 0x03000F98, 0x030019A4, 0x083C348C, 0x0800ECDB, 0x080097C3,
@@ -78,11 +83,12 @@ def add_flying(image, skies):
     listed = image.put(b''.join(
         pack('<2BH2I', *sky.key, 1 << (sky.flag & 7), SAVE_FLAGS + (sky.flag >> 3), BASE + sky.air)
         for sky in skies) + bytes(2))
-    code = image.free
+    code = image.free + len(HOLD) + 8
+    hold = image.put(HOLD + pack('<2I', LOOK, BASE + code + FLY + 1))
     row = code + len(CODE) + 4*len(PLACES) + 12
     flying = routines(BLOCKING)
     flying[ANIMATE] = routines(WALKING)[ANIMATE]
-    flying[EACH_FRAME], flying[FINISH] = code + FLY + 1, code + END + 1
+    flying[EACH_FRAME], flying[FINISH] = hold + 1, code + END + 1
     # The search steps to an entry before it looks at it.
     image.put(CODE + pack(f'<{len(PLACES) + 3}I', *PLACES, BASE + listed - ENTRY, BASE + row,
                           FORGET) + pack(f'<{ROUTINES}i', *(at - row for at in flying)))
