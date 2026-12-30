@@ -21,7 +21,7 @@ GUNMAN, MERCENARY, BOMBER = Look(137, 0), Look(190, 0), Look(34, 0)
 # What lies around is no person, and can't be scanned.
 THINGS = (cast.BEAM, cast.MAGAZINE, cast.HERB, *cast.ARTIFACTS, cast.CAPSULE, cast.FLOWERS,
           cast.BOAT, cast.STEPPING_STONE, cast.EGG, cast.NEST, *cast.SAPLINGS,
-          cast.NAMEK_TREE)
+          cast.NAMEK_TREE, *cast.CLASH)
 
 
 def looks(*people):
@@ -115,7 +115,7 @@ ENTRIES = [
      [(cast.VEGETA, saiyans.VEGETA_TYPE), (cast.FALLEN_VEGETA, UNKNOWN),
       (cast.NAMEK_VEGETA, UNKNOWN)]),
     ('Great Ape', 'A Saiyan with a tail turns into this under a full moon. It makes him ten times '
-                  'as strong.', [(cast.GREAT_APE, saiyans.APE_TYPE)]),
+                  'as strong.', [(cast.GREAT_APE, saiyans.APE_TYPE), (cast.GOHAN_APE, UNKNOWN)]),
     ('Dr. Brief', "Bulma's father, and the president of Capsule Corporation.",
      looks(cast.BRIEF)),
     ('Namekian', 'The people of Namek live in peace. They drink only water.',

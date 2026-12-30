@@ -168,7 +168,7 @@ def vanish(who):
 
 
 def pose(who, animation):
-    """Keep someone in one of the animations of their sprite, without waiting for its end."""
+    """Play one of the animations of a sprite without waiting for its end. Only WALK repeats."""
     return call(61, person(who), animation)
 
 
