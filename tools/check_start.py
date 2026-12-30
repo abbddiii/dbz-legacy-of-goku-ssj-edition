@@ -9,10 +9,13 @@ import zlib
 from hashlib import sha256
 from pathlib import Path
 
-from emulator import (A, B, CORE, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, START, UP,
-                      check, open_slot, root)
+from emulator import (A, B, CORE, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT,
+                      START, UP, check, open_slot, root)
 
 DOORSTEP = (396, 368)
+ISLAND, HOUSE = '0501', '0502'
+VISITED = {0xB6: 4}  # The island's bit among the save's story flags and visited marks.
+FLIGHT_PAD = (136, 140)
 PAD = (533, 450)  # The island's save pad.
 CLOCK = range(0x4D0, 0x4D4)  # Save bytes that keep changing during play.
 SLOT_1 = 0x10  # Battery offset. Its checksum follows the save.
@@ -21,9 +24,10 @@ SLOT_1 = 0x10  # Battery offset. Its checksum follows the save.
 def play(core, raw, slot):
     e = open_slot(core, raw, slot)
     check(f'slot {slot} begins on erased battery memory', set(e.battery()) == {0xFF})
-    check('island is the first and only map', e.maps == ['0000', '2001'], e.maps)
+    check('island is the first and only map', e.maps == ['0000', ISLAND], e.maps)
     save = e.read(SAVE, SAVE_SIZE)
-    check('no story flag or visited mark is set', not any(save[0x50:0xE4]))
+    marks = {i: save[i] for i in range(0x50, 0xE4) if save[i]}
+    check('only the island is marked, as visited', marks == VISITED, marks)
     check('inventory is empty', not any(save[0xE4:0xE8]))
     goku = e.read(GOKU, 0x18)
     check('Goku is active in his living form', goku[0] & 1 and goku[0x14] == 0)
@@ -61,7 +65,7 @@ def save_and_reload(core, raw, e, slot):
     again.capture(f'start-loaded{slot}')
     changed = [hex(i) for i in range(SAVE_SIZE) if saved[i] != loaded[i] and i not in CLOCK]
     check(f'slot {slot} loads everything it saved', not changed, changed)
-    check('Goku returns to the save pad', again.here() == '2001' and again.position() == place,
+    check('Goku returns to the save pad', again.here() == ISLAND and again.position() == place,
           [again.here(), again.position(), place])
     before = again.position()
     again.run(40, UP)
@@ -133,6 +137,15 @@ if __name__ == '__main__':
     e.capture('start-journal')
 
     e.restore(begin)
+    e.tap(SELECT)
+    e.capture('start-map')
+
+    e.restore(begin)
+    e.place(*FLIGHT_PAD)
+    e.tap(A, 200)
+    check('the flight pad stays closed', e.here() == ISLAND, e.here())
+
+    e.restore(begin)
     e.write(GOKU + 0x1A, struct.pack('<h', 2))
     e.run(1300)
     check('spent energy recovers', e.read(GOKU + 0x1A, 1)[0] > 2, e.read(GOKU + 0x1A, 1)[0])
@@ -161,7 +174,7 @@ if __name__ == '__main__':
 
     e.restore(begin)
     e.maps = [e.here()]
-    for key, wanted in ((UP, '2101'), (DOWN, '2001')):
+    for key, wanted in ((UP, HOUSE), (DOWN, ISLAND)):
         for _ in range(240):
             e.run(1, key)
             if e.here() == wanted:
