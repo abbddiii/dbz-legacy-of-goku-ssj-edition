@@ -11,6 +11,7 @@ import struct
 
 import cast
 import journal
+import lessons
 import story
 from art import FIRST_SPRITE, SPRITES
 from emulator import (A, B, DOWN, GOKU, L, LEFT, MAP, R, RIGHT, SAVE, START, UP, check,
@@ -596,6 +597,8 @@ def play(core, raw):
     check('the bridge leads to the woods', p.here() == story.WOODS[0], p.here())
     paths = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
     after = story.WOODS[1:] + [story.CRATER]
+    p.press_until(lambda: p.flag(lessons.LEARNED_TO_FIGHT), 'the lesson in fighting')
+    p.free()
     while p.here() != story.CRATER:
         n = story.WOODS.index(p.here())
         check(f'Goku survives clearing {n + 1}', p.clear_map(),

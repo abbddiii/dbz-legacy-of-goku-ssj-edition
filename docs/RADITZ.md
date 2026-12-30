@@ -18,7 +18,7 @@ All maps are native. Retail people and scenes are removed, and save pads kept.
 |---|---|
 | Island and house | (5, 1) to (5, 3) |
 | Goku's house, inside and outside | (2, 1) to (2, 5), and (2, 8) |
-| Woods | (2, 9) to (2, 14). Retail enemies stay. |
+| Woods | (2, 9) to (2, 14). Retail enemies stay, but five bandits stand farther from the exits, see move_bandits. |
 | Forest village and one of its huts, optional | (15, 1) and (15, 33) |
 | Forest north of the village, optional | (15, 2) to (15, 11) |
 | Flower hollow, optional | (1, 13) |
@@ -31,6 +31,7 @@ Story flags 158 to 168 are used, and 269 for the opening lines. They are named i
 
 ## Enemies
 Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17. The numbers are in set_enemies. A level 1 Goku loses about 3 health a blow in the woods and about 10 to Raditz. Beating every enemy in the woods once gives 484 experience.
+A blow can knock Goku through an exit, and everybody he beat is back when he returns. Where Buu's Fury has its bandits, that happened in 50 of 96 varied fights in the fourth clearing, and in 16 of 80 fights after he came back into the first one. With five of them moved it was 13 of 96 and none of 80. He reaches Raditz with the same experience, 454, and about the same health.
 Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energy. So does his death, because he used to reach HFIL with only what the fight had left him.
 
 ## Choices made for the owner to review

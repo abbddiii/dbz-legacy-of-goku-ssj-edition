@@ -33,6 +33,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
 - tools/journal.py lists the goals in the journal.
+- tools/lessons.py holds the lines that explain the controls. key() gives a button's name the game's own color.
 - tools/start.py runs these and writes build/start.gba and build/start.bps.
 
 The build looks for remade portraits in the ignored local/portraits folder, as NAME.raw with one shared palette color per byte, and checks each one's hash. They contain game art, so they are not in Git. The Saibamen are in local/sprites/saibaman.raw in the same way, as 32x32 cells: two standing frames, four walking, four attacking and three hurt, each facing down, up, left and right. Without these files the original art is used and the hashes in STATUS.md will not match.

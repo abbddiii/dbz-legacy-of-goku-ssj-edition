@@ -5,6 +5,7 @@ loads again whenever its people have to change.
 """
 from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KAMI, KRILLIN,
                   PICCOLO, RADITZ, ROSHI, YEMMA)
+from lessons import FIRST_STEPS, SAVING, explain_points, teach_fighting
 from opening import ISLAND, SAVE_MENU
 from places import Place, once, open_place, tune, until
 from sidequests import MAGAZINE_TALK, add_friends, add_magazines
@@ -58,11 +59,13 @@ def fill_island(image, text):
     island.scene([
         Say(0, 'It has been five years since Goku last saw his oldest friends. Today he brings his '
                'son Gohan to meet them, at the house of his old teacher, Master Roshi.'),
+        *FIRST_STEPS,
         raise_flag(PROLOGUE)], both(unset(PROLOGUE), unset(RADITZ_LANDED)))  # Older saves lack it.
     island.person(KRILLIN, (448, 368), wander=(416, 344, 480, 408), steps=[
         When(before,
              say(KRILLIN, "Hey, Goku! Married life hasn't slowed you down, has it?"),
              say(GOKU, 'Nope! Chi-Chi still chases me with a frying pan.'),
+             say(KRILLIN, SAVING),
              raise_flag(MET_KRILLIN), landing),
         When(after,
              say(KRILLIN, 'He knocked me flat with his tail. Get Gohan back, Goku.')),
@@ -157,6 +160,20 @@ def fill_home(image, text):
                          'path through the woods. Watch out for bandits!')),
         heal()])
     home.save()
+
+
+# Bandits of the original that stood where their blows threw Goku out of the clearing. When he came
+# back, everybody he had beaten was there again.
+MOVED_BANDITS = {
+    WOODS[0]: {(384, 192): (272, 176), (384, 216): (296, 208)},
+    WOODS[3]: {(80, 80): (112, 56), (80, 112): (96, 72), (128, 96): (128, 56)}}
+
+
+def move_bandits(image, text):
+    for key, moves in MOVED_BANDITS.items():
+        clearing = Place(image, text, key)
+        for old, new in moves.items():
+            clearing.move_enemy(old, new)
 
 
 def join_woods(image, text):
@@ -259,6 +276,9 @@ def add_story(image, text):
     add_magazines(image, text)
     fill_home(image, text)
     join_woods(image, text)
+    move_bandits(image, text)
     add_friends(image, text, WOODS)
+    teach_fighting(image, text, WOODS[0])
+    explain_points(image, text)
     fill_crater(image, text)
     fill_other_world(image, text)
