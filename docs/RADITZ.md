@@ -27,17 +27,19 @@ Snake Way is open but empty until the next chapter, and nothing there leads into
 Story flags 158 to 168 are used. They are named in tools/story.py. The next chapter starts at 169.
 
 ## Enemies
-Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17. The numbers are in set_enemies. Beating every enemy in the woods once gives 355 experience, which is level 4.
+Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17. The numbers are in set_enemies. A level 1 Goku loses about 3 health a blow in the woods and about 10 to Raditz. Beating every enemy in the woods once gives 484 experience.
+Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energy.
 
 ## Choices made for the owner to review
 - Dialogue is written fresh and follows the original's beats.
 - Goku visits home on the way, because the house already exists here and leads to the woods.
 - Piccolo stays out of the fight itself. He says he is charging his attack.
 - The Special Beam Cannon crosses the screen from the left, where Piccolo stands out of view. It is drawn by tools/cast.py and has no sound yet.
-- Raditz has 250 health. He should be hard at level 4 and close to hopeless at level 1.
+- Raditz has 340 health. The aim is a hard fight for a player who fought most of the woods, with no extra grinding.
+- Goku eats a Senzu Bean before the fight, so nobody arrives too hurt to win.
 
 ## Evidence
-VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux. A scripted player goes from New Game to King Yemma through every scene above. A level 1 Goku beats a bandit with 98 of 100 health left. With level 4 stats set in memory and only punches, he beats Raditz with 85 of 142 left. The player walks through the woods with his health held up. Captures are local/story-*.png.
+VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 316 experience. It never dodges or uses energy attacks, and wins 4 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
 VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.
-UNVERIFIED a player's own way through the woods and the level they reach by the crash site, the feel of the fight, and sound in the new scenes.
+UNVERIFIED the feel of the fight, and sound in the new scenes.
 Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side. The retail walking code does this.
