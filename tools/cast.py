@@ -24,14 +24,17 @@ class Look(NamedTuple):
 GOKU, DEAD_GOKU = Look(115, 57), Look(117, 57)
 ROSHI, PICCOLO, YEMMA = Look(186, 97), Look(222, 112), Look(163, 88)
 BANDIT = Look(70, 0)
+KING_KAI, BUBBLES, GREGORY = Look(161, 87), Look(40, 0), Look(135, 0)
 # New art, numbered in the order add_cast makes it.
 KRILLIN, BULMA, GOHAN = Look(307, 163), Look(308, 164), Look(309, 165)
 RADITZ, CHICHI, FALLEN_RADITZ = Look(310, 166), Look(311, 167), Look(312, 166)
 BEAM = Look(313, 0)  # Piccolo's Special Beam Cannon moves like a character.
+MEZ, GOZ, KAMI = Look(314, 168), Look(315, 169), Look(316, 170)
 
 FIGHTER = 72  # The original sprite whose body size and animations Raditz follows.
 # Legacy of Goku art and portrait numbers.
 LOG1_BULMA, LOG1_GOHAN, LOG1_RADITZ, LOG1_CHICHI = (6, 11), (29, 49), (65, 84), (10, 15)
+LOG1_MEZ, LOG1_GOZ, LOG1_KAMI = (20, 31), (19, 30), (42, 57)
 # Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
@@ -43,13 +46,24 @@ REMADE_HASHES = {
     'bulma': 'eb6f75363e8e06434b767c38986fe2330614a062f0ab4eec3d197c239109c325',
     'gohan': '2de1d7834f03bb4c261edd6d990a20ca4b01033a1733f94dee14d77021ebee5d',
     'raditz': '7757faadf8d6bdaf16c158365d20f34462c9865bf6c6c8586793e4a5319dcee4',
-    'chichi': 'b9b56ea656c27c2293e2f2463089c0db99c234fe57edf72cfdfc87edba27cf61'}
+    'chichi': 'b9b56ea656c27c2293e2f2463089c0db99c234fe57edf72cfdfc87edba27cf61',
+    'mez': '7f377662bbc0f7eeb4c6c6c7f64e4e631cb079fc75b5a3da1494efb6a1ebb0af',
+    'goz': '8b3f8c4635ea0d0036938800b59105081e896b292f8dc68ae3fb6f76a2b09919',
+    'kami': 'b78c594468b5aebb9ab8f40b431cf5c5c84ddfbc3f15cbf22afef7fcb623253d'}
 
 
 def add_walker(art, alge, number, fixed=None):
     return art.add_sprite(
         {STAND: log1.pose(alge, number, 0, (0, 1)), WALK: log1.pose(alge, number, 1, range(4))},
         art.match(log1.art_colors(alge, number), fixed))
+
+
+def add_kami(art, alge):
+    """Kami never walks in the original, so he has one pose."""
+    number, portrait = LOG1_KAMI
+    sprite = art.add_sprite({STAND: log1.pose(alge, number, 0, (0, 1))},
+                            art.match(log1.art_colors(alge, number)))
+    return Look(sprite, add_portrait(art, alge, portrait, 'kami'))
 
 
 def add_remade(art, name):
@@ -154,6 +168,10 @@ def add_cast(art, games):
             add_raditz(art, alge),
             add_from_log1(art, alge, LOG1_CHICHI, 'chichi'),
             add_fallen_raditz(art, alge),
-            add_beam(art)]
-    if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM]:
+            add_beam(art),
+            add_from_log1(art, alge, LOG1_MEZ, 'mez'),
+            add_from_log1(art, alge, LOG1_GOZ, 'goz'),
+            add_kami(art, alge)]
+    if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ,
+                KAMI]:
         raise ValueError(f'Cast numbers changed: {made}')

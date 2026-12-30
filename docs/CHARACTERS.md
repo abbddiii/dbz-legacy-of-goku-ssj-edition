@@ -57,3 +57,13 @@ VERIFIED extraction, conversion, rendering and animation in build/start.gba, rev
 - King Yemma, portrait 88, and his staff, as Buu's Fury places them in the office.
 - Goku with a halo, native appearance 2, sprite 117, from his death to the end of the chapter. This is the retail opening's look. Before that he keeps the living look above.
 - Woods enemies keep their Buu's Fury art.
+
+### Other World chapter
+VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in the captures of tools/check_otherworld.py (local/otherworld-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.
+- Mez, sprite 314, portrait 168. Sprite from ALGE art 20. The portrait is native portrait 126 recolored, with hair and horns after ALGE portrait 31. The original's sprite wears glasses and its portrait does not, and both are kept that way. Walking animation is converted but UNVERIFIED, because he stands still.
+- Goz, sprite 315, portrait 169. Sprite from ALGE art 19. The portrait is native portrait 160 recolored, with hair and horns after ALGE portrait 30. Walking animation is UNVERIFIED for the same reason.
+- Kami, sprite 316, portrait 170. Sprite from ALGE art 42, which only stands. The portrait is ALFE portrait 61 in Buu's Fury's frame, with colors matched by eye to ALGE portrait 57.
+- King Kai, native sprite 161 and portrait 87. The same design as ALGE portrait 58. The sprite was not compared with ALGE art 43.
+- Bubbles and Gregory, native sprites 40 and 135, text only. Not compared with the original.
+- Goku has the halo (sprite 117) until he leaves King Kai, then the living look (sprite 115).
+- Zombies, native sprite 170.

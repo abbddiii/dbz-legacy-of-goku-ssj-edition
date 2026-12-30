@@ -108,6 +108,12 @@ def travel(place, x, y):
     return call(118, *place, 0, x, y)
 
 
+def reload(place):
+    """Load this map again with the player where they stand, so its people are chosen afresh."""
+    spot = call(161, PLAYER) + call(162, PLAYER)
+    return bytes([PUSH_MANY, 3]) + b''.join(map(number, (*place, 0))) + spot + bytes([NATIVE, 118])
+
+
 class Say(NamedTuple):
     portrait: int
     text: str
