@@ -59,9 +59,8 @@ def older_ending(p):
 def visit_base(p):
     """Hear out the three soldiers and find what lies behind the barracks."""
     for soldier in cast.ARMY:
-        while not p.close_in(*p.nearest(soldier)):
-            pass
-        p.e.tap(A, 90)
+        p.talk(soldier, p.reading)
+        p.e.run(60)
         p.e.capture(f'saiyans-soldier-{soldier.sprite}')
         p.free()
     points = p.e.read(POINTS, 1)[0]
@@ -101,6 +100,12 @@ def play(core, raw):
     ways = (60, 8), (140, 8), (620, 140), (380, 8), (4, 228), (80, 8), (104, 8)
     places = [otherworld.WASTES, *chapter.PATH, army.BASE, chapter.CAMP, chapter.FIELD]
     for n, way in enumerate(ways):
+        if places[n] in chapter.REMARKS:
+            said, health = chapter.REMARKS[places[n]][0], p.health()
+            e.run(300)
+            p.press_until(lambda: p.flag(said), "Goku's remark")
+            p.free()
+            check('nobody hits Goku while he talks', p.health() == health, report(p))
         if places[n] == chapter.PATH[0]:
             meet(p, cast.SAIBAMAN)
             e.capture('saiyans-saibaman')
