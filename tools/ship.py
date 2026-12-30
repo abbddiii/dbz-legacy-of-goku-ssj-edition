@@ -10,6 +10,7 @@ from otherworld import goku, name_place
 from places import until
 from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, blast, both, face, first_choice, flag,
                     heal, raise_flag, say, travel, unset, wait, walk)
+from sidequests import reward
 
 ISLANDS, CRATER = (21, 12), (21, 13)  # The ship stands in the crater.
 OUTPOST, BARRACKS, EMPTY_HOUSE = (21, 19), (21, 21), (20, 8)
@@ -91,9 +92,14 @@ def fill_corridor(image, text, alge):
         door((0, 48, 16, 152), LEFT, ARMORY, (112, 136)),
         door((464, 48, 480, 152), RIGHT, CHAMBER, (112, 136))], music=SPACESHIP)
     corridor.person(ARMORED_GOHAN, (192, 80), [
-        say(ARMORED_GOHAN, 'Hey, do you like my new armor?')])
+        When(unset(SHIP_DONE), say(ARMORED_GOHAN, 'Hey, do you like my new armor?')),
+        When(flag(SHIP_DONE), say(ARMORED_GOHAN, "We'll be right behind you, Dad. Be careful."))])
     corridor.person(ARMORED_KRILLIN, (264, 96), [
-        say(ARMORED_KRILLIN, 'We got new gear in the armory, at the west end.')])
+        When(unset(SHIP_DONE),
+             say(ARMORED_KRILLIN, 'We got new gear in the armory, at the west end.')),
+        When(flag(SHIP_DONE),
+             say(ARMORED_KRILLIN, 'The throne room is through the door in the north. Go get him, '
+                                  'Goku!'))])
     corridor.person(NAMEK_VEGETA, (248, 120), when=until(RESTED), steps=[
         say(NAMEK_VEGETA, 'The rejuvenation chamber, Kakarot. At the east end. Move!')])
     corridor.scene([
@@ -127,7 +133,7 @@ def fill_rooms(image, text, alge):
         When(unset(TOOK_ARMOR),
              goku('I guess this is where Frieza outfits his troops.'),
              goku('This vest is light, but it stops a punch. It fits under my gi.'),
-             heal(), raise_flag(TOOK_ARMOR)),
+             heal(), raise_flag(TOOK_ARMOR), *reward(2)),
         goku('Nothing else in my size.')], (136, 80, 200, 124))
     armory.save()
 

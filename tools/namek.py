@@ -53,6 +53,12 @@ CARRIERS = 12, 13, 4
 PEDESTALS = [('red', (1336, 1856), (1320, 1840, 1368, 1896)),
              ('green', (1472, 1856), (1456, 1840, 1504, 1896)),
              ('blue', (1400, 1624), (1384, 1600, 1432, 1656))]
+# Which warp pads lead from the entrance to each artifact, and then to the throne.
+WAYS = ['Go west from here and step on the green plate. Then find a red one.',
+        'Go west from here and step on the blue plate.',
+        'Step on the orange plate in the far west. Then find a white one.']
+WAY_TO_THRONE = ('Step on the orange plate in the far west. Then find a yellow one, a white one '
+                 'and another white one.')
 # What the wall tablets say, by the middle of each one's foot.
 TABLETS = {(160, 400): 'Share what you have, and your brothers will honor you.',
            (480, 112): 'He who hides from his village has no village.',
@@ -62,6 +68,7 @@ TABLETS = {(160, 400): 'Share what you have, and your brothers will honor you.',
            (800, 656): 'A child you scorn today is an enemy tomorrow.',
            (1504, 1040): 'Wisdom outlasts strength.',
            (1408, 1392): 'Strength without sight will darken Namek.'}
+KEEPER_SPOT = 888, 1816
 TEMPLE_START, TEMPLE_HALL = (840, 1880), (1280, 728)  # The hall leads out to the north.
 
 
@@ -138,9 +145,15 @@ def fill_landing(image, text, alge):
         goku("Those houses, though... Something awful happened here."),
         raise_flag(LANDED)], until(LANDED))
     landing.person(OLD_NAMEKIAN, (376, 448), [
-        say(OLD_NAMEKIAN, 'They burned our village, and now they are looting the temple in the '
-                          'north! Please, talk to our elder. He is in the house behind me.'),
-        say(OLD_NAMEKIAN, 'The path to the temple starts in the north-west.')])
+        When(unset(TEMPLE_DONE),
+             say(OLD_NAMEKIAN, 'They burned our village, and now they are looting the temple in '
+                               'the north! Please, talk to our elder. He is in the house behind '
+                               'me.'),
+             say(OLD_NAMEKIAN, 'The path to the temple starts in the north-west.')),
+        When(flag(TEMPLE_DONE),
+             say(OLD_NAMEKIAN, 'You saved our temple. Now somebody has to stop Frieza! The north '
+                               'hall of the temple leads to the valley where his best men '
+                               'wait.'))])
     landing.person(NAMEKIAN, (224, 272), [
         say(NAMEKIAN, "Men in white armor did this. They all answer to Frieza.")])
     for x, y in SEALED_DOORS:
@@ -157,8 +170,9 @@ def fill_houses(image, text, alge):
              say(ELDER, 'You do not look like one of Frieza\'s men. Who are you?'),
              goku("I'm Goku, from Earth. I came for the Dragon Balls, to bring my friends back."),
              say(ELDER, 'Frieza wants them to live forever. He took ours, and left us this.'),
-             say(ELDER, 'I am too weak to save our treasures. Three artifacts lie in the temple '
-                        'in the north. Each one belongs on its pedestal.'),
+             say(ELDER, 'I am too weak to save our treasures. His soldiers are stealing the three '
+                        'artifacts of the temple in the north. Each one belongs on its '
+                        'pedestal.'),
              say(ELDER, 'Only then are they safe. For the love of Namek, will you do this?'),
              goku('Leave it to me. You get some rest.'),
              raise_flag(MET_ELDER)),
@@ -217,6 +231,16 @@ def fill_temple(image, text, alge):
         beaten = LOOTERS_BEATEN + n
         temple.enemy(SOLDIERS[who], who, spot, until(beaten), defeated=raise_flag(beaten) + (
             wait(60) + reload(TEMPLE) if n in CARRIERS else b''))
+    temple.person(NAMEKIAN, KEEPER_SPOT, when=until(TEMPLE_DONE), steps=[
+        When(both(*map(unset, FOUND)),
+             say(NAMEKIAN, 'I keep this temple. Three of these thieves have our artifacts, and '
+                           'only the warp plates lead to them.')),
+        *(When(both(unset(found), *map(flag, FOUND[:n])) if n else unset(found),
+               say(NAMEKIAN, f'One of them has the {color} artifact. {way}'))
+          for n, (found, (color, _, _), way) in enumerate(zip(FOUND, PEDESTALS, WAYS))),
+        When(both(*map(flag, FOUND)),
+             say(NAMEKIAN, f'You have all three! Their pedestals are around the throne. '
+                           f'{WAY_TO_THRONE}'))])
     for (x, y), words in TABLETS.items():
         temple.desk([goku(f'It says: "{words}"')], (x - 24, y, x + 24, y + 32))
     for n, (color, spot, area) in enumerate(PEDESTALS):
