@@ -1,0 +1,179 @@
+"""Write the game's bytecode, conversations and text.
+
+A script is bytes, so scripts join with +. A conversation is a list of steps, each either
+speech, a script, or When, which plays its own steps only if a check passes.
+"""
+from struct import pack
+from typing import NamedTuple
+
+from rom import pointers
+from tools.webfoot.formats import webfoot_lz
+from tools.webfoot.handles import DialogueHandle
+
+TEXTS, TEXT_COUNT = 0x123CC, 7  # The code's pointer to the text table, and its size.
+TEXT_SIZE = 65536
+# Bytecode, and the two kinds of conversation record used here.
+PUSH, NATIVE, AND, EQUAL, END, SKIP_IF_ZERO, PUSH_MANY = 0, 2, 4, 11, 17, 19, 29
+SCRIPT, SPEECH = 0, 5
+PLAYER = 0  # The player's character. Anyone else is named by sprite.
+DOWN, UP, LEFT, RIGHT = range(4)
+NO = bytes([PUSH, 0, END])  # A condition script that always refuses.
+
+
+def number(value):
+    """Encode one push_many operand, sign in the low bit."""
+    value = abs(value) << 1 | (value < 0)
+    out = [value & 127]
+    while value := value >> 7:
+        out.append(128 | value & 127)
+    return bytes(reversed(out))
+
+
+def call(native, *args):
+    operands = bytes([PUSH_MANY, len(args)]) + b''.join(map(number, args)) if args else b''
+    return operands + bytes([NATIVE, native])
+
+
+# Checks.
+def flag(n):
+    return call(27, n)
+
+
+def unset(n):
+    return call(28, n)
+
+
+def both(first, second, *more):
+    checks = first + second + bytes([AND])
+    return both(checks, *more) if more else checks
+
+
+def first_choice():
+    """True after speech with two choices when the player took the first."""
+    return call(24) + bytes([PUSH, 0, EQUAL])
+
+
+# Actions. A walk takes a speed, where 100 is normal, and ignores walls.
+def raise_flag(n):
+    return call(29, n)
+
+
+def join_party():
+    return call(151, PLAYER)
+
+
+def forget_skill(skill):
+    return call(165, PLAYER, skill)
+
+
+def show_bars():
+    return call(47)
+
+
+def hide_bars():
+    return call(48)
+
+
+def wait(frames):
+    return call(136, frames)
+
+
+def person(who):
+    return who if who == PLAYER else who.sprite
+
+
+def face(who, way):
+    return call(83, person(who), way)
+
+
+def walk(who, x, y, speed=100):
+    return call(97, person(who), x, y, speed)
+
+
+def lie_down():
+    return call(60, PLAYER, 16)
+
+
+def stand_up():
+    return call(60, PLAYER, 0)
+
+
+def wear(look):
+    """Change the player's character to another of its looks."""
+    return call(157, PLAYER, look.sprite)
+
+
+def travel(place, x, y):
+    """Fade to another map, or to this one again so that its people are chosen afresh."""
+    return call(118, *place, 0, x, y)
+
+
+class Say(NamedTuple):
+    portrait: int
+    text: str
+
+
+def say(who, text):
+    return Say(who.portrait, text)
+
+
+class When:
+    def __init__(self, check, *steps):
+        self.check, self.steps = check, steps
+
+
+class Text:
+    """Collects all new speech in one container after the original ones."""
+
+    def __init__(self, image):
+        self.image, self.body, self.known = image, bytearray(), {}
+
+    def handle(self, text):
+        raw = text.encode('utf-16-le')
+        if text not in self.known:
+            self.known[text] = len(self.body)
+            self.body += raw
+        return DialogueHandle(TEXT_COUNT, self.known[text], len(raw)).encode()
+
+    def save(self):
+        if len(self.body) > TEXT_SIZE:
+            raise ValueError('Too much speech for one container')
+        packed = webfoot_lz.pack(bytes(self.body))
+        webfoot_lz.validate_retail_termination(packed)
+        self.image.extend_table(TEXTS, TEXT_COUNT, [self.image.put(packed)])
+
+
+def put_conversation(image, text, steps):
+    """Store a conversation. Speech longer than its box pages by itself."""
+    plan = []
+
+    def add(steps):
+        for step in steps:
+            if isinstance(step, When):
+                check = [step.check, None]
+                plan.append(check)
+                add(step.steps)
+                check[1] = len(plan)
+            else:
+                plan.append(step)
+
+    add(steps)
+    if len(plan) > 255:
+        raise ValueError('Too many steps in one conversation')
+    records = []
+    for following, step in enumerate(plan, 1):
+        if isinstance(step, Say):
+            record = pack('<HBBI', following, SPEECH, step.portrait, text.handle(step.text))
+        elif isinstance(step, bytes):
+            record = pack('<HB', following, SCRIPT) + step + bytes([END])
+        else:
+            # A script that leaves a number behind continues at that step instead.
+            check, otherwise = step
+            record = (pack('<HB', following, SCRIPT) + check
+                      + bytes([SKIP_IF_ZERO, 0, 3, END, PUSH, otherwise, END]))
+        records.append(image.put(record))
+    return image.put(pointers(records) + bytes(4))
+
+
+def put_script(image, script):
+    return image.put(script + bytes([END]))
