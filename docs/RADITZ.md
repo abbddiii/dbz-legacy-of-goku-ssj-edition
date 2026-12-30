@@ -43,6 +43,6 @@ Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energ
 ## Evidence
 VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux, and with the Windows core. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 424 experience. It never dodges or uses energy attacks, and wins 8 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
 VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.
-VERIFIED in a one-off check: a save made with an assistant in King Yemma's office loads there, and Goku can walk on.
+VERIFIED tools/check_story.py also saves with an assistant in King Yemma's office, and that save loads there with the same Goku.
 UNVERIFIED the feel of the fight, and how its music and sounds seem to a listener.
 Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side. The retail walking code does this.

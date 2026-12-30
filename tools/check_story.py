@@ -356,12 +356,13 @@ class Player:
         for seed in itertools.count(n, 1000):
             self.e.restore(moment)
             self.stuck = self.waiting = 0
-            place, dice = self.here(), random.Random(seed)
+            place, spot, dice = self.here(), self.e.position(), random.Random(seed)
             self.e.run(200)  # A scene may still be placing the enemy.
             for _ in range(dice.randint(2, 5)):
                 self.e.run(dice.randint(10, 45), dice.choice((LEFT, RIGHT, UP, DOWN)))
             self.e.run(20)
-            if self.here() == place and self.health() > 0:
+            # A warp pad can take him to another room of the same map.
+            if self.here() == place and self.health() > 0 and self.route(*spot):
                 return
 
     def repeat(self, name, tries, act, what='fights'):

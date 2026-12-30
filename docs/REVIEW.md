@@ -1,5 +1,5 @@
 # Story review
-The whole game, read as a player would play it and compared with the original, from New Game to THE END. The original's side comes from the text in the owner's ZIP. Difficulty and distances come from the scripted player. Done at main ba8e31c, on 2026-12-30.
+The whole game, read as a player would play it and compared with the original, from New Game to THE END. The original's side comes from the text in the owner's ZIP. Difficulty and distances come from the scripted player. Done on 2026-12-30, with things to carry in Goku's bag already in the game.
 
 ## Fixed after the review
 | Problem | Where | Now |
@@ -24,16 +24,16 @@ Health and wins of the scripted player, who only punches and never dodges. A per
 |---|---|---|
 | Raditz | 128 | 8 of 8 |
 | Princess Snake, optional | 128 | 4 of 4 |
-| Nappa | 145 | 5 of 6 |
-| Vegeta | 155 | 4 of 6 |
-| Great Ape | 167 | 6 of 6 |
+| Nappa | 154 | 5 of 6 |
+| Vegeta | 165 | 6 of 6, and 4 of 6 in two earlier runs |
+| Great Ape | 175 | 6 of 6 |
 | Recoome | 190 | 6 of 6 |
-| Burter and Jeice | 190 | 6 of 6 |
-| Ginyu | 200 | 5 of 6 |
-| Frieza, forms 1 to 3 | 212 | 6 of 6 each |
-| Frieza, last form | 212 | 6 of 6 |
+| Burter and Jeice | 190 | 5 of 6 |
+| Ginyu | 200 | 6 of 6, and 4 of 6 in an earlier run |
+| Frieza, forms 1 to 3 | 225 | 6 of 6 each |
+| Frieza, last form | 225 | 6 of 6 |
 
-Vegeta and Ginyu are the hardest. Frieza's first three forms are easier than Ginyu, which feels backwards. They are to be tuned once the Kaio-ken and items to carry are in, because both make Goku stronger.
+Vegeta and Ginyu are the hardest. Frieza's first three forms are easier than Ginyu, which feels backwards. They are to be tuned once the Kaio-ken is in, because that and the bag of items make Goku stronger.
 
 ## Distance between places to save
 Save pads are on the island, at Goku's house, in the last clearing, at King Yemma's desk, where Goku lands in HFIL, on one side path there and in the grove, at Kami's Lookout, in the first and last wastelands, at the landing on Namek, outside the temple, in Ginyu's valley, on the east island and beside Frieza's ship.
