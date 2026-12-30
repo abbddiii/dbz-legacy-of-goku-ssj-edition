@@ -8,8 +8,8 @@ from maps import door
 from namek import ORIGINALS, add_soldiers, open_original
 from otherworld import goku, name_place
 from places import until
-from script import (BIG_BLAST, DOWN, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice, flag,
-                    heal, play_sound, raise_flag, say, travel, unset, wait, walk)
+from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, blast, both, face, first_choice, flag,
+                    heal, raise_flag, say, travel, unset, wait, walk)
 
 ISLANDS, CRATER = (21, 12), (21, 13)  # The ship stands in the crater.
 OUTPOST, BARRACKS, EMPTY_HOUSE = (21, 19), (21, 21), (20, 8)
@@ -146,7 +146,7 @@ def fill_rooms(image, text, alge):
              goku('There is just enough power left for one more use.'),
              goku('After this there is no turning back.\n- Climb in.\n- Not yet.'),
              When(first_choice(),
-                  wait(60) + play_sound(BIG_BLAST) + wait(60), heal(),
+                  wait(60) + blast(wait(60)), heal(),
                   goku('I feel great! Better than ever. But what was that noise?'),
                   raise_flag(RESTED) + travel(CORRIDOR, 420, 88)))], (0, 100, 232, 136))
     chamber.save()

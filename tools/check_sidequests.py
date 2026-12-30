@@ -181,7 +181,12 @@ def play(core, raw):
 
     ways = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
     for n, place in enumerate(story.WOODS):
-        check(f'Goku survives clearing {n + 1}', p.clear_map(),
+        moment, tries, cleared = e.state(), 0, p.clear_map()
+        while n == 5 and p.flag(quests.MET_YAMCHA):  # A punch beside Yamcha starts his talk.
+            tries += 1
+            p.start_over(moment, tries)
+            cleared = p.clear_map()
+        check(f'Goku survives clearing {n + 1}', cleared,
               f'health {p.health()}, experience {e.word(EXPERIENCE)}')
         for _ in range(3):
             if p.here() == place:

@@ -13,8 +13,8 @@ from namek import ORIGINALS, open_original
 from otherworld import goku
 from places import Place, once, tune, until
 from saiyans import DUEL
-from script import (BIG_BLAST, DANGER, DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say,
-                    When, both, face, first_choice, flag, heal, learn_skill, play_music, play_sound,
+from script import (DANGER, DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, blast,
+                    both, face, first_choice, flag, heal, learn_skill, play_music, play_sound,
                     raise_flag, say, travel, unset, wait, walk, wear)
 from ship import CRATER, SHIP_DONE
 from story import BEACH, CYBORGS, HOME, HOME_AGAIN, ISLAND
@@ -114,7 +114,7 @@ def lose_krillin(plains):
         say(FRIEZA[3], 'That little bald one talks too much.'),
         face(FRIEZA[3], DOWN) + play_sound(HEAVY_BLOW) + walk(ARMORED_KRILLIN, 176, 400, 150),
         say(ARMORED_KRILLIN, 'Goku... I can\'t move! HELP ME! GOKUUU!'),
-        play_sound(BIG_BLAST) + wait(60),
+        blast(wait(60)),
         raise_flag(KRILLIN_LOST) + travel(DYING_PLAINS, *START)], final)
 
 
@@ -126,7 +126,7 @@ def turn_super(plains):
         play_music(DANGER) + face(PLAYER, RIGHT) + wait(40),
         goku('Krillin... He never hurt anybody. He was my best friend.'),
         say(FRIEZA[3], 'Was he? Then the boy is next.'),
-        play_sound(BIG_BLAST) + wait(20) + wear(SUPER_GOKU) + heal() + wait(60),
+        blast(wait(20) + wear(SUPER_GOKU) + heal() + wait(60)),
         say(FRIEZA[3], 'What is this? Your hair... Your eyes! What ARE you?!'),
         say(SUPER_GOKU, 'Gohan. Take my ship, find Bulma and leave this planet. Now.'),
         say(ARMORED_GOHAN, 'But Dad...'),
@@ -146,13 +146,13 @@ def escape(plains):
         face(PLAYER, RIGHT) + wait(40),
         say(FRIEZA[3], 'Beaten... by a monkey... But this planet will take you with it.'),
         say(SUPER_GOKU, 'Maybe. But you will never hurt anybody again.'),
-        play_sound(BIG_BLAST) + wait(60) + wear(GOKU),
+        blast(wait(60)) + wear(GOKU),
         say(KING_KAI, "Goku! Earth's Dragon Balls are ready, and everyone Frieza killed is coming "
                       'back! The Namekians are safe on Earth, and so is Gohan!'),
         goku('Then everybody made it?'),
         say(KING_KAI, 'Everybody but YOU! Get off that planet!'),
         goku("The Ginyu Squad's pods! They have to be around here somewhere..."),
-        walk(PLAYER, 40, 400, 200) + play_sound(BIG_BLAST) + wait(90),
+        walk(PLAYER, 40, 400, 200) + blast(wait(90)),
         raise_flag(HOME_AGAIN) + heal() + travel(ISLAND, *BEACH)], over)
 
 

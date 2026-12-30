@@ -15,7 +15,8 @@ import story
 from art import FIRST_SPRITE, SPRITES
 from emulator import (A, B, DOWN, GOKU, L, LEFT, MAP, R, RIGHT, SAVE, START, UP, check,
                       open_slot, read_build)
-from places import ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, Place, find_map
+from places import (ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, SAVE_PAD,
+                    Place, find_map)
 from rom import BASE, Image
 from script import DANGER
 from tools.webfoot.formats import map_collision
@@ -29,6 +30,10 @@ FIGHTER, REMOVED = 0x0804C484, 0x0804E454
 # The song now playing, as a pointer into the song table.
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
 LOADED = 0x03002A64  # How many regions and exits the map has loaded.
+# The sound channels, their sizes, and in each its state and its row in the table of sounds.
+CHANNELS, CHANNEL_COUNT, CHANNEL_SIZE, STATE, SOUND = 0x03003E5C, 16, 0x40, 0x10, 0x28
+SOUND_TABLE, SOUND_SIZE, REPEATING = 0x083192A8, 12, 0x101
+AURA = 54  # The hum around Goku while he is transformed. The game ends it with that.
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
 JOURNAL, GOAL_LISTS = 0x080498C4, (0x12C, 0x1D0)  # The open journal, and its goals by text number.
 SKILLS, CHOSEN_SKILL = GOKU + 0x0C, GOKU + 0x15  # The list starts with its length.
@@ -78,6 +83,13 @@ class Player:
     def song(self):
         return (self.e.word(SONG) - SONGS)//SONG_SIZE
 
+    def looping(self):
+        """The sounds now playing that repeat until something stops them."""
+        rows = [self.e.word(channel + SOUND) for channel in range(
+            CHANNELS, CHANNELS + CHANNEL_COUNT*CHANNEL_SIZE, CHANNEL_SIZE)
+                if self.e.word(channel + STATE) & REPEATING == REPEATING]
+        return {(row - SOUND_TABLE)//SOUND_SIZE for row in rows}
+
     def characters(self, who):
         """The position, class and health of everyone with this look."""
         look = self.image.word(self.image.follow(SPRITES) + 4*(who.sprite - FIRST_SPRITE))
@@ -85,12 +97,14 @@ class Player:
         at, found = memory.find(wanted), []
         while at >= 0:
             if at % 4 == 0 and SPRITE <= at < WORK_RAM_SIZE - ENEMY_HEALTH:
-                x, y = struct.unpack_from('<II', memory, at - SPRITE + PLACE)
+                x, y = (n >> 8 for n in struct.unpack_from('<2i', memory, at - SPRITE + PLACE))
                 kind = struct.unpack_from('<I', memory, at - SPRITE)[0]
                 health = struct.unpack_from('<i', memory, at - SPRITE + ENEMY_HEALTH)[0]
-                if (kind >> 24 == 8 and kind != REMOVED
-                        and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048):
-                    found.append(((x >> 8, y >> 8), kind, health))
+                # An empty record is at 0, 0. A blow can knock someone right to the edge, but
+                # beyond it are only people who have left.
+                if kind >> 24 == 8 and kind != REMOVED and (x, y) != (0, 0) and (
+                        0 <= x < 2048 and 0 <= y < 2048):
+                    found.append(((x, y), kind, health))
             at = memory.find(wanted, at + 1)
         return found
 
@@ -135,6 +149,14 @@ class Player:
                      for at in place.exits() + warps]
             self.exits[self.here()] = [area for area in areas if area[2] - area[0] < 1024]
         return self.exits[self.here()]
+
+    def on_pad(self):
+        """Whether Goku stands on a save pad, where the punch button saves instead."""
+        x, y = self.e.position()
+        areas = [struct.unpack_from('<4H', self.image.data, record - BASE + 8)
+                 for _, record in Place(self.image, None, self.here()).regions
+                 if self.image.word(record - BASE) == SAVE_PAD]
+        return any(area[0] <= x <= area[2] and area[1] <= y <= area[3] for area in areas)
 
     def route(self, x, y, around=None, tight=()):
         """Shortest route in map cells that keeps away from walls, one person and tight cells.
@@ -316,6 +338,8 @@ class Player:
                 self.e.run(12, key)
                 self.e.run(2)
                 if self.e.position() != before:
+                    if left := self.looping() - {AURA}:
+                        raise SystemExit(f'A scene on {self.here()} never stops sounds {left}')
                     return
             self.e.tap(A, 30)
         before = self.e.read(WORK_RAM, WORK_RAM_SIZE)
@@ -350,6 +374,8 @@ class Player:
             if not route:
                 return x, y
             self.follow(route, 3, self.stuck)
+        elif self.on_pad():  # The enemy comes after him.
+            self.e.run(12, LEFT if x > here[0] else RIGHT)
         # Blows land best from the side, but there is not always room there. Someone wide can
         # keep Goku a little further off.
         elif self.close_in(x, y, reach=26 if self.waiting > 20 else 20,
@@ -366,16 +392,17 @@ class Player:
             self.stuck = 0
 
     def fight(self, who, frames=12000):
-        """Punch the nearest enemy of this kind until one falls or Goku does."""
-        end, count, before = self.e.frame + frames, len(self.find(who)), self.e.word(EXPERIENCE)
+        """Punch the nearest enemy of this kind until Goku wins. False if he falls or leaves."""
+        end, place, before = self.e.frame + frames, self.here(), self.e.word(EXPERIENCE)
         last, since = None, 0
         while self.e.frame < end:
             enemies = self.find(who)
-            # A beaten enemy can stay in memory for a while.
-            if len(enemies) < count or self.e.word(EXPERIENCE) > before:
+            if self.e.word(EXPERIENCE) > before:  # Only a beaten enemy brings any.
                 return True
-            if self.health() <= 0:
+            if self.health() <= 0 or self.here() != place:
                 return False
+            if not enemies:
+                raise SystemExit(f'{who} is gone, but Goku has not won')
             state = self.health(), [health for _, _, health in self.characters(who)]
             if state != last:
                 last, since = state, self.e.frame
@@ -384,6 +411,21 @@ class Player:
                                  f'{who} at {enemies}')
             self.attack(enemies)
         raise SystemExit(f'No end to the fight with {who}')
+
+    def wait_for_enemy(self, frames=200):
+        """Wait while a scene places the enemy, but no longer, because he strikes first."""
+        while frames > 0 and not self.standing():
+            self.e.run(5)
+            frames -= 5
+
+    def look_on(self, name, song):
+        """Capture the start of a fight and check its song, without the blows it costs."""
+        self.wait_for_enemy()
+        moment = self.e.state()
+        self.e.run(200)
+        self.e.capture(name)
+        check('the fight has its own song', self.song() == song, self.song())
+        self.e.restore(moment)
 
     def start_over(self, moment, n):
         """Go back to a saved moment and wander off a little, another way for each n.
@@ -396,7 +438,7 @@ class Player:
             self.stuck = self.waiting = 0
             self.tight.clear()
             place, spot, dice = self.here(), self.e.position(), random.Random(seed)
-            self.e.run(200)  # A scene may still be placing the enemy.
+            self.wait_for_enemy()
             for _ in range(dice.randint(2, 5)):
                 self.e.run(dice.randint(10, 45), dice.choice((LEFT, RIGHT, UP, DOWN)))
             self.e.run(20)

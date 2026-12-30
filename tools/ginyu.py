@@ -5,7 +5,7 @@ the way up to Burter and Jeice, and Captain Ginyu only fights once they are beat
 """
 from cast import (BURTER, FALLEN_BURTER, FALLEN_GINYU, FALLEN_JEICE, FALLEN_RECOOME, GINYU, JEICE,
                   KRILLIN, NAMEK_VEGETA, RECOOME, YOUNG_GOHAN)
-from maps import door
+from maps import door, keep_in_reach
 from namek import TEMPLE, VALLEY, open_original
 from otherworld import goku
 from places import once, tune, until
@@ -176,3 +176,4 @@ def add_squad(image, text, alge):
     fight_ginyu(valley)
     move_on(valley)
     valley.save()
+    keep_in_reach(image, valley)
