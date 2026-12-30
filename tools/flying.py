@@ -9,8 +9,8 @@ Kaio-ken lasts until he lands, because changing back would drop him into the wat
 from struct import pack, unpack_from
 from typing import NamedTuple
 
+from flags import LEARNED_TO_FLY
 from kaioken import GOKU_RECORD
-from lessons import LEARNED_TO_FLY
 from maps import open_air
 from places import Place
 from rom import BASE

@@ -1,5 +1,6 @@
 """A side quest on Namek: plant the four saplings that Frieza's soldiers tore out."""
 from cast import GARDENER, NAMEK_TREE, PLANTED_POSE, SAPLINGS
+from flags import ASKED_FOR_TREES, PLANTED, SAVED_TREES
 from namek import LANDING, TEMPLE_GATE
 from otherworld import goku
 from places import Place, once, until
@@ -7,8 +8,6 @@ from script import (HEAVY_BLOW, PLAYER, UP, When, both, face, flag, play_sound, 
                     say, unset, wait, walk)
 from sidequests import reward
 
-# Save flags, from those for side quests.
-PLANTED, SAVED_TREES, ASKED_FOR_TREES = range(372, 376), 376, 377
 SPOTS = {LANDING: [(820, 120), (150, 560)], TEMPLE_GATE: [(392, 256), (96, 180)]}
 GROWS = goku("There. One day you'll give somebody lots of shade.")
 

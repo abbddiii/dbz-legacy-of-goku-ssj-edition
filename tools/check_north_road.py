@@ -7,6 +7,7 @@ local/road-*.png for visual review.
 
 import cast
 import check_otherworld
+import flags
 import north_road as road
 import sidequests as quests
 import worldmap
@@ -14,7 +15,6 @@ from check_otherworld import aside, leave, report, survive
 from check_story import HEALTH, POINTS
 from emulator import UP, check, read_build
 from otherworld import LOOKOUT, WASTES
-from saiyans import LANDED
 from script import DYNA_CAP, SENZU_BEAN
 
 TO_WOODS, TO_WASTES, TO_BANK = (104, 4), (4, 144), (520, 236)
@@ -44,20 +44,20 @@ def find_boy(p):
     """Climb to the ledge in the woods and fly the boy home."""
     p.go(road.LEDGE[0] + 24, road.LEDGE[1])
     p.e.capture('road-boy')
-    p.talk(cast.LOST_BOY, lambda: p.flag(quests.FOUND_BOY))
+    p.talk(cast.LOST_BOY, lambda: p.flag(flags.FOUND_BOY))
     p.press_until(lambda: p.here() == quests.TOWN, 'the flight to town')
     p.e.run(200)
     earns(p, 'the mother gives stat points', 2,
-          lambda: visit(p, cast.MOTHER, lambda: p.flag(quests.BOY_HOME)))
+          lambda: visit(p, cast.MOTHER, lambda: p.flag(flags.BOY_HOME)))
 
 
 def take_capsule(p, n):
-    if p.flag(quests.CAPSULES[n]):  # A punch beside it in the last fight already took it.
+    if p.flag(flags.FOUND_CAPSULES[n]):  # A punch beside it in the last fight already took it.
         return
     x, y = p.find(cast.CAPSULE)[0]
     p.go(x, y + 20)
     standing = len(p.standing())
-    p.talk(cast.CAPSULE, lambda: p.flag(quests.CAPSULES[n]))
+    p.talk(cast.CAPSULE, lambda: p.flag(flags.FOUND_CAPSULES[n]))
     p.e.run(200)
     p.free()
     check('only the capsule goes', not p.find(cast.CAPSULE) and len(p.standing()) == standing,
@@ -67,11 +67,11 @@ def take_capsule(p, n):
 def rob_no_more(p):
     """Beat the robbers and look into the bank."""
     survive(p, 'the bank robbers')
-    check('all robbers are beaten', all(map(p.flag, quests.ROBBERS_BEATEN)))
+    check('all robbers are beaten', all(map(p.flag, flags.ROBBERS_BEATEN)))
     p.go(464, 136)
     p.e.run(20, UP)
     earns(p, 'the police give stat points', 2, lambda: p.press_until(
-        lambda: p.flag(quests.SAVED_BANK), 'thanks from the police'))
+        lambda: p.flag(flags.SAVED_BANK), 'thanks from the police'))
     leave(p, (394, 80), road.BANK)
     p.e.run(100)
     p.e.capture('road-bank')
@@ -103,7 +103,7 @@ def side_street(p):
     p.e.run(200)
     p.e.capture('road-town')
     rob_no_more(p)
-    visit(p, cast.MOTHER, lambda: p.flag(quests.ASKED_FOR_BOY))
+    visit(p, cast.MOTHER, lambda: p.flag(flags.ASKED_FOR_BOY))
     p.free()
     take_capsule(p, 1)
     leave(p, TO_STREET, road.STREET)
@@ -129,7 +129,7 @@ def checkup(p):
 
 
 def way_back(p):
-    p.press_until(lambda: p.flag(LANDED), 'the wastelands')
+    p.press_until(lambda: p.flag(flags.PICCOLO_DEAD), 'the wastelands')
     p.free()
     leave(p, (150, 308), road.STREET)
     p.e.run(100)
@@ -152,7 +152,7 @@ def play(core, raw):
     print('Goku leaves the Lookout with', report(p))
     p.go(300, 408, around=p.find(cast.KAMI)[0])
     p.talk(cast.KAMI, lambda: p.here() == quests.NORTH_WOODS)
-    p.press_until(lambda: p.flag(quests.ON_ROAD), 'landing in the snow')
+    p.press_until(lambda: p.flag(flags.ON_ROAD), 'landing in the snow')
     p.free()
     p.e.capture('road-woods')
     beat_wolves(p)
@@ -160,7 +160,7 @@ def play(core, raw):
     p.free()
     aside(p, find_boy)
     leave(p, TO_TOWN, road.STREET)
-    p.press_until(lambda: p.flag(road.IN_TOWN), 'the first sight of town')
+    p.press_until(lambda: p.flag(flags.IN_TOWN), 'the first sight of town')
     p.free()
     p.e.capture('road-street')
     check('the map of the Earth marks the town', p.flag(next(

@@ -7,9 +7,9 @@ of its own, see frieza.py.
 from struct import pack, pack_into
 
 from art import FRAME, STAND
+from flags import TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB, TRAINED
 from frieza import APPEARANCE_SIZE, APPEARANCES, SUPER_SAIYAN
 from opening import rest_at_save_pads
-from otherworld import TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB, TRAINED
 from rom import BASE, pointers
 from script import KAIOKEN, SPIRIT_BOMB, both, flag, learn_skill, raise_flag, unset, when_true
 

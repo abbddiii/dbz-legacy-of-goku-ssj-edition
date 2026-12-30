@@ -5,6 +5,11 @@ for its own places.
 """
 from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO,
                   PRINCESS_SNAKE, PUAR, ROSHI, SPIRIT, TIEN, WISE_MAN, YAMCHA)
+from flags import (ASKED_FOR_MAGAZINES, ASKED_FOR_NEKO, ASKED_FOR_SPIRITS, ATE_WOODS_HERB,
+                   BEAT_SNAKE, DANCED, FOUND_CAPSULES, FOUND_MAGAZINES, FOUND_NEKO,
+                   HEARD_OF_ROBBERS, HOME_AGAIN, MET_TIEN, MET_YAMCHA, PICCOLO_DEAD,
+                   RETURNED_MAGAZINES, RETURNED_NEKO, RETURNED_SPIRITS, SAVED_BANK, SNAKE_OVER,
+                   SPIRITS_BACK, SPIRITS_LED)
 from follow import follow
 from lessons import BAG
 from music import DANCE
@@ -12,28 +17,12 @@ from opening import ISLAND
 from places import Place, once, until
 from script import (ADD, DYNA_CAP, EQUAL, FANFARE, HERBS, PUSH, SENZU_BEAN, Say, When, both,
                     carries, first_choice, flag, give_item, give_points, heal, lacks, play_music,
-                    play_sound, raise_flag, reload, say, travel, unset, vanish, wait,
-                    walk)
+                    play_sound, raise_flag, reload, say, travel, unset, vanish, wait)
 
-PICCOLO_DEAD = 218  # Raised as Goku lands in the wastelands. Kami is gone until the wish.
-HOME_AGAIN = 267  # Raised after Namek, at the end of the story.
-# Save flags 320 to 399 are for side quests.
-MAGAZINES = range(320, 323)
-RETURNED_MAGAZINES, MET_TIEN, MET_YAMCHA, FOUND_NEKO, RETURNED_NEKO = range(323, 328)
-DANCED, BEAT_SNAKE, SNAKE_OVER, ASKED_FOR_SPIRITS = range(328, 332)
-SPIRITS, RETURNED_SPIRITS = range(332, 335), 335  # Each one is back with the attendant.
-LED = range(276, 279)  # Goku has asked each one to come along.
-IN_LINE = (120, 88), (104, 104), (120, 120)
-ATE_HERB = 336
-ROBBERS_BEATEN, SAVED_BANK = range(337, 340), 340
-FOUND_BOY, BOY_HOME = 341, 342
-CAPSULES = range(343, 346)
-# These put a quest in the journal.
-ASKED_FOR_MAGAZINES, ASKED_FOR_NEKO, HEARD_OF_ROBBERS, ASKED_FOR_BOY = range(362, 366)
+IN_LINE = (120, 88), (104, 104), (120, 120)  # Where the spirits stand, once they are back.
 UPSTAIRS = (5, 3)
 TOWN = (3, 1)  # One street of Hercule City, with the bank.
 NORTH_WOODS = (3, 10)  # A map of a school in Buu's Fury. See north_road.py.
-ON_ROAD = 385  # Raised as Goku lands there, on his way to the Saiyans.
 MAGAZINE_AT = (ISLAND, (600, 330)), (ISLAND, (250, 200)), (UPSTAIRS, (60, 190))
 
 
@@ -51,7 +40,7 @@ def until_home(before, after):
 # What Roshi says first when Goku talks to him. Later steps come first, so that none runs right
 # after the one that unlocks it.
 MAGAZINE_TALK = [
-    When(both(*map(flag, MAGAZINES), unset(RETURNED_MAGAZINES)),
+    When(both(*map(flag, FOUND_MAGAZINES), unset(RETURNED_MAGAZINES)),
          say(ROSHI, 'My magazines! All three of them! I was sure Oolong had run off with them.'),
          say(GOKU, "I don't get it. There isn't a single fighting move in here."),
          say(ROSHI, "Er... You'll understand when you're older. Here, let me teach you a trick."),
@@ -65,7 +54,7 @@ MAGAZINE_TALK = [
 
 
 def add_magazines(image, text):
-    for found, (key, spot) in zip(MAGAZINES, MAGAZINE_AT):
+    for found, (key, spot) in zip(FOUND_MAGAZINES, MAGAZINE_AT):
         place = Place(image, text, key)
         place.person(MAGAZINE, spot, when=until(found), steps=[
             play_sound(FANFARE), say(GOKU, "One of Master Roshi's magazines!"),
@@ -76,8 +65,8 @@ def add_magazines(image, text):
 def add_capsule(image, text, n, key, spot):
     """Something Capsule Corporation lost. The inventor in Pepper Town trades for it."""
     place = Place(image, text, key)
-    place.person(CAPSULE, spot, when=until(CAPSULES[n]), steps=[
-        raise_flag(CAPSULES[n]) + give_item(DYNA_CAP) + vanish(CAPSULE)])
+    place.person(CAPSULE, spot, when=until(FOUND_CAPSULES[n]), steps=[
+        raise_flag(FOUND_CAPSULES[n]) + give_item(DYNA_CAP) + vanish(CAPSULE)])
     place.save()
 
 
@@ -138,9 +127,9 @@ def add_friends(image, text, woods):
              raise_flag(ASKED_FOR_NEKO))])
     glade.person(NEKO, (84, 112), when=once(RETURNED_NEKO), steps=[say(NEKO, 'Meow!')])
     # Two clearings of fights come before this one, and the save pad only after the next.
-    glade.person(HERB, (192, 104), when=until(ATE_HERB), steps=[
+    glade.person(HERB, (192, 104), when=until(ATE_WOODS_HERB), steps=[
         play_sound(FANFARE), say(GOKU, 'A healing herb! *munch munch* I feel great again!'),
-        heal(), raise_flag(ATE_HERB) + vanish(HERB)])
+        heal(), raise_flag(ATE_WOODS_HERB) + vanish(HERB)])
     glade.save()
 
     camp = Place(image, text, woods[5])
@@ -189,7 +178,7 @@ def add_princess_snake(image, text, road, kind):
 
 def following(n):
     """Whether Goku is leading this spirit back."""
-    return both(flag(LED[n]), unset(SPIRITS[n]))
+    return both(flag(SPIRITS_LED[n]), unset(SPIRITS_BACK[n]))
 
 
 def leading(spirits=range(3)):
@@ -208,7 +197,7 @@ def add_spirits(image, text, landing, side_paths, caught):
     Their attendant waits where Goku lands. He helps Goku get King Yemma's fruit, until the flag
     `caught` says that Goku has won his race with its guard.
     """
-    behind = follow(image, *LED)
+    behind = follow(image, *SPIRITS_LED)
     place = Place(image, text, landing)
     thanks = [
         say(ATTENDANT, 'One, two, three! I can cross out my letter to King Yemma. It started '
@@ -223,7 +212,7 @@ def add_spirits(image, text, landing, side_paths, caught):
              say(ATTENDANT, "But I work the switch for that barrier. Keep Goz busy, and I'll "
                             'forget to turn it on. He never says no to a race. The orchard is '
                             'past the lake.'))]
-    back = both(*map(flag, SPIRITS))
+    back = both(*map(flag, SPIRITS_BACK))
     place.person(ATTENDANT, (160, 88), [
         When(both(flag(RETURNED_SPIRITS), unset(caught)),
              say(ATTENDANT, "Go and race Goz, down the path on the right. Once he's out of "
@@ -241,7 +230,7 @@ def add_spirits(image, text, landing, side_paths, caught):
              raise_flag(ASKED_FOR_SPIRITS)),
         When(leading(),
              say(ATTENDANT, 'You found one! Back in line, you, and no more walks.'),
-             *(When(following(n), raise_flag(found)) for n, found in enumerate(SPIRITS)),
+             *(When(following(n), raise_flag(found)) for n, found in enumerate(SPIRITS_BACK)),
              When(back, *thanks),
              raise_flag(ASKED_FOR_SPIRITS) + reload(landing))])
     waiting = ([say(SPIRIT, "Good or evil, that's all I want to know! He keeps saying 'next "
@@ -250,7 +239,7 @@ def add_spirits(image, text, landing, side_paths, caught):
                [say(SPIRIT, "They wrote 'evil' on my form. I only stole one town! Who do I talk "
                             'to about this?')],
                [say(SPIRIT, 'I lost a few times, sure. But infinitely? Did anybody count?')])
-    for spot, found, words in zip(IN_LINE, SPIRITS, waiting):
+    for spot, found, words in zip(IN_LINE, SPIRITS_BACK, waiting):
         place.person(SPIRIT, spot, when=once(found), steps=words)
     for n, behavior in enumerate(behind):
         place.follower(SPIRIT, behavior, following(n))
@@ -265,9 +254,9 @@ def add_spirits(image, text, landing, side_paths, caught):
     for here, (key, spot, (yes, no)) in enumerate(zip(side_paths, spots, lines)):
         path = Place(image, text, key)
         others = [n for n in range(3) if n != here]
-        path.person(SPIRIT, spot, when=until(SPIRITS[here]), behavior=behind[here], steps=[
+        path.person(SPIRIT, spot, when=until(SPIRITS_BACK[here]), behavior=behind[here], steps=[
             When(leading(others), say(SPIRIT, no)),
-            When(leads_no_one(others), say(SPIRIT, yes), raise_flag(LED[here]))])
+            When(leads_no_one(others), say(SPIRIT, yes), raise_flag(SPIRITS_LED[here]))])
         for n in others:
             path.follower(SPIRIT, behind[n], following(n))
         path.save()

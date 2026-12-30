@@ -1,0 +1,114 @@
+"""Every save flag of the story and the side quests, in one list.
+
+A save keeps one bit for each. `python tools/flags.py` shows which numbers are free. The build
+stops if two names share a number, or if a number belongs to the engine.
+"""
+FIRST, LAST = 158, 447  # From 448 on, the engine marks each map that Goku has visited.
+RETAIL = 223, *range(187, 216)  # Scripts of Buu's Fury use these.
+
+# The story, up to King Yemma.
+MET_BULMA, MET_KRILLIN, MET_GOHAN = 158, 159, 160
+RADITZ_LANDED, GOHAN_TAKEN, TRUCE, LEFT_HOME = range(161, 165)
+FOUND_RADITZ, RADITZ_BEATEN, RADITZ_DEAD, MET_YEMMA = range(165, 169)
+PROLOGUE = 269  # Raised by the first lines of a new game.
+
+# Snake Way, HFIL and King Kai.
+LONG_WALK, FELL, LANDED_IN_HFIL, MET_MEZ = range(169, 173)
+GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, CAUGHT_GOZ, PICKED_FRUIT, LEFT_HFIL, MET_KAI = range(173, 179)
+BUBBLES_RAN = range(179, 182)  # The last one means caught.
+GREGORY_STARTED = 182
+GREGORY_RAN = range(183, 186)
+TRAINED, BACK_ON_EARTH = 216, 217
+
+# The Saiyans.
+PICCOLO_DEAD = 218  # Raised as Goku lands in the wastelands. Kami is gone until the wish.
+FOUND_SAIYANS, NAPPA_BEATEN, NAPPA_DEAD, CHALLENGED = range(219, 223)
+VEGETA_BEATEN, APE_BEATEN, TAIL_CUT, SPARED, VEGETA_GONE = range(224, 229)
+GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
+BEAMS_MET, APE_TALKED = 305, 307  # Before Vegeta changes, and before he attacks.
+SAW_SAIBAMEN, SAW_YAMCHA, SAW_TIEN, FELT_GOHAN = range(381, 385)
+
+# Namek, up to the temple.
+MET_BRIEF, HEARD_KAI, LANDED_ON_NAMEK, MET_ELDER, SAW_TEMPLE = range(400, 405)
+FOUND_ARTIFACTS, PLACED_ARTIFACTS, TEMPLE_DONE = range(405, 408), range(408, 411), 419
+LOOTERS_BEATEN = range(230, 251)  # One for each soldier in the temple. Its pads reload the map.
+
+# The Ginyu Squad.
+SAW_SQUAD, CALLED_RECOOME, RECOOME_BEATEN, CALLED_PAIR = range(251, 255)
+BURTER_BEATEN, JEICE_BEATEN, CALLED_GINYU, GINYU_BEATEN, SQUAD_DONE = 255, 256, 257, 258, 260
+
+# Frieza's ship, and the three officers around it.
+SAW_ISLANDS, SAW_SHIP, REGROUPED, TOOK_ARMOR, RESTED = range(430, 435)
+SHIP_DONE = 444
+OFFICERS_BEATEN, OFFICERS_HEARD = range(279, 282), range(282, 285)
+
+# Frieza, the way home and the ending.
+FACED_FRIEZA, KRILLIN_LOST, FRIEZA_BEATEN = 261, 265, 266
+FORMS_BEATEN = range(262, 265)  # The first three.
+FORMS_TALKED = range(273, 276)  # Each later form has had his say.
+HOME_AGAIN = 267  # The wish. Kami and Piccolo are back.
+STORY_OVER, MET_FRIENDS, FREE = 268, 271, 272
+
+# What the lessons have explained.
+LEARNED_TO_FIGHT, LEARNED_TO_FLY = 371, 396
+
+# Side quests near home. ASKED_FOR puts a quest in the journal.
+FOUND_MAGAZINES, RETURNED_MAGAZINES, ASKED_FOR_MAGAZINES = range(320, 323), 323, 362
+FOUND_NEKO, RETURNED_NEKO, ASKED_FOR_NEKO = 326, 327, 363
+FOUND_CAPSULES = range(343, 346)
+ATE_WOODS_HERB = 336
+CAUGHT_FISH, ATE_FISH = 398, 399
+
+# The forest village and the river.
+WOLVES_BEATEN = range(346, 349)
+FOUND_SUE, SUE_HOME, ASKED_FOR_SUE = 349, 350, 366
+PICKED_FLOWERS, GAVE_FLOWERS, ASKED_FOR_FLOWERS = 351, 352, 367
+RETURNED_BOAT, ASKED_FOR_BOAT = 353, 368
+FOUND_STONES, STONES_LAID, CROSSED, ASKED_FOR_STONES = range(354, 357), 357, 358, 369
+THIEF_BEATEN, FOUND_EGG, EGG_HOME, ASKED_FOR_EGG = 359, 360, 361, 370
+TAUGHT_FLARE, PUSHED_ROCK = 378, 397
+
+# Around the Other World.
+DANCED, BEAT_SNAKE, SNAKE_OVER = 328, 329, 330
+SPIRITS_LED = range(276, 279)  # Goku has asked each one to come along.
+SPIRITS_BACK = range(332, 335)  # Each one is with the attendant again.
+ASKED_FOR_SPIRITS, RETURNED_SPIRITS = 331, 335
+FOUND_BROTHER, BEAT_BROTHER, REMATCH_OVER = 300, 301, 302
+TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB = 303, 306
+MET_TIEN, MET_YAMCHA = 324, 325
+
+# On the way to the Saiyans.
+ON_ROAD, IN_TOWN = 385, 386
+ROBBERS_BEATEN, SAVED_BANK, HEARD_OF_ROBBERS = range(337, 340), 340, 364
+FOUND_BOY, BOY_HOME, ASKED_FOR_BOY = 341, 342, 365
+FOUND_WEIGHTS = 380
+ATE_WASTES_HERB = 270
+
+# On Namek.
+PLANTED, SAVED_TREES, ASKED_FOR_TREES = range(372, 376), 376, 377
+FOUND_NAMEK_BOY, NAMEK_BOY_HOME, MISSED_NAMEK_BOY = 286, 287, 288
+ATE_ISLAND_HERB, FOUND_BEANS, PICKED_NAMEK_HERB = 289, (290, 291), 292
+
+PICKED_HERBS = range(390, 396)  # In the places that herbs.py lists.
+
+
+
+def owners():
+    """The name of each number in use."""
+    named = {}
+    for name, value in FLAGS.items():
+        for number in [value] if isinstance(value, int) else value:
+            if number in RETAIL or not FIRST <= number <= LAST:
+                raise ValueError(f'Save flag {number} of {name} belongs to the engine')
+            if number in named:
+                raise ValueError(f'Save flag {number} is both {named[number]} and {name}')
+            named[number] = name
+    return named
+
+
+FLAGS = {name: value for name, value in globals().items()
+         if name.isupper() and name not in ('FIRST', 'LAST', 'RETAIL')}
+NAMES = owners()
+
+if __name__ == '__main__':
+    print('Free:', *(n for n in range(FIRST, LAST + 1) if n not in NAMES and n not in RETAIL))

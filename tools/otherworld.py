@@ -8,6 +8,10 @@ from struct import pack
 from cast import (BARRIER, BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ,
                   Look)
 from cast import GOKU as LIVING_GOKU
+from flags import (BACK_ON_EARTH, BEAT_BROTHER, BUBBLES_RAN, CAUGHT_GOZ, FELL, FOUND_BROTHER,
+                   GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, GREGORY_RAN, GREGORY_STARTED, LANDED_IN_HFIL, LEFT_HFIL,
+                   LONG_WALK, MET_KAI, MET_MEZ, PICCOLO_DEAD, PICKED_FRUIT, REMATCH_OVER,
+                   RETURNED_SPIRITS, TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB, TRAINED)
 from log1 import read_map
 from maps import door, joined_exit, keep_in_reach, replace_map
 from music import BROTHERS
@@ -16,8 +20,8 @@ from script import (DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA,
                     PLAYER, RIGHT, SPIRIT_BOMB, UP, Say, When, both, face, first_choice, flag,
                     forget_skill, give_points, heal, learn_skill, lie_down, play_music, play_sound,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
-from sidequests import (NORTH_WOODS, PICCOLO_DEAD, RETURNED_SPIRITS, add_lookout_friends,
-                        add_princess_snake, add_spirits, leads_no_one)
+from sidequests import (NORTH_WOODS, add_lookout_friends, add_princess_snake, add_spirits,
+                        leads_no_one)
 from story import BANDITS, RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
@@ -33,16 +37,6 @@ PLANET, LOG1_PLANET = (1, 14), 13  # The original's map takes the place of a gra
 ROOM, LOG1_ROOM = (1, 15), 14  # Inside King Kai's house. Another clearing gives way to it.
 LOOKOUT, PALACE = (6, 1), (6, 2)
 WASTES, WASTES_START = (20, 1), (150, 250)  # Where the next chapter begins.
-# Story flags. The Raditz chapter ends at 168.
-(LONG_WALK, FELL, LANDED, MET_MEZ, GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, CAUGHT_GOZ, PICKED_FRUIT,
- LEFT_HFIL, MET_KAI) = range(169, 179)
-BUBBLES_RAN = range(179, 182)  # The last one means caught.
-GREGORY_STARTED = 182
-GREGORY_RAN = range(183, 186)
-TRAINED, HOME = 216, 217  # The original scripts use 187 to 215.
-# Optional scenes take flags from 300 up, clear of the story's.
-FOUND_BROTHER, BEAT_BROTHER, REMATCH_OVER = 300, 301, 302
-TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB = 303, 306
 ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this chapter uses it.
 SNAKE_TYPE, ROBBER_TYPE, WOLF_TYPE = 71, 72, 73  # Nothing else in the story uses these either.
 GOKU = LIVING_GOKU.portrait
@@ -97,8 +91,8 @@ def fill_landing(image, text):
     landing = open_place(image, text, LANDING)
     landing.scene([
         lie_down(), wait(60), goku('Ow... That was a long way down.'), stand_up(), wait(20),
-        face(PLAYER, RIGHT), goku('Hey, somebody lives here!'), raise_flag(LANDED)],
-        until(LANDED))
+        face(PLAYER, RIGHT), goku('Hey, somebody lives here!'), raise_flag(LANDED_IN_HFIL)],
+        until(LANDED_IN_HFIL))
     landing.person(MEZ, (250, 190), [
         When(unset(MET_MEZ),
              say(MEZ, 'Another one off the road! Welcome to the Home For Infinite Losers, pal!'),
@@ -325,7 +319,7 @@ def fill_lookout(image, text):
         say(KAMI, 'Welcome back to the living, Goku.'),
         goku('Hi, Kami! Am I in time?'),
         say(KAMI, 'Only just. The Saiyans have landed, and your friends are losing.'),
-        goku("Then I'm on my way!"), raise_flag(HOME)], until(HOME))
+        goku("Then I'm on my way!"), raise_flag(BACK_ON_EARTH)], until(BACK_ON_EARTH))
     lookout.save()
 
 

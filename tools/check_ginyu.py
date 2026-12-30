@@ -6,6 +6,7 @@ Captures go to local/ginyu-*.png for visual review.
 import cast
 import check_heights
 import check_namek
+import flags
 import ginyu as chapter
 from check_otherworld import aside, leave, report
 from emulator import LEFT, check, read_build
@@ -33,14 +34,14 @@ def challenge(p, who, spot, called, name, song):
 def fight_pair(p):
     p.use_pad(*chapter.PAD)
     p.go(624, 188)
-    p.talk(cast.BURTER, lambda: p.flag(chapter.CALLED_PAIR))
+    p.talk(cast.BURTER, lambda: p.flag(flags.CALLED_PAIR))
     p.look_on('ginyu-pair', TOURNAMENT)
     p.look_for_shots(cast.BURTER)
     p.look_for_shots(cast.JEICE)
 
     def fight(n):
-        return (p.clear_map(9000) and p.flag(chapter.BURTER_BEATEN)
-                and p.flag(chapter.JEICE_BEATEN))
+        return (p.clear_map(9000) and p.flag(flags.BURTER_BEATEN)
+                and p.flag(flags.JEICE_BEATEN))
 
     p.repeat('Goku can beat Burter and Jeice', TRIES, fight)
     p.e.run(300)
@@ -56,7 +57,7 @@ def play(core, raw):
     p = check_namek.play(core, raw)
     p.avoid_doors = True
     leave(p, (1384, 12), chapter.VALLEY)
-    p.press_until(lambda: p.flag(chapter.ARRIVED), 'finding his friends')
+    p.press_until(lambda: p.flag(flags.SAW_SQUAD), 'finding his friends')
     p.free()
     check('he can not fly past the squad', not p.take_off())
     p.e.capture('ginyu-friends')
@@ -67,10 +68,10 @@ def play(core, raw):
     p.e.run(120)
     check('Goku stays until his friends are safe', p.here() == chapter.VALLEY
           and p.e.position()[0] > 208, p.e.position())
-    challenge(p, cast.RECOOME, (536, 288), chapter.CALLED_RECOOME, 'Recoome', TOURNAMENT)
+    challenge(p, cast.RECOOME, (536, 288), flags.CALLED_RECOOME, 'Recoome', TOURNAMENT)
     fight_pair(p)
-    challenge(p, cast.GINYU, (512, 444), chapter.CALLED_GINYU, 'Ginyu', CHAMPION)
-    p.press_until(lambda: p.flag(chapter.SQUAD_DONE), 'the talk after the fights')
+    challenge(p, cast.GINYU, (512, 444), flags.CALLED_GINYU, 'Ginyu', CHAMPION)
+    p.press_until(lambda: p.flag(flags.SQUAD_DONE), 'the talk after the fights')
     p.e.run(200)
     p.free()
     p.e.capture('ginyu-end')
