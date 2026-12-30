@@ -15,7 +15,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 | The lost spirits | HFIL, the dead end above the landing | An attendant lost three spirits, one on each side path. In the original Goku leads them back one by one. Here they float back by themselves. Zombies return each time Goku comes to a path, and the middle path has a save pad. | 2 points |
 | Korin and Mr. Popo | Kami's Lookout | Korin feeds Goku a Senzu Bean as often as he asks, and gives him one to carry if he has none. Mr. Popo tells of trouble in Pepper Town and can send him there. | Health, one bean |
 | The bank robbers | Pepper Town, from Mr. Popo on the Lookout | Three robbers keep the police away from the bank. Four townspeople and a second officer have something to say before and after. The street leads back to the Lookout. | 2 points |
-| The boy on the ledge | Pepper Town and the North woods | His mother asks Goku to look for him. Three wolves chased him up a rock. Goku can also leave without him and come back. | 2 points |
+| The boy on the ledge | Pepper Town and the North woods | His mother asks Goku to look for him. Three wolves chased him up a rock. A beaten wolf stays gone. Goku can also leave without him and come back. | 2 points |
 | Capsules to trade | First clearing of the woods, Pepper Town and the North woods | Three Dyna-Caps lie on the ground. An inventor in Pepper Town trades a Senzu Bean for each. | One bean each |
 | Goz's race and King Yemma's fruit | HFIL | Part of the story, see OTHERWORLD.md. | None |
 | Bubbles and Gregory | King Kai's planet | Part of the story, see OTHERWORLD.md. | 10 points |

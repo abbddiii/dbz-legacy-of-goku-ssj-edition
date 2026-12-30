@@ -192,8 +192,8 @@ def add_frieza(image, text, alge):
     face_frieza(plains)
     change_form(plains, 0, [])
     change_form(plains, 1, [
-        say(FRIEZA[1], 'Congratulations. Not many have made me change. Now I am over a million '
-                       'times stronger!')])
+        say(FRIEZA[1], 'Congratulations. Not many have made me change. My power is over a million '
+                       'now!')])
     change_form(plains, 2, [
         say(FRIEZA[2], 'Still smiling, monkey? Let us see if my third form can fix that.'),
         say(ARMORED_KRILLIN, 'Goku, catch! I kept one last Senzu Bean!')])

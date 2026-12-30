@@ -226,14 +226,18 @@ class Player:
         """Leave through the exit that leads to a map, fighting on the way."""
         at, = Place(self.image, None, self.here()).exits_to(key)
         left, top, right, bottom = struct.unpack_from('<4H', self.image.data, at + 8)
-        self.go((left + right)//2, (top + bottom)//2, frames=9000, reach=110)
+        # Walls can cover part of an exit.
+        spots = [(x, y) for x in range(left, right, 8) for y in range(top, bottom, 8)
+                 if self.fits(x//8, y//8) and self.route(x, y)]
+        self.go(*min(spots, key=lambda spot: math.dist(spot, self.e.position())), frames=9000,
+                reach=110)
 
     def close_in(self, x, y, reach=20, any_side=True):
         """Take one step toward a point. True once beside it and facing it."""
         here = self.e.position()
         dx, dy = x - here[0], y - here[1]
         sideways, along = (RIGHT if dx > 0 else LEFT), (DOWN if dy > 0 else UP)
-        if abs(dy) <= 8 and abs(dx) <= reach:
+        if abs(dy) <= reach - 12 and abs(dx) <= reach:
             self.e.run(2, sideways)
             return True
         if any_side and abs(dx) <= 8 and abs(dy) <= reach + 12:
@@ -318,8 +322,9 @@ class Player:
             if not route:
                 return x, y
             self.follow(route, 3, self.stuck)
-        # Blows land best from the side.
-        elif self.close_in(x, y, any_side=any_side and self.waiting > 10):
+        # Blows land best from the side. Someone wide can keep Goku a little further off.
+        elif self.close_in(x, y, reach=26 if self.waiting > 20 else 20,
+                           any_side=any_side and self.waiting > 10):
             self.e.tap(A, 14)
             self.stuck = self.waiting = 0
         else:
@@ -351,12 +356,13 @@ class Player:
         for seed in itertools.count(n, 1000):
             self.e.restore(moment)
             self.stuck = self.waiting = 0
-            place, dice = self.here(), random.Random(seed)
+            place, spot, dice = self.here(), self.e.position(), random.Random(seed)
             self.e.run(200)  # A scene may still be placing the enemy.
             for _ in range(dice.randint(2, 5)):
                 self.e.run(dice.randint(10, 45), dice.choice((LEFT, RIGHT, UP, DOWN)))
             self.e.run(20)
-            if self.here() == place and self.health() > 0:
+            # A warp pad can take him to another room of the same map.
+            if self.here() == place and self.health() > 0 and self.route(*spot):
                 return
 
     def repeat(self, name, tries, act, what='fights'):
@@ -412,7 +418,8 @@ class Player:
     def spend_points(self):
         """Raise strength as far as the level allows, then endurance, then power."""
         if points := self.e.read(POINTS, 1)[0]:
-            self.e.tap(START)
+            self.e.run(30)  # Right after a move, the menu opens late.
+            self.e.tap(START, 30)
             self.e.tap(A, 20)
             for moves in ((), (DOWN, DOWN), (UP,)):
                 for key in (*moves, *(RIGHT,)*points):
@@ -421,12 +428,17 @@ class Player:
             self.e.tap(START, 120)
 
     def use_pad(self, x, y):
-        """Save on a pad, which also restores health."""
-        self.go(x, y)
-        self.e.tap(A, 30)
-        self.e.run(240)
-        self.e.tap(A)
-        self.e.run(40, UP)
+        """Save on a pad, which also restores health. A blow can interrupt him."""
+        for _ in range(TRIES):
+            self.go(x, y, reach=60)
+            self.e.tap(A, 30)
+            healed = self.health() == struct.unpack('<h', self.e.read(HEALTH + 2, 2))[0]
+            self.e.run(240)
+            self.e.tap(A)
+            self.e.run(40, UP)
+            if healed:
+                return
+        raise SystemExit(f'No rest on the save pad at {x, y} on {self.here()}')
 
 
 def play(core, raw):
@@ -493,5 +505,21 @@ def play(core, raw):
     return p
 
 
+def save_in_office(p, core, raw):
+    """Save with one of King Yemma's assistants, then load that save in a fresh emulator."""
+    p.go(188, 424)
+    p.e.run(20, UP)
+    p.e.tap(A, 30)
+    p.e.run(240)
+    p.e.tap(A)
+    place, goku, battery = p.e.position(), p.e.read(GOKU, 0x30), p.e.battery()
+    again = open_slot(core, raw, battery=battery)
+    again.capture('story-loaded')
+    check("King Yemma's assistant saves the game",
+          tuple(again.read(MAP, 2)) == story.OFFICE and again.position() == place
+          and again.read(GOKU, 0x30) == goku, again.position())
+
+
 if __name__ == '__main__':
-    play(*read_build())
+    core, raw = read_build()
+    save_in_office(play(core, raw), core, raw)

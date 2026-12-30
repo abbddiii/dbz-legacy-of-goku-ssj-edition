@@ -5,10 +5,10 @@ loads again whenever its people have to change.
 """
 from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KRILLIN, PICCOLO,
                   RADITZ, ROSHI, YEMMA)
-from opening import ISLAND
+from opening import ISLAND, SAVE_MENU
 from places import Place, once, open_place, tune, until
 from sidequests import MAGAZINE_TALK, add_friends, add_magazines
-from script import (BIG_BLAST, DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both,
+from script import (BIG_BLAST, DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, both,
                     face, first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag,
                     say, stand_up, travel, unset, wait, walk, wear)
 
@@ -24,6 +24,7 @@ SNAKE_WAY = [(1, n) for n in (1, 2, 4, 5)]
 MET_BULMA, MET_KRILLIN, MET_GOHAN = 158, 159, 160
 RADITZ_LANDED, GOHAN_TAKEN, TRUCE, LEFT_HOME = 161, 162, 163, 164
 FOUND_RADITZ, RADITZ_BEATEN, RADITZ_DEAD, MET_YEMMA = 165, 166, 167, 168
+PROLOGUE = 269  # Raised by the first lines of a new game.
 HOME_AGAIN = 267  # Raised after Namek, at the end of the story.
 
 # Enemy types. The woods reuse the ones already placed there. Raditz takes a spare one and
@@ -53,6 +54,10 @@ def fill_island(image, text):
     at_last = flag(HOME_AGAIN)
     island = Place(image, text, ISLAND)
     island.people = []
+    island.scene([
+        Say(0, 'It has been five years since Goku last saw his oldest friends. Today he brings his '
+               'son Gohan to meet them, at the house of his old teacher, Master Roshi.'),
+        raise_flag(PROLOGUE)], until(PROLOGUE))
     island.person(KRILLIN, (448, 368), wander=(416, 344, 480, 408), steps=[
         When(before,
              say(KRILLIN, "Hey, Goku! Married life hasn't slowed you down, has it?"),
@@ -125,7 +130,8 @@ def fill_island(image, text):
         say(PICCOLO, 'We fight him together. After that, you and I are enemies again.'),
         say(GOKU, 'Deal. I just want my son back.'),
         raise_flag(TRUCE),
-        say(KRILLIN, "Goku and Piccolo on the same side... Now I've seen everything.")],
+        say(KRILLIN, "Goku and Piccolo on the same side... Here, take my last Senzu Bean. You'll "
+                     'need it.')],
         both(flag(GOHAN_TAKEN), unset(TRUCE)))
     island.save()
 
@@ -170,7 +176,7 @@ def fill_crater(image, text):
     crater.scene([
         face(PICCOLO, DOWN),
         say(PICCOLO, "Took you long enough. He's down in the crater."),
-        say(GOKU, "Gohan's power... He's here! Good thing Krillin gave me a Senzu Bean."),
+        say(GOKU, "Gohan's power... He's here! Now is a good time for Krillin's Senzu Bean."),
         heal(),
         walk(PICCOLO, 152, 272) + walk(PLAYER, 152, 232) + face(PLAYER, RIGHT)
         + face(PICCOLO, RIGHT) + face(RADITZ, LEFT),
@@ -203,9 +209,11 @@ def fill_crater(image, text):
     crater.scene([
         lie_down() + face(PICCOLO, RIGHT) + face(GOHAN, LEFT) + wait(60),
         say(PICCOLO, "It's done. He held on to the end, the fool."),
+        say(RADITZ, 'You are the fools... Two Saiyans, far stronger than me... will be here in a '
+                    'year...'),
         say(GOHAN, 'Daddy...? Daddy, wake up!'),
         say(GOKU, 'Gohan... be good... for your mom...'),
-        say(PICCOLO, 'Two stronger Saiyans are coming in a year. The boy trains with me.'),
+        say(PICCOLO, 'A year. Then the boy trains with me. He has more power than he knows.'),
         stand_up() + heal() + wear(DEAD_GOKU) + travel(OFFICE, 232, 416)], over)
     crater.save()
 
@@ -216,15 +224,19 @@ def fill_other_world(image, text):
     office = Place(image, text, OFFICE)
     furniture = office.people[:4]  # King Yemma, two assistants and the doorman.
     office.clear()
-    office.people = [office.always(at) for at in furniture]
+    # The two in front of the desk open the same menu as a save pad.
+    office.people = [office.always(at, SAVE_MENU if n < 2 else None)
+                     for n, at in enumerate(furniture)]
     office.scene([
         face(PLAYER, UP) + wait(30),
         say(YEMMA, 'NEXT! Goku of Earth. Hmm, you saved a lot of people.'),
         say(GOKU, 'Huh? So this is the Other World?'),
-        say(YEMMA, 'Kami asked me to let you keep your body and train with King Kai.'),
+        say(YEMMA, 'Kami says your friends will wish you back with the Dragon Balls. Until then, '
+                   'keep your body and train with King Kai.'),
         say(GOKU, 'Someone even stronger to train with? Where do I sign up?'),
-        say(YEMMA, 'He lives at the end of Snake Way. Nobody has made it there in a million '
-                   'years. Good luck!'),
+        say(YEMMA, 'He lives at the end of Snake Way. In a hundred million years, nobody but me '
+                   'has made it that far. Good luck!'),
+        say(YEMMA, 'Talk to my assistants before you go. They can save your place in the book.'),
         raise_flag(MET_YEMMA)], unset(MET_YEMMA))
     office.desk([say(YEMMA, 'Snake Way is out front. Try not to fall off.')],
                 (161, 353, 304, 368))

@@ -3,16 +3,16 @@
 Goku crosses the wastelands to his friends and fights on the original's own battlefield. A flag
 marks each step, and the battlefield loads again whenever its people have to change.
 """
-from cast import (FALLEN_NAPPA, FALLEN_VEGETA, GOKU, GREAT_APE, KING_KAI, KRILLIN, NAPPA, SAIBAMAN,
-                  VEGETA, YAJIROBE, YOUNG_GOHAN)
+from cast import (FALLEN_NAPPA, FALLEN_VEGETA, GOKU, GREAT_APE, HERB, KING_KAI, KRILLIN, NAPPA,
+                  SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
 from log1 import read_map
 from maps import door, replace_map
 from namek import ARRIVAL, LAB
 from otherworld import WASTES
 from places import once, open_place, tune, until
-from script import (BIG_BLAST, DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both,
-                    face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
-                    travel, unset, wait, walk)
+from script import (BIG_BLAST, DANGER, DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When,
+                    both, face, first_choice, flag, heal, play_music, play_sound, raise_flag,
+                    reload, say, travel, unset, wait, walk)
 from story import BANDITS, CYBORGS
 
 # The original's battlefield takes the place of the arena behind the last save pad.
@@ -20,12 +20,13 @@ PATH = [(20, n) for n in range(2, 6)]
 CAMP, FIELD, LOG1_FIELD = (20, 6), (20, 7), 23
 SAIBAMEN_AT = {PATH[0]: [(170, 330), (180, 220), (130, 110)],
                PATH[1]: [(200, 130), (330, 150), (470, 160)],
-               PATH[2]: [(140, 300), (250, 330), (410, 150)],
+               PATH[2]: [(140, 300), (250, 330), (330, 110)],
                PATH[3]: [(200, 200), (330, 330), (110, 170)]}
 
 # Steps of the story. The chapter before ends at 217.
 (LANDED, FOUND_SAIYANS, NAPPA_BEATEN, NAPPA_DEAD, CHALLENGED, VEGETA_BEATEN, APE_BEATEN,
  TAIL_CUT, SPARED, ENDED) = 218, 219, 220, 221, 222, 224, 225, 226, 227, 228
+ATE_HERB = 270
 
 # Enemy types that nothing else in the story uses, and original ones they fight like.
 SAIBAMAN_TYPE, NAPPA_TYPE, APE_TYPE, VEGETA_TYPE = 47, 48, 62, 70
@@ -51,7 +52,7 @@ def fill_path(image, text):
     landing = open_place(image, text, WASTES)
     landing.scene([
         face(PLAYER, DOWN) + wait(30),
-        say(GOKU, "Piccolo's power... It's gone. So are Tien's and Yamcha's."),
+        say(GOKU, "Piccolo's power... It's gone. So are Tien's, Yamcha's and Chiaotzu's."),
         face(PLAYER, UP),
         say(GOKU, 'Gohan and Krillin are still fighting, north of here. Hold on!'),
         raise_flag(LANDED)], until(LANDED))
@@ -60,6 +61,10 @@ def fill_path(image, text):
         place = open_place(image, text, key)
         for spot in spots:
             place.enemy(SAIBAMAN_TYPE, SAIBAMAN, spot)
+        if key == PATH[2]:  # Halfway between the save pads.
+            place.person(HERB, (240, 128), when=until(ATE_HERB), steps=[
+                play_sound(FANFARE), say(GOKU, 'A healing herb, way out here? Lucky me!'),
+                heal(), raise_flag(ATE_HERB), reload(key)])
         place.save()
     camp = open_place(image, text, CAMP)
     camp.reroute(FIELD, FIELD, (28, 476))
@@ -152,7 +157,7 @@ def spare_vegeta(field):
     field.scene([
         face(PLAYER, RIGHT) + walk(KRILLIN, 304, 312, 200) + face(KRILLIN, UP)
         + walk(YOUNG_GOHAN, 224, 336, 200) + face(YOUNG_GOHAN, RIGHT),
-        say(KRILLIN, "It's over, Vegeta. This is for Piccolo, and Tien, and Yamcha!"),
+        say(KRILLIN, "It's over, Vegeta. This is for Piccolo, Tien, Yamcha and Chiaotzu!"),
         say(GOKU, 'Krillin, wait... Let him go.'),
         say(KRILLIN, 'WHAT?! Goku, he tried to kill us all!'),
         say(GOKU, "He's lost already. And... I want to fight him again. Fair and square."),
@@ -167,6 +172,8 @@ def spare_vegeta(field):
         say(KRILLIN, "Without him, Earth's Dragon Balls are gone. But those two talked about "
                      'a place called Namek. That is where Kami came from!'),
         say(GOKU, 'More Dragon Balls... Then we know where to go next.'),
+        say(KRILLIN, 'WE do. You are going to a hospital! Bulma, Gohan and I will fly ahead, and '
+                     'you catch up when you can stand.'),
         raise_flag(ENDED) + travel(LAB, *ARRIVAL)], both(flag(SPARED), unset(ENDED)))
 
 

@@ -24,7 +24,7 @@
 
 ## Where it stands
 
-The first three chapters and the start of the fourth are playable as a draft. The rest of the story is still to come.
+The whole story can be played from the first scene to the end, as a first draft. What comes next is balance, polish and more side quests.
 
 | Part | State |
 |---|---|
@@ -33,11 +33,12 @@ The first three chapters and the start of the fourth are playable as a draft. Th
 | Talking to each of them | Working |
 | Practice fight in a separate test build | Working, balance untested |
 | New game that starts with a living Goku | Working, starts at level 1 with stats based on Legacy of Goku II, balance untested |
-| Saving and loading | Working, on the island's save pad |
+| Saving and loading | Working, on save pads along the way |
 | Story from the opening through the Raditz fight | Working, first draft |
 | Snake Way, HFIL and King Kai | Working, first draft |
 | Nappa and Vegeta | Working, first draft |
-| Namek | Working, first draft |
+| Namek, the Ginyu Squad and Frieza | Working, first draft |
+| Side quests | The first ones work, see [docs/SIDEQUESTS.md](docs/SIDEQUESTS.md) |
 
 [docs/STATUS.md](docs/STATUS.md) has the evidence behind each result, and [docs/ROADMAP.md](docs/ROADMAP.md) has the order of work.
 
@@ -54,7 +55,7 @@ pwsh -NoProfile -File smoke.ps1
 
 `setup.ps1` downloads the pinned tools listed in [upstream.lock](upstream.lock). `smoke.ps1` runs their tests and a small patch made from invented data.
 
-**Build the test scene**
+**Build the game**
 
 Put ZIPs of your own USA copies of the three games in `roms/`, then run:
 

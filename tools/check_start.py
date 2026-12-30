@@ -14,7 +14,8 @@ from script import SENZU_BEAN
 
 DOORSTEP = (396, 368)
 ISLAND, HOUSE = '0501', '0502'
-VISITED = {0xB6: 4}  # The island's bit among the save's story flags and visited marks.
+# Among the save's story flags and visited marks, the first lines' bit and the island's.
+MARKS = {0x76: 32, 0xB6: 4}
 FLIGHT_PAD = (136, 140)
 PAD = (533, 450)  # The island's save pad.
 CLOCK = range(0x4D0, 0x4D4)  # Save bytes that keep changing during play.
@@ -27,7 +28,7 @@ def play(core, raw, slot):
     check('island is the first and only map', e.maps == ['0000', ISLAND], e.maps)
     save = e.read(SAVE, SAVE_SIZE)
     marks = {i: save[i] for i in range(0x50, 0xE4) if save[i]}
-    check('only the island is marked, as visited', marks == VISITED, marks)
+    check('only the first lines and the island are marked', marks == MARKS, marks)
     check('inventory is empty', not any(save[0xE4:0xE8]))
     goku = e.read(GOKU, 0x18)
     check('Goku is active in his living form', goku[0] & 1 and goku[0x14] == 0)
