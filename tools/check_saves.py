@@ -1,7 +1,8 @@
 """Load saves made with an earlier build in build/start.gba, and see whether Goku can go on.
 
-The scripted player of the other checks keeps a save in local/saves from every pad it uses. Copy
-that folder to local/old-saves when a build goes out to players, and run this on later ones.
+The scripted player of the other checks keeps a save from every pad it uses, in a folder of
+local/saves that has the first eight digits of the build's hash as its name. Copy that folder to
+local/old-saves when a build goes out to players, and run this on later ones.
 """
 
 import journal
@@ -36,7 +37,7 @@ def open_save(core, raw, name, battery):
 
 if __name__ == '__main__':
     core, raw = read_build()
-    saves = sorted((root/'local/old-saves').glob('*.sav'))
+    saves = sorted((root/'local/old-saves').rglob('*.sav'))
     check('there are old saves', saves)
     for path in saves:
-        open_save(core, raw, path.stem, path.read_bytes())
+        open_save(core, raw, f'{path.parent.name}/{path.stem}', path.read_bytes())
