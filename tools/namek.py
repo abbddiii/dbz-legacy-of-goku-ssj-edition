@@ -73,9 +73,8 @@ def leave_earth(image, text):
     lab.scene([
         face(PLAYER, LEFT), face(BRIEF, RIGHT),
         say(BRIEF, 'Goku! Out of the hospital already? You looked like a mummy last week!'),
-        goku("Korin sent me Senzu beans. I'm all better! Where is everybody?"),
-        say(BRIEF, 'Bulma, Krillin and Gohan left for Namek. Its Dragon Balls are the only hope '
-                   'for your friends now.'),
+        goku("Korin sent me Senzu beans. I'm all better! Did the others leave yet?"),
+        say(BRIEF, 'Days ago. The Dragon Balls of Namek are the only hope for your friends now.'),
         goku("Then I have to catch up. Is that my ship?"),
         say(BRIEF, 'It is! Built for one, with a very good coffee machine. Talk to me when you '
                    'want to go.'),
@@ -130,7 +129,8 @@ def fill_landing(image, text, alge):
         raise_flag(LANDED)], until(LANDED))
     landing.person(OLD_NAMEKIAN, (376, 448), [
         say(OLD_NAMEKIAN, 'They burned our village, and now they are looting the temple in the '
-                          'north! Please, talk to our elder. He is in the house behind me.')])
+                          'north! Please, talk to our elder. He is in the house behind me.'),
+        say(OLD_NAMEKIAN, 'The path to the temple starts in the north-west.')])
     landing.person(GARDENER, (680, 512), [
         say(GARDENER, 'H-have you s-seen any saplings, friend? Trees gave our world its life.'),
         goku('I will keep my eyes open. Stay hidden, all right?')])
@@ -153,7 +153,8 @@ def fill_houses(image, text, alge):
              goku('Leave it to me. You get some rest.'),
              raise_flag(MET_ELDER)),
         When(flag(MET_ELDER),
-             say(ELDER, 'Three artifacts, in the temple in the north. I can rest now...'))])
+             say(ELDER, 'Three artifacts, in the temple in the north. Their pedestals are in its '
+                        'heart. I can rest now...'))])
     old.person(YOUNG_NAMEKIAN, (160, 116), when=once(TEMPLE_DONE), steps=[
         say(YOUNG_NAMEKIAN, 'The elder felt the artifacts come home. He smiled, and went to '
                             'sleep. He will not wake up.'),
@@ -214,6 +215,7 @@ def fill_temple(image, text, alge):
     temple.scene([
         wait(40), goku('That was the last one. Huh? The floor is shaking!'),
         play_sound(HEAVY_BLOW) + wait(40),
+        goku("A door is opening in the north! And that power out there... It's Gohan!"),
         raise_flag(TEMPLE_DONE) + travel(TEMPLE, *TEMPLE_HALL)],
         both(placed, unset(TEMPLE_DONE)))
     temple.desk([

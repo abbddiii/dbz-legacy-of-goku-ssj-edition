@@ -63,7 +63,10 @@ def meet_friends(valley):
         say(KRILLIN, "Phew! Goku, it's the Ginyu Squad, Frieza's best fighters. They play with "
                      'us like toys!'),
         face(PLAYER, RIGHT),
-        goku('Vegeta? You are here too? Catch!'),
+        goku('Vegeta? You are here too?'),
+        say(KRILLIN, 'He wants the Dragon Balls before Frieza gets them. So do we. For now, that '
+                     'makes us a team.'),
+        goku('Works for me. Vegeta, catch!'),
         say(NAMEK_VEGETA, 'I did not ask for help. But I will not say no to a front row seat.'),
         goku('Rest, all of you. I trained a little on the way here.'),
         raise_flag(ARRIVED)], until(ARRIVED))
@@ -151,7 +154,8 @@ def move_on(valley):
         + face(NAMEK_VEGETA, LEFT),
         say(KRILLIN, "You're amazing, Goku! All four of them!"),
         say(NAMEK_VEGETA, 'Hmph. You let them live. That softness will kill you, Kakarot.'),
-        say(YOUNG_GOHAN, "Dad, Frieza's ship is past the islands. There is armor in there!"),
+        say(YOUNG_GOHAN, "Dad, Frieza's ship is past the islands, up that path in the north-west. "
+                         'There is armor in there!'),
         goku('You three go ahead and get some. I will catch up, I need to catch my breath.'),
         walk(KRILLIN, 368, 440, 200) + walk(YOUNG_GOHAN, 368, 472, 200),
         raise_flag(SQUAD_DONE) + reload(VALLEY)], ending)

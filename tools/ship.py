@@ -108,12 +108,12 @@ def fill_corridor(image, text, alge):
         face(PLAYER, LEFT) + wait(30), say(ARMORED_GOHAN, 'Dad! Frieza came, and...'),
         say(ARMORED_KRILLIN, 'Vegeta is dead. He fought him alone. It was over in a minute.'),
         goku('Vegeta... He was proud to the end.'),
-        say(KING_KAI, 'Goku! The Namekians made their wish. Piccolo is alive again, and so are '
-                      "Earth's Dragon Balls!"),
+        say(ARMORED_GOHAN, 'But he left the Dragon Balls alone, and we got to make a wish!'),
+        say(KING_KAI, "It worked, Goku! Piccolo is alive again, and so are Earth's Dragon Balls!"),
         goku("That's great, King Kai!"),
         say(KING_KAI, 'But Namek is falling apart. Beat Frieza and get out of there before it '
                       'is too late!'),
-        goku('Then let us finish this.'),
+        goku("Then I'll finish this. I can fly out through the hole in the throne room's window."),
         raise_flag(SHIP_DONE)], both(flag(RESTED), unset(SHIP_DONE)))
     corridor.save()
 

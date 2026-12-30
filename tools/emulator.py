@@ -180,7 +180,7 @@ def read_build(name='start'):
 
 
 def open_slot(core, raw, slot=1, battery=None):
-    """Start the game and choose a slot. An empty slot begins a new game."""
+    """Start the game and choose a slot. An empty slot begins a new game, past its first lines."""
     e = Emulator(core, raw, battery)
     e.run(600)
     for _ in range(6):
@@ -190,4 +190,7 @@ def open_slot(core, raw, slot=1, battery=None):
     e.capture('slots')
     e.tap(A, 55)
     e.tap(A, 435)
+    if battery is None:
+        for _ in range(4):
+            e.tap(A, 60)
     return e

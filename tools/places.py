@@ -67,10 +67,16 @@ class Place:
     def add(self, record):
         self.people.append(BASE + self.image.put(record))
 
-    def always(self, address):
-        """Copy an original person or prop, present whatever its story said."""
-        record = self.image.data[address-BASE:address-BASE+28]
-        return BASE + self.image.put(record[:4] + pack('<I', ALWAYS) + record[8:])
+    def always(self, address, talk=None):
+        """Copy an original person or prop, present whatever its story said.
+
+        `talk` is the place of an original conversation to give them.
+        """
+        record = bytearray(self.image.data[address-BASE:address-BASE+28])
+        pack_into('<I', record, 4, ALWAYS)
+        if talk:
+            pack_into('<I', record, 12, BASE + talk)
+        return BASE + self.image.put(record)
 
     def person(self, who, spot, steps=(), when=ALWAYS, wander=None):
         """Place someone, wandering inside left, top, right, bottom if given."""
