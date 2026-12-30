@@ -1,16 +1,29 @@
 # Decisions
-Use the Postboy checkout directly for its bundled Webfoot SDK. Its locked dev environment supports synthetic tests without GUI dependencies. Keep upstream trees isolated and inspect notices before reuse. No source vendoring or public release.
-The fixture tests binary transport and HP storage width only. Positive HP is a local fixture rule, not a balance limit. No fake map API. Prefer an original isolated room using supported edits before hooks. Use sequel difficulty as a playtest reference. Defer campaign work, new engines, browser and native targets. Recompiled code may assume original addresses and behavior, so patch interoperability needs separate testing.
-Use map 33 as a reachable template and a temporary SDK project. The right exit follows the direction of travel. Keep generated patches private because they may contain game data. Use the headless mGBA core for repeatable input and a separate frontend for save testing.
-Prefer native BG3E maps when suitable. SDK rejected editing inherited clone doors in place. Remove each and recreate using its original template to preserve direction, especially the ground floor exit. Allocate all clones before linking sorted appended IDs.
-Track art per scene and period in CHARACTERS.md. Native placeholders test placement and speaking only. Keep ALFE Krillin as a separate candidate until validated with a compatible portrait.
-Reserve the one new Postboy identity for the early Krillin experiment. Use ALFE published counts, preserve native palette and keep the cast control separate. See AGENTS.md standing era-report rule.
-Keep build-specific table expansion separate from Postboy. Preserve native portrait slots. Use the two-ID test as evidence of engine behavior only. Replace hardcoded placement and tail offsets with validated build allocation before generalizing.
-Use the original ALGE opening art for Bulma and child Gohan alongside ALFE Krillin. Preserve the native shared palette and remap locally. Keep text-only speech for the two new actors until matching portraits are verified. The custom registry builder is separate from Postboy and restricted to the pinned proof.
-Keep a known-good roster binary and derive experiments alongside it. Verify any changed parent layout before updating addresses. Treat original intro, halo, tutorial, map placement and inventory as separate state until runtime evidence connects them.
-Use the original 32px portraits at integer 2x for the first island visit. Preserve the source backgrounds and avoid changing the shared object palette. Keep the 64px sequel portrait as a comparison. This style is provisional pending owner review.
-Replace the new-game script instead of editing maps or Goku's shared graphics. Only the array the new-save branch plays and Goku's default appearance change, so Other World maps and halo art stay intact for later scenes. Those scenes must now select the halo appearance themselves. Remove Instant Transmission along with the skill the retail opening already removes, because neither fits this period. Provisional pending owner review.
-Start Goku at level 1, tuned like Legacy II, chosen by the owner on 2026-12-30. Use Legacy II's starting HP, STR, POW and END, and its experience thresholds for levels 1 to 50. From there to 200 each level costs as much as level 50 did, because Buu's Fury's own thresholds start over there and would give levels after almost every fight. Start with 40 energy rather than Legacy II's 20, because this engine never recovers energy at 20. Keep Buu's Fury's speed because Legacy II has no such stat. Read the Legacy II values from the owner's ZIP at build time so no game data is committed. All values are open to change after playtest.
-Build the game in one step from the original ROMs, and edit the original island maps instead of copies. The chain of proof builds depended on the exact layout of each parent. Allocate new data in order, find tables through the code that uses them, and keep fixed offsets only for the hash-checked originals. This supersedes the earlier notes about proof controls and cloned maps.
-Close the island's flight pad until the story needs it, because it leads into the retail story. Let each stat reach the level plus 10, because the retail limit is the level itself and Goku starts above it. Refuse retail saves by changing the checksum's starting value, rather than converting them, because their story position means nothing here.
-Tell the story with the retail game's own conversations, flags and maps, written from short Python scripts, and put each chapter in one file. Reload the same map to change who is there, because the engine picks a map's people only when it loads. Keep remade portraits out of Git with a checked hash and fall back to the original ones, so that anyone with the three games can build.
+Why things are the way they are. The newest choices about people, maps and quests are in the documents of their chapters.
+
+## How the game is built
+- One build in one step from the original ROMs, never from another build. The first proof builds depended on the exact layout of the one before.
+- Allocate new data in order, find tables through the code that uses them, and keep fixed offsets only for the originals, whose hashes are checked.
+- Edit the original's maps in place instead of copying them, because the retail story is not used. A copy loses its area map.
+- Use Buu's Fury's own maps, and maps of The Legacy of Goku only where Buu's Fury has none. Chosen by the owner on 2026-12-30.
+- Tell the story with the retail game's own conversations, flags and maps, written as short Python files, one for each chapter. Load the same map again to change who is there, because the engine picks a map's people only when it loads.
+- Keep every number that chapters share in one list: save flags, enemy types and characters. The build stops when two names take the same one.
+- Use the SDK for its codecs, unchanged and outside the repository. Read the notices of other projects before using anything of theirs.
+
+## Game data
+- Never commit or hand out ROMs, patches, saves, captures or art. Patches can hold original data too.
+- Read values such as Legacy II's stats from the owner's ZIPs at build time.
+- Remade portraits stay on the owner's computer, with a checked hash. Without them the build uses the original ones, so anyone with the three games can build.
+
+## The start of the game
+- Goku starts at level 1, tuned like Legacy II, chosen by the owner on 2026-12-30. HP, STR, POW, END and the experience for levels 1 to 50 come from there. From 50 to 200 each level costs as much as level 50 did, because Buu's Fury's own numbers start over there and would give a level after almost every fight.
+- He has 40 energy rather than Legacy II's 20, because this engine never recovers energy at 20. Speed is Buu's Fury's, because Legacy II has none.
+- Each stat can reach the level plus 10. The retail limit is the level itself, and Goku starts above it.
+- Replace the script of a new game instead of the maps or art it uses, so that the Other World and the halo stay intact for later scenes.
+- Close the flight pad on the island, because it leads into the retail story.
+- Refuse saves of Buu's Fury by starting the checksum from another value, rather than converting them. Their place in the story means nothing here.
+
+## Art
+- Every character fits the period of the scene. CHARACTERS.md records each choice.
+- New faces start from an original face that is already close, with few changes. Drawn from nothing they don't look like the show.
+- Keep Buu's Fury's shared palette and match other art to it.
