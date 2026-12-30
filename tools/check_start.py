@@ -122,7 +122,8 @@ if __name__ == '__main__':
     e.capture('start-status')
 
     # The status screen shows the level, so review these. 3200 is level 9 in Legacy II.
-    for experience, level in ((49, 1), (50, 2), (3200, 9), (22965105, 50)):
+    for experience, level in ((49, 1), (50, 2), (3200, 9), (22965105, 50),
+                              (27791775, 51)):
         e.restore(begin)
         e.write(GOKU + 0x24, struct.pack('<I', experience))
         e.tap(START)

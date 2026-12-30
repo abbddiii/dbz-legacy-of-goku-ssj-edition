@@ -12,6 +12,6 @@ VERIFIED the story from the island to King Yemma. See RADITZ.md.
 VERIFIED the story from King Yemma to Kami's Lookout. See OTHERWORLD.md.
 1. Polish the Raditz chapter after the owner has played it.
 2. Polish the Other World chapter after the owner has played it. Use more of the original's maps where they suit the story better.
-3. Tune the level 1 stats and balance the first enemies around them, with owner playtests. Smooth the experience curve after level 50 before the story reaches it. Keep timing parity, palette review and campaign compatibility UNVERIFIED until measured.
+3. Tune the level 1 stats and balance the first enemies around them, with owner playtests. Keep timing parity, palette review and campaign compatibility UNVERIFIED until measured.
 
 No multiplayer, HD rebuild, new sagas, public distribution or port work in this phase.
