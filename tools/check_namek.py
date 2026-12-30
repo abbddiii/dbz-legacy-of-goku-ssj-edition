@@ -9,9 +9,12 @@ import cast
 import check_saiyans
 import namek as chapter
 import saplings
+import worldmap
 from check_otherworld import aside, leave, report
 from check_story import POINTS
 from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
+from sidequests import TOWN
+from village import VILLAGE
 
 TRIES = 4  # Walks past the soldiers. At least half should succeed.
 
@@ -64,6 +67,8 @@ def trip(p):
     p.press_until(lambda: p.flag(chapter.MET_BRIEF), 'meeting Dr. Brief')
     p.free()
     e.capture('namek-lab')
+    missing = {mark.place for mark in worldmap.EARTH if not p.flag(mark.visited)}
+    check('the map of the Earth marks where he has been', missing == {VILLAGE, TOWN}, missing)
     use_computer(p)
     print('Goku leaves Earth with', report(p))
     p.talk(cast.BRIEF, lambda: p.here() == chapter.SHIP)
@@ -97,7 +102,7 @@ def plant(p, n):
     def dig():
         if p.route(x, y + 24):
             p.go(x, y + 24, frames=9000, reach=110)
-        near = [spot for spot in p.standing() if math.dist(spot, (x, y)) < 110]
+        near = [spot for spot in p.standing() if math.dist(spot, p.e.position()) < 110]
         if p.health() > 0 and math.dist(p.e.position(), (x, y)) < 60 and not near:
             p.talk(who, lambda: p.flag(flag))
 

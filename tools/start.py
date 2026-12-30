@@ -4,6 +4,7 @@ from hashlib import sha256
 from rom import Image, read_games, root
 from art import Art
 from cast import add_cast
+from flare import add_solar_flare
 from frieza import add_frieza
 from ginyu import add_squad
 from journal import add_journal
@@ -19,6 +20,7 @@ from scouter import add_scouter
 from script import Text
 from story import add_story
 from tools.webfoot.formats import bps
+from worldmap import mark_earth
 
 
 def build(games):
@@ -36,8 +38,10 @@ def build(games):
     add_ship(image, text, games['ALGE'])
     add_frieza(image, text, games['ALGE'])
     add_kaioken(image, art)
+    add_solar_flare(image)
     add_journal(image)
     add_scouter(image)
+    mark_earth(image)
     art.save()
     text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')

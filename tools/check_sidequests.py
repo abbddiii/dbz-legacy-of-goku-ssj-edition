@@ -14,10 +14,11 @@ import river
 import sidequests as quests
 import story
 import village
+import worldmap
 from check_otherworld import survive
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
-from emulator import DOWN, LEFT, UP, check, read_build
-from script import DYNA_CAP
+from emulator import B, DOWN, LEFT, UP, check, read_build
+from script import DYNA_CAP, SOLAR_FLARE
 
 
 def meet(p, who, flag, name):
@@ -62,6 +63,7 @@ def visit_village(p):
     points = meet(p, cast.LOST_BOY, village.RETURNED_BOAT, 'boat')
     check('the boat brings a stat point', points == 1, points)
     cross_river(p, go, back)
+    blind_wolves(p)
     survive(p, 'the wolves on the cliffs')
     before = p.e.read(POINTS, 1)[0]
     x, y = p.nearest(cast.SUE)
@@ -85,6 +87,26 @@ def visit_village(p):
     p.go(400, 704)
     arrive(story.WOODS[2])
     p.avoid_doors = False
+
+
+def blind_wolves(p):
+    """Use the new Solar Flare as a wolf comes, and see whether it stands still."""
+    begin = p.e.state()
+    p.choose(SOLAR_FLARE)
+    while math.dist(p.nearest(cast.WOLF), p.e.position()) > 60:
+        p.close_in(*p.nearest(cast.WOLF))
+    came = p.nearest(cast.WOLF)
+    p.e.run(10)
+    check('a wolf comes for Goku', p.nearest(cast.WOLF) != came)
+    p.e.tap(B, 30)
+    p.e.capture('sidequests-flare')
+    before, health = p.targets(), p.health()
+    p.e.run(80)
+    check('the Solar Flare stops it', p.targets() == before and p.health() == health,
+          (before, p.targets()))
+    p.e.run(120)
+    check('and wears off', p.targets() != before)
+    p.e.restore(begin)
 
 
 def cross_river(p, go, back):
@@ -122,6 +144,8 @@ def cross_river(p, go, back):
     p.e.capture('sidequests-crossed')
     points = p.e.read(POINTS, 1)[0] - before
     check('the old man crosses and gives a stat point', points == 1, points)
+    check('he teaches the Solar Flare', p.flag(river.TAUGHT_FLARE) and SOLAR_FLARE in p.skills(),
+          p.skills())
     back((15, 6))
     back((15, 5))
     back(village.CLIFFS)
@@ -221,6 +245,9 @@ def play(core, raw):
         go((*story.WOODS, story.CRATER)[n + 1], *ways[n])
     p.press_until(lambda: p.flag(story.FOUND_RADITZ), 'meeting Raditz')
     print('Goku meets Raditz with health', p.health(), 'stats', list(e.read(STATS, 3)))
+    been = {mark.place for mark in worldmap.EARTH if p.flag(mark.visited)}
+    check('the map of the Earth marks where he has been',
+          been == {story.ISLAND, story.HOME, village.VILLAGE, story.CRATER}, been)
     p.win(cast.RADITZ, 'Goku can beat Raditz with every side quest done')
     print('Review local/sidequests-*.png')
 

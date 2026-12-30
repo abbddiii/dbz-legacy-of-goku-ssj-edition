@@ -3,10 +3,11 @@
 Everything here is optional, and docs/SIDEQUESTS.md lists its quests.
 """
 from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN
+from lessons import key
 from maps import keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
-from script import (FANFARE, UP, When, both, face, flag, play_sound, raise_flag, reload, say,
-                    travel, unset, vanish, walk)
+from script import (FANFARE, SOLAR_FLARE, UP, Say, When, both, face, flag, learn_skill, play_sound,
+                    raise_flag, reload, say, travel, unset, vanish, walk)
 from sidequests import reward
 
 RIVER, NESTING_BANK, LAIR, DEEPER = (15, 9), (15, 10), (15, 11), (15, 12)
@@ -14,8 +15,14 @@ FAR_BANKS = (15, 18), (15, 17)  # Goku can't get there, but the retail forest go
 STONES = {354: ((15, 5), (256, 72)), 355: ((15, 6), (248, 88)), 356: ((15, 8), (96, 208))}
 STONES_LAID, CROSSED, THIEF_BEATEN, FOUND_EGG, EGG_HOME = range(357, 362)
 ASKED_FOR_STONES, ASKED_FOR_EGG = 369, 370  # For the journal.
+TAUGHT_FLARE = 378
 THIEF_TYPE = 74  # An enemy type that Buu's Fury never places.
 BRIDGE, BANK = (240, 186), (136, 208, 272, 280)
+FLARE_LESSON = [
+    say(WISE_MAN, 'Fingers wide, eyes shut, and... SOLAR FLARE! Now nobody can see a thing!'),
+    learn_skill(SOLAR_FLARE) + raise_flag(TAUGHT_FLARE) + play_sound(FANFARE),
+    Say(0, f'Goku learned the Solar Flare! {key("L")} chooses it and {key("B")} uses it. It '
+           'blinds every enemy in sight.')]
 
 
 def add_river(image, text, wolf):
@@ -66,9 +73,12 @@ def add_old_man(river):
         walk(WISE_MAN, *across), walk(WISE_MAN, *ashore), face(WISE_MAN, UP),
         say(WISE_MAN, 'Thank you, boy! My brother has a cat to keep him company. All I have is my '
                       'old training. Let me teach you some of it.'),
-        raise_flag(CROSSED), *reward(1)], both(flag(STONES_LAID), unset(CROSSED)))
+        raise_flag(CROSSED), *reward(1), *FLARE_LESSON], both(flag(STONES_LAID), unset(CROSSED)))
     river.person(WISE_MAN, ashore, when=once(CROSSED), steps=[
-        say(WISE_MAN, 'I am staying on this side from now on!')])
+        When(flag(TAUGHT_FLARE), say(WISE_MAN, 'I am staying on this side from now on!')),
+        # Games saved before he had this to teach.
+        When(unset(TAUGHT_FLARE),
+             say(WISE_MAN, 'Wait, boy! I kept the best one for last.'), *FLARE_LESSON)])
 
 
 def add_mother(bank):
