@@ -4,9 +4,10 @@ docs/NAMEK.md has the plan. All maps are the original's.
 """
 from typing import NamedTuple
 
+from art import Look
 from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BLUE_SOLDIER, COMMANDER, FALLEN_COMMANDER,
-                  FALLEN_GENERAL, FALLEN_LEADER, GENERAL, HORNED_SOLDIER, KING_KAI, Look,
-                  NAMEK_VEGETA, SOLDIER, SQUAD_LEADER)
+                  FALLEN_GENERAL, FALLEN_LEADER, GENERAL, HORNED_SOLDIER, KING_KAI, NAMEK_VEGETA,
+                  SOLDIER, SQUAD_LEADER)
 from flags import REGROUPED, RESTED, SAW_ISLANDS, SAW_SHIP, SHIP_DONE, TOOK_ARMOR
 from maps import door
 from moves import Plan

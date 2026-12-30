@@ -10,7 +10,7 @@ import river
 import saiyans
 import ship
 import story
-from cast import Look
+from art import Look
 from places import PLACE_NAMES as TEXTS
 
 ROWS, ROW_COUNT, ROW_SIZE = 0x74D380, 232, 16

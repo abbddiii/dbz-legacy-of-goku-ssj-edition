@@ -1,5 +1,6 @@
 """A side quest on Namek: plant the four saplings that Frieza's soldiers tore out."""
-from cast import GARDENER, NAMEK_TREE, PLANTED_POSE, SAPLINGS
+from cast import GARDENER, NAMEK_TREE, SAPLINGS
+from drawings import PLANTED_POSE
 from flags import ASKED_FOR_TREES, PLANTED, SAVED_TREES
 from namek import LANDING, TEMPLE_GATE
 from otherworld import goku
