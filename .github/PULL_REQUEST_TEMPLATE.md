@@ -7,6 +7,5 @@
 ## Checklist
 
 - [ ] No ROMs, patches, saves, screenshots or extracted game art are included
-- [ ] Commits carry no AI co-author lines
 - [ ] `docs/STATUS.md` is updated if a build or test result changed
 - [ ] `docs/CHARACTERS.md` is updated if a character's look changed

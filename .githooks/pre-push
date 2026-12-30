@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stop direct pushes to main, Claude credit and game data before they leave this PC.
+# Stop direct pushes to main and game data before they leave this PC.
 zero=0000000000000000000000000000000000000000
 py=$(command -v python || command -v python3) || { echo "pre-push: Python is required" >&2; exit 1; }
 while read -r local_ref local_sha remote_ref remote_sha; do
