@@ -14,7 +14,7 @@ from rom import BASE, CODE_END, pointers
 PLANS, STEP_COUNT, STEP_SIZE = 0x70F514, 940, 8
 PLANS_POINTER = 0xAB50  # One of the code's two pointers to the list of steps.
 FIRST_STEP = 8  # The field of an enemy type that names its first step.
-MOST_STEPS = 96  # Room for new ones.
+MOST_STEPS = 144  # Room for new ones.
 
 
 class Fighter(NamedTuple):

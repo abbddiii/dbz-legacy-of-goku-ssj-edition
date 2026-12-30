@@ -8,6 +8,7 @@ import namek
 import otherworld
 import river
 import saiyans
+import ship
 import story
 from cast import Look
 from places import PLACE_NAMES as TEXTS
@@ -137,6 +138,9 @@ ENTRIES = [
     ('Soldier', 'One of the few left of the Northern army.', looks(*cast.ARMY)),
     ('Nurse', 'She looks after the people of Pepper Town, and after anyone who passes by.',
      looks(cast.NURSE)),
+    ("Frieza's Officer", "He leads Frieza's soldiers and guards his ship.",
+     [*((officer.who, officer.kind) for officer in ship.OFFICERS),
+      *((officer.fallen, UNKNOWN) for officer in ship.OFFICERS)]),
 ]
 
 
