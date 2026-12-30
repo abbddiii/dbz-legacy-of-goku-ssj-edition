@@ -9,6 +9,7 @@ import check_ginyu
 import ship as chapter
 from check_namek import attempt, walk_past
 from check_otherworld import leave, report
+from check_story import TRIES
 from emulator import UP, check, read_build
 
 
@@ -35,6 +36,37 @@ def cross_islands(p):
     walk_past(p, (940, 256), chapter.CRATER, "Goku reaches Frieza's ship")
 
 
+def fight_officers(p):
+    """Beat all three officers, then undo it, because Goku can pass them by."""
+    before = p.e.state()
+    leader, general, commander = chapter.OFFICERS
+    # In the order Goku meets them from the pad.
+    for n, officer in enumerate((commander, leader, general), 1):
+        p.use_pad(*chapter.CRATER_PAD)
+        check(f'officer {n} is waiting', not p.flag(officer.beaten))
+
+        def fight(_):
+            while not p.flag(officer.beaten) and p.health() > 0:
+                # On the way he fights whoever comes, and after another officer he starts over.
+                p.go(*officer.after, frames=9000, reach=70)
+                if math.dist(p.e.position(), officer.after) < 60 and p.find(officer.who):
+                    p.fight(officer.who)
+                p.e.run(60)
+            return p.flag(officer.beaten)
+
+        p.repeat(f'Goku can beat officer {n}', TRIES, fight)
+        p.press_until(lambda: p.find(officer.fallen), 'the officer falling')
+        p.e.run(40)
+        p.e.capture(f'ship-officer-{n}')
+        p.press_until(lambda: p.flag(officer.heard), 'his last words')
+        p.e.run(60)
+        p.e.capture(f'ship-after-officer-{n}')
+        p.free()
+        check('he can walk on', p.can_walk())
+        print('  won with', report(p))
+    p.start_over(before, 0)
+
+
 def explore_ship(p):
     p.press_until(lambda: p.flag(chapter.SAW_SHIP), 'seeing the ship')
     p.free()
@@ -42,6 +74,7 @@ def explore_ship(p):
     p.go(*chapter.CRATER_PAD, frames=9000, reach=110)
     p.use_pad(*chapter.CRATER_PAD)
     p.e.capture('ship-crater')
+    fight_officers(p)
     walk_past(p, (424, 320), chapter.CORRIDOR, 'Goku gets into the ship')
     p.press_until(lambda: p.flag(chapter.REGROUPED), 'finding his friends')
     p.free()
