@@ -5,6 +5,7 @@ visual review.
 """
 import argparse
 import heapq
+import math
 import struct
 from hashlib import sha256
 from pathlib import Path
@@ -63,10 +64,10 @@ class Player:
             grid = map_collision.read_grid(bytes(self.image.data), graphics,
                                            map_collision.WALK).grid
             self.grids[self.here()] = grid
-        return 0 <= x < 64 and 0 <= y < 64 and map_collision.walkable(grid, x, y)
+        return 0 <= x < 256 and 0 <= y < 256 and map_collision.walkable(grid, x, y)
 
-    def route(self, x, y):
-        """Shortest route in map cells that keeps away from walls."""
+    def route(self, x, y, around=None):
+        """Shortest route in map cells that keeps away from walls and from one person."""
         start, goal = tuple(n//8 for n in self.e.position()), (x//8, y//8)
         queue, back, cost = [(0, start)], {start: None}, {start: 0}
         while queue:
@@ -82,16 +83,19 @@ class Player:
                     continue
                 walls = sum(not self.open(near[0] + i, near[1] + j)
                             for i in (-1, 0, 1) for j in (-1, 0, 1))
-                if so_far + 1 + 6*walls < cost.get(near, 1 << 30):
-                    cost[near], back[near] = so_far + 1 + 6*walls, cell
+                step = 1 + 6*walls
+                if around and math.dist((near[0]*8 + 4, near[1]*8 + 4), around) < 24:
+                    step += 100
+                if so_far + step < cost.get(near, 1 << 30):
+                    cost[near], back[near] = so_far + step, cell
                     heapq.heappush(queue, (cost[near], near))
         raise SystemExit(f'No way from {self.e.position()} to {x, y} on {self.here()}')
 
-    def go(self, x, y, frames=4000):
+    def go(self, x, y, frames=4000, around=None):
         """Walk to a point, or until an exit leads elsewhere. Enemies can't stop this player."""
         start, stuck = self.here(), 0
         while self.here() == start and frames > 0:
-            route = self.route(x, y)
+            route = self.route(x, y, around)
             if len(route) < 2:
                 break
             before = self.e.position()
@@ -159,9 +163,11 @@ class Player:
     def fight(self, who, frames=12000):
         """Punch the nearest enemy of this kind until one falls or Goku does."""
         start, count = self.e.frame, len(self.find(who))
+        experience = self.e.word(EXPERIENCE)
         while self.e.frame < start + frames:
             enemies = self.find(who)
-            if len(enemies) < count:
+            # A beaten enemy can stay in memory for a while.
+            if len(enemies) < count or self.e.word(EXPERIENCE) > experience:
                 return True
             if self.health() <= 0:
                 return False

@@ -12,6 +12,7 @@ PERSON, ENEMY, STILL, WANDER = 0x08017DA3, 0x0800FD55, 0x080716EC, 0x0800A7A1
 NO_EVENT, ON_DEFEAT = 0x080555A0, 0x0800421F
 TALK, SAVE_PAD = 0x0800742D, 0x08007499
 ON_ARRIVAL, FACING_UP = 0x080077DF, 0x0800774F
+DOOR = 0x08007675  # The class of an exit that leads to one spot.
 ENEMY_TYPES, ENEMY_SIZE = 0x711274, 28
 # Strength is for blows and power for energy attacks.
 ENEMY_NUMBERS = {'experience': ('<I', 0), 'hp': ('<I', 4), 'level': ('B', 12),
@@ -112,7 +113,9 @@ class Place:
         x, y = spot
         for at in self.exits_to(old):
             self.image.data[at+17:at+19] = bytes(new)
-            pack_into('<H2B', self.image.data, at + 20, x, y & 255, y >> 8)
+            # Exits between joined maps add Goku's own position to the spot. A door does not.
+            pack_into('<I', self.image.data, at, DOOR)
+            pack_into('<BH2B', self.image.data, at + 19, 0, x, y & 255, y >> 8)
 
     def merge_exits(self, old, new):
         """Make the exits that lead to one map arrive just like the exit to another."""

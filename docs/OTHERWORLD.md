@@ -1,46 +1,41 @@
 # Other World chapter
-The chapter after the Raditz fight. In the original Legacy of Goku, Goku meets King Yemma, falls off Snake Way into HFIL, earns a way back, trains with King Kai and returns to Earth through Kami's Lookout. This plan was made from the text in the owner's ZIP. Everything here is planned unless STATUS.md says it is built.
-
-## Where it starts and ends
-It starts after King Yemma has sent Goku to Snake Way, with the halo on and the story flag of that meeting raised. It ends at Kami's Lookout, with Goku alive and on his way to the Saiyans. The Saiyan fight is the next chapter.
+The chapter after RADITZ.md, from King Yemma's office to Kami's Lookout. It follows The Legacy of Goku and is built in tools/otherworld.py. The original's beats come from the text in the owner's ZIP. The Saiyan fight is the next chapter.
 
 ## Scenes
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
-| 1 | Snake Way | A long walk. Near the end, Goku loses his footing and falls. | He falls |
-| 2 | HFIL, landing | Goku wakes among the spikes. Mez, an ogre, says the only way out is not for people like him, and sends him to help Goz. | He has talked to Mez |
-| 3 | HFIL, wilds | A walk through weak enemies to the training ground. | He reaches Goz |
-| 4 | HFIL, training ground | Goz races him. The player has to catch the ogre. | Goz is caught |
-| 5 | HFIL, orchard | With Goz's word, Goku may enter the orchard and take King Yemma's fruit. | He has the fruit |
-| 6 | HFIL, landing | Mez takes the fruit back and opens the way up. | The way is open |
-| 7 | King Kai's planet | King Kai agrees to train him. Catch Bubbles, then hit Gregory. | Both tests are passed |
-| 8 | King Kai's planet | Reward, then the news that the Dragon Balls have been gathered. | He says goodbye |
-| 9 | Kami's Lookout | The halo goes. Kami tells him his friends are losing. | End of the chapter |
+| 1 | Snake Way | A long walk. The road repeats once, then Goku mistakes something for a noodle and falls. | He falls |
+| 2 | HFIL, landing | Mez, an ogre, says there is no way up, but his friend Goz might help whoever beats him in a race. | Any time |
+| 3 | HFIL, wilds | Goz runs off twice and gives up beside the water. | He has caught Goz |
+| 4 | HFIL, orchard | Goku eats King Yemma's fruit. Goz was joking, and lets him leave in return for silence. | He has eaten the fruit |
+| 5 | King Kai's planet | Catch Bubbles, then bop Gregory. Each runs off twice. | Both are caught |
+| 6 | King Kai's planet | Goku gets 10 stat points and news of the wish that revives him. | The talk ends |
+| 7 | Kami's Lookout | The halo is gone. Kami sends him to his friends. | Start of the next chapter |
 
-## Maps
-All are native Buu's Fury maps. Their retail people and scenes are removed first, and exits that lead into the retail story are closed.
-| Place | Map group and number | Notes |
-|---|---|---|
-| Snake Way | (1, 1), (1, 2), (1, 5) | (1, 2) is the head, where the walk begins. (1, 1) is the body. |
-| HFIL | (18, 1) to (18, 14) | (18, 1) has a save pad. (18, 9) is wooded and suits the orchard. (18, 10) is a large arena. |
-| King Kai's planet | (1, 14) | Placeholder. Buu's Fury has no King Kai's planet, so this is a round grass clearing. It needs its own name, and a house and car if a map can be drawn later. |
-| Kami's Lookout | (6, 1) | Has a save pad. Its flight pads stay closed. |
+A path from the landing leads up through three clearings with zombies, for players who want to grow stronger.
 
-## Characters
-| Character | Source | State |
-|---|---|---|
-| King Kai, Bubbles, Gregory | Native 151, 30 and 125. King Kai has portrait 87. | Candidates. Costume to be compared with the original. |
-| Goz and Mez | Native ogres 294 and 295, portraits 161 and 162 | Placeholders. They wear office clothes here and are both blue. |
-| Kami | None in Buu's Fury | Needs a sprite and portrait. Mr. Popo, native 183, greets Goku until then. |
+## Maps and flags
+All maps are native, without their retail people and scenes. Save pads stay, at the landing and the Lookout among others.
+| Place | Map group and number |
+|---|---|
+| Snake Way | (1, 2), then (1, 1) |
+| HFIL landing and wilds | (18, 1), (18, 2), (18, 3), (18, 5), (18, 6) |
+| HFIL orchard, and an empty arena and grove behind it | (18, 9), (18, 10), (18, 11) |
+| HFIL side path | (18, 12) to (18, 14) |
+| King Kai's planet | (1, 14) |
+| Kami's Lookout | (6, 1) |
+
+Goku can't cross the ledges and walls on (18, 4), (18, 7) and (18, 8), so the exits go around those maps.
+Story flags 169 to 186, 216 and 217 are used. They are named in tools/otherworld.py. The next chapter starts at 218.
 
 ## Choices made for the owner to review
-- Goku already knows the Kamehameha in this version, while the original teaches it here. King Kai makes it stronger instead.
-- The dialogue is written fresh, following the original's beats and jokes, and does not copy its lines.
+- King Kai's planet is a round grass clearing, because Buu's Fury has no such map. Walking off one side comes back on the other. It needs its own map, with the house and car.
+- Goku already knows the Kamehameha, which the original teaches here, so King Kai gives stat points instead.
+- One enemy type, the zombie (66), weakened for level 4. The retail ghost was tried and hit from too far away.
+- The fruit has no picture. Goku eats it from the big tree.
+- Dialogue is written fresh.
 
-## Build order
-1. Snake Way and the fall, with a plain landing in HFIL.
-2. HFIL: Mez, Goz, the orchard and the way back.
-3. King Kai's planet and both tests.
-4. Kami's Lookout and the end of the chapter.
-
-Each step is its own pull request, with a check that plays it.
+## Evidence
+VERIFIED tools/check_otherworld.py in headless mGBA 0.9.3 on Linux. A new game that begins in King Yemma's office with level 4 stats is played by a scripted player through every scene above. It walks the whole way with its health held up, and beats one zombie with 136 of 142 health left. The stat points arrive and the halo goes. Captures are local/otherworld-*.png.
+VERIFIED in one-off checks: the side path both ways, every way back from the orchard to the landing, both edges of King Kai's planet, and that the fruit can't be taken before Goz is caught. A save made on the pads at the landing and at the Lookout loads back in the same place.
+UNVERIFIED the planet's name on screen, the walk with real health, how much a player enjoys the chases, and sound.

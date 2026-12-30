@@ -1,0 +1,241 @@
+"""The chapter after Raditz: Snake Way, HFIL, King Kai's training and the way home.
+
+docs/OTHERWORLD.md has the plan. In a chase, each time Goku reaches the runner a story flag goes
+up and the map loads again, with the runner somewhere else or gone.
+"""
+from struct import pack
+
+from cast import BUBBLES, GOZ, GREGORY, KAMI, KING_KAI, MEZ, Look
+from cast import GOKU as LIVING_GOKU
+from places import ALWAYS, ON_ARRIVAL, Place, find_map, tune, until
+from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, both, call, face, flag, lie_down,
+                    raise_flag, reload, say, stand_up, travel, unset, wait, walk,
+                    wear)
+
+SNAKE_WAY = (1, 1)
+LANDING, BEND, LEDGE, LAKE, SHORE = (18, 1), (18, 2), (18, 3), (18, 5), (18, 6)
+ORCHARD, ARENA, GROVE = (18, 9), (18, 10), (18, 11)
+SIDE_PATHS = {(18, 12): [(130, 120)], (18, 13): [(150, 170)],
+              (18, 14): [(120, 200), (220, 200), (170, 260)]}
+# Ledges and walls cannot be crossed on these, so the paths go around them.
+LEDGES, BRIDGE, FALLS = (18, 4), (18, 7), (18, 8)
+PLANET = (1, 14)  # A grass clearing stands in for King Kai's planet.
+LOOKOUT, PALACE = (6, 1), (6, 2)
+# Story flags. The Raditz chapter ends at 168.
+(LONG_WALK, FELL, LANDED, MET_MEZ, GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, CAUGHT_GOZ, ATE_FRUIT,
+ LEFT_HFIL, MET_KAI) = range(169, 179)
+BUBBLES_RAN = range(179, 182)  # The last one means caught.
+GREGORY_STARTED = 182
+GREGORY_RAN = range(183, 186)
+TRAINED, HOME = 216, 217  # The original scripts use 187 to 215.
+ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this chapter uses it.
+GOKU = LIVING_GOKU.portrait
+# King Kai's planet borrows a map whose name is text the rest of the story does not show.
+PLACE_NAMES, NAME_FIELD = 0x6BCE8, 12
+# A script command that no script here uses, replaced by one that adds stat points.
+COMMANDS, GIVE_POINTS = 0x55098, 153
+TRAINING = 10
+
+
+def add_give_points(image):
+    """Make a script command that adds its operand to Goku's unspent stat points."""
+    code = bytes.fromhex('0168 0139 0160 8900 0918 4968'  # Pop the operand into r1.
+                         '024a 1378 5b18 1370 7047 c046')  # Add it to the byte named below.
+    routine = image.put(code + pack('<I', 0x0300158C))
+    image.point(COMMANDS + 4*GIVE_POINTS, routine + 1)  # The low bit marks Thumb code.
+
+
+def name_planet(image):
+    name = image.put("King Kai's Planet".encode('utf-16-le') + bytes(2))
+    image.point(PLACE_NAMES + 4*image.word(find_map(image, PLANET) + NAME_FIELD), name)
+
+
+def goku(text):
+    return Say(GOKU, text)
+
+
+def open_place(image, text, key):
+    place = Place(image, text, key)
+    place.clear()
+    return place
+
+
+def fill_snake_way(image, text):
+    """Goku enters on the right. The road repeats once before he falls."""
+    road = open_place(image, text, SNAKE_WAY)
+    far_end = (90, 100, 170, 260)
+    road.scene([
+        goku('This road just keeps going. Did I pass that spike already?'),
+        raise_flag(LONG_WALK), travel(SNAKE_WAY, 940, 188)], until(LONG_WALK), area=far_end)
+    road.scene([
+        goku("I'm so hungry I could eat the road. Is that a noodle down there?"),
+        walk(PLAYER, 130, 215), face(PLAYER, DOWN), wait(20),
+        goku('Whoa! Whoa, whoa, WHOA!'),
+        walk(PLAYER, 130, 420, 300), raise_flag(FELL), travel(LANDING, 190, 190)],
+        both(flag(LONG_WALK), unset(FELL)), area=far_end)
+    road.save()
+
+
+def fill_landing(image, text):
+    landing = open_place(image, text, LANDING)
+    landing.scene([
+        lie_down(), wait(60), goku('Ow... That was a long way down.'), stand_up(), wait(20),
+        face(PLAYER, RIGHT), goku('Hey, somebody lives here!'), raise_flag(LANDED)],
+        until(LANDED))
+    landing.person(MEZ, (250, 190), [
+        When(unset(MET_MEZ),
+             say(MEZ, 'Another one off the road! Welcome to the Home For Infinite Losers, pal!'),
+             goku("Hi! I'm looking for King Kai. Which way is up?"),
+             say(MEZ, "For a little guy with a halo? There isn't one."),
+             say(MEZ, 'But my buddy Goz is bored. Catch him in a race and he might help you.'),
+             raise_flag(MET_MEZ)),
+        say(MEZ, 'Goz took the path on the right. He never waits long.')])
+    landing.save()
+    # A dead end to grow stronger in.
+    for key, spots in SIDE_PATHS.items():
+        side = open_place(image, text, key)
+        for spot in spots:
+            side.enemy(*ZOMBIE, spot)
+        side.save()
+
+
+def fill_race(image, text):
+    """Goz waits on two maps, and gives up on the third."""
+    bend = open_place(image, text, BEND)
+    bend.person(GOZ, (190, 110), when=until(GOZ_LEFT_BEND), steps=[
+        goku('Are you Goz? Mez says you like to race!'),
+        say(GOZ, 'Race ME? Ha! See you at the next bend, slowpoke!'),
+        raise_flag(GOZ_LEFT_BEND), reload(BEND)])
+    bend.save()
+
+    ledge = open_place(image, text, LEDGE)
+    ledge.person(GOZ, (190, 90), when=until(GOZ_LEFT_LEDGE), steps=[
+        say(GOZ, 'Still behind me? I even stopped for a nap!'),
+        raise_flag(GOZ_LEFT_LEDGE), reload(LEDGE)])
+    ledge.enemy(*ZOMBIE, (110, 120))
+    ledge.reroute(LEDGES, LAKE, (170, 224))
+    ledge.save()
+
+    lake = open_place(image, text, LAKE)
+    lake.person(GOZ, (110, 170), [
+        When(unset(CAUGHT_GOZ),
+             say(GOZ, '*huff* Okay... *puff* You win. Nobody ever kept up before.'),
+             goku('That was fun! So, how do I get to King Kai?'),
+             say(GOZ, 'You look hungry. Past the water there is an orchard, and one tree there '
+                      'has a very special fruit. Eat first!'),
+             raise_flag(CAUGHT_GOZ)),
+        say(GOZ, 'Follow the water to the orchard. The fruit is on the big tree by the cracks.')])
+    # The way back is behind the fence on the right.
+    lake.region([travel(LEDGE, 190, 40)], ALWAYS, ON_ARRIVAL, (272, 96, 304, 312))
+    lake.reroute(LEDGES, SHORE, (90, 270))
+    lake.save()
+
+
+def fill_orchard(image, text):
+    shore = open_place(image, text, SHORE)
+    shore.enemy(*ZOMBIE, (150, 180))
+    shore.reroute(LEDGES, LAKE, (30, 200))
+    shore.reroute(BRIDGE, ORCHARD, (24, 236))
+    shore.save()
+    for key in (ARENA, GROVE):
+        open_place(image, text, key).save()
+
+    orchard = open_place(image, text, ORCHARD)
+    orchard.reroute(FALLS, SHORE, (280, 60))
+    orchard.desk([
+        When(both(flag(CAUGHT_GOZ), unset(ATE_FRUIT)),
+             goku('Wow, look at that fruit! Just one bite...'),
+             raise_flag(ATE_FRUIT), reload(ORCHARD)),
+        When(unset(CAUGHT_GOZ),
+             goku("That fruit looks tasty. I should ask somebody first."))], (420, 240, 490, 290))
+    chased = both(flag(ATE_FRUIT), unset(LEFT_HFIL))
+    orchard.person(GOZ, (400, 268), when=chased)
+    orchard.scene([
+        face(PLAYER, LEFT),
+        say(GOZ, "STOP! That's King Yemma's own fruit! Nobody touches it!"),
+        goku('But you told me to eat it!'),
+        say(GOZ, 'Did I? Hahaha! You should see your face!'),
+        say(GOZ, 'All right, a deal. I never saw you, and you never saw that fruit. '
+                 'The crack behind you leads up to King Kai.'),
+        goku('Thanks, Goz! You two are all right!'),
+        raise_flag(LEFT_HFIL), travel(PLANET, 190, 220)], chased)
+    orchard.save()
+
+
+def add_chase(place, key, who, flags, start, spots, lines):
+    """Someone who runs off to the next spot each time, until the last flag."""
+    for run, spot, line in zip(flags, spots, lines):
+        x, y = spot
+        place.person(who, spot, when=both(start, unset(run)), steps=[
+            *line, raise_flag(run), reload(key)], wander=(x-24, y-24, x+24, y+24))
+        start = flag(run)
+
+
+def fill_planet(image, text):
+    planet = open_place(image, text, PLANET)
+    # Walking off one side comes back on the other, because the planet is tiny.
+    planet.reroute((1, 13), PLANET, (290, 215))
+    planet.reroute((1, 15), PLANET, (40, 30))
+    caught, bopped = BUBBLES_RAN[-1], GREGORY_RAN[-1]
+    # Later steps come first, so that none runs right after the one that unlocks it.
+    planet.person(KING_KAI, (170, 105), [
+        When(both(flag(bopped), unset(TRAINED)),
+             say(KING_KAI, 'Remarkable! It took King Yemma far longer than that!'),
+             call(GIVE_POINTS, TRAINING),
+             say(KING_KAI, 'All that running made you much stronger. Look at your status screen, '
+                           'you have 10 points to spend!'),
+             say(KING_KAI, 'Wait... My antennae are buzzing. Your friends have all seven Dragon '
+                           'Balls, and they have made their wish!'),
+             goku('Then I can go home! Thank you, King Kai. I hope I never have to come back!'),
+             say(KING_KAI, 'Hey! ...Oh, a joke. Good one! Now hurry, the Saiyans are close!'),
+             raise_flag(TRAINED), wear(LIVING_GOKU), travel(LOOKOUT, 300, 420)),
+        When(both(flag(GREGORY_STARTED), unset(bopped)),
+             say(KING_KAI, 'Bop Gregory on the head! He is small, green and very rude.')),
+        When(both(flag(caught), unset(GREGORY_STARTED)),
+             say(KING_KAI, 'You caught him! Next, bop Gregory on the head with this mallet.'),
+             say(KING_KAI, "Don't go easy on him. He's a cricket, and he can take it!"),
+             raise_flag(GREGORY_STARTED), reload(PLANET)),
+        When(both(flag(MET_KAI), unset(caught)),
+             say(KING_KAI, 'Go on, catch Bubbles! He never holds still for long.')),
+        When(unset(MET_KAI),
+             goku('My legs... So heavy... Are you King Kai?'),
+             say(KING_KAI, 'The one and only! Did you come all this way for my jokes?'),
+             goku('Two Saiyans are coming to Earth. Please train me!'),
+             say(KING_KAI, 'Saiyans? Then we start right now. Things weigh ten times more here.'),
+             say(KING_KAI, 'First, catch my monkey. Go, Bubbles!'),
+             raise_flag(MET_KAI), reload(PLANET))])
+    add_chase(planet, PLANET, BUBBLES, BUBBLES_RAN, flag(MET_KAI),
+              [(250, 200), (100, 100), (110, 220)],
+              [[say(BUBBLES, 'Ook! Ook ook!')], [say(BUBBLES, 'Eek! Ook!')],
+               [say(BUBBLES, 'Ook... *pant* ...ook.'), goku('Got you!')]])
+    add_chase(planet, PLANET, GREGORY, GREGORY_RAN, flag(GREGORY_STARTED),
+              [(110, 90), (260, 210), (240, 100)],
+              [[say(GREGORY, 'Missed me by a mile!')], [say(GREGORY, 'Too slow, big hair!')],
+               [say(GREGORY, 'OW! All right, all right! He passes!')]])
+    planet.save()
+
+
+def fill_lookout(image, text):
+    lookout = open_place(image, text, LOOKOUT)
+    lookout.reroute(PALACE, LOOKOUT, (312, 262))
+    lookout.person(KAMI, (300, 376), [
+        say(KAMI, 'The wastelands, Goku. Your friends cannot hold out for long.')])
+    lookout.scene([
+        face(PLAYER, UP),
+        say(KAMI, 'Welcome back to the living, Goku.'),
+        goku('Hi, Kami! Am I in time?'),
+        say(KAMI, 'Only just. The Saiyans have landed, and your friends are losing.'),
+        goku("Then I'm on my way!"), raise_flag(HOME)], until(HOME))
+    lookout.save()
+
+
+def add_otherworld(image, text):
+    add_give_points(image)
+    name_planet(image)
+    tune(image, ZOMBIE[0], experience=20, hp=45, level=5, strength=8, power=0, endurance=6)
+    fill_snake_way(image, text)
+    fill_landing(image, text)
+    fill_race(image, text)
+    fill_orchard(image, text)
+    fill_planet(image, text)
+    fill_lookout(image, text)

@@ -16,6 +16,7 @@ Put ZIPs of the three USA games in roms/ and run setup.ps1 once, then from the r
     python tools/start.py
     python tools/check_start.py
     python tools/check_story.py
+    python tools/check_otherworld.py
 
 The build needs only Python 3.10 or newer and takes a few seconds. It uses the SDK in vendor/ for its codecs, not its project builder.
 - tools/rom.py reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables. Everything after the build's own data stays erased.
@@ -23,7 +24,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/cast.py names everyone's sprite and portrait and adds the new ones.
 - tools/script.py writes the game's bytecode, conversations and text.
 - tools/places.py edits a map's people, enemies, scenes and exits.
-- tools/story.py holds the story itself: who stands where and what they say.
+- tools/story.py and tools/otherworld.py hold the story itself, one file per chapter: who stands where and what they say.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
 - tools/start.py runs these and writes build/start.gba and build/start.bps.
@@ -41,7 +42,9 @@ Write a chapter as one file with a function per map, called from tools/start.py.
     place.save()
 
 - A conversation is a list of steps: say(), an action such as walk() or travel(), or When(check, steps). Speech pages itself. A choice is speech ending in lines that start with "- ", and first_choice() tells which was taken. Its question and answers must fit one box.
-- Story progress is kept in save flags. until(flag) and once(flag) decide whether a person is there. This is settled when the map loads, so travel to the same map after raising the flag.
+- Story progress is kept in save flags. until(flag) and once(flag) decide whether a person is there. This is settled when the map loads, so travel to the same map after raising the flag, or reload() it to keep Goku where he stands.
+- reroute() points an exit at another place. It also turns the exit into a door (class 0x08007675), because an exit between joined maps (class 0x080072CD) adds Goku's own position to the arrival spot.
+- Script commands are Thumb routines named at file 0x55098. tools/otherworld.py replaces number 153, which our scripts don't use, with one that gives stat points.
 - scene() plays steps when the map appears and hides the health bars meanwhile. Characters walk through walls in scenes.
 - New characters go in tools/cast.py, in the order they are numbered.
 
