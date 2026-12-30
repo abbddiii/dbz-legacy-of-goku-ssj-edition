@@ -9,7 +9,7 @@ The chapter after RADITZ.md, from King Yemma's office to Kami's Lookout. It foll
 | 3 | HFIL, wilds | Goz runs off twice and gives up beside the water. | He has caught Goz |
 | 4 | HFIL, orchard | Goku eats King Yemma's fruit. Goz was joking, and lets him leave in return for silence. | He has eaten the fruit |
 | 5 | King Kai's planet | Catch Bubbles, then bop Gregory. Each runs off twice. | Both are caught |
-| 6 | King Kai's planet | Goku learns the Kaio-ken, and gets 10 stat points and news of the wish that revives him. | The talk ends |
+| 6 | King Kai's planet | Goku learns the Kamehameha and the Kaio-ken, and gets 10 stat points and news of the wish that revives him. | The talk ends |
 | 7 | Kami's Lookout | The halo is gone. Kami sends him to his friends. | Start of the next chapter |
 
 A path from the landing leads up through three clearings with zombies, for players who want to grow stronger.
@@ -35,11 +35,11 @@ Story flags 169 to 186, 216 and 217 are used. The rematch uses 300 to 302 and th
 ## Choices made for the owner to review
 - King Kai's planet is the original's map, with its road, car and house. Buu's Fury has none. Colors are the closest ones in Buu's Fury's palette. Walking off one side comes back on the other.
 - King Kai's house is the original's room. Lunch on the table fills Goku's health and energy, as often as he likes. The original's garage has no room, so it stays locked.
-- Goku already knows the Kamehameha, which the original teaches here, so King Kai teaches the Kaio-ken and gives stat points instead.
-- The Kaio-ken is new. No text of the original names it. It works like Buu's Fury's Super Saiyan in red, made in tools/kaioken.py. Holding B gathers power, and it costs no energy. A full bar takes 1.3 seconds and not 2.9 as in Buu's Fury, for the Super Saiyan too, because the bosses here come at Goku at once. It wears off by itself, or when B is pressed again, and then Goku needs 15 seconds of rest, as in Buu's Fury. It takes the place of Super Saiyan 3, with that skill's icon. After the ending Goku has the Super Saiyan as well, and L switches between them. The Kaio-ken can't be used in the last fight, where he already is a Super Saiyan. To take it out, remove add_kaioken() from tools/start.py, and learn_skill() and raise_flag(TAUGHT_KAIOKEN) with their two lines from King Kai's scene.
+- King Kai teaches the Kamehameha, as in the original. Until then Goku has the Energy Blast. A save from an older build, where he had both from the start, keeps them. The 10 stat points come on top and are not in the original.
+- The Kaio-ken is new, and the owner decided to keep it. No text of the original names it. It works like Buu's Fury's Super Saiyan in red, made in tools/kaioken.py. Holding B gathers power, and it costs no energy. A full bar takes 1.3 seconds and not 2.9 as in Buu's Fury, for the Super Saiyan too, because the bosses here come at Goku at once. It wears off by itself, or when B is pressed again, and then Goku needs 15 seconds of rest, as in Buu's Fury. It takes the place of Super Saiyan 3, with that skill's icon. After the ending Goku has the Super Saiyan as well, and L switches between them. The Kaio-ken can't be used in the last fight, where he already is a Super Saiyan.
 - A save made after King Kai's training in an earlier build gets the Kaio-ken at the next save pad Goku uses, without a word about it.
 - One enemy type, the zombie (66), tuned for the level 4 Goku who beat Raditz. There are two on the ledge and two on the shore. Three on the shore killed Goku in three of four test runs. On the last side path one stood so close to the way in that it could knock Goku back out, so it was moved up. The retail ghost was tried and hit from too far away.
-- The rematch is new. The original has no Raditz in HFIL. He fights exactly as he did on Earth.
+- The rematch is new, and the owner decided to keep it as a side mission. The original has no Raditz in HFIL. He fights exactly as he did on Earth.
 - The fruit has no picture. Goku eats it from the big tree.
 - Dialogue is written fresh.
 

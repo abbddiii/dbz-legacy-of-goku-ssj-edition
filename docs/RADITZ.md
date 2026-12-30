@@ -10,7 +10,7 @@ The first chapter, from Roshi's Island to King Yemma. It follows The Legacy of G
 | 4 | The woods | Six clearings with weak enemies. The last one has a save pad. | Any time |
 | 5 | The crash site | Goku and Piccolo meet Raditz, and Goku fights him. | Raditz is beaten |
 | 6 | The crash site | Goku holds Raditz for Piccolo's Special Beam Cannon and dies with him. | The scene ends |
-| 7 | King Yemma's office | Goku wakes with a halo. Yemma sends him to Snake Way. His assistants can save the game. | Start of the next chapter |
+| 7 | King Yemma's office | Goku wakes with a halo. Kami tells him why he will be needed, and Yemma sends him to Snake Way. His assistants can save the game. | Start of the next chapter |
 
 ## Maps and flags
 All maps are native. Retail people and scenes are removed, and save pads kept.
