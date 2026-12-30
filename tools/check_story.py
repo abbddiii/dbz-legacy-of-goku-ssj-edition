@@ -43,6 +43,8 @@ AURA = 54  # The hum around Goku while he is transformed. The game ends it with 
 HEALTH, ENERGY, EXPERIENCE = GOKU + 0x16, GOKU + 0x1A, GOKU + 0x24
 STATS, POINTS = GOKU + 0x28, GOKU + 0x2C
 JOURNAL, GOAL_LISTS = 0x080498C4, (0x12C, 0x1D0)  # The open journal, and its goals by text number.
+# What a character does right now. The routines for flying are the only ones in new space.
+ACTION, NEW_SPACE = 0x14, 0x08800000
 SKILLS, CHOSEN_SKILL = GOKU + 0x0C, GOKU + 0x15  # The list starts with its length.
 
 TRIES = 8  # Fights with someone strong. At least half should be won.
@@ -90,6 +92,32 @@ class Player:
 
     def health(self):
         return struct.unpack('<h', self.e.read(HEALTH, 2))[0]
+
+    def flying(self):
+        return self.e.word(self.e.word(self.e.player() + ACTION)) >= NEW_SPACE
+
+    def take_off(self):
+        for wait in 8, 20:
+            self.e.run(4, R)
+            self.e.run(wait)
+        return self.flying()
+
+    def land(self):
+        self.e.run(4, R)
+        self.e.run(20)
+        return not self.flying()
+
+    def fly(self, *spots):
+        """Take off, fly straight from spot to spot, and land."""
+        # A blow can interrupt him.
+        if not any(self.take_off() for _ in range(6)):
+            return False
+        for spot in spots:
+            for axis, (back, on) in enumerate(((LEFT, RIGHT), (UP, DOWN))):
+                for _ in range(3):  # The game skips a frame now and then.
+                    way = spot[axis] - self.e.position()[axis]
+                    self.e.run(abs(way)//2, on if way > 0 else back)
+        return self.land()
 
     def song(self):
         return (self.e.word(SONG) - SONGS)//SONG_SIZE

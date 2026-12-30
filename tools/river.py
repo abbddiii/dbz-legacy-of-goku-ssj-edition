@@ -4,7 +4,7 @@ Everything here is optional, and docs/SIDEQUESTS.md lists its quests.
 """
 from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN, WOLF
 from lessons import LEARNED_TO_FLY, flying_lesson, key
-from maps import fly_inland, keep_in_reach
+from maps import keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
 from script import (FANFARE, SOLAR_FLARE, UP, Say, When, both, face, flag, learn_skill, play_sound,
                     raise_flag, reload, say, travel, unset, vanish, walk)
@@ -64,8 +64,6 @@ def add_river(image, text, wolf):
     lair.region([*TOO_FAR, travel(LAIR, 152, 256)], ALWAYS, ON_ARRIVAL, (120, 288, 193, 313))
     lair.save()
     keep_in_reach(image, lair)
-    for place in river, bank:
-        fly_inland(image, place)
 
 
 def add_old_man(river):

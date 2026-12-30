@@ -1,7 +1,7 @@
 """Herbs for the bag, which give a quarter of Goku's health back, as in the original.
 
 They take the place of Buu's Fury's first food, the Miso Soup, which nobody here has. A few grow
-off the path, and some people give them as thanks.
+off the path, one of them where Goku has to fly, and some people give them as thanks.
 """
 from struct import pack_into, unpack_from
 
@@ -20,7 +20,7 @@ from story import HOME
 # Where they grow, with save flags from those for side quests.
 PICKED = range(390, 396)
 SPOTS = {HOME: (280, 64), LAKE: (248, 32), LANDING: (840, 576), VALLEY: (864, 216),
-         ISLANDS: (768, 112), RIVER: (208, 56)}
+         ISLANDS: (608, 440), RIVER: (208, 56)}
 
 # An item's row in the game's table: its kind, four texts, two icons, a price and what it does.
 ITEMS, ITEM_SIZE = 0x3BD2F8, 52

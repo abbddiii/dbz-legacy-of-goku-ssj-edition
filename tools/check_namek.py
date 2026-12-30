@@ -6,6 +6,7 @@ Captures go to local/namek-*.png for visual review.
 import math
 
 import cast
+import check_heights
 import check_saiyans
 import namek as chapter
 import saplings
@@ -91,6 +92,7 @@ def village(p):
     p.use_pad(*chapter.GATE_PAD)
     p.e.capture('namek-gate')
     aside(p, plant_trees)
+    aside(p, check_heights.on_gate)
 
 
 def plant(p, n):

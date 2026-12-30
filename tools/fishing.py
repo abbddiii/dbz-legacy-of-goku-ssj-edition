@@ -1,7 +1,6 @@
 """The big fish in the lake by Goku's house, which he can only catch from the air."""
 from cast import BIG_FISH, GOKU
 from lessons import LEARNED_TO_FLY, flying_lesson
-from maps import fly_inland
 from places import ON_ARRIVAL, Place, until
 from script import FANFARE, play_sound, raise_flag, say, unset, vanish
 from story import CAUGHT_FISH, HOME
@@ -21,4 +20,3 @@ def add_big_fish(image, text):
     home.scene(flying_lesson('Whoa! Look at the size of that fish! I could grab it from the air.'),
                unset(LEARNED_TO_FLY), ON_ARRIVAL, BRIDGE)
     home.save()
-    fly_inland(image, home)

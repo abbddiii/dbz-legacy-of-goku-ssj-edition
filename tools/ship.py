@@ -85,7 +85,7 @@ def fill_islands(image, text, alge):
     add_soldiers(islands, ISLAND_SOLDIERS)
     islands.save()
     for key, outside, soldiers, line in (
-            (EMPTY_HOUSE, (136, 552), [], 'Nobody is home. I hope they got away.'),
+            (EMPTY_HOUSE, (136, 552), [], None),  # heights.py has its story.
             (OUTPOST, (328, 272), [(SOLDIER, (104, 112))],
              "Frieza's men are using this place as an outpost."),
             (BARRACKS, (832, 272), [(HORNED_SOLDIER, (64, 112))],
@@ -93,7 +93,8 @@ def fill_islands(image, text, alge):
         house = open_original(image, text, alge, key, [
             door((144, 144, 216, 160), DOWN, ISLANDS, outside)])
         house.copy(NAME_FIELD, LANDING)
-        house.desk([goku(line)], (24, 80, 220, 144))
+        if line:
+            house.desk([goku(line)], (24, 80, 220, 144))
         add_soldiers(house, soldiers)
         house.save()
 

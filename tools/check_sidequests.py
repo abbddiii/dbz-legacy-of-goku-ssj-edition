@@ -20,12 +20,10 @@ import village
 import worldmap
 from check_otherworld import survive
 from check_story import ENERGY, EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
-from emulator import B, DOWN, LEFT, RIGHT, UP, R, check, read_build
+from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
 from script import DYNA_CAP, HERBS, SOLAR_FLARE
 from truce import TALKING
 
-# What a character does right now. The routines for flying are the only ones in new space.
-ACTION, NEW_SPACE = 0x14, 0x08800000
 MIXING, WHITE_OUT = 0x04000050, b'\xbf\0'  # How the screen brightens during a Solar Flare.
 
 
@@ -129,17 +127,6 @@ def visit_village(p):
     p.avoid_doors = False
 
 
-def flying(p):
-    return p.e.word(p.e.word(p.e.player() + ACTION)) >= NEW_SPACE
-
-
-def take_off(p):
-    for wait in 8, 20:
-        p.e.run(4, R)
-        p.e.run(wait)
-    check('Goku takes off', flying(p))
-
-
 def catch_fish(p):
     """Tell Chi-Chi about Raditz, and catch the fish in the lake for her."""
     e = p.e
@@ -149,18 +136,16 @@ def catch_fish(p):
     p.go(248, 436)
     p.press_until(lambda: p.flag(lessons.LEARNED_TO_FLY), 'the lesson in flying')
     p.free()
-    take_off(p)
+    check('Goku takes off', p.take_off())
     for key, frames in (UP, 12), (RIGHT, (fishing.SPOT[0] - e.position()[0])//2):
         e.run(frames, key)
     e.run(60)
     e.capture('sidequests-fish')
     p.press_until(lambda: p.flag(story.CAUGHT_FISH), 'the fish')
     p.free()
-    check('Goku catches the fish from the air', flying(p) and not p.find(cast.BIG_FISH))
+    check('Goku catches the fish from the air', p.flying() and not p.find(cast.BIG_FISH))
     e.run(48, LEFT)
-    e.run(4, R)
-    e.run(20)
-    check('and lands again', not flying(p), e.position())
+    check('and lands again', p.land(), e.position())
     points = meet(p, cast.CHICHI, story.ATE_FISH, 'chichi')
     check('the meal brings stat points', points == 2, points)
 
@@ -256,12 +241,10 @@ def fly_over_river(p, go, back):
     e = p.e
 
     def hop(key, frames, lands=True):
-        take_off(p)
+        p.take_off()
         e.run(frames, key)
-        e.run(4, R)
-        e.run(20)
         check('Goku lands' if lands else 'he stays in the air over water',
-              flying(p) != lands, e.position())
+              p.land() == lands, e.position())
 
     check('Goku remembers that he can fly', p.flag(lessons.LEARNED_TO_FLY))
     p.go(180, 250)
@@ -271,7 +254,7 @@ def fly_over_river(p, go, back):
     e.write(ENERGY, bytes(2))
     e.run(17, RIGHT)
     e.run(60)
-    check('without energy he goes back', e.position() == start and not flying(p),
+    check('without energy he goes back', e.position() == start and not p.flying(),
           e.position())
     e.write(ENERGY, before)
     hop(UP, 90)

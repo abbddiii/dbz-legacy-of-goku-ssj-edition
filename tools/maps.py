@@ -109,10 +109,13 @@ def put_layer(image, tiles, source, width, height):
                      + pack(f'<{len(chunks)}I', *chunks))
 
 
-def put_grid(image, cells, width):
+def grid_of(cells, width):
     allowed = [(i % width, i // width) for i, free in enumerate(cells) if free]
-    empty = bytes(map_collision.GRID_BYTES)
-    return image.put(map_collision.encode(map_collision.with_cells(empty, allowed, True)))
+    return map_collision.with_cells(bytes(map_collision.GRID_BYTES), allowed, True)
+
+
+def put_grid(image, cells, width):
+    return image.put(map_collision.encode(grid_of(cells, width)))
 
 
 def joined_exit(area, facing, place, spot, kind=JOINED):
@@ -214,20 +217,32 @@ def map_size(image, record):
     return [(a + b)//8*8 for a, b in zip(scroll, VIEW)]
 
 
-def fly_inland(image, place):
-    """Along the edge of a map, let Goku fly only where he could walk.
+def open_air(image, place, cells=None, closed=()):
+    """Make the grid of where Goku can fly, and return where it is.
 
-    Otherwise he could leave over water, and stand in it on the next map.
+    It starts from `cells`, a flying grid of the original's, or else from the grid for shots, which
+    is open over water. `closed` lists areas to keep him out of: left, top, right and bottom. Doors
+    are closed too, and so is the edge of the map except where he could walk. Otherwise he could
+    leave over water, and stand in it on the next map.
     """
     record = image.follow(image.follow(place.at + GRAPHICS))
     width, height = (size//8 for size in map_size(image, record))
     walk, air = (map_collision.read_grid(bytes(image.data), BASE + record, kind).grid
                  for kind in (map_collision.WALK, map_collision.SECOND))
-    closed = [(x, y) for x in range(width) for y in range(height)
-              if not (EDGE <= x < width - EDGE and EDGE <= y < height - EDGE)
-              and not map_collision.walkable(walk, x, y)]
-    air = map_collision.encode(map_collision.with_cells(air, closed, False))
-    pack_into('<I', image.data, record + WALLS + 4, BASE + image.put(air))
+    if cells:
+        air = grid_of(cells, width)
+
+    def inland(x, y):
+        return EDGE <= x < width - EDGE and EDGE <= y < height - EDGE
+
+    doors = [area for area in (unpack_from('<4H', image.data, at + 8) for at in place.exits())
+             if inland(area[0]//8, area[1]//8) and inland(area[2]//8, area[3]//8)]
+    shut = [(x, y) for x in range(width) for y in range(height)
+            if any(left < 8*x + 8 and 8*x < right and top < 8*y + 8 and 8*y < bottom
+                   for left, top, right, bottom in (*closed, *doors))
+            or not (inland(x, y) or map_collision.walkable(walk, x, y))]
+    # Unlike the grids of a map, this one is read where it lies, so it isn't packed.
+    return image.put(map_collision.with_cells(air, shut, False))
 
 
 def keep_in_reach(image, place):
