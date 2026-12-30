@@ -60,6 +60,18 @@ def rematch(p):
     leave(p, (4, 80), chapter.ORCHARD)
 
 
+def lunch(p):
+    """Eat at King Kai's table. Goku comes in hungry, so his health is lowered first."""
+    leave(p, (306, 192), chapter.ROOM)
+    p.e.write(HEALTH, bytes([20, 0]))
+    p.e.run(20, UP)
+    p.press_until(lambda: p.health() > 20, 'eating lunch')
+    p.free()
+    check('lunch fills his health', p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2), report(p))
+    p.e.capture('otherworld-house')
+    leave(p, (124, 148), chapter.PLANET)
+
+
 def play(core, raw):
     p = check_story.play(core, raw)
     e = p.e
@@ -112,6 +124,7 @@ def play(core, raw):
     points = e.read(POINTS, 1)[0]
     meet(cast.KING_KAI, chapter.MET_KAI, 'kai')
     p.free()
+    lunch(p)
     for flag in chapter.BUBBLES_RAN:
         meet(cast.BUBBLES, flag, 'bubbles')
         p.free()

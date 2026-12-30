@@ -8,10 +8,10 @@ from struct import pack
 from cast import BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ, Look
 from cast import GOKU as LIVING_GOKU
 from log1 import read_map
-from maps import joined_exit, replace_map
+from maps import door, joined_exit, replace_map
 from places import ALWAYS, ON_ARRIVAL, Place, find_map, once, tune, until
-from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, both, call, face, flag, lie_down,
-                    raise_flag, reload, say, stand_up, travel, unset, wait, walk,
+from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, both, call, face, flag, heal,
+                    lie_down, raise_flag, reload, say, stand_up, travel, unset, wait, walk,
                     wear)
 from story import RADITZ_TYPE
 
@@ -23,6 +23,7 @@ SIDE_PATHS = {(18, 12): [(130, 120)], (18, 13): [(100, 80)],
 # Ledges and walls cannot be crossed on these, so the paths go around them.
 LEDGES, BRIDGE, FALLS = (18, 4), (18, 7), (18, 8)
 PLANET, LOG1_PLANET = (1, 14), 13  # The original's map takes the place of a grass clearing.
+ROOM, LOG1_ROOM = (1, 15), 14  # Inside King Kai's house. Another clearing gives way to it.
 LOOKOUT, PALACE = (6, 1), (6, 2)
 # Story flags. The Raditz chapter ends at 168.
 (LONG_WALK, FELL, LANDED, MET_MEZ, GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, CAUGHT_GOZ, ATE_FRUIT,
@@ -215,7 +216,9 @@ def fill_planet(image, text, alge):
         joined_exit((0, 0, 32, 480), LEFT, PLANET, (656, 0)),
         joined_exit((688, 0, 720, 480), RIGHT, PLANET, (64, 0)),
         joined_exit((112, 0, 192, 40), UP, PLANET, (112, 416)),
-        joined_exit((112, 448, 192, 480), DOWN, PLANET, (112, 32))])
+        joined_exit((112, 448, 192, 480), DOWN, PLANET, (112, 32)),
+        door((288, 176, 324, 200), UP, ROOM, (120, 148))])
+    planet.desk([goku("Locked. King Kai must really love that car.")], (400, 152, 496, 184))
     caught, bopped = BUBBLES_RAN[-1], GREGORY_RAN[-1]
     # Later steps come first, so that none runs right after the one that unlocks it.
     planet.person(KING_KAI, (300, 290), [
@@ -255,6 +258,19 @@ def fill_planet(image, text, alge):
     planet.save()
 
 
+def fill_room(image, text, alge):
+    room = open_place(image, text, ROOM)
+    room.regions = []
+    # The doorway is just as wide as Goku, so the exit starts in front of it.
+    replace_map(image, room, read_map(alge, LOG1_ROOM), [
+        door((96, 140, 144, 160), DOWN, PLANET, (306, 196))])
+    room.desk([goku("'Universal Joke Contest, second place.' I wonder who won?")],
+              (24, 96, 80, 140))
+    room.desk([goku('Lunch! He made enough for ten people. So, one for me.'), heal(),
+               goku('Ahh. Much better!')], (88, 96, 160, 140))
+    room.save()
+
+
 def fill_lookout(image, text):
     lookout = open_place(image, text, LOOKOUT)
     lookout.reroute(PALACE, LOOKOUT, (312, 262))
@@ -279,4 +295,5 @@ def add_otherworld(image, text, alge):
     fill_orchard(image, text)
     fill_rematch(image, text)
     fill_planet(image, text, alge)
+    fill_room(image, text, alge)
     fill_lookout(image, text)

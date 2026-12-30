@@ -47,7 +47,7 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - reroute() points an exit at another place. It also turns the exit into a door (class 0x08007675), because an exit between joined maps (class 0x080072CD) adds Goku's own position to the arrival spot.
 - Script commands are Thumb routines named at file 0x55098. tools/otherworld.py replaces number 153, which our scripts don't use, with one that gives stat points.
 - Some engine calls leave a number behind, which the game takes as the next step of the conversation. End those with DROP, as heal() does.
-- replace_map() gives a map of this game new graphics, walls and exits from log1.read_map(). It keeps its group and number. The most a map can hold is 1024 different tiles.
+- replace_map() gives a map of this game new graphics, walls and exits from log1.read_map(). It keeps its group and number. The most a map can hold is 896 different tiles, as in Buu's Fury's own maps. Numbers 2, 17 and 29 of the original have more. door() is an exit to one spot, and joined_exit() keeps Goku's place along the edge.
 - scene() plays steps when the map appears and hides the health bars meanwhile. Characters walk through walls in scenes.
 - New characters go in tools/cast.py, in the order they are numbered.
 
