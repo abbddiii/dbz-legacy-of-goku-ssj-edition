@@ -12,7 +12,7 @@ import cast
 import check_story
 import otherworld as chapter
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
-from emulator import CORE, GOKU, LEFT, UP, check, root
+from emulator import CORE, DOWN, GOKU, LEFT, UP, check, root
 
 LOOK = GOKU + 0x14
 
@@ -40,6 +40,24 @@ def report(p):
     most = int.from_bytes(p.e.read(HEALTH + 2, 2), 'little')
     return (f'health {p.health()} of {most}, stats {list(p.e.read(STATS, 3))}, '
             f'experience {p.e.word(EXPERIENCE)}')
+
+
+def rematch(p):
+    """Take the way through the grove, where Raditz waits."""
+    leave(p, (360, 308), chapter.GROVE)
+    check('Raditz lets Goku save first', not p.flag(chapter.FOUND_BROTHER))
+    step_into(p, (130, 136), DOWN, chapter.FOUND_BROTHER, 'finding Raditz')
+    p.free()
+    p.win(cast.RADITZ, 'Goku can beat Raditz alone', tries=4)
+    p.press_until(lambda: p.flag(chapter.BEAT_BROTHER), 'beating Raditz')
+    points = p.e.read(POINTS, 1)[0]
+    p.press_until(lambda: p.flag(chapter.REMATCH_OVER), 'the talk after the fight')
+    check('the rematch gives stat points',
+          p.e.read(POINTS, 1)[0] == points + chapter.REMATCH, report(p))
+    p.free()
+    p.e.capture('otherworld-rematch')
+    p.spend_points()
+    leave(p, (4, 80), chapter.ORCHARD)
 
 
 def play(core, raw):
@@ -82,6 +100,7 @@ def play(core, raw):
     leave(p, (4, 200), chapter.SHORE, around=p.find(cast.GOZ)[0])
     survive(p, 'the shore')
     leave(p, (300, 60), chapter.ORCHARD)
+    rematch(p)
     p.go(455, 280)
     e.run(20, UP)
     p.press_until(lambda: p.flag(chapter.ATE_FRUIT), 'taking the fruit')

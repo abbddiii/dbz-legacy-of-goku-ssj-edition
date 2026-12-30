@@ -23,7 +23,7 @@ WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 SPRITE, PLACE = 0x58, 0x1A0  # Fields of a live character: its sprite and its position.
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
 
-TRIES = 8  # Fights with Raditz. At least half should be won.
+TRIES = 8  # Fights with someone strong. At least half should be won.
 
 
 class Player:
@@ -197,6 +197,17 @@ class Player:
             self.attack(enemies)
         raise SystemExit(f'No end to the fight with {who}')
 
+    def win(self, who, name, tries=TRIES):
+        """Fight the same enemy several times, and go on from a fight Goku won."""
+        start, wins = self.e.state(), []
+        for n in range(tries):  # Moving at different times makes for different fights.
+            self.e.restore(start)
+            self.e.run(200 + 37*n, *((), (LEFT,), (DOWN,), (UP,))[n % 4])
+            if self.fight(who):
+                wins.append(self.e.state())
+        check(name, 2*len(wins) >= tries, f'{len(wins)} of {tries} fights')
+        self.e.restore(wins[-1])
+
     def enemies(self):
         """The looks of the enemies this map starts with."""
         at, found = find_map(self.image, self.here()), set()
@@ -274,18 +285,10 @@ def play(core, raw):
 
     p.press_until(lambda: p.flag(story.FOUND_RADITZ), 'meeting Raditz')
     e.capture('story-raditz')
-    arrival, stats = e.state(), list(e.read(STATS, 3))
+    stats = list(e.read(STATS, 3))
     print('Goku meets Raditz with health', p.health(), 'stats', stats, 'experience',
           e.word(EXPERIENCE))
-    wins = 0
-    for start in range(TRIES):  # Moving at different times makes for different fights.
-        e.restore(arrival)
-        e.run(200 + 37*start, *((), (LEFT,), (DOWN,), (UP,))[start % 4])
-        if p.fight(cast.RADITZ):
-            wins, won = wins + 1, e.state()
-    check('a player who fought through the woods can beat Raditz', 2*wins >= TRIES,
-          f'{wins} of {TRIES} fights')
-    e.restore(won)
+    p.win(cast.RADITZ, 'a player who fought through the woods can beat Raditz')
     beam = set()
     p.press_until(lambda: beam.update(p.find(cast.BEAM)) or p.flag(story.RADITZ_DEAD),
                   'the last blow')
