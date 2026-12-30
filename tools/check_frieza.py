@@ -31,7 +31,7 @@ def fight(p, n, done, tries=TRIES):
         full = p.health()
         p.press_until(lambda: p.flag(chapter.TALKED[n]), "Frieza's words")
         check(f'form {n + 1} waits until the talking is over', p.health() >= full, p.health())
-        p.e.run(200)
+        p.e.run(40)  # The map loads again. Standing around longer gives him the first blow.
     p.free()
     p.e.capture(f'frieza-{n + 1}')
     p.win(cast.FRIEZA[n], f'Goku can beat form {n + 1} of Frieza', tries)
