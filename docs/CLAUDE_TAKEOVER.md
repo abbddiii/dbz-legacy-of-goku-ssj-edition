@@ -1,9 +1,9 @@
 # Claude takeover
 
 ## Start here
-Read AGENTS.md and docs/CHARACTERS.md, then STATUS, ROADMAP, DECISIONS, TOOLING and rag/INDEX.md. Work from C:\dev\dbz-log-god in PowerShell 7. Run git status -sb, git log -10 --oneline and git remote -v. Compare with ignored local/handoff.txt. The working roster milestone is commit 61ed345 on main. No remote. Preserve any subsequent owner edits.
+Read AGENTS.md and docs/CHARACTERS.md, then STATUS, ROADMAP, DECISIONS, TOOLING and rag/INDEX.md. Work from C:\dev\dbz-log-god in PowerShell 7. Run git status -sb, git log -10 --oneline and git remote -v. Compare with ignored local/handoff.txt. The working roster milestone is commit 61ed345 on main. Remote rules are in AGENTS.md. Preserve any subsequent owner edits.
 
-The goal is a private conventional GBA patch telling the first Legacy of Goku story in the Buu’s Fury engine. Use sequel movement and combat, Legacy II difficulty as reference, original pixel art and owner-directed balance. Owner supplies local materials and makes creative calls. No publication, branding choice, license selection, browser port or native recompilation work. Never commit or upload ROMs, extracted data, saves, screenshots or patches. Read AGENTS.md for the standing era-specific character reporting rule.
+The goal is a private conventional GBA patch telling the first Legacy of Goku story in the Buu’s Fury engine. Use sequel movement and combat, Legacy II difficulty as reference, original pixel art and owner-directed balance. Owner supplies local materials and makes creative calls. No public release, branding change, license selection without the owner, and no browser port or native recompilation work. Never commit or upload ROMs, extracted data, saves, screenshots or patches. Read AGENTS.md for the standing era-specific character reporting rule.
 
 ## What the owner can play
 Open build/faces.gba in a GBA emulator. Start single player and advance through the existing intro. On the first controllable blue path walk right into the test warp. On the island face each wandering NPC and press A. The island has a ground floor and upstairs. The separate build/trial.gba contains the combat experiment. No integrated campaign or intended return to Snake Way from the island. Keep trial, island, cast, krillin and portrait as controls. probe31 and probe212 are diagnostics only.
@@ -11,7 +11,7 @@ Open build/faces.gba in a GBA emulator. Start single player and advance through 
 ## Resume without rebuilding the parent
 1. Check Get-FileHash build/portrait.gba,build/roster.gba against STATUS.md. The portrait parent must start fb537d0e. Review local/ALGE-5700.png and local/roster-12600.png. The latter shows the three imported actors together.
 2. Run pwsh -NoProfile -File roster.ps1 -Faces from the root with the existing roster parent. This rewrites only the derived faces outputs and test evidence. If the roster is missing, first run the same command without -Faces. Expect three talk matches, then 24 cell matches per actor. Use the executable commands below if a dependency is missing.
-3. Resume the first unresolved item in ROADMAP. Keep scripts, tests and evidence notes current. Confirm a new build in mGBA before calling it playable. Make small local commits. Keep the existing demos available as regressions.
+3. Resume the first unresolved item in ROADMAP. Keep scripts, tests and evidence notes current. Confirm a new build in mGBA before calling it playable. Make small commits on a branch. Keep the existing demos available as regressions.
 
 ## Recreate the parent only if necessary
 The ignored inputs are present on this machine. A Git clone alone does not contain them. The exact SDK and supporting checkouts are pinned in upstream.lock. The mGBA DLL digest and archive acquisition notes are in TOOLING.md. Do not overwrite an existing mismatched input. PowerShell commands from the root follow.

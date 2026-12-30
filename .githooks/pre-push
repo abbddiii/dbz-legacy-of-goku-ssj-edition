@@ -1,0 +1,12 @@
+#!/bin/sh
+# Stop direct pushes to main, Claude credit and game data before they leave this PC.
+zero=0000000000000000000000000000000000000000
+py=$(command -v python || command -v python3) || { echo "pre-push: Python is required" >&2; exit 1; }
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = refs/heads/main ] && [ "$ALLOW_MAIN_PUSH" != 1 ]; then
+        echo "pre-push: main only changes through a pull request the owner merges" >&2
+        exit 1
+    fi
+    [ "$local_sha" = "$zero" ] && continue
+    "$py" tools/check_repo.py "$local_sha" || exit 1
+done

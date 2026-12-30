@@ -1,6 +1,6 @@
 # Status
 Latest build is build/faces.gba. See the final section for hashes and tests. Main control at commit 61ed345 is build/roster.gba. See the roster section below for hashes. Earlier entries are separate experiments. Read CLAUDE_TAKEOVER.md for the build chain and ROADMAP.md for current priorities.
-VERIFIED main, see local/handoff.txt for exact commit and status. No remote. Bootstrap commits fcefd60, 648a71e, a38c29d. Original synthetic run 387 passed, 12 skipped without ROM. ROM-backed follow-up 27 passed including those 12 (local/rom-retest.log). Initial sandbox failures in local/rom-tests.log.
+VERIFIED main, see local/handoff.txt for exact commit and status. The GitHub remote is private, see AGENTS.md. Bootstrap commits fcefd60, 648a71e, a38c29d. Original synthetic run 387 passed, 12 skipped without ROM. ROM-backed follow-up 27 passed including those 12 (local/rom-retest.log). Initial sandbox failures in local/rom-tests.log.
 VERIFIED all three owner-selected ZIP game payloads match SDK USA revision 0 profiles. Only BG3E was staged, SHA256 940ad5f01db4465b8877dfe739510cbf34f4ea3d390f3df13519808bc36f059e before and after. Archives unchanged.
 VERIFIED two independent Postboy builds and BPS round trips produced identical SHA256 values
 - build/trial.gba 251cdebc2edac0d8586e3eb4180a2cbcfe54c1d3f8c432489e0be97cd7fb85b5

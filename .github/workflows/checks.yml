@@ -1,0 +1,40 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    name: Repository check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: No game data, no Claude attribution
+        run: python3 tools/check_repo.py HEAD
+      - name: Python syntax
+        run: python3 -m compileall -q tools
+
+  smoke:
+    name: Smoke test without a ROM
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: python -m pip install uv==0.13.14
+      - name: Set up the pinned SDK
+        shell: pwsh
+        run: ./setup.ps1
+      - name: Run the synthetic tests
+        shell: pwsh
+        run: ./smoke.ps1

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" role="img" aria-label="DBZ Legacy of Goku, SSJ Edition">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f4b"/><stop offset=".55" stop-color="#b8456b"/><stop offset="1" stop-color="#ffb347"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffc21a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="360" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".75">
+    <path d="M80 50h4v4h-4zM210 30h4v4h-4zM340 72h4v4h-4zM520 24h4v4h-4zM700 58h4v4h-4zM860 28h4v4h-4zM1010 66h4v4h-4zM1190 36h4v4h-4z"/>
+  </g>
+  <g shape-rendering="crispEdges">
+    <path fill="#ffe08a" d="M944 152h112v16h32v16h16v24h16v64H880v-64h16v-24h16v-16h32z"/>
+    <path fill="#1d4e79" d="M0 272h1280v88H0z"/>
+    <path fill="#ffd27a" opacity=".6" d="M896 280h208v8H896zM928 296h144v8H928zM952 312h96v8h-96zM976 328h48v8h-48z"/>
+    <path fill="#3f7fae" d="M40 296h96v6H40zM260 324h120v6H260zM560 300h88v6h-88zM700 336h110v6H700zM1150 316h90v6h-90z"/>
+    <path fill="#f3d08b" d="M856 264h304v16h-24v8H880v-8h-24z"/>
+    <path fill="#3c8d4f" d="M880 248h248v8h16v8H864v-8h16z"/>
+    <path fill="#e9eef2" d="M920 200h72v48h-72z"/><path fill="#c2453d" d="M912 184h88v16h-88zM928 168h56v16h-56z"/>
+    <path fill="#34506b" d="M948 220h18v28h-18z"/>
+    <path fill="#7a4a2b" d="M1072 160h10v88h-10z"/>
+    <path fill="#2f7a45" d="M1045 144h64v12h-64zM1029 156h28v12h-28zM1097 156h28v12h-28zM1021 168h16v12h-16zM1117 168h16v12h-16zM1061 132h32v12h-32z"/>
+  </g>
+  <g font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif">
+    <text x="64" y="118" font-size="26" font-weight="600" letter-spacing="8" fill="#ffe9c7">DBZ</text>
+    <text x="60" y="188" font-size="72" font-weight="800" fill="#fff">Legacy of Goku</text>
+    <text x="62" y="244" font-size="44" font-weight="800" letter-spacing="4" fill="url(#gold)">SSJ EDITION</text>
+  </g>
+</svg>

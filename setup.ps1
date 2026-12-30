@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-Location $PSScriptRoot
+git config core.hooksPath .githooks
 foreach ($line in Get-Content upstream.lock) {
     $repo,$sha = $line.Split(' ')
     $dir = "vendor/$($repo.Split('/')[-1])"

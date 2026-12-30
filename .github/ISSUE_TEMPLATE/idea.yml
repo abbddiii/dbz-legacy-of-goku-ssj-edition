@@ -1,0 +1,14 @@
+name: Idea
+description: Suggest a scene, a mechanic or a tool improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it make the game or the tools better?

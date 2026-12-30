@@ -1,0 +1,9 @@
+#!/bin/sh
+# Remove AI co-author credit before the commit is created.
+pattern='^[[:space:]]*(co-authored-by:.*(claude|anthropic)|claude-session:|.*generated with.*claude code)'
+if grep -qiE "$pattern" "$1"; then
+    grep -viE "$pattern" "$1" > "$1.clean"
+    cat "$1.clean" > "$1"
+    rm -f "$1.clean"
+    echo "commit-msg: removed Claude attribution (see CONTRIBUTING.md)" >&2
+fi
