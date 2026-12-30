@@ -35,6 +35,11 @@ def wander(p, dice):
         for _ in range(dice.randint(2, 14)):
             e.run(dice.randint(2, 6), dice.choice((*WAYS, A, A, A, B, L, R, START, SELECT)))
             e.run(dice.choice((1, 5, 20, 40)))
+    elif what < .2:  # Two quick taps of R let Goku fly on some maps.
+        for _ in range(2):
+            e.run(4, R)
+            e.run(7)
+        e.run(dice.randint(5, 90), dice.choice(WAYS))
     else:
         keys = dice.sample(WAYS, dice.random() < .85) + dice.sample(BUTTONS, dice.random() < .45)
         e.run(dice.choice((4, 10, 30, 60, 90)), *keys)
@@ -47,9 +52,12 @@ def problem(p):
     if e.word(LOADED) > LOADED_LIMIT:
         return f'{e.word(LOADED)} regions and exits'
     before = e.read(WORK_RAM, WORK_RAM_SIZE)
-    e.run(20)
-    e.tap(A, 20)
-    if e.read(WORK_RAM, WORK_RAM_SIZE) == before:
+    for _ in range(10):  # Nothing moves for two seconds while the game saves.
+        e.run(20)
+        e.tap(A, 20)
+        if e.read(WORK_RAM, WORK_RAM_SIZE) != before:
+            break
+    else:
         return 'frozen'
     for _ in range(3):
         for _ in range(5):  # Leave the menus.
