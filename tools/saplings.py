@@ -10,7 +10,7 @@ from sidequests import reward
 # Save flags, from those for side quests.
 PLANTED, SAVED_TREES, ASKED_FOR_TREES = range(372, 376), 376, 377
 SPOTS = {LANDING: [(820, 120), (150, 560)], TEMPLE_GATE: [(392, 256), (96, 180)]}
-GROWS = goku('This tree will grow big and strong one day.')
+GROWS = goku("There. One day you'll give somebody lots of shade.")
 
 
 def add_saplings(image, text):
@@ -47,9 +47,8 @@ def add_gardener(place):
              say(GARDENER, 'P-please, friend... There are still saplings to save. Four in all, '
                            'here and outside the temple.')),
         When(unset(ASKED_FOR_TREES),
-             say(GARDENER, 'H-have you s-seen any saplings, friend? Trees gave our world its '
-                           'life.'),
-             say(GARDENER, 'Those s-soldiers tore them out. If you find a baby tree, will you '
-                           'please plant it for me?'),
-             goku('I will keep my eyes open. Stay hidden, all right?'),
+             say(GARDENER, 'F-friend... The t-trees! Trees gave our world its life.'),
+             say(GARDENER, "Those s-soldiers tore the little ones out. I don't d-dare go out "
+                           'there. If you see one lying around, put it back in the ground!'),
+             goku("I'll keep my eyes open. Stay hidden, all right?"),
              raise_flag(ASKED_FOR_TREES))])

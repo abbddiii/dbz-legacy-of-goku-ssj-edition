@@ -10,10 +10,11 @@ from art import FIRST_SPRITE, SPRITES
 from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, FALLEN_FRIEZA, FRIEZA, GOKU, KING_KAI,
                   SUPER_GOKU)
 from maps import wall_off
-from namek import ORIGINALS, open_original
+from music import DANGER, DOOM, LAST_FIGHT, TYRANT
+from namek import LANDING, ORIGINALS, open_original
 from otherworld import goku
-from places import Place, tune, until
-from script import (DANGER, DOWN, DUEL, HEAVY_BLOW, LEFT, PLAYER, RIGHT, When, blast, both,
+from places import NAME_FIELD, Place, tune, until
+from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, When, blast, both,
                     face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
                     travel, unset, wait, walk, wear)
 from ship import CRATER, SHIP_DONE
@@ -99,7 +100,7 @@ def face_frieza(plains):
 
 def first_form(plains):
     fighting = both(flag(FACED), unset(BEATEN[0]))
-    plains.scene([play_music(DUEL)], fighting)
+    plains.scene([play_music(TYRANT)], fighting)
     plains.enemy(FORMS[0], FRIEZA[0], RIVAL, fighting, change(0))
 
 
@@ -111,7 +112,7 @@ def change(n):
 def next_form(plains, n, words):
     """Frieza has changed. He talks about it and fights on."""
     plains.talk_first(FORMS[n], FRIEZA[n], RIVAL, both(flag(BEATEN[n-1]), unset(BEATEN[n])),
-                      TALKED[n], [play_music(DUEL), *words], (PLAINS, *START), DUEL, change(n))
+                      TALKED[n], [play_music(TYRANT), *words], (PLAINS, *START), TYRANT, change(n))
 
 
 def lose_krillin(plains):
@@ -121,7 +122,7 @@ def lose_krillin(plains):
         play_music(DANGER) + face(PLAYER, RIGHT) + face(FRIEZA[3], LEFT),
         say(FRIEZA[3], 'You are the first to see my true form. Look closely. It is also the last '
                        'thing you will see.'),
-        say(ARMORED_KRILLIN, "Don't listen to him, Goku! You can beat him!"),
+        say(ARMORED_KRILLIN, "Don't let him scare you, Goku! He's just showing off!"),
         say(FRIEZA[3], 'That little bald one talks too much.'),
         face(FRIEZA[3], DOWN) + play_sound(HEAVY_BLOW) + walk(ARMORED_KRILLIN, 176, 400, 150),
         say(ARMORED_KRILLIN, 'Goku... I can\'t move! HELP ME! GOKUUU!'),
@@ -145,7 +146,7 @@ def turn_super(plains):
         walk(ARMORED_GOHAN, 40, 400, 200),
         say(SUPER_GOKU, 'I am the Saiyan you were always afraid of, Frieza. I am a Super Saiyan!'),
         say(FRIEZA[3], 'Super or not, this planet has minutes left, and so do you. DIE!')],
-        (DYING_PLAINS, *START), DUEL,
+        (DYING_PLAINS, *START), LAST_FIGHT,
         defeated=raise_flag(FRIEZA_BEATEN) + wait(60) + travel(DYING_PLAINS, *START))
 
 
@@ -171,10 +172,11 @@ def add_frieza(image, text, alge):
     keep_super_saiyan(image)
     leave_ship(image, text)
     # Only the dying plains keep fighters from walking out of sight behind the two hills.
-    plains = open_original(image, text, alge, PLAINS, [], walls=DYING_PLAINS)
-    for friend, spot in FRIENDS.items():
-        plains.person(friend, spot, when=until(KRILLIN_LOST), steps=[
-            say(friend, 'Be careful! He keeps getting stronger!')])
+    plains = open_original(image, text, alge, PLAINS, [], walls=DYING_PLAINS, song=DOOM)
+    for friend, hint in ((ARMORED_KRILLIN, 'Be careful! He keeps getting stronger!'),
+                         (ARMORED_GOHAN, 'You can do it, Dad! Watch his tail!')):
+        plains.person(friend, FRIENDS[friend], when=until(KRILLIN_LOST), steps=[say(friend, hint)])
+    plains.copy(NAME_FIELD, LANDING)
     face_frieza(plains)
     first_form(plains)
     next_form(plains, 1, [
@@ -185,7 +187,8 @@ def add_frieza(image, text, alge):
         say(ARMORED_KRILLIN, 'Goku, catch! I kept one last Senzu Bean!')])
     lose_krillin(plains)
     plains.save()
-    dying = open_original(image, text, alge, DYING_PLAINS, [])
+    dying = open_original(image, text, alge, DYING_PLAINS, [], song=DOOM)
+    dying.copy(NAME_FIELD, LANDING)
     turn_super(dying)
     escape(dying)
     dying.save()

@@ -38,7 +38,7 @@ STORY_GOALS = [
     ("Leave through the temple's north hall and find Gohan", ginyu.ARRIVED),
     ('Defeat the Ginyu Squad', ginyu.SQUAD_DONE),
     ("Find Frieza's ship, east of the islands, and get in", ship.REGROUPED),
-    ("Rest in the healing chamber on Frieza's ship", ship.RESTED),
+    ("Rest in the rejuvenation chamber on Frieza's ship", ship.RESTED),
     ("Leave Frieza's ship and find Frieza", frieza.FACED),
     ('Defeat Frieza', story.HOME_AGAIN),
 ]

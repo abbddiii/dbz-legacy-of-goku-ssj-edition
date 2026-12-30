@@ -12,6 +12,7 @@ from check_ship import look_up
 from check_story import MANY_TRIES
 from emulator import A, B, DOWN, GOKU, check, read_build
 from frieza import SUPER_SAIYAN
+from music import LAST_FIGHT, TYRANT
 from namek import LAB
 from otherworld import LOOKOUT
 from sidequests import TOWN
@@ -33,7 +34,7 @@ def fight(p, n, done, tries=TRIES):
         check(f'form {n + 1} waits until the talking is over', p.health() >= full, p.health())
         p.e.run(40)  # The map loads again. Standing around longer gives him the first blow.
     p.free()
-    p.e.capture(f'frieza-{n + 1}')
+    p.look_on(f'frieza-{n + 1}', LAST_FIGHT if n == 3 else TYRANT)
     p.win(cast.FRIEZA[n], f'Goku can beat form {n + 1} of Frieza', tries)
     print(f'After form {n + 1}:', report(p))
     p.press_until(lambda: p.flag(done), 'the end of the fight')

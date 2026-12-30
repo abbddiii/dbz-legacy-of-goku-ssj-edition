@@ -41,7 +41,7 @@ def add_village(image, text, clearing, way_back, wolf):
         say(APRON_MOTHER, 'Oh! You startled me. Are you looking for my boys?'),
         *until_home(
             [say(GOKU, "I'm looking for mine. His name is Gohan."),
-             say(APRON_MOTHER, 'He has not been here, I am sorry.')],
+             say(APRON_MOTHER, "He hasn't been here, I'm sorry.")],
             [say(GOKU, 'Nope! Mine is at home, doing his homework.'),
              say(APRON_MOTHER, 'Lucky you!')]),
         say(APRON_MOTHER, 'Mine are outside. Cory sighs all day, and his little brother cries '
@@ -55,7 +55,7 @@ def add_village(image, text, clearing, way_back, wolf):
                          'eat something first!')),
         When(flag(SUE_HOME), say(MOTHER, 'There is always a plate for you here, Goku. Eat!')),
         When(unset(FOUND_SUE),
-             say(MOTHER, 'I baked a chocolate cake for Sue, and she has not come home. You look '
+             say(MOTHER, "I baked a chocolate cake for Sue, and she hasn't come home. You look "
                          'hungry. Here, have the first slice.')),
         heal(), say(GOKU, 'Mmm! Thank you!')])
     hut.save()
@@ -87,9 +87,9 @@ def add_sue(village):
     village.person(SUES_FATHER, (128, 248), [
         When(flag(SUE_HOME),
              say(SUES_FATHER, 'If you ever have a daughter, you will understand.'),
-             say(GOKU, 'I have a son. He is as much as I can handle right now!')),
+             say(GOKU, 'I have a son. He climbs everything, too!')),
         When(LEADING_SUE,
-             say(SUES_FATHER, 'Sue! Where have you been? I was worried sick!'),
+             say(SUES_FATHER, 'Sue! There you are! I nearly went up those cliffs myself!'),
              say(SUE, 'Goku saved me, Papa! He punched the wolves and brought me all the way '
                       'home!'),
              say(SUES_FATHER, 'Then we owe you everything. I was a fighter once. Let me show you '
@@ -102,7 +102,7 @@ def add_sue(village):
     village.person(SUE, (192, 248), when=once(SUE_HOME), steps=[
         When(flag(GAVE_FLOWERS), say(SUE, 'Cory gave me flowers! They smell wonderful!')),
         When(unset(GAVE_FLOWERS),
-             say(SUE, 'Hi, Goku! I am not allowed up the cliffs anymore.'))])
+             say(SUE, "Hi, Goku! I'm not allowed up the cliffs anymore."))])
 
 
 def add_wolves(cliffs, wolf, behind):
@@ -122,8 +122,8 @@ def add_cory(village):
     village.person(CORY, (272, 328), [
         When(flag(GAVE_FLOWERS), say(CORY, 'She smiled at me! Did you see that?')),
         When(both(flag(PICKED_FLOWERS), unset(GAVE_FLOWERS)),
-             say(CORY, "Wow! Those are Sue's favorite color! I am going to give them to her right "
-                       'now. Well... in a minute.'),
+             say(CORY, "Wow! Sue loves that color! I'm going to give them to her right now. "
+                       'Well... in a minute.'),
              say(GOKU, 'You can do it!'),
              raise_flag(GAVE_FLOWERS), *reward(1)),
         When(both(flag(SUE_HOME), unset(PICKED_FLOWERS)),
@@ -132,9 +132,9 @@ def add_cory(village):
                        'grow in a hollow far from here. Can you get there?\n'
                        '- On my cloud, easy!\n- Maybe later.'),
              When(first_choice(), travel(HOLLOW, 168, 184))),
-        When(LEADING_SUE, say(CORY, 'Sue is back! H-hi, Sue! ...She did not hear me.')),
+        When(LEADING_SUE, say(CORY, "Sue is back! H-hi, Sue! ...She didn't hear me.")),
         When(unset(FOUND_SUE),
-             say(CORY, 'I thought Sue would come out to see me. I wonder where she is.'))])
+             say(CORY, "I've been standing here all day, looking casual. Why isn't Sue outside?"))])
 
 
 def add_boat(pond):
@@ -145,12 +145,14 @@ def add_boat(pond):
              say(LOST_BOY, 'My brother only talks about girls. Boats are much better.')),
         When(unset(RETURNED_BOAT),
              raise_flag(ASKED_FOR_BOAT),
-             say(LOST_BOY, 'It is not fair! My brother Cory threw my boat into the pond, and I '
-                           'cannot swim that far. Can you get it?\n- Sure!\n- Not right now.'),
+             say(LOST_BOY, "It's not fair! My brother Cory threw my boat into the pond, and I "
+                           "can't swim that far. Can you get it?\n"
+                           '- Sure!\n- Not right now.'),
              When(first_choice(),
                   say(GOKU, 'Flying Nimbus!'),
                   walk(PLAYER, *afloat, 200), play_sound(FANFARE) + vanish(BOAT),
                   walk(PLAYER, *shore, 200),
-                  say(LOST_BOY, 'You got my boat! Yay! You are the best, mister!'),
+                  say(LOST_BOY, "My boat! It's not even broken! You swim better than a fish, "
+                                'mister!'),
                   raise_flag(RETURNED_BOAT), *reward(1)))])
     pond.person(BOAT, afloat, when=until(RETURNED_BOAT))

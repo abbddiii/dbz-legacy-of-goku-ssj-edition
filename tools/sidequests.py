@@ -7,13 +7,15 @@ from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEK
                   PRINCESS_SNAKE, PUAR, ROSHI, SPIRIT, TIEN, WISE_MAN, YAMCHA)
 from follow import follow
 from lessons import BAG
+from music import DANCE
 from opening import ISLAND
 from places import Place, once, until
-from script import (ADD, DUEL, DYNA_CAP, EQUAL, FANFARE, HERBS, PUSH, SENZU_BEAN, Say, When, both,
+from script import (ADD, DYNA_CAP, EQUAL, FANFARE, HERBS, PUSH, SENZU_BEAN, Say, When, both,
                     carries, first_choice, flag, give_item, give_points, heal, lacks, play_music,
                     play_sound, raise_flag, reload, say, travel, unset, vanish, wait,
                     walk)
 
+PICCOLO_DEAD = 218  # Raised as Goku lands in the wastelands. Kami is gone until the wish.
 HOME_AGAIN = 267  # Raised after Namek, at the end of the story.
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
@@ -57,8 +59,8 @@ MAGAZINE_TALK = [
          say(ROSHI, 'And take this herb along. It heals you when you eat it.'),
          give_item(HERBS), Say(0, BAG)),
     When(unset(RETURNED_MAGAZINES),
-         say(ROSHI, 'Goku, I have lost three of my magazines. If you see one lying around, '
-                    'pick it up for me. And no peeking!'),
+         say(ROSHI, "Goku, I've lost three of my magazines. If you see one lying around, pick it "
+                    'up for me. And no peeking!'),
          raise_flag(ASKED_FOR_MAGAZINES))]
 
 
@@ -92,12 +94,12 @@ def add_friends(image, text, woods):
                   say(GOKU, 'Somebody took Gohan. I have to get him back.'),
                   say(TIEN, 'What?! Then let us help you!'),
                   say(GOKU, 'Thanks, but Piccolo is already coming along.'),
-                  say(TIEN, 'Piccolo?! ...I will not ask. At least warm up with me first.')],
-                 [say(TIEN, 'Goku! You are back! Come on, show me what you learned on Namek.')]),
+                  say(TIEN, "Piccolo?! ...I won't ask. At least warm up with me first.")],
+                 [say(TIEN, "Goku! You're back! Come on, show me what you learned on Namek.")]),
              raise_flag(MET_TIEN), *reward(1)),
         *until_home(
             [say(TIEN, 'Keep your guard up. Those bandits hit harder in a group.')],
-            [say(TIEN, 'So you beat Frieza. Give me a year, and I will ask you for a match.')])])
+            [say(TIEN, "So you beat Frieza. Give me a year, and I'll ask you for a match.")])])
     first.save()
 
     ledges = Place(image, text, woods[2])
@@ -148,13 +150,13 @@ def add_friends(image, text, woods):
         When(unset(MET_YAMCHA),
              *until_home(
                  [say(YAMCHA, 'Whoa, Goku! Something huge came down past those trees. Is that '
-                              'where you are headed?'),
+                              "where you're headed?"),
                   say(GOKU, 'Yeah. He has Gohan.'),
                   say(YAMCHA, "Then hit him low and don't stop. Look, like this!")],
                  [say(YAMCHA, 'Goku! A whole year, man! I have a new move. Look, like this!')]),
              raise_flag(MET_YAMCHA), *reward(1)),
         *until_home(
-            [say(YAMCHA, 'Rest on that pad before you go in. You will need it.')],
+            [say(YAMCHA, "Rest on that pad before you go in. You'll need it.")],
             [say(YAMCHA, 'Just a big hole in the ground now, past those trees. Funny how it all '
                          'began there.')])])
     camp.save()
@@ -167,13 +169,13 @@ def add_princess_snake(image, text, road, kind):
     place.person(PRINCESS_SNAKE, spot, when=until(DANCED), steps=[
         say(PRINCESS_SNAKE, 'A visitor! Nobody handsome has come down this road in a century. '
                             'Will you dance with me?\n'
-                            '- Sure, why not?\n- Sorry, I am in a hurry.'),
+                            "- Sure, why not?\n- Sorry, I'm in a hurry."),
         When(first_choice(),
              say(GOKU, 'Okay! Is there food at this dance?'),
              say(PRINCESS_SNAKE, 'Oh, yes. You are the food!'),
              raise_flag(DANCED), reload(road))])
     dancing = both(flag(DANCED), unset(BEAT_SNAKE))
-    place.scene([play_music(DUEL)], dancing)
+    place.scene([play_music(DANCE)], dancing)
     place.enemy(kind, PRINCESS_SNAKE, spot, dancing,
                 defeated=raise_flag(BEAT_SNAKE) + wait(60) + reload(road))
     place.person(PRINCESS_SNAKE, spot, when=once(BEAT_SNAKE), steps=[
@@ -209,51 +211,56 @@ def add_spirits(image, text, landing, side_paths, caught):
     behind = follow(image, *LED)
     place = Place(image, text, landing)
     thanks = [
-        say(ATTENDANT, 'That is all of them! King Yemma never has to hear about this.'),
+        say(ATTENDANT, 'One, two, three! I can cross out my letter to King Yemma. It started '
+                       "with 'Please don't be angry.'"),
         raise_flag(RETURNED_SPIRITS) + raise_flag(ASKED_FOR_SPIRITS), *reward(2),
         When(unset(caught),
-             say(GOKU, "Now that I've helped you, can you help me? I'm really hungry. Do you have "
-                       'anything to eat?'),
-             say(ATTENDANT, 'This is the Home For Infinite Losers, not a restaurant! There is only '
-                            "King Yemma's fruit, and Goz guards it. And there is a magical barrier."),
-             say(ATTENDANT, 'I can lift the barrier if you keep Goz busy. He never says no to a '
-                            'race. The orchard is past the lake.'))]
+             say(GOKU, "You're welcome! All that walking made me hungry. What's for lunch around "
+                       'here?'),
+             say(ATTENDANT, "Lunch? Nobody here has had lunch in a thousand years! There's only "
+                            "King Yemma's tree. Goz guards it, and there's a barrier of light "
+                            'around it.'),
+             say(ATTENDANT, "But I work the switch for that barrier. Keep Goz busy, and I'll "
+                            'forget to turn it on. He never says no to a race. The orchard is '
+                            'past the lake.'))]
     back = both(*map(flag, SPIRITS))
     place.person(ATTENDANT, (160, 88), [
         When(both(flag(RETURNED_SPIRITS), unset(caught)),
-             say(ATTENDANT, 'Go and race Goz, down the path on the right. Once he is out of '
-                            "breath, I will lift the barrier around King Yemma's fruit.")),
+             say(ATTENDANT, "Go and race Goz, down the path on the right. Once he's out of "
+                            "breath, I'll lift the barrier around King Yemma's fruit.")),
         When(both(flag(RETURNED_SPIRITS), flag(caught)),
-             say(ATTENDANT, 'All spirits present. I am never taking my eyes off them again.')),
+             say(ATTENDANT, "All spirits present. I'm never taking my eyes off them again.")),
         When(both(back, unset(RETURNED_SPIRITS)), *thanks),  # In saves from before they followed.
         When(both(flag(ASKED_FOR_SPIRITS), unset(RETURNED_SPIRITS), leads_no_one()),
              say(ATTENDANT, 'Still missing some. Three spirits, up the path behind me.')),
         When(both(unset(ASKED_FOR_SPIRITS), leads_no_one()),
-             say(ATTENDANT, 'Three spirits slipped away while I did my filing. I am so fired!'),
+             say(ATTENDANT, "Three spirits slipped away while I did my filing. I'm so fired!"),
              say(GOKU, 'Where did they go?'),
              say(ATTENDANT, 'Up the path behind me, where the zombies are. Lead them back to me, '
-                            'one at a time. They do not get along. Please!'),
+                            "one at a time. They don't get along. Please!"),
              raise_flag(ASKED_FOR_SPIRITS)),
         When(leading(),
              say(ATTENDANT, 'You found one! Back in line, you, and no more walks.'),
              *(When(following(n), raise_flag(found)) for n, found in enumerate(SPIRITS)),
              When(back, *thanks),
              raise_flag(ASKED_FOR_SPIRITS) + reload(landing))])
-    waiting = ([say(SPIRIT, 'For ten years I have asked him whether I was good or evil!'),
-                say(ATTENDANT, 'Yes, you have. The less you nag me, the sooner I get to your file!')],
-               [say(SPIRIT, "He put me down as 'evil'. I want to file a complaint.")],
-               [say(SPIRIT, 'All right, I made some mistakes. But an Infinite Loser? That is harsh.')])
+    waiting = ([say(SPIRIT, "Good or evil, that's all I want to know! He keeps saying 'next "
+                            "week.'"),
+                say(ATTENDANT, 'Next week! Your file is under all the other files.')],
+               [say(SPIRIT, "They wrote 'evil' on my form. I only stole one town! Who do I talk "
+                            'to about this?')],
+               [say(SPIRIT, 'I lost a few times, sure. But infinitely? Did anybody count?')])
     for spot, found, words in zip(IN_LINE, SPIRITS, waiting):
         place.person(SPIRIT, spot, when=once(found), steps=words)
     for n, behavior in enumerate(behind):
         place.follower(SPIRIT, behavior, following(n))
     place.save()
     spots = (200, 104), (128, 112), (160, 128)
-    lines = (('Is it filing time already? Fine. You go ahead, I am right behind you.',
+    lines = (("Is it filing time already? Fine. You go ahead, I'm right behind you.",
               'With him along? I would only get lost again. Come back when you are alone.'),
              ('I was here first! ...Oh, you mean back there. All right, lead the way.',
-              'I do not walk with other spirits. Take that one home first.'),
-             ('They called me evil! I only bite sometimes. I will come if you ask nicely.',
+              "I don't walk with other spirits. Take that one home first."),
+             ("They called me evil! And I only bite on Mondays. I'll come if you ask nicely.",
               'Two of us at once? I might bite. Come back alone.'))
     for here, (key, spot, (yes, no)) in enumerate(zip(side_paths, spots, lines)):
         path = Place(image, text, key)
@@ -278,16 +285,22 @@ def add_lookout_friends(image, text, lookout):
         When(lacks(SENZU_BEAN),
              say(KORIN, 'I kept one back for you. Put it in your bag, and do not waste it!'),
              give_item(SENZU_BEAN), Say(0, BAG))])
-    place.person(POPO, (430, 300), [
-        *until_home(
-            [say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.')],
-            [say(POPO, 'Mr. Popo grew new flowers while you were in space. Welcome back.')]),
-        say(GOKU, 'Thanks, Mr. Popo! They look nice.'),
-        When(flag(HOME_AGAIN),
-             say(POPO, 'Do you want to visit Pepper Town?\n- Yes, please.\n- Not now.'),
-             When(first_choice(), travel(TOWN, 520, 48))),
-        When(both(unset(HOME_AGAIN), unset(SAVED_BANK)),
+    thanks = say(GOKU, 'Thanks, Mr. Popo! They look nice.')
+    popo = 430, 300
+    place.person(POPO, popo, when=until(PICCOLO_DEAD), steps=[
+        say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.'), thanks,
+        When(unset(SAVED_BANK),
              raise_flag(HEARD_OF_ROBBERS),
              say(POPO, 'There is trouble in Pepper Town, too. Robbers are in the bank. Goku will '
                        'pass by there, on the way to the wastelands.'))])
+    # Kami is no longer there to send Goku back.
+    place.person(POPO, popo, when=both(flag(PICCOLO_DEAD), unset(HOME_AGAIN)), steps=[
+        say(POPO, 'Kami is gone, Goku. When Piccolo died, so did he. Mr. Popo watches the Lookout '
+                  'alone now.\n'
+                  '- To the North Woods!\n- Take care, Mr. Popo.'),
+        When(first_choice(), say(GOKU, 'Flying Nimbus!'), travel(NORTH_WOODS, 576, 88))])
+    place.person(POPO, popo, when=once(HOME_AGAIN), steps=[
+        say(POPO, 'Mr. Popo grew new flowers while you were in space. Welcome back.'), thanks,
+        say(POPO, 'Do you want to visit Pepper Town?\n- Yes, please.\n- Not now.'),
+        When(first_choice(), travel(TOWN, 520, 48))])
     place.save()
