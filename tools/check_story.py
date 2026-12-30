@@ -375,6 +375,7 @@ class Player:
         self.e.run(150)
         if self.here() == place and self.health() > 0:
             self.free()  # A blow struck on a save pad opens its menu.
+            self.settle()  # That can take him into an exit.
         return self.health() > 0
 
     def spend_points(self):
