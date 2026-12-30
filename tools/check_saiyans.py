@@ -15,7 +15,8 @@ import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
 from check_story import HEALTH, MANY_TRIES, POINTS, SKILLS
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
-from script import DANGER, DUEL, KAIOKEN, SPIRIT_BOMB
+from music import BRAWL, DUEL, MONSTER
+from script import KAIOKEN, SPIRIT_BOMB
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
 TRIES = 6  # Fights with Nappa. At least half should be won.
@@ -120,7 +121,7 @@ def play(core, raw):
         leave(p, way, places[n + 1])
 
     p.press_until(lambda: p.flag(chapter.FOUND_SAIYANS), 'meeting the Saiyans')
-    p.look_on('saiyans-nappa', DUEL)
+    p.look_on('saiyans-nappa', BRAWL)
     p.look_for_shots(cast.NAPPA)
     p.win(cast.NAPPA, 'Goku can beat Nappa', TRIES)
     p.press_until(lambda: p.flag(chapter.NAPPA_DEAD), "Nappa's end")
@@ -141,7 +142,7 @@ def play(core, raw):
     e.capture('saiyans-ape')
     p.press_until(lambda: p.flag(chapter.APE_TALKED), "the Great Ape's words")
     e.run(200)
-    check('the Great Ape has his own song', p.song() == DANGER, p.song())
+    check('the Great Ape has his own song', p.song() == MONSTER, p.song())
     p.free()
     p.spend_points(settle=(20, 30))
     print('Before the Great Ape:', report(p))

@@ -26,6 +26,13 @@ The whole game, read as a player would play it and compared with the original, f
 | Nobody said which way leads out of the army base. | Army base | The guard at the gate does. |
 | Goku could fire the Kamehameha from the first minute. In the original, King Kai teaches it. | King Kai's planet | He teaches it after the race with Bubbles and Gregory. |
 | Kami never spoke to Goku after his death, as he does in the original. | King Yemma's office | He stands beside Goku, and tells him about the Saiyans and the wish. |
+| Kami still stood on the Lookout after Piccolo's death, for a Goku who walked back there. | Kami's Lookout | He is gone until the wish. Mr. Popo says why and sends Goku on. |
+| Goku, Krillin and the children said "I will" and "do not", like the Namekians and Vegeta. | Everywhere | They say "I'll" and "don't". Only those who speak stiffly in the show still do. |
+| Gohan and Krillin gave the same hints, word for word. | Battlefield, Ginyu's valley, plains | Each has his own. |
+| Gohan knew of the armor on a ship he had never entered. | Ginyu's valley | He has it from Vegeta. |
+| A room in Goku's house was named after Goten, who isn't born yet, and Pepper Town's cafe after Hercule. The plains and houses of Namek were named after Frieza's ship or the wasteland. | Names of places | Corrected. |
+| Some lines were close to the original's own words. | Everywhere | Written anew. |
+| One song played in nearly every big fight, and one on every map of Namek. | Everywhere | See MUSIC.md. |
 
 ## How hard it is
 Health and wins of the scripted player, who only punches and never dodges. A person can use energy attacks and step aside.

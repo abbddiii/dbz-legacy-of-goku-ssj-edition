@@ -8,18 +8,18 @@ import check_namek
 import ginyu as chapter
 from check_otherworld import leave, report
 from emulator import LEFT, check, read_build
-from script import DUEL
+from music import CHAMPION, TOURNAMENT
 from ship import ISLANDS
 
 TRIES = 6  # Fights with each of the squad. At least half should be won.
 
 
-def challenge(p, who, spot, called, name):
+def challenge(p, who, spot, called, name, song):
     """Heal, talk to someone and fight him, starting at different moments."""
     p.use_pad(*chapter.PAD)
     p.go(*spot)
     p.talk(who, lambda: p.flag(called))
-    p.look_on(f'ginyu-{name.lower()}', DUEL)
+    p.look_on(f'ginyu-{name.lower()}', song)
     p.look_for_shots(who)
     p.win(who, f'Goku can beat {name}', TRIES)
     p.e.run(200)
@@ -33,7 +33,7 @@ def fight_pair(p):
     p.use_pad(*chapter.PAD)
     p.go(624, 188)
     p.talk(cast.BURTER, lambda: p.flag(chapter.CALLED_PAIR))
-    p.look_on('ginyu-pair', DUEL)
+    p.look_on('ginyu-pair', TOURNAMENT)
     p.look_for_shots(cast.BURTER)
     p.look_for_shots(cast.JEICE)
 
@@ -65,9 +65,9 @@ def play(core, raw):
     p.e.run(120)
     check('Goku stays until his friends are safe', p.here() == chapter.VALLEY
           and p.e.position()[0] > 208, p.e.position())
-    challenge(p, cast.RECOOME, (536, 288), chapter.CALLED_RECOOME, 'Recoome')
+    challenge(p, cast.RECOOME, (536, 288), chapter.CALLED_RECOOME, 'Recoome', TOURNAMENT)
     fight_pair(p)
-    challenge(p, cast.GINYU, (512, 444), chapter.CALLED_GINYU, 'Ginyu')
+    challenge(p, cast.GINYU, (512, 444), chapter.CALLED_GINYU, 'Ginyu', CHAMPION)
     p.press_until(lambda: p.flag(chapter.SQUAD_DONE), 'the talk after the fights')
     p.e.run(200)
     p.free()

@@ -12,6 +12,7 @@ LOADED_LIMIT = 47  # Regions and exits on a map at once. One more freezes the ga
 # Classes and behaviors of map objects and regions.
 PERSON, ENEMY, STILL, WANDER = 0x08017DA3, 0x0800FD55, 0x080716EC, 0x0800A7A1
 NAME_FIELD, PLACE_NAMES = 12, 0x6BCE8
+MUSIC = 0x24  # The number of a map's song in its record.
 NO_EVENT, ON_DEFEAT = 0x080555A0, 0x0800421F
 TALK, SAVE_PAD = 0x0800742D, 0x08007499
 DATABASE = 0x08007543  # A computer that lists everyone the Scouter has seen.
@@ -181,6 +182,10 @@ class Place:
     def close_exits(self):
         pack_into('<I', self.image.data,
                   self.image.follow(self.image.follow(self.at + GRAPHICS)) + EXIT_COUNT, 0)
+
+    def play(self, song):
+        """Set the map's song, one of those in music.py."""
+        pack_into('<I', self.image.data, self.at + MUSIC, song)
 
     def copy(self, field, key):
         """Take one field from another map."""

@@ -9,9 +9,10 @@ from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BLUE_SOLDIER, COMMANDER, FALLE
                   NAMEK_VEGETA, SOLDIER, SQUAD_LEADER)
 from maps import door
 from moves import Plan
-from namek import CYBORGS, ORIGINALS, add_soldiers, open_original
+from music import DOOM, SPACESHIP
+from namek import CYBORGS, LANDING, ORIGINALS, add_soldiers, open_original
 from otherworld import goku, name_place
-from places import tune, until
+from places import NAME_FIELD, tune, until
 from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, blast, both, face, first_choice, flag,
                     heal, raise_flag, say, travel, unset, wait, walk)
 from sidequests import reward
@@ -19,7 +20,6 @@ from sidequests import reward
 ISLANDS, CRATER = (21, 12), (21, 13)  # The ship stands in the crater.
 OUTPOST, BARRACKS, EMPTY_HOUSE = (21, 19), (21, 21), (20, 8)
 CORRIDOR, CHAMBER, THRONE, ARMORY = ((21, n) for n in (15, 16, 17, 18))
-SPACESHIP = (8, 18)  # Inside Babidi's ship, whose song plays in Frieza's.
 ORIGINALS.update({ISLANDS: 31, BARRACKS: 32, OUTPOST: 33, CRATER: 34, EMPTY_HOUSE: 35,
                   CORRIDOR: 36, CHAMBER: 37, THRONE: 38, ARMORY: 39})
 # Story flags. The Ginyu Squad ends at 260.
@@ -86,11 +86,12 @@ def fill_islands(image, text, alge):
     for key, outside, soldiers, line in (
             (EMPTY_HOUSE, (136, 552), [], 'Nobody is home. I hope they got away.'),
             (OUTPOST, (328, 272), [(SOLDIER, (104, 112))],
-             "This must be an outpost for Frieza's forces."),
+             "Frieza's men are using this place as an outpost."),
             (BARRACKS, (832, 272), [(HORNED_SOLDIER, (64, 112))],
              'They threw the family out and made themselves at home.')):
         house = open_original(image, text, alge, key, [
             door((144, 144, 216, 160), DOWN, ISLANDS, outside)])
+        house.copy(NAME_FIELD, LANDING)
         house.desk([goku(line)], (24, 80, 220, 144))
         add_soldiers(house, soldiers)
         house.save()
@@ -121,10 +122,10 @@ def add_officers(image, crater):
 
 def fill_crater(image, text, alge):
     crater = open_original(image, text, alge, CRATER, [
-        door((0, 232, 32, 304), LEFT, ISLANDS, (904, 250))], pads=[CRATER_PAD])
+        door((0, 232, 32, 304), LEFT, ISLANDS, (904, 250))], pads=[CRATER_PAD], song=DOOM)
     crater.scene([
         goku("That's Frieza's ship! And I can feel Gohan and Krillin inside."),
-        goku('There is a hatch on top. I can fly in from the front.'), raise_flag(SAW_SHIP)],
+        goku("There's a hatch on top. I can fly in from the front."), raise_flag(SAW_SHIP)],
         until(SAW_SHIP))
     crater.scene([walk(PLAYER, 424, 200, 100) + travel(CORRIDOR, 80, 88)], until(SHIP_DONE),
                  area=(392, 304, 456, 330))
@@ -138,9 +139,9 @@ def fill_corridor(image, text, alge):
     corridor = open_original(image, text, alge, CORRIDOR, [
         door((224, 16, 256, 56), UP, THRONE, (112, 136)),
         door((0, 48, 16, 152), LEFT, ARMORY, (112, 136)),
-        door((464, 48, 480, 152), RIGHT, CHAMBER, (112, 136))], music=SPACESHIP)
+        door((464, 48, 480, 152), RIGHT, CHAMBER, (112, 136))], song=SPACESHIP)
     corridor.person(ARMORED_GOHAN, (192, 80), [
-        When(unset(SHIP_DONE), say(ARMORED_GOHAN, 'Hey, do you like my new armor?')),
+        When(unset(SHIP_DONE), say(ARMORED_GOHAN, 'Look, Dad, Saiyan armor! It even stretches!')),
         When(flag(SHIP_DONE), say(ARMORED_GOHAN, "We'll be right behind you, Dad. Be careful."))])
     corridor.person(ARMORED_KRILLIN, (264, 96), [
         When(unset(SHIP_DONE),
@@ -153,17 +154,17 @@ def fill_corridor(image, text, alge):
     corridor.scene([
         face(PLAYER, RIGHT) + face(ARMORED_GOHAN, LEFT),
         say(ARMORED_GOHAN, 'Dad! You made it!'),
-        goku('Gohan, Krillin! Nice outfits. And you, Vegeta... You are still here.'),
+        goku("Gohan, Krillin! Nice outfits. And you, Vegeta... You're still here."),
         say(NAMEK_VEGETA, 'We have a common enemy. None of us wants Frieza to get his wish.'),
         say(ARMORED_KRILLIN, 'You look awful, Goku. That last fight took a lot out of you.'),
-        say(NAMEK_VEGETA, 'Get into the rejuvenation chamber, Kakarot. Frieza will be here '
-                          'soon.'),
+        say(NAMEK_VEGETA, 'There is a rejuvenation chamber. It will heal you, Kakarot. Go, '
+                          'before Frieza comes back.'),
         raise_flag(REGROUPED)], until(REGROUPED))
     corridor.scene([
         face(PLAYER, LEFT) + wait(30), say(ARMORED_GOHAN, 'Dad! Frieza came, and...'),
         say(ARMORED_KRILLIN, 'Vegeta is dead. He fought him alone. It was over in a minute.'),
         goku('Vegeta... He was proud to the end.'),
-        say(ARMORED_GOHAN, 'But he left the Dragon Balls alone, and we got to make a wish!'),
+        say(ARMORED_GOHAN, 'But Frieza left the Dragon Balls alone, and we got to make a wish!'),
         say(KING_KAI, "It worked, Goku! Piccolo is alive again, and so are Earth's Dragon Balls!"),
         goku("That's great, King Kai!"),
         say(KING_KAI, 'But Namek is falling apart. Beat Frieza and get out of there before it '
@@ -176,31 +177,33 @@ def fill_corridor(image, text, alge):
 def fill_rooms(image, text, alge):
     way_out = 96, 144, 136, 160
     armory = open_original(image, text, alge, ARMORY, [
-        door(way_out, DOWN, CORRIDOR, (32, 96))], music=SPACESHIP)
+        door(way_out, DOWN, CORRIDOR, (32, 96))], song=SPACESHIP)
     armory.desk([
         When(unset(TOOK_ARMOR),
-             goku('I guess this is where Frieza outfits his troops.'),
+             goku("So this is where Frieza's men get their armor."),
              goku('This vest is light, but it stops a punch. It fits under my gi.'),
              heal(), raise_flag(TOOK_ARMOR), *reward(2)),
         goku('Nothing else in my size.')], (136, 80, 200, 124))
     armory.save()
 
     throne = open_original(image, text, alge, THRONE, [
-        door(way_out, DOWN, CORRIDOR, (240, 72))], music=SPACESHIP)
+        door(way_out, DOWN, CORRIDOR, (240, 72))], song=SPACESHIP)
     throne.desk([
         goku('Somebody blew a hole in the window. I could practice on the guards outside.\n'
              '- Fly out.\n- Stay.'),
         When(first_choice(), travel(CRATER, 280, 272))], (108, 80, 240, 136))
-    throne.desk([goku('What is this, some kind of chair vehicle?')], (40, 80, 108, 136))
+    throne.desk([goku("A chair that flies? I guess Frieza doesn't like to walk.")],
+                (40, 80, 108, 136))
     throne.save()
 
     chamber = open_original(image, text, alge, CHAMBER, [
-        door(way_out, DOWN, CORRIDOR, (440, 96))], music=SPACESHIP)
+        door(way_out, DOWN, CORRIDOR, (440, 96))], song=SPACESHIP)
     chamber.desk([
-        When(flag(RESTED), goku('It is out of power for good.')),
+        When(flag(RESTED), goku("It's out of power for good.")),
         When(both(flag(REGROUPED), unset(RESTED)),
-             goku('There is just enough power left for one more use.'),
-             goku('After this there is no turning back.\n- Climb in.\n- Not yet.'),
+             goku('The light is blinking. It only has power for one more use.'),
+             goku('Frieza might be here when I come out.\n'
+                  '- Climb in.\n- Not yet.'),
              When(first_choice(),
                   wait(60) + blast(wait(60)), heal(),
                   goku('I feel great! Better than ever. But what was that noise?'),

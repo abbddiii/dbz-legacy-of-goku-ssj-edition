@@ -78,13 +78,13 @@ def add_old_man(river):
     for y in 192, 208, 224:
         river.person(STEPPING_STONE, (240, y), when=once(STONES_LAID))
     river.scene([
-        say(WISE_MAN, 'Well, look at that! Stones, just like a garden path!'),
+        say(WISE_MAN, 'Ha! Stones, just like a garden path!'),
         walk(WISE_MAN, *across), walk(WISE_MAN, *ashore), face(WISE_MAN, UP),
         say(WISE_MAN, 'Thank you, boy! My brother has a cat to keep him company. All I have is my '
                       'old training. Let me teach you some of it.'),
         raise_flag(CROSSED), *reward(1), *FLARE_LESSON], both(flag(STONES_LAID), unset(CROSSED)))
     river.person(WISE_MAN, ashore, when=once(CROSSED), steps=[
-        When(flag(TAUGHT_FLARE), say(WISE_MAN, 'I am staying on this side from now on!')),
+        When(flag(TAUGHT_FLARE), say(WISE_MAN, "I'm staying on this side from now on!")),
         # Games saved before he had this to teach.
         When(unset(TAUGHT_FLARE),
              say(WISE_MAN, 'Wait, boy! I kept the best one for last.'), *FLARE_LESSON)])
@@ -115,7 +115,7 @@ def add_thief(lair):
     lair.enemy(THIEF_TYPE, PTERODACTYL, (144, 184), until(THIEF_BEATEN),
                defeated=raise_flag(THIEF_BEATEN))
     lair.person(EGG, (120, 224), when=until(FOUND_EGG), steps=[
-        When(unset(THIEF_BEATEN), say(GOKU, 'That big fellow will not let me take it!')),
+        When(unset(THIEF_BEATEN), say(GOKU, "That big fellow won't let me take it!")),
         When(flag(THIEF_BEATEN),
              play_sound(FANFARE), say(GOKU, 'There you are, little egg. Your mother misses you!'),
              raise_flag(FOUND_EGG) + vanish(EGG))])

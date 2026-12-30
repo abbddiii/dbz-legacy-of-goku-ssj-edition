@@ -83,7 +83,7 @@ ENTRIES = [
      looks(cast.KAMI)),
     ('Princess Snake', 'She lives in a castle on Snake Way, and she likes to eat her guests.',
      [(cast.PRINCESS_SNAKE, otherworld.SNAKE_TYPE)]),
-    ('Attendant', 'She serves Princess Snake.', looks(cast.ATTENDANT)),
+    ('Attendant', 'Keeps the files in HFIL, and is always behind.', looks(cast.ATTENDANT)),
     ('Mez', 'An ogre who guards HFIL with Goz.', looks(cast.MEZ)),
     ('Goz', 'An ogre who guards HFIL with Mez. He is proud of how fast he runs.',
      looks(cast.GOZ)),

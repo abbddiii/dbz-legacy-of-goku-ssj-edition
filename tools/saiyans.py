@@ -10,10 +10,11 @@ from cast import (AT_GOKU, AT_VEGETA, CLASH, FALLEN_NAPPA, FALLEN_VEGETA, FIRED,
 from log1 import read_map
 from maps import door, keep_in_reach, replace_map
 from moves import DESTROYER, Plan
+from music import BRAWL, DANGER, DUEL, MONSTER
 from namek import ARRIVAL, LAB, MET_BRIEF
 from otherworld import WASTES
 from places import once, open_place, tune, until
-from script import (DANGER, DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_END,
+from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_END,
                     UP, When, blast, both, face, first_choice, flag, heal, play_music,
                     play_sound, pose, raise_flag, say, stop_sound, travel, unset, vanish, wait,
                     walk)
@@ -27,7 +28,7 @@ SAIBAMEN_AT = {PATH[0]: [(170, 330), (180, 220), (130, 110)],
                PATH[2]: [(140, 300), (250, 330), (330, 110)],
                PATH[3]: [(200, 200), (330, 330), (110, 170)]}
 
-# Steps of the story. The chapter before ends at 217.
+# Steps of the story. The chapter before ends at 217. LANDED is also PICCOLO_DEAD in sidequests.py.
 (LANDED, FOUND_SAIYANS, NAPPA_BEATEN, NAPPA_DEAD, CHALLENGED, VEGETA_BEATEN, APE_BEATEN,
  TAIL_CUT, SPARED, ENDED) = 218, 219, 220, 221, 222, 224, 225, 226, 227, 228
 GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
@@ -43,6 +44,13 @@ GOKU_FIRES, VEGETA_FIRES = (232, 344), (340, 344)
 CLASH_AT = (260, 345), (324, 345)
 START, RIVAL = (256, 312), (336, 296)
 FRIENDS = {KRILLIN: (72, 520), YOUNG_GOHAN: (96, 480)}
+# What they say while Goku faces Nappa, before he faces Vegeta and at the end.
+HINTS = {KRILLIN: ("Be careful! He's even stronger than he looks.",
+                   "There's a healing pad just west of here. Use it before you face Vegeta.",
+                   "Let's go home."),
+         YOUNG_GOHAN: ("Mr. Piccolo hit him as hard as he could, and he just laughed!",
+                       "That one never even got up to fight, Dad. He's a lot stronger.",
+                       "I'm tired, Daddy. Can we go home?")}
 # Once Vegeta's tail is cut.
 KRILLIN_CLOSE, GOHAN_CLOSE, APE_HITS = (244, 270), (288, 266), (300, 296)
 
@@ -70,7 +78,7 @@ REMARKS = {
     PATH[1]: (SAW_YAMCHA, (110, 130), [
         "Yamcha's power ended right around here... One of them must have blown himself up with "
         'him.',
-        'You held them off this long, Yamcha. I will do the rest.']),
+        "You held them off this long, Yamcha. I'll do the rest."]),
     PATH[2]: (SAW_TIEN, (60, 300), [
         'The ground is torn wide open. Only Tien hits that hard. He used up all he had...',
         "And Chiaotzu was right beside him. Rest easy, you two. I won't let it be for nothing."]),
@@ -128,7 +136,7 @@ def meet_nappa(field):
         say(GOKU, 'You hurt my friends. I hope you can take it as well as you give it.'),
         raise_flag(FOUND_SAIYANS) + travel(FIELD, *START)], arriving)
     fighting = both(flag(FOUND_SAIYANS), unset(NAPPA_BEATEN))
-    field.scene([play_music(DUEL)], fighting)
+    field.scene([play_music(BRAWL)], fighting)
     field.enemy(NAPPA_TYPE, NAPPA, RIVAL, fighting,
                 defeated=raise_flag(NAPPA_BEATEN) + wait(60) + travel(FIELD, *START))
 
@@ -152,7 +160,7 @@ def fight_vegeta(field):
         say(VEGETA, 'I am the prince of all Saiyans. You should kneel while you still can.\n'
                     "- Let's settle this.\n- Not yet."),
         When(first_choice(),
-             say(KRILLIN, "Goku, catch! It's the last Senzu Bean!"),
+             say(KRILLIN, "Goku, catch! It's the last bean Korin gave us!"),
              heal(),
              say(GOKU, "Thanks! Vegeta, I'm just a guy from Earth. And you can't have it."),
              raise_flag(CHALLENGED) + travel(FIELD, *START)),
@@ -184,7 +192,7 @@ def meet_beams(field):
         play_music(DANGER) + face(PLAYER, RIGHT) + face(VEGETA, LEFT),
         say(VEGETA, "Fine then! If I can't have this world, nobody will!"),
         walk(VEGETA, *VEGETA_FIRES) + face(VEGETA, LEFT),
-        say(GOKU, "You would destroy Earth just to avoid defeat? I won't let you!"),
+        say(GOKU, "You'd blow up a whole planet because you're losing? Not THIS one!"),
         walk(PLAYER, *GOKU_FIRES) + face(PLAYER, RIGHT),
         say(VEGETA, 'Try to stop this! GALLICK GUN!'),
         pose(VEGETA, BLAST) + play_sound(ROAR) + wait(10)
@@ -208,7 +216,7 @@ def fight_ape(field):
         say(GOKU, "He's as big as a house... So that's what killed Grandpa."),
         say(KING_KAI, "Goku! It's King Kai. The whole planet is lending you its strength! "
                        'Use the Spirit Bomb!'),
-        heal()], (FIELD, *START), DANGER,
+        heal()], (FIELD, *START), MONSTER,
         defeated=raise_flag(APE_BEATEN) + wait(60) + travel(FIELD, *START))
 
 
@@ -235,7 +243,7 @@ def change_gohan(field):
     field.person(VEGETA, RIVAL, when=both(flag(TAIL_CUT), unset(GOHAN_BACK), unset(SPARED)))
     field.scene([
         face(PLAYER, RIGHT) + face(VEGETA, LEFT),
-        say(VEGETA, "No... This isn't possible... My tail...!"),
+        say(VEGETA, 'No... I am a prince... How can this happen to ME?'),
         face(KRILLIN, RIGHT) + face(YOUNG_GOHAN, LEFT) + face(PLAYER, UP),
         say(KRILLIN, "Way to go, Yajirobe! Without his tail, he can't change anymore!"),
         say(YOUNG_GOHAN, 'Daddy... That light up there... I feel... GRRR...'),
@@ -262,8 +270,8 @@ def spare_vegeta(field):
     field.scene([
         face(PLAYER, RIGHT) + walk(KRILLIN, 304, 304, 200) + face(KRILLIN, RIGHT)
         + face(YOUNG_GOHAN, DOWN),
-        say(KRILLIN, 'Wow, Gohan sure did a number on Vegeta! Now, this is for Piccolo, Tien, '
-                     'Yamcha and Chiaotzu!'),
+        say(KRILLIN, "Gohan flattened him! Vegeta can't even stand. Now, this is for Piccolo, "
+                     'Tien, Yamcha and Chiaotzu!'),
         say(GOKU, 'Krillin, wait... Let him go.'),
         say(KRILLIN, 'WHAT?! Goku, he tried to kill us all!'),
         say(GOKU, "He's lost already. And... I want to fight him again. Fair and square."),
@@ -275,12 +283,12 @@ def spare_vegeta(field):
     field.scene([
         walk(YOUNG_GOHAN, 284, 308, 200) + face(YOUNG_GOHAN, LEFT) + face(KRILLIN, DOWN)
         + face(PLAYER, RIGHT),
-        say(GOKU, 'Hey Gohan, are you alright?'),
+        say(GOKU, 'Gohan! Does anything hurt?'),
         say(YOUNG_GOHAN, "I'm okay, Daddy. I don't remember much. Can we bring Mr. Piccolo back?"),
-        say(KRILLIN, "Without him, Earth's Dragon Balls are gone. But you heard Vegeta. There are "
-                     'more on Namek. That is where Kami came from!'),
+        say(KRILLIN, "Without him, Earth's Dragon Balls are gone. But you heard Vegeta. There "
+                     "are more on Namek. That's where Kami came from!"),
         say(GOKU, 'More Dragon Balls... Then we know where to go next.'),
-        say(KRILLIN, 'WE do. You are going to a hospital! Bulma, Gohan and I will fly ahead, and '
+        say(KRILLIN, "WE do. You're going to a hospital! Bulma, Gohan and I will fly ahead, and "
                      'you catch up when you can stand.'),
         raise_flag(ENDED) + travel(LAB, *ARRIVAL)], both(flag(SPARED), unset(ENDED)))
 
@@ -295,13 +303,11 @@ def fill_field(image, text, alge):
             (KRILLIN, KRILLIN_CLOSE, once(TAIL_CUT)),
             (YOUNG_GOHAN, GOHAN_CLOSE, both(flag(TAIL_CUT), unset(GOHAN_CHANGED))),
             (YOUNG_GOHAN, GOHAN_CLOSE, once(GOHAN_BACK))):
+        nappa, vegeta, home = HINTS[friend]
         field.person(friend, spot, when=when, steps=[
-            When(unset(NAPPA_BEATEN),
-                 say(friend, "Be careful! He's even stronger than he looks.")),
-            When(both(flag(NAPPA_DEAD), unset(VEGETA_BEATEN)),
-                 say(friend, 'There is a healing pad just west of here. Use it before you '
-                             'face Vegeta.')),
-            When(flag(SPARED), say(friend, "Let's go home."))])
+            When(unset(NAPPA_BEATEN), say(friend, nappa)),
+            When(both(flag(NAPPA_DEAD), unset(VEGETA_BEATEN)), say(friend, vegeta)),
+            When(flag(SPARED), say(friend, home))])
     meet_nappa(field)
     lose_nappa(field)
     fight_vegeta(field)

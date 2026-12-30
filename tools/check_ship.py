@@ -11,6 +11,7 @@ from check_namek import attempt, walk_past
 from check_otherworld import leave, report
 from check_story import TRIES
 from emulator import UP, check, read_build
+from music import SPACESHIP
 
 
 def look_up(p, spot, done, what):
@@ -79,7 +80,7 @@ def explore_ship(p):
     p.press_until(lambda: p.flag(chapter.REGROUPED), 'finding his friends')
     p.free()
     p.e.capture('ship-corridor')
-    check('the ship has its own song', p.song() == 1, p.song())
+    check('the ship has its own song', p.song() == SPACESHIP, p.song())
     leave(p, (8, 104), chapter.ARMORY)
     look_up(p, (164, 120), lambda: p.flag(chapter.TOOK_ARMOR), 'finding armor')
     p.e.capture('ship-armory')

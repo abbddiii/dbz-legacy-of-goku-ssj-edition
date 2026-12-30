@@ -70,7 +70,7 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - In the original, Goku flies between the islands by himself. Here he flies as soon as he reaches a shore that has another one close by.
 - Four guard Frieza's ship instead of ten, because they all come running at once: a soldier, a squad leader, a war general and the commander, one of each of the original's ranks. The officers say something as they fall, as in the original, stay beaten and bring 250, 300 and 400 experience. All four are gone when Goku leaves to face Frieza, because they kept pushing him off the spot he flies from.
 - Goku flies forward over the water as soon as he reaches a shore. To fly back, face up at the shore and press A. When that was automatic too, fights beside the shore kept sending him back.
-- Frieza's ship plays the song of Babidi's ship. The rest of Namek has the wasteland's.
+- The villages, the temple, the valley and the places where Frieza is near each have their own song, and so do the fights. See MUSIC.md.
 - From the original, Goku remarks on three sealed houses in the village, the hole in another one, and Frieza's chair. A soldier outside the temple is too lazy to fight, and talks about the Ginyu Squad. He is gone after the temple.
 - The vest from the armory fills Goku's health and gives 2 stat points. What it does in the original wasn't looked up.
 - The original has nobody who explains the temple's warp pads. Without the keeper a player has 34 pads to try.

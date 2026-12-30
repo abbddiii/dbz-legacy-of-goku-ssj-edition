@@ -7,13 +7,15 @@ from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEK
                   PRINCESS_SNAKE, PUAR, ROSHI, SPIRIT, TIEN, WISE_MAN, YAMCHA)
 from follow import follow
 from lessons import BAG
+from music import DANCE
 from opening import ISLAND
 from places import Place, once, until
-from script import (ADD, DUEL, DYNA_CAP, EQUAL, FANFARE, HERBS, PUSH, SENZU_BEAN, Say, When, both,
+from script import (ADD, DYNA_CAP, EQUAL, FANFARE, HERBS, PUSH, SENZU_BEAN, Say, When, both,
                     carries, first_choice, flag, give_item, give_points, heal, lacks, play_music,
                     play_sound, raise_flag, reload, say, travel, unset, vanish, wait,
                     walk)
 
+PICCOLO_DEAD = 218  # Raised as Goku lands in the wastelands. Kami is gone until the wish.
 HOME_AGAIN = 267  # Raised after Namek, at the end of the story.
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
@@ -57,8 +59,8 @@ MAGAZINE_TALK = [
          say(ROSHI, 'And take this herb along. It heals you when you eat it.'),
          give_item(HERBS), Say(0, BAG)),
     When(unset(RETURNED_MAGAZINES),
-         say(ROSHI, 'Goku, I have lost three of my magazines. If you see one lying around, '
-                    'pick it up for me. And no peeking!'),
+         say(ROSHI, "Goku, I've lost three of my magazines. If you see one lying around, pick it "
+                    'up for me. And no peeking!'),
          raise_flag(ASKED_FOR_MAGAZINES))]
 
 
@@ -92,12 +94,12 @@ def add_friends(image, text, woods):
                   say(GOKU, 'Somebody took Gohan. I have to get him back.'),
                   say(TIEN, 'What?! Then let us help you!'),
                   say(GOKU, 'Thanks, but Piccolo is already coming along.'),
-                  say(TIEN, 'Piccolo?! ...I will not ask. At least warm up with me first.')],
-                 [say(TIEN, 'Goku! You are back! Come on, show me what you learned on Namek.')]),
+                  say(TIEN, "Piccolo?! ...I won't ask. At least warm up with me first.")],
+                 [say(TIEN, "Goku! You're back! Come on, show me what you learned on Namek.")]),
              raise_flag(MET_TIEN), *reward(1)),
         *until_home(
             [say(TIEN, 'Keep your guard up. Those bandits hit harder in a group.')],
-            [say(TIEN, 'So you beat Frieza. Give me a year, and I will ask you for a match.')])])
+            [say(TIEN, "So you beat Frieza. Give me a year, and I'll ask you for a match.")])])
     first.save()
 
     ledges = Place(image, text, woods[2])
@@ -148,13 +150,13 @@ def add_friends(image, text, woods):
         When(unset(MET_YAMCHA),
              *until_home(
                  [say(YAMCHA, 'Whoa, Goku! Something huge came down past those trees. Is that '
-                              'where you are headed?'),
+                              "where you're headed?"),
                   say(GOKU, 'Yeah. He has Gohan.'),
                   say(YAMCHA, "Then hit him low and don't stop. Look, like this!")],
                  [say(YAMCHA, 'Goku! A whole year, man! I have a new move. Look, like this!')]),
              raise_flag(MET_YAMCHA), *reward(1)),
         *until_home(
-            [say(YAMCHA, 'Rest on that pad before you go in. You will need it.')],
+            [say(YAMCHA, "Rest on that pad before you go in. You'll need it.")],
             [say(YAMCHA, 'Just a big hole in the ground now, past those trees. Funny how it all '
                          'began there.')])])
     camp.save()
@@ -167,13 +169,13 @@ def add_princess_snake(image, text, road, kind):
     place.person(PRINCESS_SNAKE, spot, when=until(DANCED), steps=[
         say(PRINCESS_SNAKE, 'A visitor! Nobody handsome has come down this road in a century. '
                             'Will you dance with me?\n'
-                            '- Sure, why not?\n- Sorry, I am in a hurry.'),
+                            "- Sure, why not?\n- Sorry, I'm in a hurry."),
         When(first_choice(),
              say(GOKU, 'Okay! Is there food at this dance?'),
              say(PRINCESS_SNAKE, 'Oh, yes. You are the food!'),
              raise_flag(DANCED), reload(road))])
     dancing = both(flag(DANCED), unset(BEAT_SNAKE))
-    place.scene([play_music(DUEL)], dancing)
+    place.scene([play_music(DANCE)], dancing)
     place.enemy(kind, PRINCESS_SNAKE, spot, dancing,
                 defeated=raise_flag(BEAT_SNAKE) + wait(60) + reload(road))
     place.person(PRINCESS_SNAKE, spot, when=once(BEAT_SNAKE), steps=[
@@ -265,16 +267,22 @@ def add_lookout_friends(image, text, lookout):
         When(lacks(SENZU_BEAN),
              say(KORIN, 'I kept one back for you. Put it in your bag, and do not waste it!'),
              give_item(SENZU_BEAN), Say(0, BAG))])
-    place.person(POPO, (430, 300), [
-        *until_home(
-            [say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.')],
-            [say(POPO, 'Mr. Popo grew new flowers while you were in space. Welcome back.')]),
-        say(GOKU, 'Thanks, Mr. Popo! They look nice.'),
-        When(flag(HOME_AGAIN),
-             say(POPO, 'Do you want to visit Pepper Town?\n- Yes, please.\n- Not now.'),
-             When(first_choice(), travel(TOWN, 520, 48))),
-        When(both(unset(HOME_AGAIN), unset(SAVED_BANK)),
+    thanks = say(GOKU, 'Thanks, Mr. Popo! They look nice.')
+    popo = 430, 300
+    place.person(POPO, popo, when=until(PICCOLO_DEAD), steps=[
+        say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.'), thanks,
+        When(unset(SAVED_BANK),
              raise_flag(HEARD_OF_ROBBERS),
              say(POPO, 'There is trouble in Pepper Town, too. Robbers are in the bank. Goku will '
                        'pass by there, on the way to the wastelands.'))])
+    # Kami is no longer there to send Goku back.
+    place.person(POPO, popo, when=both(flag(PICCOLO_DEAD), unset(HOME_AGAIN)), steps=[
+        say(POPO, 'Kami is gone, Goku. When Piccolo died, so did he. Mr. Popo watches the Lookout '
+                  'alone now.\n'
+                  '- To the North Woods!\n- Take care, Mr. Popo.'),
+        When(first_choice(), say(GOKU, 'Flying Nimbus!'), travel(NORTH_WOODS, 576, 88))])
+    place.person(POPO, popo, when=once(HOME_AGAIN), steps=[
+        say(POPO, 'Mr. Popo grew new flowers while you were in space. Welcome back.'), thanks,
+        say(POPO, 'Do you want to visit Pepper Town?\n- Yes, please.\n- Not now.'),
+        When(first_choice(), travel(TOWN, 520, 48))])
     place.save()

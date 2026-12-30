@@ -13,12 +13,12 @@ import worldmap
 from check_otherworld import aside, leave, report, survive
 from check_story import HEALTH, POINTS
 from emulator import UP, check, read_build
-from otherworld import WASTES
+from otherworld import LOOKOUT, WASTES
 from saiyans import LANDED
 from script import DYNA_CAP, SENZU_BEAN
 
 TO_WOODS, TO_WASTES, TO_BANK = (104, 4), (4, 144), (520, 236)
-TO_TOWN, TO_STREET = (212, 632), (520, 8)
+TO_TOWN, TO_STREET, TO_LOOKOUT = (212, 632), (520, 8), (620, 148)
 
 
 def visit(p, who, done=None):
@@ -136,6 +136,14 @@ def way_back(p):
     leave(p, TO_WASTES, WASTES)
     p.e.run(100)
     check('Goku goes back and forth', p.can_walk())
+    leave(p, (150, 308), road.STREET)
+    leave(p, TO_LOOKOUT, LOOKOUT)
+    p.e.run(100)
+    p.e.capture('road-lookout')
+    check('Kami died with Piccolo', not p.find(cast.KAMI))
+    x, y = p.find(cast.POPO)[0]
+    p.go(x, y + 28)
+    p.talk(cast.POPO, lambda: p.here() == quests.NORTH_WOODS)
 
 
 def play(core, raw):

@@ -32,7 +32,7 @@ def add_village(image, text, clearing, way_back, wolf):
         say(APRON_MOTHER, 'Oh! You startled me. Are you looking for my boys?'),
         *until_home(
             [say(GOKU, "I'm looking for mine. His name is Gohan."),
-             say(APRON_MOTHER, 'He has not been here, I am sorry.')],
+             say(APRON_MOTHER, "He hasn't been here, I'm sorry.")],
             [say(GOKU, 'Nope! Mine is at home, doing his homework.'),
              say(APRON_MOTHER, 'Lucky you!')]),
         say(APRON_MOTHER, 'Mine are outside. Cory sighs all day, and his little brother cries '
@@ -43,7 +43,7 @@ def add_village(image, text, clearing, way_back, wolf):
     hut.person(MOTHER, (112, 72), [
         When(flag(SUE_HOME), say(MOTHER, 'There is always a plate for you here, Goku. Eat!')),
         When(unset(SUE_HOME),
-             say(MOTHER, 'I baked a chocolate cake for Sue, and she has not come home. You look '
+             say(MOTHER, "I baked a chocolate cake for Sue, and she hasn't come home. You look "
                          'hungry. Here, have the first slice.')),
         heal(), say(GOKU, 'Mmm! Thank you!')])
     hut.save()
@@ -77,7 +77,7 @@ def add_sue(village):
     village.person(SUES_FATHER, (128, 248), [
         When(flag(SUE_HOME),
              say(SUES_FATHER, 'If you ever have a daughter, you will understand.'),
-             say(GOKU, 'I have a son. He is as much as I can handle right now!')),
+             say(GOKU, 'I have a son. He climbs everything, too!')),
         When(unset(SUE_HOME),
              say(SUES_FATHER, 'Have you seen my daughter Sue? She went to pick flowers up on the '
                               'cliffs, north of here. That was hours ago, and I heard wolves!'),
@@ -85,7 +85,7 @@ def add_sue(village):
     village.person(SUE, (192, 248), when=once(FOUND_SUE), steps=[
         When(flag(GAVE_FLOWERS), say(SUE, 'Cory gave me flowers! They smell wonderful!')),
         When(unset(GAVE_FLOWERS),
-             say(SUE, 'Hi, Goku! I am not allowed up the cliffs anymore.'))])
+             say(SUE, "Hi, Goku! I'm not allowed up the cliffs anymore."))])
 
 
 def add_wolves(cliffs, wolf):
@@ -106,7 +106,7 @@ def add_cory(village):
     village.person(CORY, (272, 328), [
         When(flag(GAVE_FLOWERS), say(CORY, 'She smiled at me! Did you see that?')),
         When(both(flag(PICKED_FLOWERS), unset(GAVE_FLOWERS)),
-             say(CORY, "Wow! Those are Sue's favorite color! I am going to give them to her right "
+             say(CORY, "Wow! Those are Sue's favorite color! I'm going to give them to her right "
                        'now. Well... in a minute.'),
              say(GOKU, 'You can do it!'),
              raise_flag(GAVE_FLOWERS), *reward(1)),
@@ -128,12 +128,13 @@ def add_boat(pond):
              say(LOST_BOY, 'My brother only talks about girls. Boats are much better.')),
         When(unset(RETURNED_BOAT),
              raise_flag(ASKED_FOR_BOAT),
-             say(LOST_BOY, 'It is not fair! My brother Cory threw my boat into the pond, and I '
-                           'cannot swim that far. Can you get it?\n- Sure!\n- Not right now.'),
+             say(LOST_BOY, "It's not fair! My brother Cory threw my boat into the pond, and I "
+                           "can't swim that far. Can you get it?\n"
+                           '- Sure!\n- Not right now.'),
              When(first_choice(),
                   say(GOKU, 'Flying Nimbus!'),
                   walk(PLAYER, *afloat, 200), play_sound(FANFARE) + vanish(BOAT),
                   walk(PLAYER, *shore, 200),
-                  say(LOST_BOY, 'You got my boat! Yay! You are the best, mister!'),
+                  say(LOST_BOY, "You got my boat! Yay! You're the best, mister!"),
                   raise_flag(RETURNED_BOAT), *reward(1)))])
     pond.person(BOAT, afloat, when=until(RETURNED_BOAT))

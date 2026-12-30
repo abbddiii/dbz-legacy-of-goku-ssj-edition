@@ -9,12 +9,13 @@ from cast import BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADI
 from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import door, joined_exit, keep_in_reach, replace_map
+from music import BROTHERS
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
-from script import (BROTHERS, DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER,
+from script import (DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER,
                     RIGHT, SPIRIT_BOMB, UP, Say, When, both, face, first_choice, flag,
                     forget_skill, give_points, heal, learn_skill, lie_down, play_music, play_sound,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
-from sidequests import (HOME_AGAIN, NORTH_WOODS, add_lookout_friends, add_princess_snake,
+from sidequests import (NORTH_WOODS, PICCOLO_DEAD, add_lookout_friends, add_princess_snake,
                         add_spirits, leads_no_one)
 from story import BANDITS, RADITZ_TYPE
 
@@ -62,14 +63,14 @@ KAIOKEN_LESSON = [
     say(KING_KAI, 'And one more thing, my own secret: the Kaio-ken! It makes you faster and '
                   'stronger for a short time.'),
     learn_skill(KAIOKEN) + raise_flag(TAUGHT_KAIOKEN) + play_sound(FANFARE),
-    say(KING_KAI, 'Choose it the same way, hold B, then let go. You are an easy target while you '
+    say(KING_KAI, "Choose it the same way, hold B, then let go. You're an easy target while you "
                   'do. When it wears off, catch your breath before you try again!')]
 
 SPIRIT_BOMB_LESSON = [
     say(KING_KAI, 'And for the day when nothing else helps: the Spirit Bomb! Raise your hands, '
                   'and every living thing will lend you some of its strength.'),
     learn_skill(SPIRIT_BOMB) + raise_flag(TAUGHT_SPIRIT_BOMB) + play_sound(FANFARE),
-    say(KING_KAI, 'Hold B until it is big. It is slow, so keep away from your enemy while it '
+    say(KING_KAI, "Hold B until it's big. It's slow, so keep away from your enemy while it "
                   'grows, and let him walk right into it!')]
 
 
@@ -227,16 +228,17 @@ def fill_planet(image, text, alge):
         joined_exit((112, 0, 192, 40), UP, PLANET, (112, 416)),
         joined_exit((112, 448, 192, 480), DOWN, PLANET, (112, 32)),
         door((288, 176, 324, 200), UP, ROOM, (120, 132))])
-    planet.desk([goku('King Kai has a pretty sweet looking car!')], (112, 144, 184, 176))
+    planet.desk([goku('Wow, King Kai drives a car! On a planet this small?')], (112, 144, 184, 176))
     planet.desk([
-        goku("An empty garage? Why doesn't King Kai park his car in here?"),
-        say(KING_KAI, 'I do, on rainy days! Come to think of it, it has never rained here.')],
+        goku('The garage is empty. Then why is the car out there?'),
+        say(KING_KAI, 'So that I can look at it! It moves in here as soon as it rains. Any '
+                      'century now.')],
         (400, 152, 496, 184))
     caught, bopped = BUBBLES_RAN[-1], GREGORY_RAN[-1]
     # Later steps come first, so that none runs right after the one that unlocks it.
     planet.person(KING_KAI, (300, 290), [
         When(both(flag(bopped), unset(TRAINED)),
-             say(KING_KAI, 'Remarkable! It took King Yemma far longer than that!'),
+             say(KING_KAI, 'Remarkable! King Yemma needed a whole month for that!'),
              give_points(TRAINING),
              say(KING_KAI, 'All that running made you much stronger. Look at your status screen, '
                            'you have 10 points to spend!'),
@@ -256,7 +258,7 @@ def fill_planet(image, text, alge):
              say(KING_KAI, 'Bop Gregory on the head! He is small, green and very rude.')),
         When(both(flag(caught), unset(GREGORY_STARTED)),
              say(KING_KAI, 'You caught him! Next, bop Gregory on the head with this mallet.'),
-             say(KING_KAI, "Don't go easy on him. He's a cricket, and he can take it!"),
+             say(KING_KAI, "Swing hard! He's tougher than he looks."),
              raise_flag(GREGORY_STARTED), reload(PLANET)),
         When(both(flag(MET_KAI), unset(caught)),
              say(KING_KAI, 'Go on, catch Bubbles! He never holds still for long.')),
@@ -294,7 +296,7 @@ def fill_room(image, text, alge):
 def fill_lookout(image, text):
     lookout = open_place(image, text, LOOKOUT)
     lookout.reroute(PALACE, LOOKOUT, (312, 262))
-    lookout.person(KAMI, (300, 376), when=until(HOME_AGAIN), steps=[
+    lookout.person(KAMI, (300, 376), when=until(PICCOLO_DEAD), steps=[
         say(KAMI, 'The wastelands lie past Pepper Town. Hurry, your friends cannot hold out for '
                   'long.\n'
                   "- I'm on my way!\n- Give me a moment."),
@@ -311,6 +313,7 @@ def fill_lookout(image, text):
 def add_otherworld(image, text, alge):
     add_give_points(image)
     name_place(image, PLANET, "King Kai's Planet")
+    name_place(image, SNAKE_WAY, 'Snake Way')
     tune(image, ZOMBIE[0], experience=30, hp=45, level=5, strength=12, power=0, endurance=6)
     tune(image, SNAKE_TYPE, like=BANDITS, level=6, hp=110, experience=90, strength=12, power=0,
          endurance=5)
