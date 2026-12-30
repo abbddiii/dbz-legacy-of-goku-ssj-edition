@@ -7,6 +7,7 @@ import struct
 import zlib
 
 import cast
+import journal
 from check_story import Player
 from emulator import (A, B, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT, START, UP, check,
                       open_slot, read_build)
@@ -163,6 +164,8 @@ if __name__ == '__main__':
     # A conversation holds Goku still.
     p = Player(core, raw)
     begin = p.e.state()
+    goals = p.goals()
+    check('the journal names the first goal', goals == [[journal.STORY_GOALS[0][0]], []], goals)
     for who, name in ((cast.BULMA, 'bulma'), (cast.KRILLIN, 'krillin'), (cast.GOHAN, 'gohan')):
         p.e.restore(begin)
         while not p.close_in(*p.find(who)[0]):
