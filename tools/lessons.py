@@ -1,8 +1,9 @@
 """Tell a first-time player about the controls, each when it is first needed."""
+from cast import GOKU
 from places import Place
-from script import Say, raise_flag, unset
+from script import Say, raise_flag, say, unset
 
-LEARNED_TO_FIGHT = 371  # A save flag from the range of the side quests.
+LEARNED_TO_FIGHT, LEARNED_TO_FLY = 371, 396  # Save flags from the range of the side quests.
 # The step of the level-up message that counts the stat points. It names its text at the end.
 POINTS_TEXT, OLD_POINTS_TEXT = 0x77C6CC, '801f0004'
 
@@ -33,6 +34,15 @@ def teach_fighting(image, text, place):
                'refills. The upper bar is health.'),
         raise_flag(LEARNED_TO_FIGHT)], unset(LEARNED_TO_FIGHT))
     clearing.save()
+
+
+def flying_lesson(words):
+    """Explain flying after something Goku says about it."""
+    return [
+        say(GOKU, words),
+        Say(0, f'Tap {key("R")} twice to take off, and once to land on open ground. Moving '
+               'through the air uses energy. If it runs out over water, Goku turns back.'),
+        raise_flag(LEARNED_TO_FLY)]
 
 
 def explain_points(image, text):

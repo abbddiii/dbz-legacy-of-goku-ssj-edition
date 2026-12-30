@@ -21,6 +21,7 @@ from places import (ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_CO
                     Place, find_map)
 from rom import BASE, Image
 from tools.webfoot.formats import map_collision
+from truce import TALKING
 
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 # Fields of a live character: its sprite, its position and, for an enemy, its health.
@@ -581,6 +582,8 @@ class Player:
         if points := self.e.read(POINTS, 1)[0]:
             self.e.run(settle[0])
             self.e.tap(START, 30)
+            while not self.e.word(TALKING):  # Sometimes the menu needs a second press.
+                self.e.tap(START, 30)
             self.e.tap(A, 20)
             for moves in ((), (DOWN, DOWN), (UP,)):
                 for key in (*moves, *(RIGHT,)*points):
@@ -665,6 +668,9 @@ def play(core, raw):
     p.free()
     e.capture('story-home')
 
+    p.go(248, 436)
+    p.press_until(lambda: p.flag(lessons.LEARNED_TO_FLY), 'the lesson in flying')
+    p.free()
     p.go(248, 460)
     check('the bridge leads to the woods', p.here() == story.WOODS[0], p.here())
     paths = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)

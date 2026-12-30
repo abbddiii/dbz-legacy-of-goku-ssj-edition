@@ -11,7 +11,7 @@ from moves import Plan
 from music import DANGER
 from opening import ISLAND, SAVE_MENU
 from places import Place, name_place, once, open_place, tune, until
-from sidequests import HOME_AGAIN, MAGAZINE_TALK, add_friends, add_magazines
+from sidequests import HOME_AGAIN, MAGAZINE_TALK, add_friends, add_magazines, reward
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, blast, both,
                     face, first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag,
                     say, stand_up, travel, unset, vanish, wait, walk, wear)
@@ -32,6 +32,7 @@ SNAKE_WAY = [(1, n) for n in (1, 2, 4, 5)]
 # Steps of the story. These save flags are free because the retail story never runs.
 MET_BULMA, MET_KRILLIN, MET_GOHAN = 158, 159, 160
 RADITZ_LANDED, GOHAN_TAKEN, TRUCE, LEFT_HOME = 161, 162, 163, 164
+CAUGHT_FISH, ATE_FISH = 398, 399  # See tools/fishing.py.
 FOUND_RADITZ, RADITZ_BEATEN, RADITZ_DEAD, MET_YEMMA = 165, 166, 167, 168
 PROLOGUE = 269  # Raised by the first lines of a new game.
 
@@ -166,6 +167,11 @@ def fill_home(image, text):
         When(unset(HOME_AGAIN),
              say(CHICHI, 'Eat something first! Then cross the bridge to the south and follow the '
                          'path through the woods. Watch out for bandits!')),
+        When(both(flag(CAUGHT_FISH), unset(ATE_FISH)),
+             say(GOKU, 'How about this? I caught it in the lake!'),
+             say(CHICHI, "It's bigger than the stove! Sit down, then. Nobody saves the world on "
+                         'an empty stomach.'),
+             Say(0, 'Goku ate the whole fish.'), raise_flag(ATE_FISH), *reward(2)),
         heal()])
     home.save()
 
