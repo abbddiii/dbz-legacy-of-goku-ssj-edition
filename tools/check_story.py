@@ -4,7 +4,9 @@ Pass a libretro mGBA core to override the default. Captures go to local/story-*.
 visual review.
 """
 import heapq
+import itertools
 import math
+import random
 import struct
 
 import cast
@@ -220,6 +222,12 @@ class Player:
             raise SystemExit(f'Stuck at {self.e.position()} on {start}')
         self.settle()
 
+    def go_back(self, key):
+        """Leave through the exit that leads to a map, fighting on the way."""
+        at, = Place(self.image, None, self.here()).exits_to(key)
+        left, top, right, bottom = struct.unpack_from('<4H', self.image.data, at + 8)
+        self.go((left + right)//2, (top + bottom)//2, frames=9000, reach=110)
+
     def close_in(self, x, y, reach=20, any_side=True):
         """Take one step toward a point. True once beside it and facing it."""
         here = self.e.position()
@@ -298,7 +306,7 @@ class Player:
         """Take one step in a fight with the nearest of these enemies.
 
         Return where it is if there is no way to it. With `any_side`, punch from above or below
-        too when no blow has landed for a while, which is safer in a crowd.
+        too when no blow has landed for a while.
         """
         here = self.e.position()
         x, y = min(enemies, key=lambda p: abs(p[0]-here[0]) + abs(p[1]-here[1]))
@@ -334,16 +342,39 @@ class Player:
             self.attack(enemies)
         raise SystemExit(f'No end to the fight with {who}')
 
+    def start_over(self, moment, n):
+        """Go back to a saved moment and wander off a little, another way for each n.
+
+        Waiting is not enough. An enemy can stand still until Goku comes near, and the same
+        fight would follow.
+        """
+        for seed in itertools.count(n, 1000):
+            self.e.restore(moment)
+            self.stuck = self.waiting = 0
+            place, dice = self.here(), random.Random(seed)
+            self.e.run(200)  # A scene may still be placing the enemy.
+            for _ in range(dice.randint(2, 5)):
+                self.e.run(dice.randint(10, 45), dice.choice((LEFT, RIGHT, UP, DOWN)))
+            self.e.run(20)
+            if self.here() == place and self.health() > 0:
+                return
+
+    def repeat(self, name, tries, act, what='fights'):
+        """Do something several times, starting differently, and go on from a success."""
+        moment, wins, ends = self.e.state(), [], set()
+        for n in range(tries):
+            self.start_over(moment, n)
+            start = self.e.frame
+            if act(n):
+                wins.append(self.e.state())
+            ends.add((self.e.frame - start, self.here(), self.e.position(), self.health()))
+        check(name, 2*len(wins) >= tries,
+              f'{len(wins)} of {tries} {what}, {len(ends)} of them different')
+        self.e.restore(wins[-1])
+
     def win(self, who, name, tries=TRIES):
         """Fight the same enemy several times, and go on from a fight Goku won."""
-        start, wins = self.e.state(), []
-        for n in range(tries):  # Moving at different times makes for different fights.
-            self.e.restore(start)
-            self.e.run(200 + 37*n, *((), (LEFT,), (DOWN,), (UP,))[n % 4])
-            if self.fight(who):
-                wins.append(self.e.state())
-        check(name, 2*len(wins) >= tries, f'{len(wins)} of {tries} fights')
-        self.e.restore(wins[-1])
+        self.repeat(name, tries, lambda n: self.fight(who))
 
     def enemies(self):
         """The looks of the enemies this map starts with."""
