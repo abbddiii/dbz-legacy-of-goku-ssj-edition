@@ -81,7 +81,7 @@ VERIFIED extraction, conversion, rendering and animation in build/start.gba, rev
 - King Kai speaks without being seen, native portrait 87. Goku keeps the living look (sprite 115).
 
 ### Side quests
-VERIFIED rendering in build/start.gba, reviewed in captures of each place. All are candidates pending owner review. Korin, Mr. Popo, Princess Snake, the attendant and the spirits appear in the chapter after Raditz, the others in the Raditz chapter. No transformations.
+VERIFIED rendering in build/start.gba, reviewed in captures of each place. All are candidates pending owner review. Korin, Mr. Popo, Princess Snake, the attendant, the spirits and the people of Pepper Town appear in the chapter after Raditz, the others in the Raditz chapter. No transformations.
 - Tien, native sprite 264 and portrait 135, and Chiaotzu, native sprite 65 and portrait 19. Not compared with period references.
 - Yamcha, native sprite 302 and portrait 159, and Puar, native sprite 233 and portrait 118. Buu's Fury draws Yamcha for a later saga, so his hair and clothes need checking against this one.
 - Neko the cat, sprite 325, portrait 175. Sprite from ALGE art 44. The portrait is ALGE portrait 60 doubled, so it is coarser than the others. Walking animation is converted but UNVERIFIED, because he sits still.
@@ -92,3 +92,6 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - The HFIL attendant, sprite 328, portrait 178. Sprite from ALGE art 77, which only stands, and portrait from ALGE 4.
 - Lost spirits, native sprite 249 and portrait 124.
 - Korin, native sprite 165 and portrait 89, and Mr. Popo, native sprite 193 and portrait 99.
+- Bank robbers, sprite 330, portrait 179. Sprite from ALGE art 67, portrait from ALGE 86, not shown because they do not speak.
+- Police of Pepper Town, sprite 331, portrait 180. Sprite from ALGE art 16, which only stands, and portrait from ALGE 24.
+- Townspeople, native sprites 36, 37, 69 and 101 with portraits 14, 15, 21 and 33. Buu's Fury uses them for its own towns.

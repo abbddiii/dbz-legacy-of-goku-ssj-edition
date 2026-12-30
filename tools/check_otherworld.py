@@ -103,6 +103,26 @@ def lost_spirits(p):
     check('the attendant gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
 
 
+def bank_robbery(p):
+    """Take Mr. Popo's advice and help the police of Pepper Town."""
+    x, y = p.find(cast.POPO)[0]
+    p.go(x, y + 28)
+    p.talk(cast.POPO, lambda: p.here() == quests.TOWN)
+    p.e.run(200)
+    p.e.capture('otherworld-town')
+    survive(p, 'the bank robbers')
+    check('all robbers are beaten', all(map(p.flag, quests.ROBBERS_BEATEN)))
+    points = p.e.read(POINTS, 1)[0]
+    p.go(464, 136)
+    p.e.run(20, UP)
+    p.press_until(lambda: p.flag(quests.SAVED_BANK), 'thanks from the police')
+    p.e.run(200)
+    p.free()
+    check('the police give stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
+    leave(p, (140, 60), quests.TOWN)
+    leave(p, (520, 8), chapter.LOOKOUT)
+
+
 def aside(p, quest):
     """Play a side quest, then go on as if Goku had walked past it, so that the chapter is
     checked without its rewards."""
@@ -198,6 +218,7 @@ def play(core, raw):
     p.talk(cast.KORIN, lambda: p.health() > 20)
     p.free()
     check("Korin's Senzu Bean fills his health", e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))
+    aside(p, bank_robbery)
     print('Review local/otherworld-*.png')
     return p
 

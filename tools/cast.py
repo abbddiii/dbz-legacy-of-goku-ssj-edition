@@ -24,6 +24,7 @@ class Look(NamedTuple):
 GOKU, DEAD_GOKU = Look(115, 57), Look(117, 57)
 ROSHI, PICCOLO, YEMMA = Look(186, 97), Look(222, 112), Look(163, 88)
 YAJIROBE = Look(299, 157)
+TOWNSPEOPLE = Look(36, 14), Look(37, 15), Look(69, 21), Look(101, 33)
 TIEN, CHIAOTZU, YAMCHA, PUAR = Look(264, 135), Look(65, 19), Look(302, 159), Look(233, 118)
 BANDIT = Look(70, 0)
 KORIN, POPO, SPIRIT = Look(165, 89), Look(193, 99), Look(249, 124)
@@ -38,6 +39,7 @@ VEGETA, FALLEN_VEGETA = Look(319, 172), Look(320, 172)
 GREAT_APE, SAIBAMAN, YOUNG_GOHAN = Look(321, 173), Look(322, 0), Look(323, 174)
 MAGAZINE, NEKO, WISE_MAN = Look(324, 0), Look(325, 175), Look(326, 176)
 PRINCESS_SNAKE, ATTENDANT, HERB = Look(327, 177), Look(328, 178), Look(329, 0)
+ROBBER, POLICE = Look(330, 179), Look(331, 180)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -47,6 +49,7 @@ LOG1_MEZ, LOG1_GOZ, LOG1_KAMI = (20, 31), (19, 30), (42, 57)
 LOG1_NAPPA, LOG1_VEGETA, LOG1_APE, LOG1_YOUNG_GOHAN = (56, 73), (80, 103), (60, 103), (30, 50)
 LOG1_NEKO, LOG1_WISE_MAN = (44, 60), (81, 75)
 LOG1_SNAKE, LOG1_ATTENDANT = (64, 91), (77, 4)
+LOG1_ROBBER, LOG1_POLICE = (67, 86), (16, 24)
 # Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
@@ -128,12 +131,13 @@ def add_fighter(art, alge, source, name, hurt=2):
 
 
 def add_brawler(art, alge, source, name):
-    """Someone who fights with blows alone."""
+    """Someone with one kind of attack, a blow or a shot."""
     number, portrait = source
     stand, walk, hurt, punch = (
         log1.pose(alge, number, which, order)
         for which, order in enumerate(((0, 1), range(4), (0, 0, 0), range(4))))
-    sprite = art.add_sprite({STAND: stand, WALK: walk, PUNCH: punch, HURT: hurt},
+    sprite = art.add_sprite({STAND: stand, WALK: walk, PUNCH: punch, HURT: hurt,
+                             SHOOT: punch[:2]},
                             art.match(log1.art_colors(alge, number)), BRAWLER)
     return Look(sprite, add_portrait(art, alge, portrait, name))
 
@@ -274,9 +278,11 @@ def add_cast(art, games):
             add_stander(art, alge, LOG1_WISE_MAN, 'wise-man'),
             add_brawler(art, alge, LOG1_SNAKE, 'princess-snake'),
             add_stander(art, alge, LOG1_ATTENDANT, 'attendant'),
-            add_herb(art)]
+            add_herb(art),
+            add_brawler(art, alge, LOG1_ROBBER, 'robber'),
+            add_stander(art, alge, LOG1_POLICE, 'police')]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
                 MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT,
-                HERB]:
+                HERB, ROBBER, POLICE]:
         raise ValueError(f'Cast numbers changed: {made}')
