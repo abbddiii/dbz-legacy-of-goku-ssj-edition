@@ -18,7 +18,7 @@ from emulator import (A, B, DOWN, GOKU, L, LEFT, MAP, R, RIGHT, SAVE, START, UP,
                       open_slot, read_build)
 from places import (ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, SAVE_PAD,
                     Place, find_map)
-from rom import BASE, Image
+from rom import BASE, Image, root
 from script import DANGER
 from tools.webfoot.formats import map_collision
 
@@ -54,8 +54,8 @@ def position(record):
 class Player:
     """Plays by the controls alone."""
 
-    def __init__(self, core, raw):
-        self.image, self.e, self.stuck = Image(raw), open_slot(core, raw), 0
+    def __init__(self, core, raw, battery=None):
+        self.image, self.e, self.stuck = Image(raw), open_slot(core, raw, battery=battery), 0
         self.waiting = 0  # Steps beside an enemy without a blow.
         self.tight = set()  # Cells where something stopped Goku since his last blow.
         self.grids, self.exits, self.crowding = {}, {}, {}  # What is known of each map.
@@ -604,7 +604,10 @@ class Player:
                 self.e.tap(L, 20)
 
     def use_pad(self, x, y):
-        """Save on a pad, which also restores health. A blow can interrupt him."""
+        """Save on a pad, which also restores health. A blow can interrupt him.
+
+        The save goes to local/saves too, for check_saves.py.
+        """
         for _ in range(TRIES):
             self.go(x, y, reach=60)
             self.e.tap(A, 30)
@@ -613,6 +616,9 @@ class Player:
             self.e.tap(A)
             self.e.run(40, UP)
             if healed:
+                folder, place = root/'local/saves', '-'.join(map(str, self.here()))
+                folder.mkdir(exist_ok=True)
+                (folder/f'{story_step(self):02}-{place}.sav').write_bytes(self.e.battery())
                 return
         raise SystemExit(f'No rest on the save pad at {x, y} on {self.here()}')
 
