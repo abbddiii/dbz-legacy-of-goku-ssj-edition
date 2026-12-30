@@ -95,6 +95,7 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - Small herb, sprite 382, new art drawn by tools/cast.py. It grows where Goku finds a herb for his bag, and its picture there is the same drawing.
 - Princess Snake, sprite 327, portrait 177. Sprite from ALGE art 64 with her standing, walking, hurt and punching poses, portrait from ALGE 91. She fights with blows alone.
 - The HFIL attendant, sprite 328, portrait 178. Sprite from ALGE art 77, which only stands, and portrait from ALGE 4.
+- The barrier around King Yemma's tree in HFIL, sprite 390, is a new drawing by tools/cast.py: a net of light with sparks running up. No portrait.
 - Lost spirits, native sprite 249 and portrait 124.
 - Korin, native sprite 165 and portrait 89, and Mr. Popo, native sprite 193 and portrait 99.
 - Bank robbers, sprite 330, portrait 179. Sprite from ALGE art 67, portrait from ALGE 86, not shown because they do not speak.

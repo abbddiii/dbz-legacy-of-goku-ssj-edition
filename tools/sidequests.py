@@ -200,21 +200,30 @@ def leads_no_one(spirits=range(3)):
     return leading(spirits) + bytes([PUSH, 0, EQUAL])
 
 
-def add_spirits(image, text, landing, side_paths):
+def add_spirits(image, text, landing, side_paths, caught):
     """Three spirits hide on the side paths. Goku leads them back one at a time, as in the original.
 
-    Their attendant waits where Goku lands.
+    Their attendant waits where Goku lands. He helps Goku get King Yemma's fruit, until the flag
+    `caught` says that Goku has won his race with its guard.
     """
     behind = follow(image, *LED)
     place = Place(image, text, landing)
     thanks = [
         say(ATTENDANT, 'That is all of them! King Yemma never has to hear about this.'),
-        say(GOKU, 'They just wanted a walk, I think.'),
-        say(ATTENDANT, 'Then the walk did you good, too. Take this for your trouble.'),
-        raise_flag(RETURNED_SPIRITS) + raise_flag(ASKED_FOR_SPIRITS), *reward(2)]
+        raise_flag(RETURNED_SPIRITS) + raise_flag(ASKED_FOR_SPIRITS), *reward(2),
+        When(unset(caught),
+             say(GOKU, "Now that I've helped you, can you help me? I'm really hungry. Do you have "
+                       'anything to eat?'),
+             say(ATTENDANT, 'This is the Home For Infinite Losers, not a restaurant! There is only '
+                            "King Yemma's fruit, and Goz guards it. And there is a magical barrier."),
+             say(ATTENDANT, 'I can lift the barrier if you keep Goz busy. He never says no to a '
+                            'race. The orchard is past the lake.'))]
     back = both(*map(flag, SPIRITS))
     place.person(ATTENDANT, (160, 88), [
-        When(flag(RETURNED_SPIRITS),
+        When(both(flag(RETURNED_SPIRITS), unset(caught)),
+             say(ATTENDANT, 'Go and race Goz, down the path on the right. Once he is out of '
+                            "breath, I will lift the barrier around King Yemma's fruit.")),
+        When(both(flag(RETURNED_SPIRITS), flag(caught)),
              say(ATTENDANT, 'All spirits present. I am never taking my eyes off them again.')),
         When(both(back, unset(RETURNED_SPIRITS)), *thanks),  # In saves from before they followed.
         When(both(flag(ASKED_FOR_SPIRITS), unset(RETURNED_SPIRITS), leads_no_one()),
@@ -230,8 +239,12 @@ def add_spirits(image, text, landing, side_paths):
              *(When(following(n), raise_flag(found)) for n, found in enumerate(SPIRITS)),
              When(back, *thanks),
              raise_flag(ASKED_FOR_SPIRITS) + reload(landing))])
-    for spot, found in zip(IN_LINE, SPIRITS):
-        place.person(SPIRIT, spot, when=once(found))
+    waiting = ([say(SPIRIT, 'For ten years I have asked him whether I was good or evil!'),
+                say(ATTENDANT, 'Yes, you have. The less you nag me, the sooner I get to your file!')],
+               [say(SPIRIT, "He put me down as 'evil'. I want to file a complaint.")],
+               [say(SPIRIT, 'All right, I made some mistakes. But an Infinite Loser? That is harsh.')])
+    for spot, found, words in zip(IN_LINE, SPIRITS, waiting):
+        place.person(SPIRIT, spot, when=once(found), steps=words)
     for n, behavior in enumerate(behind):
         place.follower(SPIRIT, behavior, following(n))
     place.save()

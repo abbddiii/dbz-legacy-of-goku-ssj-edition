@@ -5,9 +5,9 @@ The chapter after RADITZ.md, from King Yemma's office to Kami's Lookout. It foll
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
 | 1 | Snake Way | A long walk. The road repeats once, then Goku mistakes something for a noodle and falls. | He falls |
-| 2 | HFIL, landing | Mez, an ogre, says there is no way up, but his friend Goz might help whoever beats him in a race. | Any time |
-| 3 | HFIL, wilds | Goz runs off twice and gives up beside the water. | He has caught Goz |
-| 4 | HFIL, orchard | Goku eats King Yemma's fruit. Goz was joking, and lets him leave in return for silence. | He has eaten the fruit |
+| 2 | HFIL, landing | Mez, an ogre, says his friend Goz knows a way up, but has no time for losers. The assistant has lost three spirits. Goku leads them back one by one, see SIDEQUESTS.md. In return the assistant will lift the barrier around King Yemma's fruit, if Goku keeps Goz busy. | The spirits are back |
+| 3 | HFIL, wilds | Goku challenges Goz to a race. Goz runs off twice and gives up beside the water. | He has caught Goz |
+| 4 | HFIL, orchard | The barrier is gone, and Goku picks the fruit. Goz wants it back, so Goku trades it for the way to King Kai. | He has picked the fruit |
 | 5 | King Kai's planet | Catch Bubbles, then bop Gregory. Each runs off twice. | Both are caught |
 | 6 | King Kai's planet | Goku learns the Kamehameha, the Kaio-ken and the Spirit Bomb, and gets 10 stat points and news of the wish that revives him. | The talk ends |
 | 7 | Kami's Lookout | The halo is gone. Kami sends him to his friends. | Start of the next chapter |
@@ -16,7 +16,7 @@ A path from the landing leads up through three clearings with zombies, for playe
 Below the orchard is a grove with a save pad, where Raditz waits for a rematch. Beating him alone gives 5 stat points. Goku can leave HFIL without meeting him. Goz mentions him after the race.
 
 ## Maps and flags
-Princess Snake, the lost spirits, Korin and Mr. Popo are optional, see SIDEQUESTS.md.
+Princess Snake, Korin and Mr. Popo are optional, see SIDEQUESTS.md.
 
 All maps are native, without their retail people and scenes. Save pads stay, at the landing and the Lookout among others.
 | Place | Map group and number |
@@ -42,10 +42,13 @@ Story flags 169 to 186, 216 and 217 are used. The rematch uses 300 to 302 and th
 - A save made after King Kai's training in an earlier build gets the Kaio-ken and the Spirit Bomb at the next save pad Goku uses, without a word about them.
 - One enemy type, the zombie (66), tuned for the level 4 Goku who beat Raditz. There are two on the ledge and two on the shore. Three on the shore killed Goku in three of four test runs. On the last side path one stood so close to the way in that it could knock Goku back out, so it was moved up. The retail ghost was tried and hit from too far away.
 - The rematch is new, and the owner decided to keep it as a side mission. The original has no Raditz in HFIL. He fights exactly as he did on Earth.
-- The fruit has no picture. Goku eats it from the big tree.
+- The fruit's story follows the original: the assistant, the lost spirits, the barrier, the race as a distraction and the trade. There Goz stands at the fitness center and Mez at the tree. Here Goz does both parts, and the race goes toward the orchard, so that Goku doesn't have to walk back. How the original draws the barrier was not found out, so the net of light is new.
+- The barrier goes as soon as Goz is out of breath. In a save from before the barrier, where Goku has won the race without helping the assistant, it is gone too.
+- The fruit has no picture. It hangs in the big tree.
 - Dialogue is written fresh.
 
 ## Evidence
+VERIFIED the fruit in tools/check_otherworld.py. Before the spirits are back, Goz won't race, nobody waits further on and the barrier stops Goku. Afterwards it is gone, and the trade leads to King Kai. One-off checks: Goku can't get to the trunk from any side while the barrier is up, and with the race already won and the spirits still lost, as in an older save, he gets the fruit and goes on to King Kai. The scripted player needs the save pad at the landing once the spirits are back. Without that rest it fell on the shore.
 VERIFIED tools/check_otherworld.py in headless mGBA 0.9.3 on Linux, and with the Windows core. A scripted player starts a new game, beats Raditz, and carries the health, stats and experience earned there through every scene above. Apart from one change of health before lunch, it uses the controls alone. Goku arrives with 128 of 128 health, leaves the ledge with 120 of 136 and the shore with 113. He rests on the save pad in the grove, which lies on the way to Raditz, and then beats him alone in four of four fights that each begin differently. Without that rest it depends on how hurt he arrives: from 34 health he won 3 of 48, from 73 health 36 of 48. Lunch in King Kai's house fills his health, which the check first sets to 20 in memory. The stat points arrive and the halo goes. Captures are local/otherworld-*.png.
 VERIFIED that King Kai teaches the Kamehameha, the Kaio-ken and the Spirit Bomb, also in tools/check_otherworld.py. One-off check: a Goku who already had the Kamehameha still has it once after the lesson.
 VERIFIED the Kaio-ken, also in tools/check_otherworld.py: Goku has the skill after the training, turns red, turns back when it runs out and can walk on. One-off checks: B ends it early, the Kamehameha and the status screen work meanwhile, losing while red ends the game as usual, and a save made while red loads red and then wears off. A battery save made with the build of commit 8ef34a5, before the Kaio-ken, loads and learns it once at a save pad, and tools/check_saiyans.py checks the same with a save changed in memory. A blow takes 1.85 times as much from Nappa with it.
