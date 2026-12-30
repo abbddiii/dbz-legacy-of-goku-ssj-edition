@@ -20,6 +20,9 @@ from check_otherworld import survive
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
 from emulator import B, DOWN, LEFT, UP, check, read_build
 from script import DYNA_CAP, HERBS, SOLAR_FLARE
+from truce import TALKING
+
+MIXING, WHITE_OUT = 0x04000050, b'\xbf\0'  # How the screen brightens during a Solar Flare.
 
 
 def meet(p, who, flag, name):
@@ -114,11 +117,16 @@ def blind_wolves(p):
     begin = p.e.state()
     p.choose(SOLAR_FLARE)
     while math.dist(p.nearest(cast.WOLF), p.e.position()) > 60:
-        p.close_in(*p.nearest(cast.WOLF))
-    came = p.nearest(cast.WOLF)
-    p.e.run(10)
+        p.go(*p.nearest(cast.WOLF), reach=40)
+    came, moment = p.nearest(cast.WOLF), p.e.state()
+    p.e.run(80)
     check('a wolf comes for Goku', p.nearest(cast.WOLF) != came)
-    p.e.tap(B, 30)
+    for wait in 10, 20, 30, 40:  # A blow just before the flash, or a bite during it, stops it.
+        p.e.restore(moment)
+        p.e.run(wait)
+        p.e.tap(B, 30)
+        if p.e.read(MIXING, 2) == WHITE_OUT:
+            break
     p.e.capture('sidequests-flare')
     before, health = p.targets(), p.health()
     p.e.run(80)
@@ -134,6 +142,7 @@ def cross_river(p, go, back):
     stones = {place: flag for flag, (place, _) in river.STONES.items()}
 
     def find_stone():
+        check('wolves prowl around the stone', cast.WOLF in p.enemies() and p.standing())
         meet(p, cast.STEPPING_STONE, stones[p.here()], f'stone {p.here()}')
         check('Goku finds a flat stone', p.flag(stones[p.here()]))
 
@@ -152,6 +161,7 @@ def cross_river(p, go, back):
     goal = 'Find three flat stones for the old man by the river'
     check('the journal remembers them', goal in p.goals()[0])
     back((15, 6))
+    stand_still(p)
     find_stone()
     back((15, 5))
     find_stone()
@@ -169,6 +179,21 @@ def cross_river(p, go, back):
     back((15, 6))
     back((15, 5))
     back(village.CLIFFS)
+
+
+def stand_still(p):
+    """Let the wolves by the stone bite Goku, then see that he is safe while somebody talks."""
+    x, y = p.nearest(cast.STEPPING_STONE)
+    p.go(x, y + 24)
+    moment, lost = p.e.state(), {}
+    for talking in 0, 1:
+        p.e.restore(moment)
+        p.e.write(TALKING, bytes([talking]))
+        health = p.health()
+        p.e.run(400)
+        lost[talking] = health - p.health()
+    check('blows miss Goku while people talk', lost[0] > 0 == lost[1], lost)
+    p.e.restore(moment)
 
 
 def return_egg(p, back):

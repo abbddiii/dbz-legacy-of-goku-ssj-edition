@@ -24,6 +24,7 @@ from spirit_bomb import add_spirit_bomb
 from script import Text
 from story import add_story
 from tools.webfoot.formats import bps
+from truce import add_truce
 from worldmap import mark_earth
 
 
@@ -49,6 +50,7 @@ def build(games):
     add_herbs(image, text, art)
     add_journal(image)
     add_scouter(image)
+    add_truce(image)
     mark_earth(image)
     art.save()
     text.save()
