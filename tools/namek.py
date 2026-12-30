@@ -66,8 +66,10 @@ TEMPLE_START, TEMPLE_HALL = (840, 1880), (1280, 728)  # The hall leads out to th
 def leave_earth(image, text):
     lab = open_place(image, text, LAB)
     lab.close_exits()
+    lab.database((104, 108, 144, 128))
     lab.person(BRIEF, (232, 104), [
         When(flag(MET_BRIEF),
+             say(BRIEF, 'My computer over there lists everyone you scanned.'),
              say(BRIEF, 'The ship is ready when you are.\n- Take off!\n- Not yet.'),
              When(first_choice(), travel(SHIP, 152, 200)))])
     lab.scene([

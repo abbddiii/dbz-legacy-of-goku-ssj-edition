@@ -18,7 +18,7 @@ Put ZIPs of the three USA games in roms/ and run setup.ps1 once, then from the r
     python tools/check_frieza.py
 
 Each chapter's check plays the ones before it too, so check_frieza.py runs them all, from check_story.py to check_ship.py. It takes a few minutes.
-tools/check_ways.py needs no emulator and takes a second. It follows every exit and scripted trip of the story and checks that Goku can stand where he arrives. Run it after changing a map or an exit.
+tools/check_ways.py needs no emulator and takes a second. It follows every exit and scripted trip of the story and checks that Goku can stand where he arrives and that the Scouter knows everyone he meets. Run it after changing a map or an exit, or after placing a new look.
 
 The build needs only Python 3.10 or newer and takes a few seconds. It uses the SDK in vendor/ for its codecs, not its project builder.
 - tools/rom.py reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables. Everything after the build's own data stays erased.
@@ -34,6 +34,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/opening.py starts a new game on the island and closes off the retail story.
 - tools/journal.py lists the goals in the journal.
 - tools/lessons.py holds the lines that explain the controls. key() gives a button's name the game's own color.
+- tools/scouter.py lists everyone the Scouter knows, with a line about each.
 - tools/start.py runs these and writes build/start.gba and build/start.bps.
 
 The build looks for remade portraits in the ignored local/portraits folder, as NAME.raw with one shared palette color per byte, and checks each one's hash. They contain game art, so they are not in Git. The Saibamen are in local/sprites/saibaman.raw in the same way, as 32x32 cells: two standing frames, four walking, four attacking and three hurt, each facing down, up, left and right. Without these files the original art is used and the hashes in STATUS.md will not match.
@@ -113,6 +114,10 @@ The status screen allows a stat to grow only while it is below the level, at 0x1
 
 ## Journal goals
 The journal reads 16-byte rows at file 0x720564, named by the literal at 0x1441C. A row is a halfword, a text number and three script pointers. The last script answers whether to show the goal. The text number counts from the pointer table at file 0x6BCE8, where the first goal is 0x266. The first script hides the goal and the second says whether it is complete. The halfword picks the mark, 0 for the story and 2 for a side quest. The menu always reads 40 rows, and has room for no more. tools/journal.py rewrites all of them. Add a goal to STORY_GOALS or QUESTS there. A goal should fit two lines of about 30 letters.
+
+## Scouter
+SELECT opens the map, and L there opens the Scouter. It only shows people it knows. It finds them in a table of 232 rows of 16 bytes at file 0x74D380: the text numbers of a name and a description, a sprite, a portrait and an enemy type. The function at 0x27948 looks for the first row with the same sprite, and for an enemy with the same type too. The type says whose numbers to show: -1 for question marks and -2 for Goku. Rows beside each other with one name are looks of one person. A save marks each scanned row with a bit from 0xC5, so moving a row changes who counts as scanned. tools/scouter.py rewrites the whole table. Every new look needs a row in ENTRIES there, or a place in THINGS, and new names belong at the end.
+The class 0x08007543 is a computer that lists everyone scanned. Place.database() puts one on a map, with no art of its own.
 
 ## Play checks and saving
 tools/emulator.py holds the headless player shared by check_start.py and check_trial.py: input, memory access, screenshots, walking to a map position and opening a save slot. Use it for new checks. The core keeps global state, so only the newest Emulator in a process works.
