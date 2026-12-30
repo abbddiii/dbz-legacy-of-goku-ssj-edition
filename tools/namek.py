@@ -3,17 +3,18 @@
 docs/NAMEK.md has the plan. Namek's maps are the original's, in the place of maps this story does
 not use.
 """
-from cast import (ARTIFACTS, BLUE_SOLDIER, BRIEF, ELDER, HORNED_SOLDIER, KING_KAI,
-                  NAMEKIAN, OLD_NAMEKIAN, SOLDIER, YOUNG_NAMEKIAN)
+from cast import (ARTIFACTS, BLUE_SOLDIER, BRIEF, ELDER, HORNED_SOLDIER, KING_KAI, NAMEKIAN,
+                  OLD_NAMEKIAN, SOLDIER, YOUNG_NAMEKIAN)
+from enemies import CYBORGS, SOLDIER_TYPES
 from flags import (FOUND_ARTIFACTS, HEARD_KAI, HOME_AGAIN, LANDED_ON_NAMEK, LOOTERS_BEATEN,
                    MET_BRIEF, MET_ELDER, PLACED_ARTIFACTS, SAW_TEMPLE, TEMPLE_DONE)
 from log1 import read_exits, read_map
 from maps import door, replace_map
 from music import NAMEK, PYRAMID
-from otherworld import goku, name_place
-from places import ALWAYS, once, open_place, tune, until
+from places import ALWAYS, name_place, once, open_place, tune, until
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice,
                     flag, heal, play_sound, raise_flag, reload, say, travel, unset, wait)
+from steps import goku
 
 LAB, SHIP = (4, 31), (4, 25)  # The ship is the gravity chamber's room.
 COMPUTER = 104, 108, 144, 128  # Where to stand in the lab to use it.
@@ -27,9 +28,7 @@ ORIGINALS = {LANDING: 24, OLD_HOUSE: 25, ROOFLESS: 26, BROKEN: 27, TEMPLE_GATE: 
 SEALED_DOORS = [(311, 264), (76, 464), (740, 560)]  # The ground below them.
 LANDING_PAD, GATE_PAD = (396, 588), (560, 520)
 
-# Enemy types that nothing before this chapter uses.
-SOLDIERS = {SOLDIER: 92, HORNED_SOLDIER: 93, BLUE_SOLDIER: 94}
-CYBORGS = 17  # The original enemy they fight like.
+SOLDIERS = dict(zip((SOLDIER, HORNED_SOLDIER, BLUE_SOLDIER), SOLDIER_TYPES))
 # Where the original places them.
 LANDING_SOLDIERS = [(SOLDIER, (96, 120)), (HORNED_SOLDIER, (432, 176)), (SOLDIER, (568, 344)),
                     (BLUE_SOLDIER, (752, 64)), (HORNED_SOLDIER, (896, 584))]

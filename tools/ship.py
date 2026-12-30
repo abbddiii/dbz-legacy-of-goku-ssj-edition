@@ -8,16 +8,17 @@ from art import Look
 from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BLUE_SOLDIER, COMMANDER, FALLEN_COMMANDER,
                   FALLEN_GENERAL, FALLEN_LEADER, GENERAL, HORNED_SOLDIER, KING_KAI, NAMEK_VEGETA,
                   SOLDIER, SQUAD_LEADER)
-from flags import REGROUPED, RESTED, SAW_ISLANDS, SAW_SHIP, SHIP_DONE, TOOK_ARMOR
+from enemies import COMMANDER_TYPE, CYBORGS, GENERAL_TYPE, LEADER_TYPE
+from flags import (COMMANDER_BEATEN, COMMANDER_HEARD, GENERAL_BEATEN, GENERAL_HEARD, LEADER_BEATEN,
+                   LEADER_HEARD, REGROUPED, RESTED, SAW_ISLANDS, SAW_SHIP, SHIP_DONE, TOOK_ARMOR)
 from maps import door
 from moves import Plan
 from music import DOOM, SPACESHIP
-from namek import CYBORGS, LANDING, ORIGINALS, add_soldiers, open_original
-from otherworld import goku, name_place
-from places import NAME_FIELD, tune, until
+from namek import LANDING, ORIGINALS, add_soldiers, open_original
+from places import NAME_FIELD, name_place, tune, until
 from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, blast, both, face, first_choice, flag,
                     heal, raise_flag, say, travel, unset, wait, walk)
-from sidequests import reward
+from steps import goku, reward
 
 ISLANDS, CRATER = (21, 12), (21, 13)  # The ship stands in the crater.
 OUTPOST, BARRACKS, EMPTY_HOUSE = (21, 19), (21, 21), (20, 8)
@@ -35,7 +36,7 @@ CRATER_SOLDIERS = [(HORNED_SOLDIER, (416, 344))]
 class Officer(NamedTuple):
     who: Look
     fallen: Look
-    kind: int  # An enemy type that nothing else uses.
+    kind: int  # His enemy type.
     spot: tuple  # Where the original has him.
     beaten: int  # The flag for his defeat, and the one after his last words.
     heard: int
@@ -46,11 +47,14 @@ class Officer(NamedTuple):
 # One of each rank. The original has three squad leaders and three generals, but they all come
 # running at once.
 OFFICERS = [
-    Officer(SQUAD_LEADER, FALLEN_LEADER, 87, (264, 392), 279, 282, (296, 392),
+    Officer(SQUAD_LEADER, FALLEN_LEADER, LEADER_TYPE, (264, 392), LEADER_BEATEN,
+            LEADER_HEARD, (296, 392),
             'My squad... is the best he has... And one man...'),
-    Officer(GENERAL, FALLEN_GENERAL, 95, (568, 400), 280, 283, (536, 400),
+    Officer(GENERAL, FALLEN_GENERAL, GENERAL_TYPE, (568, 400), GENERAL_BEATEN, GENERAL_HEARD,
+            (536, 400),
             "I am a general of Frieza's... How could a monkey..."),
-    Officer(COMMANDER, FALLEN_COMMANDER, 113, (288, 112), 281, 284, (288, 144),
+    Officer(COMMANDER, FALLEN_COMMANDER, COMMANDER_TYPE, (288, 112), COMMANDER_BEATEN,
+            COMMANDER_HEARD, (288, 144),
             'A whole army... and nobody can stop you...')]
 # Shores Goku flies from, and where he lands. He flies back only if asked, because soldiers fight
 # beside those shores.

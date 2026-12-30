@@ -3,6 +3,8 @@
 A save keeps one bit for each. `python tools/flags.py` shows which numbers are free. The build
 stops if two names share a number, or if a number belongs to the engine.
 """
+from registry import by_number
+
 FIRST, LAST = 158, 447  # From 448 on, the engine marks each map that Goku has visited.
 RETAIL = 223, *range(187, 216)  # Scripts of Buu's Fury use these.
 
@@ -40,7 +42,8 @@ BURTER_BEATEN, JEICE_BEATEN, CALLED_GINYU, GINYU_BEATEN, SQUAD_DONE = 255, 256, 
 # Frieza's ship, and the three officers around it.
 SAW_ISLANDS, SAW_SHIP, REGROUPED, TOOK_ARMOR, RESTED = range(430, 435)
 SHIP_DONE = 444
-OFFICERS_BEATEN, OFFICERS_HEARD = range(279, 282), range(282, 285)
+LEADER_BEATEN, GENERAL_BEATEN, COMMANDER_BEATEN = range(279, 282)
+LEADER_HEARD, GENERAL_HEARD, COMMANDER_HEARD = range(282, 285)  # After his last words.
 
 # Frieza, the way home and the ending.
 FACED_FRIEZA, KRILLIN_LOST, FRIEZA_BEATEN = 261, 265, 266
@@ -91,24 +94,10 @@ ATE_ISLAND_HERB, FOUND_BEANS, PICKED_NAMEK_HERB = 289, (290, 291), 292
 
 PICKED_HERBS = range(390, 396)  # In the places that herbs.py lists.
 
-
-
-def owners():
-    """The name of each number in use."""
-    named = {}
-    for name, value in FLAGS.items():
-        for number in [value] if isinstance(value, int) else value:
-            if number in RETAIL or not FIRST <= number <= LAST:
-                raise ValueError(f'Save flag {number} of {name} belongs to the engine')
-            if number in named:
-                raise ValueError(f'Save flag {number} is both {named[number]} and {name}')
-            named[number] = name
-    return named
-
-
-FLAGS = {name: value for name, value in globals().items()
-         if name.isupper() and name not in ('FIRST', 'LAST', 'RETAIL')}
-NAMES = owners()
+NAMES = by_number(globals(), 'FIRST', 'LAST', 'RETAIL')
+for number, name in NAMES.items():
+    if number in RETAIL or not FIRST <= number <= LAST:
+        raise ValueError(f'Save flag {number} of {name} belongs to the engine')
 
 if __name__ == '__main__':
     print('Free:', *(n for n in range(FIRST, LAST + 1) if n not in NAMES and n not in RETAIL))

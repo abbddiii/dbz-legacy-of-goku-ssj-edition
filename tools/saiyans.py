@@ -7,6 +7,7 @@ from art import BLAST
 from cast import (CLASH, FALLEN_NAPPA, FALLEN_VEGETA, GOHAN_APE, GOKU, GREAT_APE, HERB, KING_KAI,
                   KRILLIN, NAPPA, SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
 from drawings import AT_GOKU, AT_VEGETA, FIRED, MIDDLE, NEAR
+from enemies import APE_TYPE, BANDITS, CYBORGS, DESTROYERS, NAPPA_TYPE, SAIBAMAN_TYPE, VEGETA_TYPE
 from flags import (APE_BEATEN, APE_TALKED, ATE_WASTES_HERB, BEAMS_MET, CHALLENGED, FELT_GOHAN,
                    FOUND_SAIYANS, GOHAN_BACK, GOHAN_CHANGED, MET_BRIEF, NAPPA_BEATEN, NAPPA_DEAD,
                    PICCOLO_DEAD, SAW_SAIBAMEN, SAW_TIEN, SAW_YAMCHA, SPARED, TAIL_CUT,
@@ -22,7 +23,6 @@ from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_E
                     UP, When, blast, both, face, first_choice, flag, heal, play_music,
                     play_sound, pose, raise_flag, say, stop_sound, travel, unset, vanish, wait,
                     walk)
-from story import BANDITS, CYBORGS
 
 # The original's battlefield takes the place of the arena behind the last save pad.
 PATH = [(20, n) for n in range(2, 6)]
@@ -32,9 +32,6 @@ SAIBAMEN_AT = {PATH[0]: [(170, 330), (180, 220), (130, 110)],
                PATH[2]: [(140, 300), (250, 330), (330, 110)],
                PATH[3]: [(200, 200), (330, 330), (110, 170)]}
 
-# Enemy types that nothing else in the story uses, and original ones they fight like.
-SAIBAMAN_TYPE, NAPPA_TYPE, APE_TYPE, VEGETA_TYPE = 47, 48, 62, 70
-DESTROYERS = 20
 # Where everyone stands for the fights, on open ground.
 GOKU_FIRES, VEGETA_FIRES = (232, 344), (340, 344)
 CLASH_AT = (260, 345), (324, 345)

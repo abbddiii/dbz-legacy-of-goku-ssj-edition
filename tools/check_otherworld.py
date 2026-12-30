@@ -121,7 +121,7 @@ def lost_spirits(p):
         p.free()
         for way, key in zip(back[n::-1], paths[n::-1]):
             leave(p, way, key)
-            check('no zombie comes near the spirit', not p.find(chapter.ZOMBIE[1], standing=True))
+            check('no zombie comes near the spirit', not p.find(cast.ZOMBIE, standing=True))
         near = min(math.dist(spot, p.e.position()) for spot in p.find(cast.SPIRIT))
         check('the spirit follows Goku', near < 40, near)
         p.e.capture('otherworld-spirit')

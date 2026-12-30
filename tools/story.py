@@ -5,6 +5,7 @@ loads again whenever its people have to change.
 """
 from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KAMI, KRILLIN,
                   PICCOLO, RADITZ, ROSHI, YEMMA)
+from enemies import BANDITS, BOMBERS, CYBORGS, GUNMEN, MERCENARIES, RADITZ_TYPE
 from flags import (ATE_FISH, CAUGHT_FISH, FOUND_RADITZ, GOHAN_TAKEN, HOME_AGAIN, LEFT_HOME,
                    MET_BULMA, MET_GOHAN, MET_KRILLIN, MET_YEMMA, PROLOGUE, RADITZ_BEATEN,
                    RADITZ_DEAD, RADITZ_LANDED, TRUCE)
@@ -14,10 +15,11 @@ from moves import Plan
 from music import DANGER
 from opening import ISLAND, SAVE_MENU
 from places import Place, name_place, once, open_place, tune, until
-from sidequests import MAGAZINE_TALK, add_friends, add_magazines, reward
-from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, blast, both,
-                    face, first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag,
-                    say, stand_up, travel, unset, vanish, wait, walk, wear)
+from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, blast, both, face,
+                    first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag, say,
+                    stand_up, travel, unset, vanish, wait, walk, wear)
+from sidequests import MAGAZINE_TALK, add_friends, add_magazines
+from steps import reward
 from village import ENTRANCE, VILLAGE, add_village
 
 # Maps, by group and number.
@@ -32,9 +34,6 @@ HOUSE = [(2, n) for n in range(1, 6)]
 WOODS = [(2, n) for n in range(9, 15)]
 SNAKE_WAY = [(1, n) for n in (1, 2, 4, 5)]
 
-# Enemy types. The woods reuse the ones already placed there. Raditz takes a spare one and
-# fights like the original cyborg.
-BOMBERS, BANDITS, GUNMEN, MERCENARIES, CYBORGS, RADITZ_TYPE = 8, 15, 44, 75, 17, 30
 
 
 def set_enemies(image):
@@ -189,7 +188,7 @@ def move_bandits(image, text):
 def join_woods(image, text):
     """Keep every path through the woods on the way to the crash site."""
     Place(image, text, WOODS[2]).reroute(CAVE, VILLAGE, ENTRANCE)
-    add_village(image, text, WOODS[2], (264, 40), BANDITS)
+    add_village(image, text, WOODS[2], (264, 40))
     last = Place(image, text, WOODS[-1])
     for leaving in (CITY, DEEP_WOODS):
         last.reroute(leaving, CRATER, (88, 336))
