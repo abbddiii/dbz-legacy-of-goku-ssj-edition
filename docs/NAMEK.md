@@ -48,7 +48,7 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - Dialogue is written fresh.
 
 ## Evidence
-VERIFIED tools/check_namek.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all chapters by the controls alone, to the end of the temple. Goku leaves Earth at 180 health, reaches the temple in 4 of 4 walks past the soldiers with 104 to 135 left, and ends the temple with 109 of 193. In each walk he takes the soldiers on at a different distance, because they stand still until he comes near. Captures are local/namek-*.png.
+VERIFIED tools/check_namek.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all chapters by the controls alone, to the end of the temple. Goku leaves Earth at 180 health, reaches the temple in 4 of 4 walks past the soldiers with 118 to 142 left, and ends the temple with 98 of 189. In each walk he takes the soldiers on at a different distance, because they stand still until he comes near. Captures are local/namek-*.png.
 VERIFIED in one-off checks: all three houses both ways, the way between the landing and the temple both ways, and the save pad, which fills Goku's health.
 VERIFIED by tracing the temple's walls and its 34 warp pads: every looter, tablet and pedestal can be reached, and every room a pad leads to has a way back out.
 UNVERIFIED two strips at the top corners outside the temple, which Goku can't reach on foot, the soldiers' energy attacks up close, and how much a player enjoys the walk.

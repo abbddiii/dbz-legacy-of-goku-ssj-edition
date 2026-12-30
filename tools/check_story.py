@@ -10,7 +10,8 @@ import struct
 import cast
 import story
 from art import FIRST_SPRITE, SPRITES
-from emulator import A, DOWN, GOKU, LEFT, MAP, RIGHT, SAVE, START, UP, check, open_slot, read_build
+from emulator import (A, B, DOWN, GOKU, LEFT, MAP, R, RIGHT, SAVE, START, UP, check, open_slot,
+                      read_build)
 from places import ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, Place, find_map
 from rom import BASE, Image
 from script import DANGER
@@ -34,6 +35,7 @@ class Player:
 
     def __init__(self, core, raw):
         self.image, self.e, self.stuck = Image(raw), open_slot(core, raw), 0
+        self.waiting = 0  # Steps beside an enemy without a blow.
         self.grids, self.exits, self.crowding = {}, {}, {}  # What is known of each map.
         self.avoid_doors = False  # Whether routes keep away from exits that lead elsewhere.
 
@@ -42,6 +44,17 @@ class Player:
 
     def here(self):
         return tuple(self.e.read(MAP, 2))
+
+    def holds(self, item):
+        """How many of an item are in the bag."""
+        return self.e.read(SAVE + 2 + item, 1)[0]
+
+    def use_first_item(self):
+        """Use the first thing on the inventory page."""
+        for key in (START, R, A, A):
+            self.e.tap(key, 60)
+        for _ in range(3):
+            self.e.tap(B, 60)
 
     def health(self):
         return struct.unpack('<h', self.e.read(HEALTH, 2))[0]
@@ -59,7 +72,7 @@ class Player:
                 x, y = struct.unpack_from('<II', memory, at - SPRITE + PLACE)
                 kind = struct.unpack_from('<I', memory, at - SPRITE)[0]
                 health = struct.unpack_from('<i', memory, at - SPRITE + ENEMY_HEALTH)[0]
-                if (kind != REMOVED and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048
+                if (kind >> 24 == 8 and kind != REMOVED and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048
                         and (health > 0 or not standing)):
                     found.append((x >> 8, y >> 8))
             at = memory.find(wanted, at + 1)
@@ -273,10 +286,12 @@ class Player:
             if not route:
                 return x, y
             self.follow(route, 3, self.stuck)
-        # Blows land best from the side.
-        elif self.close_in(x, y, any_side=False):
+        # Blows land best from the side, but there is not always room there.
+        elif self.close_in(x, y, any_side=self.waiting > 10):
             self.e.tap(A, 14)
-            self.stuck = 0
+            self.stuck = self.waiting = 0
+        else:
+            self.waiting += 1
         self.stuck = self.stuck + 1 if self.e.position() == here else 0
         if self.stuck > 8:  # A wall is in the way, so come from somewhere else.
             self.e.run(30, (LEFT, DOWN, RIGHT, UP)[self.e.frame % 4])

@@ -25,6 +25,7 @@ GOKU, DEAD_GOKU = Look(115, 57), Look(117, 57)
 ROSHI, PICCOLO, YEMMA = Look(186, 97), Look(222, 112), Look(163, 88)
 YAJIROBE = Look(299, 157)
 TOWNSPEOPLE = Look(36, 14), Look(37, 15), Look(69, 21), Look(101, 33)
+INVENTOR = Look(19, 120)
 TIEN, CHIAOTZU, YAMCHA, PUAR = Look(264, 135), Look(65, 19), Look(302, 159), Look(233, 118)
 BANDIT = Look(70, 0)
 KORIN, POPO, SPIRIT = Look(165, 89), Look(193, 99), Look(249, 124)
@@ -48,6 +49,7 @@ SOLDIER, HORNED_SOLDIER, BLUE_SOLDIER = Look(337, 0), Look(338, 0), Look(339, 0)
 ARTIFACTS = Look(340, 0), Look(341, 0), Look(342, 0)  # Red, green and blue.
 # In Pepper Town and the North woods.
 LOST_BOY, MOTHER, WOLF = Look(343, 182), Look(344, 183), Look(345, 0)
+CAPSULE = Look(346, 0)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -250,6 +252,13 @@ def add_herb(art):
          '....11111....'])
 
 
+def add_capsule(art):
+    return add_drawing(
+        art, [(40, 40, 56), (248, 248, 248), (168, 184, 208), (56, 112, 216)],
+        ['..1111..', '.144441.', '14444441', '14244441', '11111111', '12222331', '12222331',
+         '12222331', '12222331', '.122331.', '..1111..'])
+
+
 def add_artifact(art, color):
     """Draw a round jewel in a gold ring."""
     dark = tuple(n//2 for n in color)
@@ -325,10 +334,11 @@ def add_cast(art, games):
             *(add_artifact(art, color) for color in ((224, 40, 32), (40, 184, 56), (56, 88, 232))),
             add_stander(art, alge, LOG1_LOST_BOY, 'lost-boy'),
             add_stander(art, alge, LOG1_MOTHER, 'mother'),
-            add_brawler(art, alge, LOG1_WOLF)]
+            add_brawler(art, alge, LOG1_WOLF),
+            add_capsule(art)]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
                 MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT, HERB, ROBBER, POLICE,
                 NAMEKIAN, GARDENER, OLD_NAMEKIAN, ELDER, YOUNG_NAMEKIAN, SOLDIER, HORNED_SOLDIER,
-                BLUE_SOLDIER, *ARTIFACTS, LOST_BOY, MOTHER, WOLF]:
+                BLUE_SOLDIER, *ARTIFACTS, LOST_BOY, MOTHER, WOLF, CAPSULE]:
         raise ValueError(f'Cast numbers changed: {made}')

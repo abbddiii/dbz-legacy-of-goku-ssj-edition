@@ -3,13 +3,14 @@
 They are optional, so nothing in the story waits for them. Each chapter calls the functions here
 for its own places.
 """
-from cast import (ATTENDANT, CHIAOTZU, GOKU, HERB, KORIN, LOST_BOY, MAGAZINE, MOTHER, NEKO,
-                  POLICE, POPO, PRINCESS_SNAKE, PUAR, ROBBER, ROSHI, SPIRIT, TIEN, TOWNSPEOPLE,
-                  WISE_MAN, WOLF, YAMCHA)
+from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, INVENTOR, KORIN, LOST_BOY, MAGAZINE,
+                  MOTHER, NEKO, POLICE, POPO, PRINCESS_SNAKE, PUAR, ROBBER, ROSHI, SPIRIT, TIEN,
+                  TOWNSPEOPLE, WISE_MAN, WOLF, YAMCHA)
 from opening import ISLAND
 from places import Place, once, open_place, until
-from script import (FANFARE, Say, When, both, first_choice, flag, give_points, heal, play_sound,
-                    raise_flag, reload, say, travel, unset, wait, walk)
+from script import (DYNA_CAP, FANFARE, SENZU_BEAN, Say, When, both, carries, first_choice, flag,
+                    give_item, give_points, heal, lacks, play_sound, raise_flag, reload, say,
+                    take_item, travel, unset, wait, walk)
 
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
@@ -19,6 +20,7 @@ SPIRITS, RETURNED_SPIRITS = range(332, 335), 335
 ATE_HERB = 336
 ROBBERS_BEATEN, SAVED_BANK = range(337, 340), 340
 FOUND_BOY, BOY_HOME = 341, 342
+CAPSULES = range(343, 346)
 UPSTAIRS = (5, 3)
 TOWN = (3, 1)  # One street of Hercule City, with the bank.
 NORTH_WOODS = (2, 15)  # Cut off from the woods on the way to Raditz.
@@ -53,6 +55,14 @@ def add_magazines(image, text):
         place.save()
 
 
+def add_capsule(image, text, n, key, spot):
+    """Something Capsule Corporation lost. The inventor in Pepper Town trades for it."""
+    place = Place(image, text, key)
+    place.person(CAPSULE, spot, when=until(CAPSULES[n]), steps=[
+        raise_flag(CAPSULES[n]) + give_item(DYNA_CAP), reload(key)])
+    place.save()
+
+
 def add_friends(image, text, woods):
     """People in the clearings on the way to Raditz."""
     first = Place(image, text, woods[0])
@@ -75,6 +85,8 @@ def add_friends(image, text, woods):
                   'home.'),
         raise_flag(FOUND_NEKO), reload(woods[2])])
     ledges.save()
+
+    add_capsule(image, text, 0, woods[0], (344, 56))
 
     glade = Place(image, text, woods[4])
     glade.person(WISE_MAN, (56, 104), [
@@ -171,7 +183,11 @@ def add_lookout_friends(image, text, lookout):
     place.person(KORIN, (220, 300), [
         say(KORIN, 'It has been a while, Goku. You look worn out. Eat this Senzu Bean.'), heal(),
         say(GOKU, 'Thanks, Korin! I feel great!'),
-        say(KORIN, 'The rest went to your friends. They will need every one.')])
+        say(KORIN, 'The rest went to your friends. They will need every one.'),
+        When(carries(SENZU_BEAN), say(KORIN, 'You still carry a bean. Eat it when you must.')),
+        When(lacks(SENZU_BEAN),
+             say(KORIN, 'I kept one back for you. Put it in your bag, and do not waste it!'),
+             give_item(SENZU_BEAN))])
     place.person(POPO, (430, 300), [
         say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.'),
         say(GOKU, 'Thanks, Mr. Popo! They look nice.'),
@@ -231,7 +247,19 @@ def add_town(image, text, kind, lookout):
                          'are busy, and there are wolves! Will you look for him?\n'
                          '- I will find him!\n- I am sorry, I cannot.'),
              When(first_choice(), travel(NORTH_WOODS, 112, 224)))])
+    street.person(INVENTOR, (120, 168), [
+        When(lacks(DYNA_CAP),
+             say(INVENTOR, 'I am trying to think up ideas for capsules here. If you ever find one '
+                           'lying around, bring it to me!')),
+        When(carries(DYNA_CAP),
+             say(INVENTOR, 'Is that a new Dyna-Cap? Please, please, please let me have it! I will '
+                           'trade you a Senzu Bean!\n- Deal!\n- I will keep it.'),
+             When(first_choice(),
+                  take_item(DYNA_CAP) + give_item(SENZU_BEAN),
+                  say(GOKU, 'Where did you get a Senzu Bean?'),
+                  say(INVENTOR, 'A cat sold it to me. Long story.')))])
     street.save()
+    add_capsule(image, text, 1, TOWN, (300, 68))
 
 
 def add_lost_boy(image, text, kind):
@@ -249,3 +277,4 @@ def add_lost_boy(image, text, kind):
         say(GOKU, 'Flying Nimbus!'),
         raise_flag(FOUND_BOY), travel(TOWN, 232, 136)])
     woods.save()
+    add_capsule(image, text, 2, NORTH_WOODS, (152, 64))

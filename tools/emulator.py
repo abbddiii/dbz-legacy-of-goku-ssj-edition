@@ -9,7 +9,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 CORE = root / 'local/core/mgba_libretro.dll'
 size, ptr, uint = c.c_size_t, c.c_void_p, c.c_uint
-B, SELECT, START, UP, DOWN, LEFT, RIGHT, A, L = 0, 2, 3, 4, 5, 6, 7, 8, 10
+B, SELECT, START, UP, DOWN, LEFT, RIGHT, A, L, R = 0, 2, 3, 4, 5, 6, 7, 8, 10, 11
 # Buu's Fury memory. The save block is what the game writes to the battery.
 SAVE, SAVE_SIZE, MAP, PLAYER = 0x03001068, 0x8A8, 0x0300197C, 0x03002BE0
 GOKU = SAVE + 0x4F8

@@ -10,6 +10,7 @@ import sidequests as quests
 import story
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS, Player
 from emulator import LEFT, UP, check, read_build
+from script import DYNA_CAP
 
 
 def meet(p, who, flag, name):
@@ -62,6 +63,8 @@ def play(core, raw):
               f'health {p.health()}, experience {e.word(EXPERIENCE)}')
         if n == 0:
             check('Tien gives a stat point', meet(p, cast.TIEN, quests.MET_TIEN, 'tien') == 1)
+            meet(p, cast.CAPSULE, quests.CAPSULES[0], 'capsule')
+            check('Goku carries a capsule', p.holds(DYNA_CAP) == 1)
         if n == 2:
             meet(p, cast.NEKO, quests.FOUND_NEKO, 'neko')
             check('Neko comes along', not p.find(cast.NEKO))
