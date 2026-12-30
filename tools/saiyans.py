@@ -3,17 +3,20 @@
 Goku crosses the wastelands to his friends and fights on the original's own battlefield. A flag
 marks each step, and the battlefield loads again whenever its people have to change.
 """
-from cast import (FALLEN_NAPPA, FALLEN_VEGETA, GOKU, GREAT_APE, HERB, KING_KAI, KRILLIN, NAPPA,
-                  SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
+from art import BLAST
+from cast import (AT_GOKU, AT_VEGETA, CLASH, FALLEN_NAPPA, FALLEN_VEGETA, FIRED, GOHAN_APE, GOKU,
+                  GREAT_APE, HERB, KING_KAI, KRILLIN, MIDDLE, NAPPA, NEAR, SAIBAMAN, VEGETA,
+                  YAJIROBE, YOUNG_GOHAN)
 from log1 import read_map
 from maps import door, keep_in_reach, replace_map
 from moves import DESTROYER, Plan
 from namek import ARRIVAL, LAB, MET_BRIEF
 from otherworld import WASTES
 from places import once, open_place, tune, until
-from script import (DANGER, DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, blast,
-                    both, face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
-                    travel, unset, vanish, wait, walk)
+from script import (DANGER, DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_END,
+                    UP, When, blast, both, face, first_choice, flag, heal, play_music,
+                    play_sound, pose, raise_flag, say, stop_sound, travel, unset, vanish, wait,
+                    walk)
 from story import BANDITS, CYBORGS
 
 # The original's battlefield takes the place of the arena behind the last save pad.
@@ -27,14 +30,20 @@ SAIBAMEN_AT = {PATH[0]: [(170, 330), (180, 220), (130, 110)],
 # Steps of the story. The chapter before ends at 217.
 (LANDED, FOUND_SAIYANS, NAPPA_BEATEN, NAPPA_DEAD, CHALLENGED, VEGETA_BEATEN, APE_BEATEN,
  TAIL_CUT, SPARED, ENDED) = 218, 219, 220, 221, 222, 224, 225, 226, 227, 228
+GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
+BEAMS_MET = 305  # Before Vegeta changes.
 ATE_HERB = 270
 
 # Enemy types that nothing else in the story uses, and original ones they fight like.
 SAIBAMAN_TYPE, NAPPA_TYPE, APE_TYPE, VEGETA_TYPE = 47, 48, 62, 70
 DESTROYERS = 20
 # Where everyone stands for the fights, on open ground.
+GOKU_FIRES, VEGETA_FIRES = (232, 344), (340, 344)
+CLASH_AT = (260, 345), (324, 345)
 START, RIVAL = (256, 312), (336, 296)
 FRIENDS = {KRILLIN: (72, 520), YOUNG_GOHAN: (96, 480)}
+# Once Vegeta's tail is cut.
+KRILLIN_CLOSE, GOHAN_CLOSE, APE_HITS = (244, 270), (288, 266), (300, 296)
 
 
 def set_enemies(image):
@@ -133,9 +142,44 @@ def fight_vegeta(field):
                 defeated=raise_flag(VEGETA_BEATEN) + wait(60) + travel(FIELD, *START))
 
 
+def show(beams):
+    return b''.join(pose(half, beams) for half in CLASH)
+
+
+def push(beams, times):
+    """Show the beams in one of their poses while Goku and Vegeta fire again and again."""
+    return show(beams) + times*(
+        pose(PLAYER, BLAST) + pose(VEGETA, BLAST) + wait(20))
+
+
+def meet_beams(field):
+    """Vegeta would rather blow up the planet than lose, and Goku pushes his attack back."""
+    # Older saves may be past this scene without its flag.
+    firing = both(flag(VEGETA_BEATEN), unset(BEAMS_MET), unset(APE_BEATEN))
+    field.person(VEGETA, RIVAL, when=firing)
+    for half, spot in zip(CLASH, CLASH_AT):
+        field.person(half, spot, when=firing)
+    field.scene([
+        play_music(DANGER) + face(PLAYER, RIGHT) + face(VEGETA, LEFT),
+        say(VEGETA, "Fine then! If I can't have this world, nobody will!"),
+        walk(VEGETA, *VEGETA_FIRES) + face(VEGETA, LEFT),
+        say(GOKU, "You would destroy Earth just to avoid defeat? I won't let you!"),
+        walk(PLAYER, *GOKU_FIRES) + face(PLAYER, RIGHT),
+        say(VEGETA, 'Try to stop this! GALLICK GUN!'),
+        pose(VEGETA, BLAST) + play_sound(ROAR) + wait(10)
+        + show(FIRED) + wait(12)
+        + show(NEAR) + wait(10) + push(AT_GOKU, 3),
+        say(GOKU, 'KA... ME... HA... ME... HAAAA!'),
+        push(MIDDLE, 3) + push(AT_GOKU, 3),
+        say(VEGETA, 'You cannot win, Kakarot! Give up!'),
+        say(GOKU, 'Kaio-ken... TIMES FOUR!'),
+        push(MIDDLE, 2) + push(AT_VEGETA, 3) + stop_sound(ROAR) + play_sound(ROAR_END)
+        + raise_flag(BEAMS_MET) + travel(FIELD, *START)], firing)
+
+
 def fight_ape(field):
     """Vegeta changes the moment he is beaten, and the fight goes straight on."""
-    changed = both(flag(VEGETA_BEATEN), unset(APE_BEATEN))
+    changed = both(flag(BEAMS_MET), unset(APE_BEATEN))
     field.enemy(APE_TYPE, GREAT_APE, RIVAL, changed,
                 defeated=raise_flag(APE_BEATEN) + wait(60) + travel(FIELD, *START))
     field.scene([
@@ -163,26 +207,57 @@ def cut_tail(field):
         raise_flag(TAIL_CUT) + travel(FIELD, *START)], falling)
 
 
+def change_gohan(field):
+    """The light that changed Vegeta reaches Gohan too, and Vegeta has no strength left."""
+    changing = both(flag(TAIL_CUT), unset(GOHAN_CHANGED), unset(SPARED))
+    raging = both(flag(GOHAN_CHANGED), unset(GOHAN_BACK))
+    field.person(VEGETA, RIVAL, when=both(flag(TAIL_CUT), unset(GOHAN_BACK), unset(SPARED)))
+    field.scene([
+        face(PLAYER, RIGHT) + face(VEGETA, LEFT),
+        say(VEGETA, "No... This isn't possible... My tail...!"),
+        face(KRILLIN, RIGHT) + face(YOUNG_GOHAN, LEFT) + face(PLAYER, UP),
+        say(KRILLIN, "Way to go, Yajirobe! Without his tail, he can't change anymore!"),
+        say(YOUNG_GOHAN, 'Daddy... That light up there... I feel... GRRR...'),
+        say(KRILLIN, 'Gohan...? Oh no! He still has HIS tail!'),
+        raise_flag(GOHAN_CHANGED) + travel(FIELD, *START)], changing)
+    field.person(GOHAN_APE, (280, 292), when=raging)
+    field.scene([
+        play_music(DANGER) + face(PLAYER, UP) + face(VEGETA, LEFT) + face(KRILLIN, RIGHT)
+        + face(GOHAN_APE, DOWN) + wait(30),
+        say(GOHAN_APE, 'GRAAAAAH!'),
+        walk(GOHAN_APE, *APE_HITS) + face(GOHAN_APE, RIGHT) + face(PLAYER, RIGHT),
+        say(VEGETA, 'Stay back, you little brat! I am your PRINCE!'),
+        (walk(GOHAN_APE, 310, 296, 300) + play_sound(HEAVY_BLOW)
+         + walk(GOHAN_APE, *APE_HITS) + face(GOHAN_APE, RIGHT) + wait(12))*3,
+        say(GOKU, 'Krillin, his tail! Quick, before he comes for us!'),
+        say(KRILLIN, 'Sorry about this, Gohan!'),
+        play_sound(HEAVY_BLOW) + wait(30),
+        raise_flag(GOHAN_BACK) + travel(FIELD, *START)], raging)
+
+
 def spare_vegeta(field):
-    ending = both(flag(TAIL_CUT), unset(SPARED))
+    ending = both(flag(GOHAN_BACK), unset(SPARED))
     field.person(FALLEN_VEGETA, RIVAL, when=ending)
     field.scene([
-        face(PLAYER, RIGHT) + walk(KRILLIN, 304, 312, 200) + face(KRILLIN, UP)
-        + walk(YOUNG_GOHAN, 224, 336, 200) + face(YOUNG_GOHAN, RIGHT),
-        say(KRILLIN, "It's over, Vegeta. This is for Piccolo, Tien, Yamcha and Chiaotzu!"),
+        face(PLAYER, RIGHT) + walk(KRILLIN, 304, 304, 200) + face(KRILLIN, RIGHT)
+        + face(YOUNG_GOHAN, DOWN),
+        say(KRILLIN, 'Wow, Gohan sure did a number on Vegeta! Now, this is for Piccolo, Tien, '
+                     'Yamcha and Chiaotzu!'),
         say(GOKU, 'Krillin, wait... Let him go.'),
         say(KRILLIN, 'WHAT?! Goku, he tried to kill us all!'),
         say(GOKU, "He's lost already. And... I want to fight him again. Fair and square."),
         face(KRILLIN, LEFT) + wait(40),
         say(KRILLIN, "You're crazy. But all right. I trust you."),
-        say(VEGETA, 'You will regret this, Kakarot. I will be back for every one of you!'),
+        say(VEGETA, 'You will regret this, Kakarot. The Dragon Balls of Namek will give me '
+                    'eternal life. Then I will be back for every one of you!'),
         raise_flag(SPARED) + travel(FIELD, *START)], ending)
     field.scene([
-        walk(KRILLIN, 224, 304) + walk(YOUNG_GOHAN, 232, 336) + face(PLAYER, LEFT)
-        + face(KRILLIN, RIGHT) + face(YOUNG_GOHAN, RIGHT),
-        say(YOUNG_GOHAN, 'Daddy, can we bring Mr. Piccolo back?'),
-        say(KRILLIN, "Without him, Earth's Dragon Balls are gone. But those two talked about "
-                     'a place called Namek. That is where Kami came from!'),
+        walk(YOUNG_GOHAN, 284, 308, 200) + face(YOUNG_GOHAN, LEFT) + face(KRILLIN, DOWN)
+        + face(PLAYER, RIGHT),
+        say(GOKU, 'Hey Gohan, are you alright?'),
+        say(YOUNG_GOHAN, "I'm okay, Daddy. I don't remember much. Can we bring Mr. Piccolo back?"),
+        say(KRILLIN, "Without him, Earth's Dragon Balls are gone. But you heard Vegeta. There are "
+                     'more on Namek. That is where Kami came from!'),
         say(GOKU, 'More Dragon Balls... Then we know where to go next.'),
         say(KRILLIN, 'WE do. You are going to a hospital! Bulma, Gohan and I will fly ahead, and '
                      'you catch up when you can stand.'),
@@ -194,8 +269,12 @@ def fill_field(image, text, alge):
     replace_map(image, field, read_map(alge, LOG1_FIELD), [
         door((0, 432, 12, 488), LEFT, CAMP, (104, 36))])
     field.person(VEGETA, (384, 176), when=until(NAPPA_DEAD))
-    for friend, spot in FRIENDS.items():
-        field.person(friend, spot, steps=[
+    for friend, spot, when in (
+            *((friend, spot, until(TAIL_CUT)) for friend, spot in FRIENDS.items()),
+            (KRILLIN, KRILLIN_CLOSE, once(TAIL_CUT)),
+            (YOUNG_GOHAN, GOHAN_CLOSE, both(flag(TAIL_CUT), unset(GOHAN_CHANGED))),
+            (YOUNG_GOHAN, GOHAN_CLOSE, once(GOHAN_BACK))):
+        field.person(friend, spot, when=when, steps=[
             When(unset(NAPPA_BEATEN),
                  say(friend, "Be careful! He's even stronger than he looks.")),
             When(both(flag(NAPPA_DEAD), unset(VEGETA_BEATEN)),
@@ -205,8 +284,10 @@ def fill_field(image, text, alge):
     meet_nappa(field)
     lose_nappa(field)
     fight_vegeta(field)
+    meet_beams(field)
     fight_ape(field)
     cut_tail(field)
+    change_gohan(field)
     spare_vegeta(field)
     catch_up(field)
     field.save()

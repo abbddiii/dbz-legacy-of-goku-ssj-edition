@@ -65,6 +65,10 @@ PTERODACTYL, EGG, NEST = Look(370, 197), Look(371, 0), Look(372, 0)
 # Baby trees on Namek. The two saplings look the same, and can be shown planted.
 SAPLINGS, NAMEK_TREE = (Look(373, 0), Look(374, 0)), Look(375, 0)
 PLANTED_POSE = 1
+GOHAN_APE = Look(376, 173)
+# The left and right half of the Kamehameha against the Gallick Gun, shown in one of these poses.
+CLASH = Look(377, 0), Look(378, 0)
+AT_GOKU, FIRED, NEAR, MIDDLE, AT_VEGETA = WALK, BLAST, PUNCH, KICK, STRIKE
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -72,6 +76,7 @@ FIGHTER, GIANT, BRAWLER = 72, 78, 70
 LOG1_BULMA, LOG1_GOHAN, LOG1_RADITZ, LOG1_CHICHI = (6, 11), (29, 49), (65, 84), (10, 15)
 LOG1_MEZ, LOG1_GOZ, LOG1_KAMI = (20, 31), (19, 30), (42, 57)
 LOG1_NAPPA, LOG1_VEGETA, LOG1_APE, LOG1_YOUNG_GOHAN = (56, 73), (80, 103), (60, 103), (30, 50)
+LOG1_GOHAN_APE = 59
 LOG1_NEKO, LOG1_WISE_MAN = (44, 60), (81, 75)
 LOG1_SNAKE, LOG1_ATTENDANT = (64, 91), (77, 4)
 LOG1_ROBBER, LOG1_POLICE = (67, 86), (16, 24)
@@ -270,6 +275,50 @@ def add_beam(art):
     return Look(art.add_sprite({STAND: spin[:2], WALK: spin}, art.match(colors)), 0)
 
 
+def add_clash(art):
+    """Draw two beams that push against each other, over two sprites because of their length.
+
+    Each pose has the place where they meet. In the first two, Vegeta's is alone.
+    """
+    colors = [(0, 0, 0), (255, 255, 255), (152, 224, 255), (56, 128, 248), (240, 176, 255),
+              (176, 64, 224)]
+    first, last, middle = 12, 104, 15
+    poses = {FIRED: (72, False), NEAR: (40, False), AT_GOKU: (32, True), MIDDLE: (56, True),
+             AT_VEGETA: (88, True)}
+
+    def frame(meet, both, turn):
+        """The colors of 128 by 32 pixels, by row."""
+        rows = [bytearray(128) for _ in range(32)]
+        meet += turn % 2*2
+        for y in range(32):
+            away = abs(y - middle)
+            for x in range(first if both else meet, last):
+                light = 2 if x < meet else 4
+                ripple = (x//4 + (turn if x < meet else -turn)) % 4 == 0
+                if away <= 5 + ripple:
+                    rows[y][x] = 1 if away <= 2 else light if away <= 4 else light + 1
+            for x in range(meet - 14, meet + 15):
+                far = (x - meet)**2 + (y - middle)**2
+                if far < (150 if both else 70) + turn % 2*30:
+                    rows[y][x] = (1 if far < (90 if both else 40) else
+                                  2 if both and x < meet else 4)
+        return rows
+
+    def half(start):
+        def show(meeting):
+            return [[Piece(-24, -24, 64, 32, False, b''.join(
+                bytes(row[start:start+64]) for row in frame(*meeting, turn)))]*4
+                for turn in range(4)]
+
+        nothing = [Piece(-24, -24, 64, 32, False, bytes(64*32))]*4
+        # Only AT_GOKU repeats by itself. The others play once, so they are longer.
+        return Look(art.add_sprite({STAND: [nothing, nothing]} | {
+            pose: show(meeting)*(1 if pose == AT_GOKU else 8)
+            for pose, meeting in poses.items()}, art.match(colors), FIGHTER, shadow=False), 0)
+
+    return [half(0), half(64)]
+
+
 def draw(art, colors, rows):
     """One animation of a small thing on the ground, and its table of colors."""
     empty = '.' * 32
@@ -461,7 +510,8 @@ def add_cast(art, games):
         (LOG1_APRON_MOTHER, 'apron-mother'))]
     made += [add_flowers(art), add_boat(art), add_stepping_stone(art),
              add_brawler(art, alge, LOG1_PTERODACTYL, 'pterodactyl'), add_egg(art), add_nest(art),
-             add_sapling(art), add_sapling(art), add_drawing(art, TREE_COLORS, TREE)]
+             add_sapling(art), add_sapling(art), add_drawing(art, TREE_COLORS, TREE),
+             Look(add_walker(art, alge, LOG1_GOHAN_APE), GREAT_APE.portrait), *add_clash(art)]
     # Added last, so that no other portrait's number changes.
     late = [add_portrait(art, alge, LOG1_ARMORED_GOHAN[1], 'gohan-armor'),
             add_portrait(art, alge, LOG1_SOLDIER_PORTRAIT, 'soldier'),
@@ -474,7 +524,7 @@ def add_cast(art, games):
                 ARMORED_GOHAN, RECOOME, BURTER, JEICE, GINYU, FALLEN_RECOOME, FALLEN_BURTER,
                 FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE, SUE, CORY,
                 SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST,
-                *SAPLINGS, NAMEK_TREE]:
+                *SAPLINGS, NAMEK_TREE, GOHAN_APE, *CLASH]:
         raise ValueError(f'Cast numbers changed: {made}')
     if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait]:
         raise ValueError(f'Portrait numbers changed: {late}')
