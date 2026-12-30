@@ -12,7 +12,7 @@ import sidequests as quests
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
 from emulator import B, DOWN, GOKU, LEFT, UP, check, read_build
 from kaioken import RED_GOKU
-from script import DYNA_CAP, KAIOKEN, KAMEHAMEHA, SENZU_BEAN
+from script import BROTHERS, DUEL, DYNA_CAP, KAIOKEN, KAMEHAMEHA, SENZU_BEAN
 
 LOOK = GOKU + 0x14
 
@@ -63,11 +63,13 @@ def report(p):
 def rematch(p):
     """Rest on the save pad in the grove, as a hurt player would, then meet Raditz."""
     leave(p, (360, 308), chapter.GROVE)
+    quiet = p.song()
     check('Raditz lets Goku save first', not p.flag(chapter.FOUND_BROTHER))
     p.use_pad(144, 88)
     p.free()
     step_into(p, (130, 136), DOWN, chapter.FOUND_BROTHER, 'finding Raditz')
     p.free()
+    p.look_on('otherworld-raditz', BROTHERS)
     p.win(cast.RADITZ, 'Goku can beat Raditz alone', tries=4)
     p.press_until(lambda: p.flag(chapter.BEAT_BROTHER), 'beating Raditz')
     points = p.e.read(POINTS, 1)[0]
@@ -75,6 +77,7 @@ def rematch(p):
     check('the rematch gives stat points',
           p.e.read(POINTS, 1)[0] == points + chapter.REMATCH, report(p))
     p.free()
+    check('the song ends with the rematch', p.song() == quiet, p.song())
     p.e.capture('otherworld-rematch')
     p.spend_points()
     leave(p, (16, 80), chapter.ORCHARD)
@@ -82,15 +85,18 @@ def rematch(p):
 
 def dance(p):
     """Say yes to Princess Snake, and beat her."""
+    quiet = p.song()
     x, y = p.find(cast.PRINCESS_SNAKE)[0]
     p.go(x, y + 28)
     p.e.run(20, UP)
     p.press_until(lambda: p.flag(quests.DANCED), 'the dance')
     p.free()
+    p.look_on('otherworld-snake-fight', DUEL)
     p.win(cast.PRINCESS_SNAKE, 'Goku can beat Princess Snake', tries=4)
     points = p.e.read(POINTS, 1)[0]
     p.press_until(lambda: p.flag(quests.SNAKE_OVER), 'the talk after the dance')
     p.e.run(200)
+    check('the song ends with the dance', p.song() == quiet, p.song())
     p.e.capture('otherworld-snake')
     p.free()
     check('Princess Snake gives a stat point', p.e.read(POINTS, 1)[0] == points + 1, report(p))

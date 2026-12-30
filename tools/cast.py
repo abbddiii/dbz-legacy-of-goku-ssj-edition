@@ -42,15 +42,15 @@ GREAT_APE, SAIBAMAN, YOUNG_GOHAN = Look(321, 173), Look(322, 0), Look(323, 174)
 MAGAZINE, NEKO, WISE_MAN = Look(324, 0), Look(325, 175), Look(326, 176)
 PRINCESS_SNAKE, ATTENDANT, HERB = Look(327, 177), Look(328, 178), Look(329, 0)
 ROBBER, POLICE = Look(330, 179), Look(331, 180)
-# On Namek. Frieza's soldiers never talk.
-NAMEKIAN, GARDENER = Look(332, 181), Look(333, 181)
-OLD_NAMEKIAN, ELDER, YOUNG_NAMEKIAN = Look(334, 101), Look(335, 101), Look(336, 25)
-SOLDIER, HORNED_SOLDIER, BLUE_SOLDIER = Look(337, 0), Look(338, 0), Look(339, 0)
+# On Namek.
+NAMEKIAN, GARDENER = Look(332, 181), Look(333, 200)
+OLD_NAMEKIAN, ELDER, YOUNG_NAMEKIAN = Look(334, 101), Look(335, 101), Look(336, 200)
+SOLDIER, HORNED_SOLDIER, BLUE_SOLDIER = Look(337, 199), Look(338, 0), Look(339, 0)
 ARTIFACTS = Look(340, 0), Look(341, 0), Look(342, 0)  # Red, green and blue.
 # In Pepper Town and the North woods.
 LOST_BOY, MOTHER, WOLF = Look(343, 182), Look(344, 183), Look(345, 0)
 NAMEK_VEGETA = Look(346, 184)
-ARMORED_KRILLIN, ARMORED_GOHAN = Look(347, 163), Look(348, 174)
+ARMORED_KRILLIN, ARMORED_GOHAN = Look(347, 163), Look(348, 198)
 RECOOME, BURTER, JEICE, GINYU = (Look(349 + n, 185 + n) for n in range(4))
 FALLEN_RECOOME, FALLEN_BURTER, FALLEN_JEICE, FALLEN_GINYU = (
     Look(353 + n, 185 + n) for n in range(4))
@@ -77,8 +77,8 @@ LOG1_SUE, LOG1_CORY, LOG1_SUES_FATHER, LOG1_APRON_MOTHER = (28, 47), (74, 9), (2
 LOG1_PTERODACTYL = 62, 80
 LOG1_NAMEKIAN = 52, 68
 LOG1_GARDENER, LOG1_OLD_NAMEKIAN, LOG1_ELDER, LOG1_YOUNG_NAMEKIAN = 53, 54, 55, 18
-LOG1_SOLDIERS = 35, 36, 37
-LOG1_NAMEK_VEGETA, LOG1_ARMORED_KRILLIN, LOG1_ARMORED_GOHAN = (79, 104), 47, 31
+LOG1_SOLDIERS, LOG1_SOLDIER_PORTRAIT = (35, 36, 37), 38
+LOG1_NAMEK_VEGETA, LOG1_ARMORED_KRILLIN, LOG1_ARMORED_GOHAN = (79, 104), 47, (31, 51)
 LOG1_SQUAD = {'recoome': (66, 85), 'burter': (7, 12), 'jeice': (41, 56), 'ginyu': (27, 46)}
 LOG1_FRIEZA = (23, 34), (24, 35), (25, 36), (26, 37)
 # Legacy of Goku II.
@@ -90,19 +90,23 @@ REMADE = root / 'local/portraits'
 SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32x32 a cell.
 SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
 # Which drawing of a portrait is used, if not the first. The second of ginyu is ginyu-v2.raw.
-VERSIONS = {'recoome': 2, 'burter': 2, 'jeice': 2, 'ginyu': 2, 'frieza1': 2, 'frieza2': 2,
-            'frieza3': 2, 'namekian': 2}
+VERSIONS = {'recoome': 3, 'burter': 2, 'jeice': 3, 'ginyu': 2, 'frieza1': 3, 'frieza2': 3,
+            'frieza3': 2, 'namekian': 2, 'gohan-armor': 3, 'gohan-gi': 3}
 REMADE_HASHES = {
-    'recoome': '646d683aec66844cf05546a2734f4bb0bf46cf76dcadcfb62e624097d06a72dd',
+    'recoome': 'fb45c156b3b6b65dee4ba6e028681daeda1922f8c35deeae1f98bc315cf02fb3',
     'burter': '2a18a1787c603d883ed800fe4f4cbfa887a5176e0a88a6be04daede52d4c2ad0',
-    'jeice': '64760ed3b23235d8214b439a23fa79ea55f87358188bded8b476c5826c2a2842',
+    'jeice': '9efb7f63fff9620971e9718d5c02255344b900589077a4ba5de698a0f418e443',
     'ginyu': '519df8674a7eed6ac3dca7a24ef16ecb0b9ff2210caaee7b436b14c234e901fa',
-    'frieza1': 'f30d0113a495d684f8cee8e829a4f16c201f65b3ba2e7d4aaf83c32357d08cff',
-    'frieza2': '30889ddc12c40fad926e7e0eadec30997bd9deedd91195748e5e0a9f9ac7563e',
+    'frieza1': '58187500b137e5d99862ba4eccd8e6b63f7403c709a1a755bcbe102b0c6ca7b5',
+    'frieza2': 'fb35fa4423375b0f271eef89cce19bf9890dede5ecc60377833801120354b5f0',
     'frieza3': '6714b0e182efdea4bbe3ec5d46625df4bea7ff89c73cdc3927ca4fa2abe15ed9',
     'frieza4': '9cf702fcdc29b053e24277c3dae34d3ca06f07cf3e045686ff229b7f947cfe0a',
     'vegeta2': '2629aceae10f45c074f28951d0c7cb7362bf73a83b0a09b12ca3f2d9d028494f',
     'namekian': '47b55e02aa6d7f65f4549a4e4c22fdebbbc7f9be8969b22e1c05b6af46555f55',
+    'gohan-armor': '7a5226e4add923106b6abe6687967983fbd6e7b51029f20b194cd49a99b34b21',
+    'gohan-gi': '234bccb5d591999d9a54211d26f5c544eef879cee0d4db5b9bad99fdeeffcef1',
+    'dende': '8dd9363278371944956bdcb28e9f6ded6a45e853958b9a2dd83136ad7a33244f',
+    'soldier': '42d8583b8ba2a73520cf8857ded80793deb36f9dddb74e257ff5c246ca972cb5',
     'krillin': '425c1c331d612f662b512e3ae58c01f9d1827efe96305c83dcb1fdfc15119bcf',
     'bulma': 'eb6f75363e8e06434b767c38986fe2330614a062f0ab4eec3d197c239109c325',
     'gohan': '2de1d7834f03bb4c261edd6d990a20ca4b01033a1733f94dee14d77021ebee5d',
@@ -390,7 +394,7 @@ def add_cast(art, games):
             add_fallen(art, alge, LOG1_VEGETA, VEGETA),
             add_great_ape(art, alge),
             add_saibaman(art, alge),
-            add_from_log1(art, alge, LOG1_YOUNG_GOHAN, 'young-gohan'),
+            add_from_log1(art, alge, LOG1_YOUNG_GOHAN, 'gohan-gi'),
             add_magazine(art),
             add_from_log1(art, alge, LOG1_NEKO, 'neko'),
             add_stander(art, alge, LOG1_WISE_MAN, 'wise-man'),
@@ -400,18 +404,19 @@ def add_cast(art, games):
             add_brawler(art, alge, LOG1_ROBBER, 'robber'),
             add_stander(art, alge, LOG1_POLICE, 'police'),
             add_stander(art, alge, LOG1_NAMEKIAN, 'namekian'),
-            add_standing(art, alge, LOG1_GARDENER, NAMEKIAN.portrait),
+            add_standing(art, alge, LOG1_GARDENER, GARDENER.portrait),
             add_standing(art, alge, LOG1_OLD_NAMEKIAN, OLD_NAMEKIAN.portrait),
             add_standing(art, alge, LOG1_ELDER, ELDER.portrait),
             add_standing(art, alge, LOG1_YOUNG_NAMEKIAN, YOUNG_NAMEKIAN.portrait),
-            *(Look(fighter_sprite(art, alge, number), 0) for number in LOG1_SOLDIERS),
+            *(Look(fighter_sprite(art, alge, number), look.portrait) for number, look in zip(
+                LOG1_SOLDIERS, (SOLDIER, HORNED_SOLDIER, BLUE_SOLDIER))),
             *(add_artifact(art, color) for color in ((224, 40, 32), (40, 184, 56), (56, 88, 232))),
             add_stander(art, alge, LOG1_LOST_BOY, 'lost-boy'),
             add_stander(art, alge, LOG1_MOTHER, 'mother'),
             add_brawler(art, alge, LOG1_WOLF),
             add_from_log1(art, alge, LOG1_NAMEK_VEGETA, 'vegeta2'),
             Look(add_walker(art, alge, LOG1_ARMORED_KRILLIN), KRILLIN.portrait),
-            Look(add_walker(art, alge, LOG1_ARMORED_GOHAN), YOUNG_GOHAN.portrait)]
+            Look(add_walker(art, alge, LOG1_ARMORED_GOHAN[0]), ARMORED_GOHAN.portrait)]
     squad = [add_fighter(art, alge, source, name, shots=(1, 1, 2, 2) if name == 'jeice' else (1, 2))
              for name, source in LOG1_SQUAD.items()]
     made += squad + [add_fallen(art, alge, source, fighter)
@@ -425,6 +430,10 @@ def add_cast(art, games):
         (LOG1_APRON_MOTHER, 'apron-mother'))]
     made += [add_flowers(art), add_boat(art), add_stepping_stone(art),
              add_brawler(art, alge, LOG1_PTERODACTYL, 'pterodactyl'), add_egg(art), add_nest(art)]
+    # Added last, so that no other portrait's number changes.
+    late = [add_portrait(art, alge, LOG1_ARMORED_GOHAN[1], 'gohan-armor'),
+            add_portrait(art, alge, LOG1_SOLDIER_PORTRAIT, 'soldier'),
+            add_portrait(art, alge, LOG1_NAMEKIAN[1], 'dende')]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
                 MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT, HERB, ROBBER, POLICE,
@@ -434,3 +443,5 @@ def add_cast(art, games):
                 FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE, SUE, CORY,
                 SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST]:
         raise ValueError(f'Cast numbers changed: {made}')
+    if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait]:
+        raise ValueError(f'Portrait numbers changed: {late}')

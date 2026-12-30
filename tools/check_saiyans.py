@@ -14,7 +14,7 @@ import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
 from check_story import MANY_TRIES, SKILLS
 from emulator import check, read_build
-from script import DANGER, KAIOKEN
+from script import DANGER, DUEL, KAIOKEN
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
 TRIES = 6  # Fights with Nappa and the Great Ape. At least half should be won.
@@ -79,14 +79,14 @@ def play(core, raw):
         leave(p, way, places[n + 1])
 
     p.press_until(lambda: p.flag(chapter.FOUND_SAIYANS), 'meeting the Saiyans')
-    p.look_on('saiyans-nappa', chapter.DUEL)
+    p.look_on('saiyans-nappa', DUEL)
     p.win(cast.NAPPA, 'Goku can beat Nappa', TRIES)
     p.press_until(lambda: p.flag(chapter.NAPPA_DEAD), "Nappa's end")
     e.run(200)
     p.free()
     p.spend_points()
     p.talk(cast.VEGETA, lambda: p.flag(chapter.CHALLENGED))
-    p.look_on('saiyans-vegeta', chapter.DUEL)
+    p.look_on('saiyans-vegeta', DUEL)
     print('Before Vegeta:', report(p))
     p.win(cast.VEGETA, 'Goku can beat Vegeta', MANY_TRIES)
     p.press_until(lambda: p.flag(chapter.VEGETA_BEATEN), 'the change')

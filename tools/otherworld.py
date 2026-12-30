@@ -10,10 +10,10 @@ from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import door, joined_exit, keep_in_reach, replace_map
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
-from script import (DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER, RIGHT, UP, Say,
-                    When, both, face, first_choice, flag, forget_skill, give_points, heal,
-                    learn_skill, lie_down, play_sound, raise_flag, reload, say, stand_up,
-                    travel, unset, wait, walk, wear)
+from script import (BROTHERS, DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER,
+                    RIGHT, UP, Say, When, both, face, first_choice, flag, forget_skill,
+                    give_points, heal, learn_skill, lie_down, play_music, play_sound, raise_flag,
+                    reload, say, stand_up, travel, unset, wait, walk, wear)
 from sidequests import (TOWN, add_lookout_friends, add_lost_boy, add_princess_snake, add_spirits,
                         add_town)
 from story import BANDITS, RADITZ_TYPE
@@ -183,8 +183,9 @@ def fill_rematch(image, text):
         say(RADITZ, 'Enough! This time there is no Namekian to help you.'),
         raise_flag(FOUND_BROTHER), reload(GROVE)], until(FOUND_BROTHER),
         area=(48, 144, 288, 288))  # Below the save pad.
-    grove.enemy(RADITZ_TYPE, RADITZ, (190, 170),
-                both(flag(FOUND_BROTHER), unset(BEAT_BROTHER)),
+    fighting = both(flag(FOUND_BROTHER), unset(BEAT_BROTHER))
+    grove.scene([play_music(BROTHERS)], fighting)
+    grove.enemy(RADITZ_TYPE, RADITZ, (190, 170), fighting,
                 defeated=raise_flag(BEAT_BROTHER) + wait(60) + travel(GROVE, 150, 170))
     grove.person(FALLEN_RADITZ, (190, 170), when=once(BEAT_BROTHER), steps=[
         say(RADITZ, 'Go away, Kakarot. I am resting.')])
@@ -219,7 +220,11 @@ def fill_planet(image, text, alge):
         joined_exit((112, 0, 192, 40), UP, PLANET, (112, 416)),
         joined_exit((112, 448, 192, 480), DOWN, PLANET, (112, 32)),
         door((288, 176, 324, 200), UP, ROOM, (120, 132))])
-    planet.desk([goku("Locked. King Kai must really love that car.")], (400, 152, 496, 184))
+    planet.desk([goku('King Kai has a pretty sweet looking car!')], (112, 144, 184, 176))
+    planet.desk([
+        goku("An empty garage? Why doesn't King Kai park his car in here?"),
+        say(KING_KAI, 'I do, on rainy days! Come to think of it, it has never rained here.')],
+        (400, 152, 496, 184))
     caught, bopped = BUBBLES_RAN[-1], GREGORY_RAN[-1]
     # Later steps come first, so that none runs right after the one that unlocks it.
     planet.person(KING_KAI, (300, 290), [
