@@ -23,6 +23,7 @@ All maps are native. Retail people and scenes are removed, and save pads kept.
 | King Yemma's office | (1, 3) |
 
 Three woods exits led further into the retail game. The north one in the third clearing now leads to the fourth, and both in the last clearing lead to the crash site.
+Snake Way is open but empty until the next chapter, and nothing there leads into the retail story.
 Story flags 158 to 168 are used. They are named in tools/story.py. The next chapter starts at 169.
 
 ## Enemies

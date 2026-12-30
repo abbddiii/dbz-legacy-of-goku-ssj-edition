@@ -5,7 +5,7 @@ loads again whenever its people have to change.
 """
 from cast import (BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KRILLIN, PICCOLO,
                   RADITZ, ROSHI, YEMMA)
-from opening import DOORSTEP, ISLAND
+from opening import ISLAND
 from places import Place, once, tune, until
 from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice, flag,
                     lie_down, raise_flag, say, stand_up, travel, unset, wait, walk, wear)
