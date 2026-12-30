@@ -58,6 +58,10 @@ FRIEZA = tuple(Look(357 + n, 189 + n) for n in range(4))  # His four forms.
 FALLEN_FRIEZA = Look(361, 192)
 # Lost by Capsule Corporation.
 CAPSULE = Look(362, 0)
+# In the forest village.
+SUE, CORY, SUES_FATHER, APRON_MOTHER = (Look(363 + n, 193 + n) for n in range(4))
+FLOWERS, BOAT, STEPPING_STONE = Look(367, 0), Look(368, 0), Look(369, 0)
+PTERODACTYL, EGG, NEST = Look(370, 197), Look(371, 0), Look(372, 0)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -69,6 +73,8 @@ LOG1_NEKO, LOG1_WISE_MAN = (44, 60), (81, 75)
 LOG1_SNAKE, LOG1_ATTENDANT = (64, 91), (77, 4)
 LOG1_ROBBER, LOG1_POLICE = (67, 86), (16, 24)
 LOG1_LOST_BOY, LOG1_MOTHER, LOG1_WOLF = (3, 7), (49, 64), (82, None)
+LOG1_SUE, LOG1_CORY, LOG1_SUES_FATHER, LOG1_APRON_MOTHER = (28, 47), (74, 9), (22, 33), (50, 65)
+LOG1_PTERODACTYL = 62, 80
 LOG1_NAMEKIAN = 52, 68
 LOG1_GARDENER, LOG1_OLD_NAMEKIAN, LOG1_ELDER, LOG1_YOUNG_NAMEKIAN = 53, 54, 55, 18
 LOG1_SOLDIERS = 35, 36, 37
@@ -284,6 +290,45 @@ def add_capsule(art):
          '12222331', '12222331', '.122331.', '..1111..'])
 
 
+def add_flowers(art):
+    return add_drawing(
+        art, [(24, 72, 32), (72, 176, 64), (248, 120, 168), (255, 232, 96), (160, 104, 224)],
+        ['..33......55..', '.3443..33.5445', '.3443.3443544.', '..33..3443.55.', '..12...33..21.',
+         '..121..12.121.', '...121.12121..', '....1212121...', '.....11211....', '......121.....'])
+
+
+def add_boat(art):
+    return add_drawing(
+        art, [(48, 32, 24), (248, 248, 240), (216, 56, 48), (168, 104, 48)],
+        ['......1.......', '......121.....', '......1221....', '......12221...', '......122221..',
+         '......1222221.', '......1.......', '13333333333331', '.144444444441.', '..1111111111..'])
+
+
+def add_stepping_stone(art):
+    return add_drawing(
+        art, [(56, 48, 48), (184, 176, 168), (144, 136, 128), (104, 96, 96)],
+        ['.....11111111111.....', '...112222222222211...', '.1122222222232222211.',
+         '122222322222222222221', '122222222222222322221', '132222222232222222231',
+         '143332222222222333341', '.1443333333333333441.', '...114444444444411...',
+         '.....11111111111.....'])
+
+
+def add_egg(art):
+    return add_drawing(
+        art, [(64, 56, 48), (248, 240, 216), (216, 200, 160), (128, 160, 104)],
+        ['...1111...', '..122221..', '.12222221.', '.12442221.', '1224422231', '1222222231',
+         '1222224431', '1322224431', '.13222231.', '..133331..', '...1111...'])
+
+
+def add_nest(art):
+    return add_drawing(
+        art, [(56, 36, 20), (152, 108, 56), (104, 72, 36), (196, 152, 88)],
+        ['....1111111111111111....', '..11242242242242242211..', '.1243333333333333333421.',
+         '124331111111111111133421', '142331111111111111133241', '124233311111111113332421',
+         '142422333333333333242241', '.1242424224242242424221.', '..11224242242242424211..',
+         '....1111111111111111....'])
+
+
 def add_artifact(art, color):
     """Draw a round jewel in a gold ring."""
     dark = tuple(n//2 for n in color)
@@ -371,11 +416,17 @@ def add_cast(art, games):
               for form, source in enumerate(LOG1_FRIEZA, 1)]
     made += frieza + [add_fallen(art, alge, LOG1_FRIEZA[-1], frieza[-1])]
     made.append(add_capsule(art))
+    made += [add_stander(art, alge, source, name) for source, name in (
+        (LOG1_SUE, 'sue'), (LOG1_CORY, 'cory'), (LOG1_SUES_FATHER, 'sues-father'),
+        (LOG1_APRON_MOTHER, 'apron-mother'))]
+    made += [add_flowers(art), add_boat(art), add_stepping_stone(art),
+             add_brawler(art, alge, LOG1_PTERODACTYL, 'pterodactyl'), add_egg(art), add_nest(art)]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
                 MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT, HERB, ROBBER, POLICE,
                 NAMEKIAN, GARDENER, OLD_NAMEKIAN, ELDER, YOUNG_NAMEKIAN, SOLDIER, HORNED_SOLDIER,
                 BLUE_SOLDIER, *ARTIFACTS, LOST_BOY, MOTHER, WOLF, NAMEK_VEGETA, ARMORED_KRILLIN,
                 ARMORED_GOHAN, RECOOME, BURTER, JEICE, GINYU, FALLEN_RECOOME, FALLEN_BURTER,
-                FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE]:
+                FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE, SUE, CORY,
+                SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST]:
         raise ValueError(f'Cast numbers changed: {made}')

@@ -99,7 +99,16 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - The boy on the ledge, sprite 343, portrait 182, from ALGE art 3 and portrait 7. His mother, sprite 344, portrait 183, from ALGE art 49 and portrait 64. Both only stand. Which art the original uses for them was judged by eye.
 - The inventor who collects capsules, native sprite 19 with portrait 120. Not compared with the original's townsman.
 - The capsule, sprite 362, is a new drawing in white and blue, after the look of Buu's Fury's own capsule in the bag. No portrait.
-- Wolves, sprite 345, from ALGE art 82 with its standing, walking, hurt and biting poses. No portrait.
+- Wolves, sprite 345, from ALGE art 82 with its standing, walking, hurt and biting poses. No portrait. They also appear on the cliffs north of the forest village.
+- Sue, sprite 363, portrait 193, from ALGE art 28 and portrait 47. Forest village, Raditz chapter. She only stands. Portraits of the village are the original's, doubled.
+- Cory, sprite 364, portrait 194, from ALGE art 74 and portrait 9. He only stands. The original gives him portrait 8, which is almost the same as his little brother's, so another boy's look was chosen to tell them apart.
+- Cory's little brother has the look of the boy on the ledge, sprite 343 and portrait 182. The original's text also gives both portrait 7.
+- Sue's father, sprite 365, portrait 195, from ALGE art 22 and portrait 33. Her mother has the look of the boy's mother in Pepper Town, sprite 344 and portrait 183.
+- The brothers' mother, sprite 366, portrait 196, from ALGE art 50 and portrait 65. She only stands.
+- The flowers, sprite 367, the toy boat, sprite 368, and the stepping stones, sprite 369, are new drawings by tools/cast.py. No portrait.
+- The mother pterodactyl and the egg thief, sprite 370, portrait 197, from ALGE art 62 and portrait 80, with its standing, walking, hurt and biting poses. They share one look, as in the original. The portrait is the original's, doubled.
+- The egg, sprite 371, and the nest, sprite 372, are new drawings by tools/cast.py. No portrait.
+- The old man across the river has the look of Neko's owner, sprite 326 and portrait 176. The original gives both the same portrait. Here they are brothers, because both can be met in the same game.
 
 ### Namek chapter
 VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in the captures of tools/check_namek.py (local/namek-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.

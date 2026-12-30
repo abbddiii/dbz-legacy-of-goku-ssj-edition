@@ -207,7 +207,7 @@ def eat_bean(p):
     p.free()
     check('Korin gives one bean at a time', p.holds(SENZU_BEAN) == 1, p.holds(SENZU_BEAN))
     p.e.write(HEALTH, bytes([20, 0]))
-    p.use_first_item()
+    p.use_item(SENZU_BEAN)
     check('a bean from the bag fills his health',
           p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2) and not p.holds(SENZU_BEAN), report(p))
     p.talk(cast.KORIN, lambda: p.holds(SENZU_BEAN))

@@ -62,9 +62,10 @@ class Player:
         """How many of an item are in the bag."""
         return self.e.read(SAVE + 2 + item, 1)[0]
 
-    def use_first_item(self):
-        """Use the first thing on the inventory page."""
-        for key in (START, R, A, A):
+    def use_item(self, item):
+        """Use something from the inventory page. Enemies also drop things that go there."""
+        above = sum(self.holds(other) > 0 for other in range(item))
+        for key in (START, R, *[DOWN]*above, A, A):
             self.e.tap(key, 60)
         for _ in range(3):
             self.e.tap(B, 60)
@@ -239,13 +240,21 @@ class Player:
 
     def go_back(self, key):
         """Leave through the exit that leads to a map, fighting on the way."""
-        at, = Place(self.image, None, self.here()).exits_to(key)
-        left, top, right, bottom = struct.unpack_from('<4H', self.image.data, at + 8)
-        # Walls can cover part of an exit.
-        spots = [(x, y) for x in range(left, right, 8) for y in range(top, bottom, 8)
-                 if self.fits(x//8, y//8) and self.route(x, y)]
-        self.go(*min(spots, key=lambda spot: math.dist(spot, self.e.position())), frames=9000,
-                reach=110)
+        def inside(low, high):  # At the very edge of a wide exit he may walk past it.
+            return range(low + 8, high - 8, 8) if high - low > 24 else range(low, high, 8)
+
+        spots = []
+        for at in Place(self.image, None, self.here()).exits_to(key):
+            left, top, right, bottom = struct.unpack_from('<4H', self.image.data, at + 8)
+            # Walls can cover part of an exit.
+            way = (DOWN, UP, LEFT, RIGHT)[self.image.data[at + 16]]
+            spots += [((x, y), way) for x in inside(left, right) for y in inside(top, bottom)
+                      if self.fits(x//8, y//8) and self.route(x, y)]
+        here = self.here()
+        spot, way = min(spots, key=lambda found: math.dist(found[0], self.e.position()))
+        self.go(*spot, frames=9000, reach=110)
+        if self.here() == here:  # An exit only opens to someone who walks toward it.
+            self.e.run(20, way)
 
     def close_in(self, x, y, reach=20, any_side=True):
         """Take one step toward a point. True once beside it and facing it."""

@@ -5,11 +5,16 @@ the Other World are in tools/check_otherworld.py.
 Pass a libretro mGBA core to override the default. Captures go to local/sidequests-*.png for
 visual review.
 """
+import math
+
 import cast
+import river
 import sidequests as quests
 import story
+import village
+from check_otherworld import survive
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS, Player
-from emulator import LEFT, UP, check, read_build
+from emulator import DOWN, LEFT, UP, check, read_build
 from script import DYNA_CAP
 
 
@@ -24,6 +29,120 @@ def meet(p, who, flag, name):
     p.e.run(200)
     p.free()
     return p.e.read(POINTS, 1)[0] - before
+
+
+def visit_village(p):
+    """Go up from the third clearing, do every quest of the forest village and come back."""
+    def go(place, *spot):
+        p.go(*spot)
+        arrive(place)
+
+    def arrive(place):
+        p.e.run(150)
+        check(f'the way leads to {place}', p.here() == place, p.here())
+
+    def back(place):
+        p.go_back(place)
+        arrive(place)
+
+    go(village.VILLAGE, 264, 8)
+    p.avoid_doors = True
+    p.e.capture('sidequests-village')
+    go(village.HUT, 156, 212)
+    p.e.write(HEALTH, bytes([20, 0]))
+    p.talk(cast.MOTHER, lambda: p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2))
+    p.free()
+    check('cake fills his health', p.health() > 20, p.health())
+    back(village.VILLAGE)
+    go(village.FOREST, 268, 8)
+    go(village.FORK, 240, 8)
+    go(village.POND, 40, 8)
+    points = meet(p, cast.LOST_BOY, village.RETURNED_BOAT, 'boat')
+    check('the boat brings a stat point', points == 1, points)
+    cross_river(p, go, back)
+    survive(p, 'the wolves on the cliffs')
+    before = p.e.read(POINTS, 1)[0]
+    x, y = p.nearest(cast.SUE)
+    p.go(x, y + 28, around=(x, y))
+    p.e.capture('sidequests-sue')
+    p.talk(cast.SUE, lambda: p.flag(village.FOUND_SUE))
+    p.press_until(lambda: p.flag(village.SUE_HOME), 'the way home')
+    arrive(village.VILLAGE)
+    p.free()
+    points = p.e.read(POINTS, 1)[0] - before
+    check('Sue gets home, and her father gives stat points', points == 2, points)
+    x, y = p.nearest(cast.CORY)
+    p.go(x, y + 28, around=(x, y))
+    p.talk(cast.CORY, lambda: p.here() == village.HOLLOW)
+    p.e.run(200)
+    meet(p, cast.FLOWERS, village.PICKED_FLOWERS, 'flowers')
+    arrive(village.VILLAGE)
+    points = meet(p, cast.CORY, village.GAVE_FLOWERS, 'cory')
+    check('the flowers bring a stat point', points == 1, points)
+    p.use_pad(477, 600)
+    p.go(400, 704)
+    arrive(story.WOODS[2])
+    p.avoid_doors = False
+
+
+def cross_river(p, go, back):
+    """Go around from the pond to the cliffs, and on the way help the old man over the river."""
+    stones = {place: flag for flag, (place, _) in river.STONES.items()}
+
+    def find_stone():
+        meet(p, cast.STEPPING_STONE, stones[p.here()], f'stone {p.here()}')
+        check('Goku finds a flat stone', p.flag(stones[p.here()]))
+
+    def call_over(done):
+        p.go(240, 264)
+        p.e.run(20, UP)
+        p.press_until(done, 'the old man')
+        p.free()
+
+    go((15, 8), 132, 8)
+    find_stone()
+    go(river.RIVER, 250, 8)
+    return_egg(p, back)
+    call_over(lambda: not p.can_walk())
+    check('three stones are needed', not p.flag(river.STONES_LAID))
+    back((15, 6))
+    find_stone()
+    back((15, 5))
+    find_stone()
+    go((15, 6), 60, 8)
+    go(river.RIVER, 72, 8)
+    before = p.e.read(POINTS, 1)[0]
+    call_over(lambda: p.flag(river.CROSSED))
+    p.e.run(200)
+    p.free()
+    p.e.capture('sidequests-crossed')
+    points = p.e.read(POINTS, 1)[0] - before
+    check('the old man crosses and gives a stat point', points == 1, points)
+    back((15, 6))
+    back((15, 5))
+    back(village.CLIFFS)
+
+
+def return_egg(p, back):
+    """Win the egg back from the thief east of the river."""
+    back(river.NESTING_BANK)
+    back(river.LAIR)
+    p.free()
+    p.win(cast.PTERODACTYL, 'Goku can beat the egg thief', 4)
+    p.e.run(100)
+    p.free()
+    meet(p, cast.EGG, river.FOUND_EGG, 'egg')
+    p.go(152, 270)
+    p.e.run(100, DOWN)
+    p.free()
+    p.e.run(100)
+    check('Goku turns back where the forest goes deeper',
+          p.here() == river.LAIR and p.e.position()[1] < 288, p.e.position())
+    back(river.NESTING_BANK)
+    points = meet(p, cast.PTERODACTYL, river.EGG_HOME, 'mother')
+    check('the mother gives stat points', points == 2, points)
+    check('the egg is back in its nest', p.find(cast.EGG) and p.here() == river.NESTING_BANK)
+    back(river.RIVER)
 
 
 def play(core, raw):
@@ -71,6 +190,8 @@ def play(core, raw):
         if n == 2:
             meet(p, cast.NEKO, quests.FOUND_NEKO, 'neko')
             check('Neko comes along', not p.find(cast.NEKO) and not p.targets())
+            visit_village(p)
+            p.clear_map()  # The clearing fills up again while he is away.
         if n == 4:
             points = meet(p, cast.WISE_MAN, quests.RETURNED_NEKO, 'wise man')
             check('the wise man gives stat points', points == 2, points)
