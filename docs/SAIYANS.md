@@ -10,8 +10,10 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | 4 | Battlefield | Vegeta finishes Nappa off and waits. | Goku takes up the challenge |
 | 5 | Battlefield | Krillin throws Goku the last Senzu Bean. The fight with Vegeta. | Vegeta is beaten |
 | 6 | Battlefield | Vegeta turns into a Great Ape. King Kai fills Goku's strength, and the fight goes straight on. | The ape is beaten |
-| 7 | Battlefield | Yajirobe cuts off the tail. Krillin could end it, but Goku asks him to let Vegeta go. | The talk ends |
-| 8 | Battlefield | Krillin tells of Namek, and sends Goku to a hospital. | Start of the next chapter |
+| 7 | Battlefield | Yajirobe cuts off the tail, and Vegeta is himself again. | The talk ends |
+| 8 | Battlefield | The same light turns Gohan into an ape. He knocks Vegeta down, and Krillin cuts off his tail. | The talk ends |
+| 9 | Battlefield | Krillin could end it, but Goku asks him to let Vegeta go. Vegeta leaves for Namek's Dragon Balls. | The talk ends |
+| 10 | Battlefield | Krillin tells of Namek, and sends Goku to a hospital. | Start of the next chapter |
 
 ## Maps and flags
 | Place | Map group and number |
@@ -20,7 +22,7 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | Battlefield, number 23 in the original | (20, 7) |
 
 Save pads are at the first and last wasteland maps, so there is one right before the battlefield.
-Story flags 218 to 222 and 224 to 228 are used, because the original scripts use 223. Flag 270 is for the herb. They are named in tools/saiyans.py. The next chapter starts when 228 is up.
+Story flags 218 to 222, 224 to 229 and 304 are used, because the original scripts use 223. 229 and 304 are for Gohan's change. Flag 270 is for the herb. They are named in tools/saiyans.py. The next chapter starts when 228 is up.
 Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta. They fight like the retail bandit, cyborg, destroyer and cyborg, except that Nappa and Vegeta fire energy blasts from afar instead of the cyborg's thin red laser. Nappa fires two slow ones and Vegeta three in quick succession, both after lining up with Goku and standing still for half a second. Guides to the original describe energy attacks for both. tools/moves.py makes these moves.
 
 ## Choices made for the owner to review
@@ -30,10 +32,11 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - Goku can leave any of the three fights for the save pad. When he returns, that fight starts again, and the ape's opening scene heals him again.
 - Goku can use the Kaio-ken from OTHERWORLD.md, but the story does not ask for it. The Spirit Bomb is not in the game yet, and King Kai's help before the last fight stands in for it.
 - Yajirobe's art has no walk, so he is already behind the ape when it falls.
-- Gohan does not turn into an ape, as he does in the original.
+- Nobody fights Gohan as an ape. The original's text doesn't say how he turns back. Here Krillin cuts off his tail.
 - Dialogue is written fresh.
 
 ## Evidence
+VERIFIED on Linux that Gohan's change plays through in tools/check_saiyans.py, and that everyone stands where they should, seen in captures of the whole scene.
 VERIFIED tools/check_saiyans.py sets the flags of a save from when the story ended with Vegeta's escape, and Goku goes on to Dr. Brief. A real save of that kind, from the last pad in the wastelands, goes on as soon as it loads. UNVERIFIED at the first pad there, which has the same scene.
 VERIFIED tools/check_saiyans.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all three chapters by the controls alone, with the health, stats and experience it earns. It never dodges or uses energy attacks. It beats all twelve Saibamen and reaches Nappa at level 6. Beginning a different way each time, it wins 6 of 6 fights with Nappa, 11 of 12 with Vegeta and 12 of 12 with the Great Ape, and ends at level 8 with 3494 experience. The two songs play and a Saibaman draws correctly. Captures are local/saiyans-*.png.
 VERIFIED the same check with the Windows core at commit dc0fc2b, where Nappa, Vegeta and the Great Ape each fell in 5 of 6 fights. At commit e0143f0 Nappa fell in only 3 of 6 there. The scripted player went on punching Saibamen that the game had already removed and stuck in narrow passages, so it left some standing and came to him weaker. Both are repaired, and the Saibamen's strength went from 12 to 10, because the walk could take nearly all of Goku's health. UNVERIFIED on Windows since.

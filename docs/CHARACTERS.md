@@ -74,7 +74,8 @@ VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in th
 VERIFIED extraction, conversion, rendering and animation in build/start.gba, reviewed in the captures of tools/check_saiyans.py (local/saiyans-*.png). All are candidates pending owner review and apply to this chapter only.
 - Vegeta on his arrival, sprites 319 (fighting) and 320 (beaten), portrait 172. Sprites from ALGE art 80, in Saiyan armor with shoulder pads: standing, walking, punching, kicking, energy attack and collapsed. The first frame of collapsing stands for pain and blocking. The portrait is native portrait 144 with its brown hair, and armor after art 80 instead of the shirt. The sprite's hair is black.
 - Nappa, sprites 317 (fighting) and 318 (beaten), portrait 171. Sprites from ALGE art 56, used like Vegeta's. The portrait is native portrait 160 recolored, with brows, mustache and armor after ALGE portrait 73 and art 56.
-- Vegeta as a Great Ape, sprite 321, portrait 173. This is the chapter's only transformation. Sprite from ALGE art 60, which stands and walks. Its blows, pain and energy attacks move those frames forward or back. The portrait is new, drawn after art 60.
+- Vegeta as a Great Ape, sprite 321, portrait 173. Sprite from ALGE art 60, which stands and walks. Its blows, pain and energy attacks move those frames forward or back. The portrait is new, drawn after art 60.
+- Gohan as an ape, sprite 376. Sprite from ALGE art 59, which stands and walks. It shares Vegeta's ape portrait, 173, for one roar.
 - Saibamen, sprite 322, no portrait. A new drawing without a source in the games.
 - Gohan at five in his gi, sprite 323, portrait 174. Sprite from ALGE art 30. The portrait is redrawn from a Legacy II portrait.
 - Krillin, sprite 307 and portrait 163, as on the island.

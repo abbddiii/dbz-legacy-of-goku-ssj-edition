@@ -65,6 +65,7 @@ PTERODACTYL, EGG, NEST = Look(370, 197), Look(371, 0), Look(372, 0)
 # Baby trees on Namek. The two saplings look the same, and can be shown planted.
 SAPLINGS, NAMEK_TREE = (Look(373, 0), Look(374, 0)), Look(375, 0)
 PLANTED_POSE = 1
+GOHAN_APE = Look(376, 173)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -72,6 +73,7 @@ FIGHTER, GIANT, BRAWLER = 72, 78, 70
 LOG1_BULMA, LOG1_GOHAN, LOG1_RADITZ, LOG1_CHICHI = (6, 11), (29, 49), (65, 84), (10, 15)
 LOG1_MEZ, LOG1_GOZ, LOG1_KAMI = (20, 31), (19, 30), (42, 57)
 LOG1_NAPPA, LOG1_VEGETA, LOG1_APE, LOG1_YOUNG_GOHAN = (56, 73), (80, 103), (60, 103), (30, 50)
+LOG1_GOHAN_APE = 59
 LOG1_NEKO, LOG1_WISE_MAN = (44, 60), (81, 75)
 LOG1_SNAKE, LOG1_ATTENDANT = (64, 91), (77, 4)
 LOG1_ROBBER, LOG1_POLICE = (67, 86), (16, 24)
@@ -461,7 +463,8 @@ def add_cast(art, games):
         (LOG1_APRON_MOTHER, 'apron-mother'))]
     made += [add_flowers(art), add_boat(art), add_stepping_stone(art),
              add_brawler(art, alge, LOG1_PTERODACTYL, 'pterodactyl'), add_egg(art), add_nest(art),
-             add_sapling(art), add_sapling(art), add_drawing(art, TREE_COLORS, TREE)]
+             add_sapling(art), add_sapling(art), add_drawing(art, TREE_COLORS, TREE),
+             Look(add_walker(art, alge, LOG1_GOHAN_APE), GREAT_APE.portrait)]
     # Added last, so that no other portrait's number changes.
     late = [add_portrait(art, alge, LOG1_ARMORED_GOHAN[1], 'gohan-armor'),
             add_portrait(art, alge, LOG1_SOLDIER_PORTRAIT, 'soldier'),
@@ -474,7 +477,7 @@ def add_cast(art, games):
                 ARMORED_GOHAN, RECOOME, BURTER, JEICE, GINYU, FALLEN_RECOOME, FALLEN_BURTER,
                 FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE, SUE, CORY,
                 SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST,
-                *SAPLINGS, NAMEK_TREE]:
+                *SAPLINGS, NAMEK_TREE, GOHAN_APE]:
         raise ValueError(f'Cast numbers changed: {made}')
     if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait]:
         raise ValueError(f'Portrait numbers changed: {late}')
