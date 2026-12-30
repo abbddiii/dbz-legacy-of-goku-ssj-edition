@@ -19,6 +19,8 @@ from tools.webfoot.formats import map_collision
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 # Fields of a live character: its sprite, its position and, for an enemy, its health.
 SPRITE, PLACE, ENEMY_HEALTH = 0x58, 0x1A0, 0x28C
+# The first word of a character that the game has removed. The rest stays in memory for a while.
+REMOVED = 0x0804E454
 # The song now playing, as a pointer into the song table.
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
@@ -54,8 +56,10 @@ class Player:
         while at >= 0:
             if at % 4 == 0 and SPRITE <= at < WORK_RAM_SIZE - ENEMY_HEALTH:
                 x, y = struct.unpack_from('<II', memory, at - SPRITE + PLACE)
-                health = struct.unpack_from('<I', memory, at - SPRITE + ENEMY_HEALTH)[0]
-                if 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048 and (health or not standing):
+                kind = struct.unpack_from('<I', memory, at - SPRITE)[0]
+                health = struct.unpack_from('<i', memory, at - SPRITE + ENEMY_HEALTH)[0]
+                if (kind != REMOVED and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048
+                        and (health > 0 or not standing)):
                     found.append((x >> 8, y >> 8))
             at = memory.find(wanted, at + 1)
         return found
@@ -70,12 +74,20 @@ class Player:
             self.grids[self.here()] = grid
         return 0 <= x < 256 and 0 <= y < 256 and map_collision.walkable(grid, x, y)
 
+    def fits(self, x, y):
+        """Whether Goku can stand at a map cell. He is two cells wide and one high, and his
+        position is the top left corner of that."""
+        return self.open(x, y) and self.open(x + 1, y)
+
+    def cell(self):
+        return tuple((n + 4)//8 for n in self.e.position())
+
     def walls(self, x, y):
-        """How many walls touch a cell, or None if it is one."""
+        """How many walls Goku touches at a cell, or None if he can't stand there."""
         known = self.crowding.setdefault(self.here(), {})
         if (x, y) not in known:
-            known[x, y] = sum(not self.open(x + i, y + j) for i in (-1, 0, 1)
-                              for j in (-1, 0, 1)) if self.open(x, y) else None
+            known[x, y] = sum(not self.open(x + i, y + j) for i in (-1, 0, 1, 2)
+                              for j in (-1, 0, 1)) if self.fits(x, y) else None
         return known[x, y]
 
     def doors(self):
@@ -94,7 +106,9 @@ class Player:
 
         Empty if there is no way.
         """
-        start, goal = tuple(n//8 for n in self.e.position()), (x//8, y//8)
+        start, goal = self.cell(), (x//8, y//8)
+        if not self.fits(*goal) and self.fits(goal[0] - 1, goal[1]):
+            goal = goal[0] - 1, goal[1]
         doors = [area for area in self.doors() if self.avoid_doors
                  and not (area[0] <= x <= area[2] and area[1] <= y <= area[3])]
         queue, back, cost = [(0, start)], {start: None}, {start: 0}
@@ -123,10 +137,17 @@ class Player:
                     heapq.heappush(queue, (cost[near], near))
         return []
 
-    def toward(self, column, row):
-        """The key that leads to the middle of a map cell."""
-        dx, dy = (n*8 + 4 - at for n, at in zip((column, row), self.e.position()))
-        return (RIGHT if dx > 0 else LEFT) if abs(dx) > 2 else DOWN if dy > 0 else UP
+    def follow(self, route, frames, stuck):
+        """Take a step along a route, and return its key. Goku lines up with the next cell first,
+        and more exactly once something stops him."""
+        dx, dy = (n*8 - at for n, at in zip(route[1], self.e.position()))
+        across, down = RIGHT if dx > 0 else LEFT, DOWN if dy > 0 else UP
+        sideways = route[1][1] == route[0][1]
+        off = dy if sideways else dx
+        line_up = abs(off) > (1 if stuck % 2 else 2)
+        key = across if bool(line_up) != sideways else down
+        self.e.run(1 if stuck else frames, key)
+        return key
 
     def go(self, x, y, frames=4000, around=None, reach=0):
         """Walk to a point, or until an exit or a warp leads elsewhere.
@@ -134,7 +155,7 @@ class Player:
         Goku fights enemies that come within `reach`, and stops if he falls.
         """
         start, stuck, route, tight = self.here(), 0, [], set()
-        patience, last = 0, self.e.position()
+        patience, last, key = 0, self.e.position(), 0
         while self.here() == start and frames > 0:
             if math.dist(self.e.position(), last) > 60:  # A warp took him elsewhere on this map.
                 break
@@ -150,7 +171,7 @@ class Player:
                     patience = -300
                 if not self.attack(near):
                     continue
-            cell = tuple(n//8 for n in self.e.position())
+            cell = self.cell()
             if route[:1] != [cell]:
                 route = self.route(x, y, around, tight)
                 if not route and not self.open(*cell):
@@ -159,18 +180,19 @@ class Player:
                 if not route:
                     raise SystemExit(f'No way from {self.e.position()} to {x, y} on {start}')
             if len(route) < 2:
+                self.e.run(6, key)  # An exit can begin in the middle of a cell.
                 break
             before = self.e.position()
-            key = self.toward(*route[1])
-            if stuck:  # A wall can keep Goku off the middle of a cell, so just go on.
-                step = route[1][0] - cell[0], route[1][1] - cell[1]
-                key = {(1, 0): RIGHT, (-1, 0): LEFT, (0, 1): DOWN, (0, -1): UP}[step]
-            self.e.run(2, key)
+            key = self.follow(route, 2, stuck)
             frames -= 2
             stuck = 0 if self.e.position() != before else stuck + 1
-            if stuck > 8:  # Goku is wider than a cell, so look for another way.
+            if stuck > 8:  # Someone is in the way, so look for another way.
                 tight.add(route[1])
                 self.e.run(8, (LEFT, RIGHT, UP, DOWN)[frames//2 % 4])
+                if self.e.position() == before:  # A warp is taking him, or a message is open.
+                    self.e.run(120)
+                    if self.e.position() == before:
+                        self.free()
                 route = []
                 frames, stuck = frames - 8, 0
         if frames <= 0:
@@ -198,12 +220,15 @@ class Player:
         right = self.open(here[0]//8 + 3, here[1]//8)
         self.e.run(12, RIGHT if right else LEFT)
 
+    def nearest(self, who):
+        return min(self.find(who), key=lambda spot: math.dist(spot, self.e.position()))
+
     def talk(self, who, done):
         """Walk up to someone and press A until the story moves on."""
         for step in range(600):
             if step % 100 == 99:  # Someone else was in the way, and is talking.
                 self.free()
-            if self.close_in(*self.find(who)[0]):
+            if self.close_in(*self.nearest(who)):
                 for _ in range(16):
                     self.e.tap(A, 30)
                     if done():
@@ -243,7 +268,7 @@ class Player:
             route = self.route(x, y)
             if not route:
                 return x, y
-            self.e.run(3, self.toward(*route[1]))
+            self.follow(route, 3, self.stuck)
         # Blows land best from the side.
         elif self.close_in(x, y, any_side=False):
             self.e.tap(A, 14)

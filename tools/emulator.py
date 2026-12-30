@@ -111,9 +111,9 @@ class Emulator:
         raise SystemExit(f'Nobody to play on {self.here()}')
 
     def position(self):
-        """Goku's place on the map in pixels."""
-        actor = self.player()
-        return self.word(actor + 0x1A0) >> 8, self.word(actor + 0x1A4) >> 8
+        """Goku's place on the map in pixels. In an exit it can be below zero."""
+        x, y = struct.unpack('<2i', self.read(self.player() + 0x1A0, 8))
+        return x >> 8, y >> 8
 
     def place(self, x, y):
         """Move Goku without walking, so nothing on the way matters."""

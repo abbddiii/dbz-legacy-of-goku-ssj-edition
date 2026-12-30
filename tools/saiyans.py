@@ -37,7 +37,7 @@ FRIENDS = {KRILLIN: (72, 520), YOUNG_GOHAN: (96, 480)}
 
 
 def set_enemies(image):
-    tune(image, SAIBAMAN_TYPE, like=BANDITS, level=5, hp=50, experience=60, strength=12,
+    tune(image, SAIBAMAN_TYPE, like=BANDITS, level=5, hp=50, experience=60, strength=10,
          power=0, endurance=6)
     tune(image, NAPPA_TYPE, like=CYBORGS, level=9, hp=370, experience=400, strength=17,
          power=11, endurance=8)
