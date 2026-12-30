@@ -15,6 +15,7 @@ from script import (DOWN, FANFARE, LEFT, PLAYER, RIGHT, UP, Say, When, both, fac
                     travel, unset, wait, walk)
 from steps import goku
 from story import BEACH, HOME, ISLAND
+from village import ENTRANCE, NOT_LEADING_SUE, VILLAGE
 
 CREDITS_SKIP = 0x3726  # Where the code that rolls them says whether a button may end them.
 GARDEN, BESIDE_GOKU, BEFORE_GOKU = (284, 296), (258, 298), (284, 272)  # At home.
@@ -22,27 +23,36 @@ GARDEN, BESIDE_GOKU, BEFORE_GOKU = (284, 296), (258, 298), (284, 272)  # At home
 FLIGHTS = {ISLAND: ('Kame House', BEACH, (113, 121, 160, 152)),
            HOME: ('Home', GARDEN, (161, 369, 208, 400)),
            LOOKOUT: ("Kami's Lookout", (300, 420), (289, 545, 336, 576)),
+           VILLAGE: ('The forest village', ENTRANCE, (369, 617, 416, 648)),
            LAB: ('Capsule Corporation', ARRIVAL, None)}
+
+
+def ask(question, places):
+    """Two places fit in one question, or one and the way to the next question."""
+    near, *far = places
+    if len(far) == 1:
+        other, then = FLIGHTS[far[0]][0], [land(far[0])]
+    else:
+        other, then = 'Somewhere else', ask('Then how about...', far)
+    return [goku(f'{question}\n- {FLIGHTS[near][0]}.\n- {other}.'),
+            When(first_choice(), land(near)), When(second_choice(), *then)]
+
+
+def land(key):
+    return travel(key, *FLIGHTS[key][1])
 
 
 def fly(here):
     """Ask Goku where to fly, among the places other than this one."""
-    (near, near_spot), *far = [(key, spot) for key, (_, spot, _) in FLIGHTS.items() if key != here]
-    names = [FLIGHTS[key][0] for key in (near, far[0][0], far[1][0])]
-    return [
-        goku(f'Flying Nimbus! Where to?\n- {names[0]}.\n- Somewhere else.'),
-        When(first_choice(), travel(near, *near_spot)),
-        When(second_choice(),
-             goku(f'Then how about...\n- {names[1]}.\n- {names[2]}.'),
-             *(When(chosen(), travel(key, *spot))
-               for chosen, (key, spot) in zip((first_choice, second_choice), far)))]
+    return ask('Flying Nimbus! Where to?', [key for key in FLIGHTS if key != here])
 
 
 def open_flight_pads(image, text):
     for key, (_, _, pad) in FLIGHTS.items():
         if pad:
             place = Place(image, text, key)
-            place.region(fly(key), once(STORY_OVER), STEPPED_ON, pad)
+            # Sue would be left behind.
+            place.region(fly(key), both(flag(STORY_OVER), NOT_LEADING_SUE), STEPPED_ON, pad)
             place.save()
 
 

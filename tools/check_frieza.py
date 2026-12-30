@@ -18,6 +18,7 @@ from namek import LAB
 from otherworld import LOOKOUT
 from sidequests import TOWN
 from story import HOME, ISLAND
+from village import VILLAGE
 
 TRIES = 6  # Fights with each of the first three forms. At least half should be won.
 CREDITS = 200  # Frames to look at them. Pressing A then ends them.
@@ -69,11 +70,13 @@ def fly(p, to):
     left, top, right, bottom = homecoming.FLIGHTS[here][2]
     p.go((left + right)//2, (top + bottom)//2)
     p.e.tap(A, 240)
-    choice = [key for key in homecoming.FLIGHTS if key != here].index(to)
-    for second in [0] if choice == 0 else [1, choice - 1]:
-        if second:
+    others = [key for key in homecoming.FLIGHTS if key != here]
+    for near in others[:-1]:  # Each question offers one place, and the last one two.
+        if near != to:
             p.e.tap(DOWN, 20)
         p.e.tap(A, 240)
+        if near == to:
+            break
     p.free()
     check(f'Goku can fly from {here} to {to}', p.here() == to, p.here())
 
@@ -84,6 +87,8 @@ def visit_friends(p):
     p.e.capture('frieza-lab')
     p.talk(cast.BRIEF, lambda: p.here() == ISLAND)
     p.free()
+    fly(p, VILLAGE)
+    p.e.capture('frieza-village')
     fly(p, HOME)
     fly(p, LOOKOUT)
     p.e.capture('frieza-lookout')
