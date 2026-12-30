@@ -10,8 +10,8 @@ from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import door, joined_exit, replace_map
 from places import ALWAYS, ON_ARRIVAL, find_map, once, open_place, tune, until
-from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, both, call, face, flag, heal,
-                    lie_down, raise_flag, reload, say, stand_up, travel, unset, wait, walk,
+from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, both, call, face, first_choice, flag,
+                    heal, lie_down, raise_flag, reload, say, stand_up, travel, unset, wait, walk,
                     wear)
 from story import RADITZ_TYPE
 
@@ -25,6 +25,7 @@ LEDGES, BRIDGE, FALLS = (18, 4), (18, 7), (18, 8)
 PLANET, LOG1_PLANET = (1, 14), 13  # The original's map takes the place of a grass clearing.
 ROOM, LOG1_ROOM = (1, 15), 14  # Inside King Kai's house. Another clearing gives way to it.
 LOOKOUT, PALACE = (6, 1), (6, 2)
+WASTES = (20, 1)  # Where the next chapter begins.
 # Story flags. The Raditz chapter ends at 168.
 (LONG_WALK, FELL, LANDED, MET_MEZ, GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, CAUGHT_GOZ, ATE_FRUIT,
  LEFT_HFIL, MET_KAI) = range(169, 179)
@@ -269,7 +270,9 @@ def fill_lookout(image, text):
     lookout = open_place(image, text, LOOKOUT)
     lookout.reroute(PALACE, LOOKOUT, (312, 262))
     lookout.person(KAMI, (300, 376), [
-        say(KAMI, 'The wastelands, Goku. Your friends cannot hold out for long.')])
+        say(KAMI, 'The wastelands, Goku. Your friends cannot hold out for long.\n'
+                  "- I'm on my way!\n- Give me a moment."),
+        When(first_choice(), goku('Flying Nimbus!'), travel(WASTES, 150, 250))])
     lookout.scene([
         face(PLAYER, UP),
         say(KAMI, 'Welcome back to the living, Goku.'),

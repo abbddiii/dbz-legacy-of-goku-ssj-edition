@@ -24,7 +24,7 @@
 
 ## Where it stands
 
-The first chapter is playable as a draft. The rest of the story is still to come.
+The first three chapters are playable as a draft. The rest of the story is still to come.
 
 | Part | State |
 |---|---|
@@ -35,7 +35,9 @@ The first chapter is playable as a draft. The rest of the story is still to come
 | New game that starts with a living Goku | Working, starts at level 1 with stats based on Legacy of Goku II, balance untested |
 | Saving and loading | Working, on the island's save pad |
 | Story from the opening through the Raditz fight | Working, first draft |
-| Snake Way and King Kai | Planned |
+| Snake Way, HFIL and King Kai | Working, first draft |
+| Nappa and Vegeta | Working, first draft |
+| Namek | Planned |
 
 [docs/STATUS.md](docs/STATUS.md) has the evidence behind each result, and [docs/ROADMAP.md](docs/ROADMAP.md) has the order of work.
 

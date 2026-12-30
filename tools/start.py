@@ -7,6 +7,7 @@ from cast import add_cast
 from levels import add_levels
 from opening import add_opening
 from otherworld import add_otherworld
+from saiyans import add_saiyans
 from script import Text
 from story import add_story
 from tools.webfoot.formats import bps
@@ -20,6 +21,7 @@ def build(games):
     add_opening(image)
     add_story(image, text)
     add_otherworld(image, text, games['ALGE'])
+    add_saiyans(image, text, games['ALGE'])
     art.save()
     text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')

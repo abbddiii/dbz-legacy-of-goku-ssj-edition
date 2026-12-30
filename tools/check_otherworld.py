@@ -32,7 +32,8 @@ def step_into(p, spot, key, flag, name):
 
 
 def survive(p, name):
-    check(f'Goku survives {name}', p.clear_map(), report(p))
+    alive = p.clear_map()
+    check(f'Goku survives {name}', alive, report(p))
     p.spend_points()
 
 
@@ -141,6 +142,8 @@ def play(core, raw):
     check('Goku is on the Lookout', p.here() == chapter.LOOKOUT, p.here())
     check('he is alive again', e.read(LOOK, 1) == b'\0')
     e.capture('otherworld-home')
+    print('Review local/otherworld-*.png')
+    return p
 
 
 if __name__ == '__main__':
@@ -151,4 +154,3 @@ if __name__ == '__main__':
     raw = Path(args.rom).read_bytes()
     print(args.rom, sha256(raw).hexdigest())
     play(args.core, raw)
-    print('Review local/otherworld-*.png')
