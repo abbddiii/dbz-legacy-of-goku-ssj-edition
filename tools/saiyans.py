@@ -7,7 +7,7 @@ from cast import (FALLEN_NAPPA, FALLEN_VEGETA, GOKU, GREAT_APE, HERB, KING_KAI, 
                   SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
 from log1 import read_map
 from maps import door, keep_in_reach, replace_map
-from moves import Plan
+from moves import DESTROYER, Plan
 from namek import ARRIVAL, LAB, MET_BRIEF
 from otherworld import WASTES
 from places import once, open_place, tune, until
@@ -46,8 +46,9 @@ def set_enemies(image):
     tune(image, VEGETA_TYPE, like=CYBORGS, level=11, hp=400, experience=600, strength=17,
          power=14, endurance=10)
     Plan(image, VEGETA_TYPE).fire(shots=3, charge=30, pause=14)
-    tune(image, APE_TYPE, like=DESTROYERS, level=13, hp=600, experience=900, strength=30,
+    tune(image, APE_TYPE, like=DESTROYERS, level=13, hp=600, experience=900, strength=26,
          power=14, endurance=10)
+    Plan(image, APE_TYPE, DESTROYER).hunt()
 
 
 def fill_path(image, text):

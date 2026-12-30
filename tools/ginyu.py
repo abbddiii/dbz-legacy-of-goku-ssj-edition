@@ -6,6 +6,7 @@ the way up to Burter and Jeice, and Captain Ginyu only fights once they are beat
 from cast import (BURTER, FALLEN_BURTER, FALLEN_GINYU, FALLEN_JEICE, FALLEN_RECOOME, GINYU, JEICE,
                   KRILLIN, NAMEK_VEGETA, RECOOME, YOUNG_GOHAN)
 from maps import door, keep_in_reach
+from moves import GUNMAN, Plan
 from namek import TEMPLE, VALLEY, open_original
 from otherworld import goku
 from places import once, tune, until
@@ -34,12 +35,16 @@ BY_RECOOME, BY_PAIR, END = (536, 312), (676, 172), (496, 488)
 def set_squad(image):
     tune(image, RECOOME_TYPE, like=CYBORGS, level=12, hp=320, experience=500, strength=18,
          power=12, endurance=10)
-    tune(image, BURTER_TYPE, like=CYBORGS, level=12, hp=180, experience=400, strength=15,
+    Plan(image, RECOOME_TYPE).fire(shots=4, charge=60, pause=0)
+    tune(image, BURTER_TYPE, like=CYBORGS, level=12, hp=180, experience=400, strength=16,
          power=12, endurance=10)
-    tune(image, JEICE_TYPE, like=GUNMEN, level=12, hp=160, experience=400, strength=13,
+    Plan(image, BURTER_TYPE).fire(shots=1, charge=6, pause=6)
+    tune(image, JEICE_TYPE, like=GUNMEN, level=12, hp=160, experience=400, strength=16,
          power=14, endurance=10)
+    Plan(image, JEICE_TYPE, GUNMAN).fire(shots=1, charge=14, pause=12)
     tune(image, GINYU_TYPE, like=CYBORGS, level=14, hp=400, experience=900, strength=18,
          power=16, endurance=12)
+    Plan(image, GINYU_TYPE).fire(shots=3, charge=28, pause=4, follow=True)
 
 
 def meet_friends(valley):

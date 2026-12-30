@@ -31,6 +31,7 @@ ANIMATION = 0x50  # Zero when the sprite lacks the animation. Nothing is drawn t
 FIGHTER, REMOVED = 0x0804C484, 0x0804E454
 # The song now playing, as a pointer into the song table.
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
+DICE = 0x03004A5C  # Eight bytes. They only change when the game asks for a random number.
 LOADED = 0x03002A64  # How many regions and exits the map has loaded.
 # The sound channels, their sizes, and in each its state and its row in the table of sounds.
 CHANNELS, CHANNEL_COUNT, CHANNEL_SIZE, STATE, SOUND = 0x03003E5C, 16, 0x40, 0x10, 0x28
@@ -358,8 +359,15 @@ class Player:
                 self.e.run(12, key)
                 self.e.run(2)
                 if self.e.position() != before:
-                    if left := self.looping() - {AURA}:
+                    moment, left = self.e.state(), self.looping() - {AURA}
+                    for _ in range(30):  # An enemy's flames roar for a while too.
+                        if not left:
+                            break
+                        self.e.run(10)
+                        left &= self.looping()
+                    if left:
                         raise SystemExit(f'A scene on {self.here()} never stops sounds {left}')
+                    self.e.restore(moment)
                     return
             self.e.tap(A, 30)
         before = self.e.read(WORK_RAM, WORK_RAM_SIZE)
@@ -451,17 +459,22 @@ class Player:
         """Go back to a saved moment and wander off a little, another way for each n.
 
         Waiting is not enough. An enemy can stand still until Goku comes near, and the same
-        fight would follow.
+        fight would follow. The game's dice are thrown anew too, or every try from one moment
+        would share its luck.
         """
         for seed in itertools.count(n, 1000):
             self.e.restore(moment)
             self.stuck = self.waiting = 0
             self.tight.clear()
             place, spot, dice = self.here(), self.e.position(), random.Random(seed)
+            self.e.write(DICE, dice.randbytes(8))
             self.wait_for_enemy()
             for _ in range(dice.randint(2, 5)):
+                if any(math.dist(enemy, self.e.position()) < 60 for enemy in self.standing()):
+                    break  # He is coming, and would strike first.
                 self.e.run(dice.randint(10, 45), dice.choice((LEFT, RIGHT, UP, DOWN)))
-            self.e.run(20)
+            else:
+                self.e.run(20)
             # A warp pad can take him to another room of the same map.
             if self.here() == place and self.health() > 0 and self.route(*spot):
                 return
@@ -479,7 +492,7 @@ class Player:
               f'{len(wins)} of {tries} {what}, {len(ends)} of them different')
         self.e.restore(wins[-1])
 
-    def look_for_shots(self, who, frames=3000):
+    def look_for_shots(self, who, frames=12000):
         """Stand still until this enemy hits Goku from afar, and see that he is always drawn."""
         moment, end, full = self.e.state(), self.e.frame + frames, self.health()
         hits, drawn = 0, True
@@ -536,17 +549,20 @@ class Player:
             self.settle()  # That can take him into an exit.
         return self.health() > 0
 
-    def spend_points(self):
-        """Raise strength as far as the level allows, then endurance, then power."""
+    def spend_points(self, settle=(90, 120)):
+        """Raise strength as far as the level allows, then endurance, then power.
+
+        Right after a move the menu does not open. In a fight, waiting long costs health.
+        """
         if points := self.e.read(POINTS, 1)[0]:
-            self.e.run(90)  # Right after a move, the menu does not open.
+            self.e.run(settle[0])
             self.e.tap(START, 30)
             self.e.tap(A, 20)
             for moves in ((), (DOWN, DOWN), (UP,)):
                 for key in (*moves, *(RIGHT,)*points):
                     self.e.tap(key, 5)
             self.e.tap(A, 20)
-            self.e.tap(START, 120)
+            self.e.tap(START, settle[1])
 
     def goals(self):
         """Open the journal and read the goals it lists, first the open and then the done ones."""

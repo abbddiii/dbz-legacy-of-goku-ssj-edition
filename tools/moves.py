@@ -1,4 +1,4 @@
-"""Give a boss energy blasts of his own.
+"""Give a boss moves of his own.
 
 An enemy type starts at one step of a plan, and steps lead to others by number. A step has two
 pointers: what the enemy does, and what can interrupt it. Both are trees of records that begin
@@ -6,6 +6,7 @@ with a class. The original cyborg's plan has 11 steps: he waits for Goku, closes
 punches, keeps away and now and then fires a thin laser.
 """
 from struct import pack, pack_into, unpack_from
+from typing import NamedTuple
 
 from places import ENEMY_SIZE, ENEMY_TYPES
 from rom import BASE, CODE_END, pointers
@@ -13,8 +14,20 @@ from rom import BASE, CODE_END, pointers
 PLANS, STEP_COUNT, STEP_SIZE = 0x70F514, 940, 8
 PLANS_POINTER = 0xAB50  # One of the code's two pointers to the list of steps.
 FIRST_STEP = 8  # The field of an enemy type that names its first step.
-CYBORG_PLAN, CYBORG_STEPS, KEEP_AWAY, FIRE = 0x63, 11, 6, 7
-MOST_STEPS = 64  # Room for new ones.
+MOST_STEPS = 96  # Room for new ones.
+
+
+class Fighter(NamedTuple):
+    """A plan to copy: its first step, how many it has, the one to put shots in and the next."""
+    start: int
+    count: int
+    fire: int
+    after: int
+
+
+CYBORG = Fighter(0x63, 11, 7, 6)  # Shoots now and then while he keeps away.
+DESTROYER = Fighter(0x82, 8, 4, 2)  # Breathes fire and strikes, but only once Goku is near.
+GUNMAN = Fighter(0xED, 9, 5, 1)  # Only punches. The step is the one that closes in from nearby.
 
 # Classes that hold a list of others, done in turn, at once, or the first that applies.
 IN_TURN, AT_ONCE, FIRST = 0x08018F91, 0x0801920F, 0x080191C7
@@ -42,18 +55,18 @@ def new_plans(image):
 
 
 class Plan:
-    """A copy of the cyborg's plan for one enemy type."""
+    """A copy of a plan for one enemy type."""
 
-    def __init__(self, image, kind):
-        self.image, self.steps = image, new_plans(image)
+    def __init__(self, image, kind, like=CYBORG):
+        self.image, self.steps, self.like = image, new_plans(image), like
         self.first = STEP_COUNT
         while any(image.data[self.at(self.first):self.at(self.first + 1)]):
             self.first += 1
-        if self.first + CYBORG_STEPS > STEP_COUNT + MOST_STEPS:
+        if self.first + like.count > STEP_COUNT + MOST_STEPS:
             raise ValueError('No room for another plan')
-        for n in range(CYBORG_STEPS):
+        for n in range(like.count):
             for field in (0, 4):
-                old = image.follow(self.at(CYBORG_PLAN + n) + field)
+                old = image.follow(self.at(like.start + n) + field)
                 image.point(self.at(self.first + n) + field, self.copy(old))
         pack_into('<I', image.data, ENEMY_TYPES + ENEMY_SIZE*kind + FIRST_STEP, self.first)
 
@@ -66,8 +79,9 @@ class Plan:
         if kind in (IN_TURN, AT_ONCE, FIRST):
             inside = [self.copy(self.image.follow(at + 16 + 4*n)) for n in range(head[2])]
             return self.image.put(pack('<4I', kind, *head) + pointers(inside))
-        if kind in (GO, STRUCK) and 0 <= head[2] - CYBORG_PLAN < CYBORG_STEPS:
-            return self.image.put(pack('<4I', kind, *head[:2], head[2] - CYBORG_PLAN + self.first))
+        if kind in (GO, STRUCK) and 0 <= head[2] - self.like.start < self.like.count:
+            step = head[2] - self.like.start + self.first
+            return self.image.put(pack('<4I', kind, *head[:2], step))
         if kind in NESTED:
             inside = self.copy(self.image.follow(at + 16))
             return self.image.put(pack('<5I', kind, *head, BASE + inside))
@@ -75,19 +89,42 @@ class Plan:
             return self.image.put(pack('<4I', kind, *head[:2], BASE + self.copy(head[2] - BASE)))
         return at
 
-    def fire(self, shots, charge, pause):
-        """Line up with Goku, stand still for a moment, then shoot. Times are in frames."""
-        put, away = self.image.put, self.first + KEEP_AWAY
-        go = put(pack('<4I', GO, *GO_PARTS, away))
+    def fire(self, shots, charge, pause, follow=False):
+        """Line up with Goku, stand still for a moment, then shoot. Times are in frames.
+
+        Someone who follows lines up and waits again before every shot.
+        """
+        self.image.point(self.at(self.first + self.like.fire),
+                         self.volley(shots, charge, pause, follow))
+
+    def hunt(self):
+        """Come after Goku from the start.
+
+        The destroyer stands still until Goku is near, and again after every blow he takes, so
+        a player could shoot him from afar for nothing.
+        """
+        waiting = self.at(self.first)
+        near = self.image.follow(self.image.follow(waiting) + 16)
+        self.image.point(waiting, self.at_once(near, self.go(self.first + self.like.after)))
+
+    def volley(self, shots, charge, pause, follow=False):
+        go = self.go(self.first + self.like.after)
         # Someone who can't line up gives up after two seconds or so.
-        line_up = put(pack('<4I', AT_ONCE, *LIST_PARTS, 2) + pointers([
-            put(pack('<4I', LINE_UP, 0, 0, 0xB3)),
-            put(pack('<5I', CHANCE, *CHANCE_PARTS, 0x20C, BASE + go))]))
-        steps = [line_up, self.wait(charge)]
-        for _ in range(shots):
-            steps += [ENERGY_BALL, self.wait(pause)]
-        self.image.point(self.at(self.first + FIRE), put(
-            pack('<4I', IN_TURN, *TURN_PARTS, len(steps) + 1) + pointers([*steps, go])))
+        line_up = self.at_once(self.image.put(pack('<4I', LINE_UP, 0, 0, 0xB3)),
+                               self.nest(CHANCE, CHANCE_PARTS, 0x20C, go))
+        aim, shoot = [line_up, self.wait(charge)], [ENERGY_BALL, self.wait(pause)]
+        steps = (aim + shoot)*shots if follow else aim + shoot*shots
+        return self.image.put(
+            pack('<4I', IN_TURN, *TURN_PARTS, len(steps) + 1) + pointers([*steps, go]))
+
+    def at_once(self, *records):
+        return self.image.put(pack('<4I', AT_ONCE, *LIST_PARTS, len(records)) + pointers(records))
+
+    def nest(self, kind, parts, number, record):
+        return self.image.put(pack('<5I', kind, *parts, number, BASE + record))
+
+    def go(self, step):
+        return self.image.put(pack('<4I', GO, *GO_PARTS, step))
 
     def wait(self, frames):
         return self.image.put(pack('<4I', WAIT, 0, 0, frames))
