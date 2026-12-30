@@ -18,7 +18,7 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza and the 
 | 3 | Landing and ruined village | Frieza's soldiers patrol among the houses. A save pad is next to the ship's landing place. | Any time |
 | 4 | Three houses | The elder asks Goku to put three artifacts back. Two children hide in the others. | Any time |
 | 5 | Outside the temple | More soldiers, and a second save pad. | Any time |
-| 6 | The temple | A maze of rooms joined by warp pads, with 21 looters. Three of them carry the red, green and blue artifacts. | All three are on their pedestals around the throne |
+| 6 | The temple | A maze of rooms joined by warp pads, with 21 looters. Three of them carry the red, green and blue artifacts. A keeper at the entrance tells which warp pads lead to the next one, and then to the throne. | All three are on their pedestals around the throne |
 | 7 | The north hall | The temple shakes, and Goku stands in the hall that leads north. | Any time |
 | 8 | The valley | Goku finds Gohan, Krillin and Vegeta worn out by the Ginyu Squad, and shares his Senzu Beans. A save pad is on the east side. | Any time |
 | 9 | The valley's bridge | Recoome blocks it, and fights Goku. | Recoome is beaten |
@@ -68,7 +68,8 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - Goku flies forward over the water as soon as he reaches a shore. To fly back, face up at the shore and press A. When that was automatic too, fights beside the shore kept sending him back.
 - Frieza's ship plays the song of Babidi's ship. The rest of Namek has the wasteland's.
 - From the original, Goku remarks on three sealed houses in the village, the hole in another one, and Frieza's chair. A soldier outside the temple is too lazy to fight, and talks about the Ginyu Squad. He is gone after the temple.
-- The vest from the armory only fills Goku's health for now.
+- The vest from the armory fills Goku's health and gives 2 stat points. What it does in the original wasn't looked up.
+- The original has nobody who explains the temple's warp pads. Without the keeper a player has 34 pads to try.
 - The gardener's saplings are a side quest, as in the original. See SIDEQUESTS.md.
 - In the original the squad can be fought in any order. Here Recoome blocks the bridge to the cliffs, and Ginyu waits for the other three.
 - Burter and Jeice fight side by side, as in the show. The original has them apart.

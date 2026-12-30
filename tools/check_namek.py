@@ -177,6 +177,8 @@ def temple(p):
     p.go(476, 424)
     check('Goku is in the temple', p.here() == chapter.TEMPLE, p.here())
     p.e.capture('namek-temple')
+    p.talk(cast.NAMEKIAN, lambda: True)
+    p.free()
     # The pads lead to rooms whose exits all go back to the entrance in the end.
     first, second, third = (chapter.LOOTERS[n][1] for n in chapter.CARRIERS)
     ride(p, (320, 1840), (208, 192), first)
