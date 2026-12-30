@@ -191,6 +191,6 @@ def open_slot(core, raw, slot=1, battery=None):
     e.tap(A, 55)
     e.tap(A, 435)
     if battery is None:
-        for _ in range(4):
+        for _ in range(8):
             e.tap(A, 60)
     return e

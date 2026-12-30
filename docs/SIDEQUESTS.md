@@ -1,7 +1,7 @@
 # Side quests
 Optional content of The Legacy of Goku, compared with this build from the start to the Saiyan fight. The list comes from the text in the owner's ZIP and from published walkthroughs. Dialogue here is written fresh. Built in tools/sidequests.py, which the chapters call for their own places.
 
-Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village and the river 7, and the Other World and Pepper Town 7. Save flags 320 to 399 are for side quests. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
+Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village and the river 7, and the Other World and Pepper Town 7. Save flags 320 to 399 are for side quests. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flag 371 is for the lesson in fighting, see tools/lessons.py. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
 
 ## In the build
 | Quest | Where | What happens | Reward |

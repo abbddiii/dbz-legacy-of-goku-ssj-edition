@@ -9,12 +9,13 @@ import math
 
 import cast
 import journal
+import lessons
 import river
 import sidequests as quests
 import story
 import village
 from check_otherworld import survive
-from check_story import EXPERIENCE, HEALTH, POINTS, STATS, Player
+from check_story import EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
 from emulator import DOWN, LEFT, UP, check, read_build
 from script import DYNA_CAP
 
@@ -180,14 +181,17 @@ def play(core, raw):
     p.spend_points()
 
     ways = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
+    p.press_until(lambda: p.flag(lessons.LEARNED_TO_FIGHT), 'the lesson in fighting')
+    p.free()
     for n, place in enumerate(story.WOODS):
-        check(f'Goku survives clearing {n + 1}', p.clear_map(),
-              f'health {p.health()}, experience {e.word(EXPERIENCE)}')
-        for _ in range(3):
+        begin = e.state()
+        for attempt in range(TRIES):
+            if attempt:  # A blow pushed him through an exit, where he would miss the quests.
+                p.start_over(begin, attempt)
+            check(f'Goku survives clearing {n + 1}', p.clear_map(),
+                  f'health {p.health()}, experience {e.word(EXPERIENCE)}')
             if p.here() == place:
                 break
-            p.go_back(place)  # A blow pushed him through an exit, and everyone is back.
-            p.clear_map()
         if n == 0:
             check('Tien gives a stat point', meet(p, cast.TIEN, quests.MET_TIEN, 'tien') == 1)
             meet(p, cast.CAPSULE, quests.CAPSULES[0], 'capsule')
