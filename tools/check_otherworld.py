@@ -10,11 +10,10 @@ import cast
 import check_story
 import otherworld as chapter
 import sidequests as quests
-import worldmap
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
 from emulator import B, DOWN, GOKU, LEFT, UP, check, read_build
 from kaioken import RED_GOKU
-from script import BROTHERS, DUEL, DYNA_CAP, KAIOKEN, KAMEHAMEHA, SENZU_BEAN, SPIRIT_BOMB
+from script import BROTHERS, DUEL, KAIOKEN, KAMEHAMEHA, SENZU_BEAN, SPIRIT_BOMB
 
 LOOK = GOKU + 0x14
 
@@ -130,91 +129,6 @@ def lost_spirits(p):
         p.press_until(lambda: len(p.find(cast.SPIRIT)) == n + 1, 'the spirit gets back in line')
         p.free()
     check('the attendant gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
-
-
-def bank_robbery(p):
-    """Take Mr. Popo's advice and help the police of Pepper Town."""
-    x, y = p.find(cast.POPO)[0]
-    p.go(x, y + 28)
-    p.talk(cast.POPO, lambda: p.here() == quests.TOWN)
-    p.e.run(200)
-    p.e.capture('otherworld-town')
-    survive(p, 'the bank robbers')
-    check('the map of the Earth marks the town', p.flag(next(
-        mark.visited for mark in worldmap.EARTH if mark.place == quests.TOWN)))
-    check('all robbers are beaten', all(map(p.flag, quests.ROBBERS_BEATEN)))
-    points = p.e.read(POINTS, 1)[0]
-    p.go(464, 136)
-    p.e.run(20, UP)
-    p.press_until(lambda: p.flag(quests.SAVED_BANK), 'thanks from the police')
-    p.e.run(200)
-    p.free()
-    check('the police give stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
-    leave(p, (140, 60), quests.TOWN)
-    lost_boy(p)
-    trade_capsules(p)
-    leave(p, (520, 8), chapter.LOOKOUT)
-
-
-def lost_boy(p):
-    """Look for the boy in the North woods, past the wolves."""
-
-    def visit(who):
-        x, y = p.find(who)[0]
-        p.go(x, y + 28)
-
-    def fly_out():
-        visit(cast.MOTHER)
-        p.talk(cast.MOTHER, lambda: p.here() == quests.NORTH_WOODS)
-        p.e.run(200)
-
-    fly_out()
-    p.e.capture('otherworld-wolves')
-    survive(p, 'the wolves', back=fly_out)
-    take_capsule(p, 2)
-    check('no wolf returns when Goku takes it', not p.standing())
-    x, y = p.find(cast.LOST_BOY)[0]
-    p.go(x + 24, y)
-    p.e.capture('otherworld-boy')
-    p.talk(cast.LOST_BOY, lambda: p.flag(quests.FOUND_BOY))
-    p.press_until(lambda: p.here() == quests.TOWN, 'the flight to town')
-    p.e.run(200)
-    points = p.e.read(POINTS, 1)[0]
-    visit(cast.MOTHER)
-    p.talk(cast.MOTHER, lambda: p.flag(quests.BOY_HOME))
-    p.e.run(200)
-    p.free()
-    p.e.capture('otherworld-mother')
-    check('the mother gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
-
-
-def take_capsule(p, n):
-    if p.flag(quests.CAPSULES[n]):  # A punch beside it in the last fight already took it.
-        return
-    x, y = p.find(cast.CAPSULE)[0]
-    p.go(x, y + 20)
-    standing = len(p.standing())
-    p.talk(cast.CAPSULE, lambda: p.flag(quests.CAPSULES[n]))
-    p.e.run(200)
-    p.free()
-    check('only the capsule goes', not p.find(cast.CAPSULE) and len(p.standing()) == standing,
-          p.standing())
-
-
-def trade_capsules(p):
-    """Give the inventor in Pepper Town every capsule Goku has found."""
-    take_capsule(p, 1)
-    beans, capsules = p.holds(SENZU_BEAN), p.holds(DYNA_CAP)
-    check('Goku carries his capsules', capsules == 2, capsules)
-    while left := p.holds(DYNA_CAP):
-        x, y = p.find(cast.INVENTOR)[0]
-        p.go(x, y + 28)
-        p.talk(cast.INVENTOR, lambda: p.holds(DYNA_CAP) < left)
-        p.press_until(lambda: p.holds(SENZU_BEAN) + p.holds(DYNA_CAP) == beans + capsules,
-                      'the trade')
-        p.e.capture('otherworld-trade')
-        p.free()
-    check('he has a Senzu Bean for each', p.holds(SENZU_BEAN) == beans + capsules)
 
 
 def eat_bean(p):
@@ -356,7 +270,6 @@ def play(core, raw):
     check("Korin's Senzu Bean fills his health", e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))
     aside(p, eat_bean)
     aside(p, kaioken)
-    aside(p, bank_robbery)
     print('Review local/otherworld-*.png')
     return p
 

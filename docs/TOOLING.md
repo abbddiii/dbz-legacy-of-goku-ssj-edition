@@ -28,7 +28,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/script.py writes the game's bytecode, conversations and text.
 - tools/places.py edits a map's people, enemies, scenes and exits.
 - tools/sidequests.py, tools/village.py, tools/river.py and tools/saplings.py hold optional content.
-- tools/story.py, tools/otherworld.py, tools/saiyans.py, tools/namek.py and those after it up to tools/homecoming.py hold the story itself, one file per chapter: who stands where and what they say.
+- tools/story.py, tools/otherworld.py, tools/north_road.py, tools/saiyans.py, tools/namek.py and those after it up to tools/homecoming.py hold the story itself, one file per chapter: who stands where and what they say.
 - tools/moves.py gives a boss moves of his own.
 - tools/kaioken.py makes the Kaio-ken from Super Saiyan 3.
 - tools/spirit_bomb.py makes the Spirit Bomb from the Big Bang, with its code where Gohan's Masenkoha was.

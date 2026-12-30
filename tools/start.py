@@ -14,6 +14,7 @@ from journal import add_journal
 from kaioken import add_kaioken
 from levels import add_levels
 from namek import add_namek
+from north_road import add_north_road
 from opening import add_opening
 from otherworld import add_otherworld
 from ship import add_ship
@@ -37,6 +38,7 @@ def build(games):
     add_story(image, text)
     add_otherworld(image, text, games['ALGE'])
     add_saiyans(image, text, games['ALGE'])
+    add_north_road(image, text, games['ALGE'])
     add_army(image, text, games['ALGE'])
     add_namek(image, text, games['ALGE'])
     add_saplings(image, text)

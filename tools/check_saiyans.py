@@ -8,13 +8,13 @@ import math
 
 import army
 import cast
-import check_otherworld
+import check_north_road
 import namek
 import otherworld
 import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
 from check_story import HEALTH, MANY_TRIES, POINTS, SKILLS
-from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
+from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
 from script import DANGER, DUEL, KAIOKEN, SPIRIT_BOMB
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
@@ -87,12 +87,10 @@ def throw_bomb(p, who):
 
 
 def play(core, raw):
-    p = check_otherworld.play(core, raw)
+    p = check_north_road.play(core, raw)
     e = p.e
     p.spend_points()
-    print('Goku leaves the Lookout with', report(p))
-    p.go(300, 408, around=p.find(cast.KAMI)[0])
-    p.talk(cast.KAMI, lambda: p.here() == otherworld.WASTES)
+    print('Goku comes to the wastelands with', report(p))
     p.press_until(lambda: p.flag(chapter.LANDED), 'landing')
     p.free()
     e.capture('saiyans-landing')

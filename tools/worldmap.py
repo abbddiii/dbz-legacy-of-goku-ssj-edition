@@ -6,7 +6,7 @@ marked places at the wrong time here, or not at all.
 from typing import NamedTuple
 
 import namek
-import sidequests
+import north_road
 import story
 import village
 from otherworld import LOOKOUT, WASTES
@@ -30,7 +30,7 @@ EARTH = [Mark(story.ISLAND, 778, (181, 102)),
          Mark(village.VILLAGE, 667, (146, 58)),
          Mark(story.CRATER, 656, (150, 92), False),
          Mark(LOOKOUT, 658, (56, 67), False),
-         Mark(sidequests.TOWN, 590, (163, 74)),
+         Mark(north_road.STREET, 591, (163, 74)),
          Mark(WASTES, 448, (112, 50)),
          Mark(namek.LAB, 459, (91, 76), False)]
 

@@ -1,0 +1,230 @@
+"""The road from the Lookout to the wastelands: the North woods and Pepper Town.
+
+It is the road of The Legacy of Goku. Only the woods and one street are on Goku's way. The bank,
+its robbers and the lost boy are beside it, for whoever has the time.
+"""
+from cast import (GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE, ROBBER, TOWNSPEOPLE, WOLF)
+from log1 import read_map
+from maps import door, replace_map
+from namek import MUSIC
+from otherworld import LOOKOUT, ROBBER_TYPE, WASTES, WASTES_START, WOLF_TYPE
+from places import NAME_FIELD, Place, name_place, once, open_place, until
+from saiyans import LANDED
+from script import (DOWN, DYNA_CAP, PLAYER, SENZU_BEAN, UP, When, both, carries, face,
+                    first_choice, flag, give_item, heal, lacks, raise_flag, say, take_item, travel,
+                    unset)
+from sidequests import (ASKED_FOR_BOY, BOY_HOME, FOUND_BOY, NORTH_WOODS, ON_ROAD, ROBBERS_BEATEN,
+                        SAVED_BANK, TOWN, add_capsule, reward, until_home)
+
+IN_TOWN = 386  # A save flag.
+STREET, CAFE = (3, 2), (3, 20)  # Another street of Hercule City. TOWN is the one with the bank.
+# Maps of Buu's Fury that this story has no use for, and those of the original that replace them.
+BANK, LOG1_BANK = (3, 5), 21
+WORKSHOP, LOG1_WORKSHOP = (3, 6), 20
+LOG1_WOODS = 16
+FOREST = (15, 2)  # The woods have its song.
+# Ways between the maps, and where Goku comes out.
+SOUTH_EDGE, FROM_TOWN, FROM_WOODS = (176, 620, 248, 640), (212, 600), (104, 40)
+SOUTH_OF_WASTES, WEST_END = (88, 292, 208, 320), (24, 144)
+BANK_DOOR, OUTSIDE_BANK = (384, 72, 405, 86), (392, 96)
+SHOP_DOOR, OUTSIDE_SHOP = (168, 72, 185, 86), (174, 96)
+ROOM_DOOR, INSIDE = (104, 145, 136, 160), (116, 136)
+PAD = 640, 112
+WOLVES = ((240, 192), (632, 296), (304, 488), (152, 504), (664, 432), (560, 464), (320, 336),
+          (160, 408), (240, 400))
+LEDGE, BESIDE_MOTHER = (48, 72), (232, 136)
+
+
+def fill_woods(image, text, alge):
+    """A snowy forest around a frozen lake, with the original's wolves."""
+    woods = open_place(image, text, NORTH_WOODS)
+    name_place(image, NORTH_WOODS, 'North Woods')
+    woods.copy(MUSIC, FOREST)
+    replace_map(image, woods, read_map(alge, LOG1_WOODS),
+                [door(SOUTH_EDGE, DOWN, STREET, FROM_WOODS)], [PAD])
+    woods.scene([
+        face(PLAYER, DOWN),
+        say(GOKU, "Brrr! Nimbus can't see a thing in this snow. Thanks, buddy, I'll walk from "
+                  'here.'),
+        say(GOKU, 'Pepper Town must be south of these woods, and the wastelands are just past '
+                  'it.'),
+        raise_flag(ON_ROAD)], until(ON_ROAD))
+    for spot in WOLVES:
+        woods.enemy(WOLF_TYPE, WOLF, spot)
+    # He climbed the rocks to get away from the wolves.
+    woods.person(LOST_BOY, LEDGE, when=until(FOUND_BOY), steps=[
+        say(LOST_BOY, 'Mister! The wolves chased me up here, and now I am too scared to climb '
+                      'down.'),
+        When(flag(ASKED_FOR_BOY), say(GOKU, 'It is all right, your mom sent me. Do you like '
+                                            'clouds?')),
+        When(unset(ASKED_FOR_BOY), say(GOKU, "It's all right, I'll take you home. Do you like "
+                                             'clouds?')),
+        say(LOST_BOY, 'Clouds?'),
+        say(GOKU, 'Flying Nimbus!'),
+        raise_flag(FOUND_BOY), travel(TOWN, *BESIDE_MOTHER)])
+    woods.save()
+    add_capsule(image, text, 2, NORTH_WOODS, (600, 304))
+
+
+def fill_street(image, text):
+    """The street that Goku has to cross."""
+    street = open_place(image, text, STREET)
+    street.reroute((3, 3), NORTH_WOODS, FROM_TOWN)
+    street.reroute((3, 14), WASTES, WASTES_START)
+    street.reroute((3, 4), LOOKOUT, (300, 420))
+    street.add_exit(door(SHOP_DOOR, UP, WORKSHOP, INSIDE))
+    street.scene([
+        face(PLAYER, DOWN),
+        say(GOKU, 'So this is Pepper Town. The road to the wastelands goes west.'),
+        raise_flag(IN_TOWN)], both(unset(IN_TOWN), unset(LANDED)))
+    street.desk([
+        *until_home(
+            [say(GOKU, 'Uh-oh, the Saiyans are on TV! All those cities... I hope everyone got '
+                       'out.'),
+             say(GOKU, 'And that dust cloud is in the wastelands. Gohan is there! I have to '
+                       'hurry!')],
+            [say(GOKU, "They're showing the wastelands. The grass is growing back already!")])],
+        (200, 72, 328, 92))
+    street.person(NURSE, (344, 104), [
+        say(NURSE, 'You there! You look like you fell off a cloud. Hold still, this only takes a '
+                   'moment.'),
+        heal(),
+        say(NURSE, 'A quick checkup is good for your health. You should feel much better now.')])
+    street.person(POLICE, (456, 184), [
+        When(flag(SAVED_BANK), say(POLICE, 'The bank is safe, and the streets are open. The '
+                                           'wastelands are west of here, sir.')),
+        When(unset(SAVED_BANK),
+             say(POLICE, 'Robbers have the bank, down the street to the south! If you are just '
+                         'passing through, the road west is safe.'))])
+    lines = {TOWNSPEOPLE[3]: ((264, 104),
+                              'Those Saiyans took out a whole army! They said so on TV!',
+                              'I saw the aliens on TV, but then the picture went out.'),
+             TOWNSPEOPLE[0]: ((104, 152),
+                              'You came through the North woods? With all those wolves?',
+                              'The snow is melting up north. The wolves are still there, though.')}
+    for who, (spot, before, after) in lines.items():
+        street.person(who, spot, until_home([say(who, before)], [say(who, after)]))
+    street.save()
+
+
+def fill_cafe(image, text):
+    cafe = open_place(image, text, CAFE)
+    for side in (3, 21), (3, 22):
+        cafe.close_exits_to(side)
+    who = TOWNSPEOPLE[2]
+    cafe.person(who, (104, 200), [
+        say(who, 'Is eight cups of coffee a day too much? I am glad nobody robs cafes. Now THAT '
+                 'would be a tragedy.')])
+    who = TOWNSPEOPLE[1]
+    cafe.person(who, (200, 208), until_home(
+        [say(who, 'I would like to go out there and help. After lunch.')],
+        [say(who, 'Things have been quiet since the aliens left. I still eat a lot, though.')]))
+    cafe.save()
+
+
+def fill_bank(image, text, alge):
+    bank = open_place(image, text, BANK)
+    bank.copy(NAME_FIELD, TOWN)
+    bank.copy(MUSIC, CAFE)
+    replace_map(image, bank, read_map(alge, LOG1_BANK),
+                [door(ROOM_DOOR, DOWN, TOWN, OUTSIDE_BANK)])
+    bank.person(TOWNSPEOPLE[1], (72, 112), [
+        say(TOWNSPEOPLE[1], 'They hit me on the head and tore the place up! I was the guard. I '
+                            'mean, I am. I think.')])
+    bank.desk([
+        When(flag(SAVED_BANK),
+             say(GOKU, "'Closed for repairs.' Those robbers sure did a number on this place.")),
+        When(unset(SAVED_BANK), say(GOKU, 'Nobody is at the counter. They must be hiding.'))],
+        (104, 96, 200, 116))
+    bank.save()
+
+
+def fill_workshop(image, text, alge):
+    """The home of the inventor, who lives behind the TV shop."""
+    room = open_place(image, text, WORKSHOP)
+    room.copy(NAME_FIELD, TOWN)
+    room.copy(MUSIC, CAFE)
+    replace_map(image, room, read_map(alge, LOG1_WORKSHOP),
+                [door(ROOM_DOOR, DOWN, STREET, OUTSIDE_SHOP)])
+    room.person(INVENTOR, (144, 112), [
+        When(lacks(DYNA_CAP),
+             say(INVENTOR, 'I am trying to think up ideas for capsules here. If you ever find one '
+                           'lying around, bring it to me!')),
+        When(carries(DYNA_CAP),
+             say(INVENTOR, 'Is that a new Dyna-Cap? Please, please, please let me have it! I will '
+                           'trade you a Senzu Bean!\n- Deal!\n- I will keep it.'),
+             When(first_choice(),
+                  take_item(DYNA_CAP) + give_item(SENZU_BEAN),
+                  say(GOKU, 'Where did you get a Senzu Bean?'),
+                  say(INVENTOR, 'A cat sold it to me. Long story.')))])
+    room.desk([say(GOKU, 'I think a bike like this ran into me once. It broke.')],
+              (88, 88, 124, 112))
+    room.desk([say(GOKU, 'Capsules, posters, a Capsule Corporation lamp... Bulma would like it '
+                         'here.')], (152, 88, 208, 136))
+    room.save()
+
+
+def fill_town(image, text):
+    """Three robbers have the police pinned down outside the bank."""
+    street = open_place(image, text, TOWN)
+    street.reroute((0, 91), TOWN, (140, 96))  # The shop stays shut.
+    street.add_exit(door(BANK_DOOR, UP, BANK, INSIDE))
+    for beaten, spot in zip(ROBBERS_BEATEN, ((344, 104), (384, 184), (304, 152))):
+        street.enemy(ROBBER_TYPE, ROBBER, spot, until(beaten), defeated=raise_flag(beaten))
+    safe = both(*map(flag, ROBBERS_BEATEN))
+    street.person(POLICE, (464, 104), [
+        When(flag(SAVED_BANK), say(POLICE, 'All quiet, sir! Thanks to you.')),
+        When(both(safe, unset(SAVED_BANK)),
+             say(POLICE, 'You beat all three with your bare hands? Citizen, that was amazing!'),
+             say(GOKU, 'No problem! They were pretty slow.'),
+             say(POLICE, 'The bank would like to thank you. And if you ever need a job, call us!'),
+             raise_flag(SAVED_BANK), *reward(2)),
+        When(unset(SAVED_BANK),
+             say(POLICE, 'Get back, sir! Three armed men came out of that bank, and they will '
+                         'not let us near it!'))])
+    street.person(POLICE, (464, 184), [
+        When(flag(SAVED_BANK), say(POLICE, 'Between us, I was hiding. Please tell nobody.')),
+        When(unset(SAVED_BANK), say(POLICE, 'My shots do nothing! Stay down, sir!'))])
+    lines = [('Is it over? I only came to buy bread!', 'What a day! I am going home.'),
+             ('Aliens on the news, robbers in the street. I want to live in South City!',
+              'Did you see that? One man, no gun, three robbers!'),
+             ('I only guard the shop. That bank is not my problem.',
+              'I would have done it myself, you know. My knee hurts today.'),
+             ('Shh! Keep your head down!', 'You were so cool, mister! Do it again!')]
+    spots = (80, 112), (56, 184), (184, 104), (528, 136)
+    for who, spot, (before, after) in zip(TOWNSPEOPLE, spots, lines):
+        street.person(who, spot, [When(flag(SAVED_BANK), say(who, after)),
+                                  When(unset(SAVED_BANK), say(who, before))])
+    street.person(LOST_BOY, (256, 104), when=once(FOUND_BOY), steps=[
+        say(LOST_BOY, 'I am never going into the woods again. Well, not this week.')])
+    street.person(MOTHER, (232, 104), [
+        When(flag(BOY_HOME), say(MOTHER, 'He is grounded until he is thirty.')),
+        When(both(flag(FOUND_BOY), unset(BOY_HOME)),
+             say(MOTHER, 'You found him! Oh, thank you! What were you thinking, young man?'),
+             say(LOST_BOY, 'Mom, he beat up the wolves and we flew on a cloud!'),
+             say(GOKU, 'Take care of him. I know how it feels to lose your son.'),
+             raise_flag(BOY_HOME), *reward(2)),
+        When(unset(FOUND_BOY),
+             raise_flag(ASKED_FOR_BOY),
+             say(MOTHER, 'My son went to play in the North woods and never came home. The police '
+                         'are busy, and there are wolves! Will you look for him?'),
+             say(GOKU, 'The woods up north? I came through there. I will keep my eyes open!'),
+             say(MOTHER, 'He likes to climb the rocks in the west. Please be quick!'))])
+    street.save()
+    add_capsule(image, text, 1, TOWN, (300, 68))
+
+
+def lead_back(image, text):
+    """Without Nimbus, Goku walks home from the wastelands."""
+    Place(image, text, WASTES).add_exit(door(SOUTH_OF_WASTES, DOWN, STREET, WEST_END))
+
+
+def add_north_road(image, text, alge):
+    name_place(image, TOWN, 'Pepper Town')
+    fill_woods(image, text, alge)
+    fill_street(image, text)
+    fill_cafe(image, text)
+    fill_workshop(image, text, alge)
+    fill_town(image, text)
+    fill_bank(image, text, alge)
+    lead_back(image, text)

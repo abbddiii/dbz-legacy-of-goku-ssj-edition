@@ -13,7 +13,6 @@ import worldmap
 from check_otherworld import aside, leave, report
 from check_story import POINTS
 from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
-from sidequests import TOWN
 from village import VILLAGE
 
 TRIES = 4  # Walks past the soldiers. At least half should succeed.
@@ -68,7 +67,7 @@ def trip(p):
     p.free()
     e.capture('namek-lab')
     missing = {mark.place for mark in worldmap.EARTH if not p.flag(mark.visited)}
-    check('the map of the Earth marks where he has been', missing == {VILLAGE, TOWN}, missing)
+    check('the map of the Earth marks where he has been', missing == {VILLAGE}, missing)
     use_computer(p)
     print('Goku leaves Earth with', report(p))
     p.talk(cast.BRIEF, lambda: p.here() == chapter.SHIP)

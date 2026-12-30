@@ -189,11 +189,16 @@ class Place:
 
     def close_exits_to(self, key):
         """Take out the exits that lead to one map."""
-        graphics = self.image.follow(self.image.follow(self.at + GRAPHICS))
         closed = self.exits_to(key)
-        kept = [at for at in self.exits() if at not in closed]
-        pack_into('<I', self.image.data, graphics + EXIT_COUNT, len(kept))
-        self.image.point(graphics + EXITS, self.image.put(pointers(kept)))
+        self.list_exits([at for at in self.exits() if at not in closed])
+
+    def add_exit(self, record):
+        self.list_exits([*self.exits(), self.image.put(record)])
+
+    def list_exits(self, exits):
+        graphics = self.image.follow(self.image.follow(self.at + GRAPHICS))
+        pack_into('<I', self.image.data, graphics + EXIT_COUNT, len(exits))
+        self.image.point(graphics + EXITS, self.image.put(pointers(exits)))
 
     def save(self):
         image = self.image

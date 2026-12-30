@@ -14,8 +14,8 @@ from script import (BROTHERS, DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, L
                     RIGHT, SPIRIT_BOMB, UP, Say, When, both, face, first_choice, flag,
                     forget_skill, give_points, heal, learn_skill, lie_down, play_music, play_sound,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
-from sidequests import (HOME_AGAIN, TOWN, add_lookout_friends, add_lost_boy, add_princess_snake,
-                        add_spirits, add_town, leads_no_one)
+from sidequests import (HOME_AGAIN, NORTH_WOODS, add_lookout_friends, add_princess_snake,
+                        add_spirits, leads_no_one)
 from story import BANDITS, RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
@@ -28,7 +28,7 @@ LEDGES, BRIDGE, FALLS = (18, 4), (18, 7), (18, 8)
 PLANET, LOG1_PLANET = (1, 14), 13  # The original's map takes the place of a grass clearing.
 ROOM, LOG1_ROOM = (1, 15), 14  # Inside King Kai's house. Another clearing gives way to it.
 LOOKOUT, PALACE = (6, 1), (6, 2)
-WASTES = (20, 1)  # Where the next chapter begins.
+WASTES, WASTES_START = (20, 1), (150, 250)  # Where the next chapter begins.
 # Story flags. The Raditz chapter ends at 168.
 (LONG_WALK, FELL, LANDED, MET_MEZ, GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, CAUGHT_GOZ, ATE_FRUIT,
  LEFT_HFIL, MET_KAI) = range(169, 179)
@@ -295,9 +295,10 @@ def fill_lookout(image, text):
     lookout = open_place(image, text, LOOKOUT)
     lookout.reroute(PALACE, LOOKOUT, (312, 262))
     lookout.person(KAMI, (300, 376), when=until(HOME_AGAIN), steps=[
-        say(KAMI, 'The wastelands, Goku. Your friends cannot hold out for long.\n'
+        say(KAMI, 'The wastelands lie past Pepper Town. Hurry, your friends cannot hold out for '
+                  'long.\n'
                   "- I'm on my way!\n- Give me a moment."),
-        When(first_choice(), goku('Flying Nimbus!'), travel(WASTES, 150, 250))])
+        When(first_choice(), goku('Flying Nimbus!'), travel(NORTH_WOODS, 576, 88))])
     lookout.scene([
         face(PLAYER, UP),
         say(KAMI, 'Welcome back to the living, Goku.'),
@@ -310,7 +311,6 @@ def fill_lookout(image, text):
 def add_otherworld(image, text, alge):
     add_give_points(image)
     name_place(image, PLANET, "King Kai's Planet")
-    name_place(image, TOWN, 'Pepper Town')
     tune(image, ZOMBIE[0], experience=30, hp=45, level=5, strength=12, power=0, endurance=6)
     tune(image, SNAKE_TYPE, like=BANDITS, level=6, hp=110, experience=90, strength=12, power=0,
          endurance=5)
@@ -329,5 +329,3 @@ def add_otherworld(image, text, alge):
     add_princess_snake(image, text, SNAKE_WAY, SNAKE_TYPE)
     add_spirits(image, text, LANDING, SIDE_PATHS)
     add_lookout_friends(image, text, LOOKOUT)
-    add_town(image, text, ROBBER_TYPE, LOOKOUT)
-    add_lost_boy(image, text, WOLF_TYPE)
