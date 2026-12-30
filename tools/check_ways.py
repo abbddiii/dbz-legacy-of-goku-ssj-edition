@@ -1,7 +1,8 @@
-"""Check that every way into a map of build/start.gba sets Goku down where he can stand.
+"""Check every map of build/start.gba that Goku can reach.
 
-It reads the build and needs no emulator. The scripted player only walks forward through the story,
-so a bad way back would go unseen without this.
+Every way in must set him down where he can stand, and the Scouter must know everyone there. This
+reads the build and needs no emulator. The scripted player only walks forward through the story, so
+a bad way back would go unseen without this.
 """
 import re
 import struct
@@ -9,8 +10,10 @@ import struct
 from check_story import map_collision
 from emulator import check, read_build
 from maps import STEP
-from places import DOOR, GRAPHICS, MAP_COUNT, MAP_SIZE, MAPS, Place, find_map
-from rom import SIZE, Image
+from places import (DOOR, ENEMY, GRAPHICS, MAP_COUNT, MAP_SIZE, MAPS, PERSON, Place,
+                    find_map)
+from rom import BASE, SIZE, Image
+from scouter import ENTRIES, THINGS
 from script import NATIVE, PUSH_MANY
 from story import ISLAND
 
@@ -57,6 +60,17 @@ def can_stand(image, key, spot):
                for x in {spot[0]//8, round(spot[0]/8)} for y in {spot[1]//8, round(spot[1]/8)})
 
 
+def strangers(image, key):
+    """The people and enemies on a map that the Scouter does not know, by sprite and enemy type."""
+    known = {(look.sprite, kind) for _, _, people in ENTRIES for look, kind in people}
+    faces = {sprite for sprite, _ in known} | {look.sprite for look in THINGS}
+    for at in (address - BASE for address in Place(image, None, key).people):
+        if image.word(at) == PERSON and image.word(at + 16) not in faces:
+            yield key, image.word(at + 16)
+        if image.word(at) == ENEMY and (image.word(at + 16), image.word(at + 8)) not in known:
+            yield key, image.word(at + 16), image.word(at + 8)
+
+
 def main():
     _, raw = read_build()
     image = Image(raw)
@@ -74,6 +88,8 @@ def main():
     bad = [way for way in sorted(ways, key=str) if not can_stand(image, *way[:2])]
     print(f'{len(seen)} maps and {len(ways)} ways in')
     check('Goku can stand wherever he arrives', not bad, bad)
+    unknown = [who for key in sorted(seen) for who in strangers(image, key)]
+    check('the Scouter knows everyone', not unknown, unknown)
 
 
 if __name__ == '__main__':
