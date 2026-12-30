@@ -7,8 +7,8 @@ from struct import pack, pack_into
 
 from art import match
 from log1 import flip
-from places import DOOR
-from rom import BASE
+from places import DOOR, GRAPHICS
+from rom import BASE, pointers
 from tools.webfoot.formats import map_collision, webfoot_lz
 
 PALETTE = 0x701B0  # 256 colors shared by every map, three bytes each.
@@ -52,7 +52,7 @@ class TileList:
                 for i in range(0, count, SET_TILES)]
         # Each number is stored as its distance from the one before, minus one.
         numbers = image.put(packed(bytes(2*count)))
-        table = image.put(b''.join(pack('<I', BASE + at) for at in sets))
+        table = image.put(pointers(sets))
         return numbers, table
 
 
@@ -86,7 +86,7 @@ def door(area, facing, place, spot):
 
 def replace_map(image, place, source, exits):
     """Give a map new graphics, walls and exits. `place` is its Place, `source` a log1.Map."""
-    variants = image.follow(place.at + 0x2C)
+    variants = image.follow(place.at + GRAPHICS)
     record = bytearray(image.data[image.follow(variants):][:RECORD_SIZE])
     palette = [tuple(image.data[PALETTE + 3*i:][:3]) for i in range(256)]
     colors = match(source.colors, palette)
@@ -102,7 +102,7 @@ def replace_map(image, place, source, exits):
     pack_into('<I', record, FRONT_LAYER, NO_LAYER)
     pack_into('<2I', record, WALLS, *(BASE + put_grid(image, cells, source.width)
                                       for cells in (source.walk, source.shots)))
-    listed = image.put(b''.join(pack('<I', BASE + image.put(exit)) for exit in exits))
+    listed = image.put(pointers([image.put(exit) for exit in exits]))
     pack_into('<2I', record, EXITS, len(exits), BASE + listed)
     pack_into('<2I', record, TILES, *(BASE + at for at in tiles.save(image)))
     image.point(variants, image.put(record))

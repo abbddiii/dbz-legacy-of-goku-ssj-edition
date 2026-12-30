@@ -4,15 +4,12 @@ It plays the Raditz chapter first, so Goku arrives with the health, stats and ex
 earned. Pass a libretro mGBA core to override the default. Captures go to local/otherworld-*.png
 for visual review.
 """
-import argparse
-from hashlib import sha256
-from pathlib import Path
 
 import cast
 import check_story
 import otherworld as chapter
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
-from emulator import CORE, DOWN, GOKU, LEFT, UP, check, root
+from emulator import DOWN, GOKU, LEFT, UP, check, read_build
 
 LOOK = GOKU + 0x14
 
@@ -147,10 +144,4 @@ def play(core, raw):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('rom', nargs='?', default=root / 'build/start.gba')
-    parser.add_argument('--core', default=CORE)
-    args = parser.parse_args()
-    raw = Path(args.rom).read_bytes()
-    print(args.rom, sha256(raw).hexdigest())
-    play(args.core, raw)
+    play(*read_build())

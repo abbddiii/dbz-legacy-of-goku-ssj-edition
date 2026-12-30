@@ -3,18 +3,14 @@
 Pass a libretro mGBA core to override the default. Captures go to local/story-*.png for
 visual review.
 """
-import argparse
 import heapq
 import math
 import struct
-from hashlib import sha256
-from pathlib import Path
 
 import cast
 import story
 from art import FIRST_SPRITE, SPRITES
-from emulator import (A, CORE, DOWN, GOKU, LEFT, MAP, RIGHT, SAVE, START, UP, check, open_slot,
-                      root)
+from emulator import A, DOWN, GOKU, LEFT, MAP, RIGHT, SAVE, START, UP, check, open_slot, read_build
 from places import ENEMY, GRAPHICS, PEOPLE, PEOPLE_COUNT, find_map
 from rom import Image
 from script import DANGER
@@ -343,10 +339,4 @@ def play(core, raw):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('rom', nargs='?', default=root / 'build/start.gba')
-    parser.add_argument('--core', default=CORE)
-    args = parser.parse_args()
-    raw = Path(args.rom).read_bytes()
-    print(args.rom, sha256(raw).hexdigest())
-    play(args.core, raw)
+    play(*read_build())
