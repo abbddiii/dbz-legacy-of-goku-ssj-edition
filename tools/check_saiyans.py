@@ -146,8 +146,7 @@ def play(core, raw):
     e.capture('saiyans-ape')
     p.press_until(lambda: p.flag(chapter.APE_TALKED), "the Great Ape's words")
     aside(p, hear_ape)
-    e.run(90)  # The menu opens then. Standing still any longer costs health.
-    p.spend_points(settle=(20, 30))
+    p.spend_points()
     print('Before the Great Ape:', report(p))
     p.win(cast.GREAT_APE, 'Goku can beat the Great Ape', MANY_TRIES)
     p.press_until(lambda: p.flag(chapter.TAIL_CUT), 'the tail')

@@ -40,6 +40,7 @@ CHANNELS, CHANNEL_COUNT, CHANNEL_SIZE, STATE, SOUND = 0x03003E5C, 16, 0x40, 0x10
 SOUND_TABLE, SOUND_SIZE, REPEATING = 0x083192A8, 12, 0x101
 AURA = 54  # The hum around Goku while he is transformed. The game ends it with that.
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
+MENU_PART = 0x08049880  # Only in memory while the menu is open.
 JOURNAL, GOAL_LISTS = 0x080498C4, (0x12C, 0x1D0)  # The open journal, and its goals by text number.
 SKILLS, CHOSEN_SKILL = GOKU + 0x0C, GOKU + 0x15  # The list starts with its length.
 
@@ -78,13 +79,32 @@ class Player:
         """How many of an item are in the bag."""
         return self.e.read(SAVE + 2 + item, 1)[0]
 
+    def in_menu(self):
+        return struct.pack('<I', MENU_PART) in self.e.read(WORK_RAM, WORK_RAM_SIZE)
+
+    def open_menu(self):
+        """Press START until the menu is open. It stays shut while Goku reads, moves or is hit."""
+        for _ in range(60):
+            self.e.tap(A if self.reading() else START, 30)
+            if self.in_menu():
+                return
+        raise SystemExit(f'The menu does not open for Goku at {self.e.position()}')
+
+    def close_menu(self, key=START):
+        """Press a key until the menu is gone. Any key pressed after that would move Goku."""
+        for _ in range(10):
+            self.e.tap(key, 30)
+            if not self.in_menu():
+                return
+        raise SystemExit('The menu does not close')
+
     def use_item(self, item):
         """Use something from the inventory page. Enemies also drop things that go there."""
         above = sum(self.holds(other) > 0 for other in range(item))
-        for key in (START, R, *[DOWN]*above, A, A):
+        self.open_menu()
+        for key in (R, *[DOWN]*above, A, A):
             self.e.tap(key, 60)
-        for _ in range(3):
-            self.e.tap(B, 60)
+        self.close_menu(B)
 
     def health(self):
         return struct.unpack('<h', self.e.read(HEALTH, 2))[0]
@@ -572,25 +592,23 @@ class Player:
             self.settle()  # That can take him into an exit.
         return self.health() > 0
 
-    def spend_points(self, settle=(90, 120)):
-        """Raise strength as far as the level allows, then endurance, then power.
-
-        Right after a move the menu does not open. In a fight, waiting long costs health.
-        """
+    def spend_points(self):
+        """Raise strength as far as the level allows, then endurance, then power."""
         if points := self.e.read(POINTS, 1)[0]:
-            self.e.run(settle[0])
-            self.e.tap(START, 30)
+            self.open_menu()
             self.e.tap(A, 20)
             for moves in ((), (DOWN, DOWN), (UP,)):
                 for key in (*moves, *(RIGHT,)*points):
                     self.e.tap(key, 5)
             self.e.tap(A, 20)
-            self.e.tap(START, settle[1])
+            self.close_menu()
+            # Points stay over only once every stat is as high as the level allows.
+            if self.e.read(POINTS, 1)[0] and len(set(self.e.read(STATS, 3))) > 1:
+                raise SystemExit(f'{self.e.read(POINTS, 1)[0]} points are left over')
 
     def goals(self):
         """Open the journal and read the goals it lists, first the open and then the done ones."""
-        self.e.run(90)  # Right after a move, the menu does not open.
-        self.e.tap(START, 60)
+        self.open_menu()
         self.e.tap(L)
         ram = self.e.read(WORK_RAM, WORK_RAM_SIZE)
         at = ram.index(struct.pack('<I', JOURNAL))
@@ -600,7 +618,7 @@ class Player:
             count, = struct.unpack_from('<I', ram, at + goals)
             lists.append([names[number - journal.FIRST_NAME] for _, number in
                           struct.iter_unpack('<2H', ram[at+goals+4:at+goals+4+4*count])])
-        self.e.tap(START, 120)
+        self.close_menu()
         return lists
 
     def skills(self):
