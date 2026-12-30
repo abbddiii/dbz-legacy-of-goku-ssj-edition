@@ -11,8 +11,9 @@ import namek as chapter
 import saplings
 import worldmap
 from check_otherworld import aside, leave, report
-from check_story import POINTS
+from check_story import HEALTH, POINTS
 from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
+from script import KAIOKEN
 from village import VILLAGE
 
 TRIES = 4  # Walks past the soldiers. At least half should succeed.
@@ -184,6 +185,26 @@ def rest(p):
     p.go(476, 424)
 
 
+def attack_at_edges(p):
+    """Throw everything off the map from its four edges. A Spirit Bomb that grew above the top of
+    the screen froze the game."""
+    start = p.e.state()
+    spots = {UP: (1344, 40), DOWN: (48, 1736), LEFT: (48, 1650), RIGHT: (1656, 136)}
+    for key, spot in spots.items():
+        for skill in set(p.skills()) - {KAIOKEN}:  # That one throws nothing.
+            p.e.restore(start)
+            p.choose(skill)
+            p.e.write(HEALTH + 4, p.e.read(HEALTH + 6, 2))  # All of his energy.
+            p.e.place(*spot)
+            p.e.run(60)  # The screen follows him there.
+            p.e.run(2, key)
+            p.e.run(140, B)
+            used = p.e.read(HEALTH + 4, 2) != p.e.read(HEALTH + 6, 2)
+            p.e.run(200)
+            p.open_menu()
+            check(f'skill {skill} works at the edge near {spot}', used, p.e.position())
+
+
 def temple(p):
     p.avoid_doors = True
     p.go(476, 424)
@@ -217,6 +238,7 @@ def temple(p):
     p.free()
     p.go(1384, 60)
     p.e.capture('namek-hall')
+    aside(p, attack_at_edges)
     print('At the end:', report(p))
     print('Review local/namek-*.png')
 
