@@ -339,7 +339,7 @@ class Player:
                 return True
             if self.health() <= 0:
                 return False
-            self.attack(enemies)
+            self.attack(enemies, any_side=True)
         raise SystemExit(f'No end to the fight with {who}')
 
     def start_over(self, moment, n):
