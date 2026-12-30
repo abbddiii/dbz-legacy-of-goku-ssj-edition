@@ -32,12 +32,12 @@ Story flags 169 to 186, 216 and 217 are used. They are named in tools/otherworld
 - King Kai's planet is the original's map, with its road, car and house. Buu's Fury has none. Colors are the closest ones in Buu's Fury's palette. Walking off one side comes back on the other.
 - The house and garage have no way in yet.
 - Goku already knows the Kamehameha, which the original teaches here, so King Kai gives stat points instead.
-- One enemy type, the zombie (66), weakened for level 4. The retail ghost was tried and hit from too far away.
+- One enemy type, the zombie (66), tuned for the level 4 Goku who beat Raditz. There are two on the ledge and two on the shore. Three on the shore killed Goku in three of four test runs. The retail ghost was tried and hit from too far away.
 - The fruit has no picture. Goku eats it from the big tree.
 - Dialogue is written fresh.
 
 ## Evidence
-VERIFIED tools/check_otherworld.py in headless mGBA 0.9.3 on Linux. A new game that begins in King Yemma's office with level 4 stats is played by a scripted player through every scene above. It walks the whole way with its health held up, and beats one zombie with 136 of 142 health left. The stat points arrive and the halo goes. Captures are local/otherworld-*.png.
+VERIFIED tools/check_otherworld.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game, beats Raditz, and carries the health, stats and experience earned there through every scene above, using the controls alone. Goku arrives with 124 of 124 health, leaves the ledge with 108 and the shore with 100. The stat points arrive and the halo goes. Captures are local/otherworld-*.png.
 VERIFIED in one-off checks: the side path both ways, every way back from the orchard to the landing, all four edges of King Kai's planet, and that the fruit can't be taken before Goz is caught. A save made on the pads at the landing and at the Lookout loads back in the same place.
-VERIFIED with real health in one-off fights: a level 4 Goku beats three zombies on the side path and has 98 of 142 left.
+VERIFIED in one-off runs with different timing, from the landing with that same Goku: four of four cleared the ledge and the shore and had 85 of 124 left, and four of four cleared the side path, where health fell as low as 68 before the last zombie brought level 5.
 UNVERIFIED the planet's name on screen, how much a player enjoys the chases, and sound.

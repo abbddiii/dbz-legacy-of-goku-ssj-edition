@@ -1,31 +1,20 @@
-"""Play the chapter after Raditz in headless mGBA, from King Yemma to Kami's Lookout.
+"""Play build/start.gba from New Game to Kami's Lookout with a scripted player.
 
-The build is the real game with one change: a new game begins in King Yemma's office with the
-halo on. Captures go to local/otherworld-*.png for visual review. Pass a libretro mGBA core to
-override the default.
+It plays the Raditz chapter first, so Goku arrives with the health, stats and experience he
+earned. Pass a libretro mGBA core to override the default. Captures go to local/otherworld-*.png
+for visual review.
 """
 import argparse
+from hashlib import sha256
+from pathlib import Path
 
 import cast
-import opening
+import check_story
 import otherworld as chapter
-import story
-from check_story import LEVEL_4, Player, set_stats
-from emulator import CORE, GOKU, LEFT, UP, check
-from rom import read_games
-from script import travel, wear
-from start import build
+from check_story import EXPERIENCE, HEALTH, POINTS, STATS
+from emulator import CORE, GOKU, LEFT, UP, check, root
 
-POINTS, LOOK = GOKU + 0x2C, GOKU + 0x14
-
-
-def build_from_office():
-    original = opening.travel
-    opening.travel = lambda *_: wear(cast.DEAD_GOKU) + travel(story.OFFICE, 232, 416)
-    try:
-        return build(read_games())
-    finally:
-        opening.travel = original
+LOOK = GOKU + 0x14
 
 
 def leave(p, exit, wanted, around=None):
@@ -42,10 +31,22 @@ def step_into(p, spot, key, flag, name):
     p.press_until(lambda: p.flag(flag), name)
 
 
-def play(core):
-    p = Player(core, build_from_office())
+def survive(p, name):
+    check(f'Goku survives {name}', p.clear_map(), report(p))
+    p.spend_points()
+
+
+def report(p):
+    most = int.from_bytes(p.e.read(HEALTH + 2, 2), 'little')
+    return (f'health {p.health()} of {most}, stats {list(p.e.read(STATS, 3))}, '
+            f'experience {p.e.word(EXPERIENCE)}')
+
+
+def play(core, raw):
+    p = check_story.play(core, raw)
     e = p.e
-    set_stats(p, *LEVEL_4)
+    print('Goku comes to the Other World with', report(p))
+    p.spend_points()
 
     def meet(who, flag, name=None):
         x, y = p.find(who)[0]
@@ -54,8 +55,6 @@ def play(core):
         if name:
             e.capture(f'otherworld-{name}')
 
-    p.press_until(lambda: p.flag(story.MET_YEMMA), 'meeting King Yemma')
-    p.free()
     leave(p, (232, 464), (1, 5))
     leave(p, (344, 308), (1, 2))
     leave(p, (4, 156), chapter.SNAKE_WAY)
@@ -73,8 +72,7 @@ def play(core):
     p.free()
     check('Goz runs off', not p.find(cast.GOZ))
     leave(p, (300, 100), chapter.LEDGE)
-    p.heal()
-    check('a level 4 Goku can beat a zombie', p.fight(chapter.ZOMBIE[1]), f'health {p.health()}')
+    survive(p, 'the ledge')
     meet(cast.GOZ, chapter.GOZ_LEFT_LEDGE)
     p.free()
     check('Goz runs off again', not p.find(cast.GOZ))
@@ -82,6 +80,7 @@ def play(core):
     meet(cast.GOZ, chapter.CAUGHT_GOZ, 'caught')
     p.free()
     leave(p, (4, 200), chapter.SHORE, around=p.find(cast.GOZ)[0])
+    survive(p, 'the shore')
     leave(p, (300, 60), chapter.ORCHARD)
     p.go(455, 280)
     e.run(20, UP)
@@ -114,6 +113,10 @@ def play(core):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument('rom', nargs='?', default=root / 'build/start.gba')
     parser.add_argument('--core', default=CORE)
-    play(parser.parse_args().core)
+    args = parser.parse_args()
+    raw = Path(args.rom).read_bytes()
+    print(args.rom, sha256(raw).hexdigest())
+    play(args.core, raw)
     print('Review local/otherworld-*.png')

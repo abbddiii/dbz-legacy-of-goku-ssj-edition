@@ -22,18 +22,15 @@ from tools.webfoot.formats import map_collision
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 SPRITE, PLACE = 0x58, 0x1A0  # Fields of a live character: its sprite and its position.
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
-EFFECTIVE = GOKU + 0x4C
 
-# Health, strength, power, endurance and experience for a check that starts after Raditz.
-LEVEL_4 = 142, 10, 9, 8, 330
 TRIES = 8  # Fights with Raditz. At least half should be won.
 
 
 class Player:
-    """Plays by the controls alone, except that walking keeps Goku healthy if heals is set."""
+    """Plays by the controls alone."""
 
-    def __init__(self, core, raw, heals=True):
-        self.heals, self.stuck = heals, 0
+    def __init__(self, core, raw):
+        self.stuck = 0
         self.image, self.e, self.grids = Image(raw), open_slot(core, raw), {}
 
     def flag(self, n):
@@ -44,9 +41,6 @@ class Player:
 
     def health(self):
         return struct.unpack('<h', self.e.read(HEALTH, 2))[0]
-
-    def heal(self):
-        self.e.write(HEALTH, self.e.read(HEALTH + 2, 2))
 
     def find(self, who):
         """Positions of every live character with this look."""
@@ -71,8 +65,8 @@ class Player:
             self.grids[self.here()] = grid
         return 0 <= x < 256 and 0 <= y < 256 and map_collision.walkable(grid, x, y)
 
-    def route(self, x, y, around=None):
-        """Shortest route in map cells that keeps away from walls and from one person."""
+    def route(self, x, y, around=None, tight=()):
+        """Shortest route in map cells that keeps away from walls, one person and tight cells."""
         start, goal = tuple(n//8 for n in self.e.position()), (x//8, y//8)
         queue, back, cost = [(0, start)], {start: None}, {start: 0}
         while queue:
@@ -89,7 +83,8 @@ class Player:
                 walls = sum(not self.open(near[0] + i, near[1] + j)
                             for i in (-1, 0, 1) for j in (-1, 0, 1))
                 step = 1 + 6*walls
-                if around and math.dist((near[0]*8 + 4, near[1]*8 + 4), around) < 24:
+                if near in tight or around and math.dist(
+                        (near[0]*8 + 4, near[1]*8 + 4), around) < 24:
                     step += 100
                 if so_far + step < cost.get(near, 1 << 30):
                     cost[near], back[near] = so_far + step, cell
@@ -103,22 +98,22 @@ class Player:
 
     def go(self, x, y, frames=4000, around=None):
         """Walk to a point, or until an exit leads elsewhere."""
-        start, stuck, route = self.here(), 0, []
+        start, stuck, route, tight = self.here(), 0, [], set()
         while self.here() == start and frames > 0:
             cell = tuple(n//8 for n in self.e.position())
             if route[:1] != [cell]:
-                route = self.route(x, y, around)
+                route = self.route(x, y, around, tight)
             if len(route) < 2:
                 break
             before = self.e.position()
             self.e.run(2, self.toward(*route[1]))
             frames -= 2
             stuck = 0 if self.e.position() != before else stuck + 1
-            if stuck > 8:
+            if stuck > 8:  # Goku is wider than a cell, so look for another way.
+                tight.add(route[1])
                 self.e.run(8, (LEFT, RIGHT, UP, DOWN)[frames//2 % 4])
+                route = []
                 frames, stuck = frames - 8, 0
-            if self.heals:
-                self.heal()
         if frames <= 0:
             raise SystemExit(f'Stuck at {self.e.position()} on {start}')
         self.e.run(120)
@@ -239,16 +234,8 @@ class Player:
             self.e.tap(START, 120)
 
 
-def set_stats(player, health, strength, power, endurance, experience):
-    e = player.e
-    e.write(STATS, bytes([strength, power, endurance]))
-    e.write(EFFECTIVE, struct.pack('<4H', strength, power, endurance, endurance))
-    e.write(HEALTH, struct.pack('<HH', health, health))
-    e.write(EXPERIENCE, struct.pack('<I', experience))
-
-
 def play(core, raw):
-    p = Player(core, raw, heals=False)
+    p = Player(core, raw)
     e = p.e
     check('new game starts on the island', p.here() == story.ISLAND)
     p.talk(cast.BULMA, lambda: p.flag(story.MET_BULMA))
@@ -312,6 +299,7 @@ def play(core, raw):
     p.go(232, 372)
     e.capture('story-yemma')
     print('Review local/story-*.png')
+    return p
 
 
 if __name__ == '__main__':
