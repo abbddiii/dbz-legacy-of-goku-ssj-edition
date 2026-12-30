@@ -9,6 +9,6 @@ VERIFIED living Goku start in build/start.gba. A new game opens outside Kame Hou
 VERIFIED saving, loading, defeat and the practice room wall. See STATUS.md.
 VERIFIED one direct build from the original ROMs, without offsets that depend on earlier builds. See TOOLING.md.
 1. Design original opening interactions, then progress toward the Raditz encounter.
-2. Tune the level 1 stats and balance the first enemies around them, with owner playtests. Keep timing parity, palette review and campaign compatibility UNVERIFIED until measured.
+2. Tune the level 1 stats and balance the first enemies around them, with owner playtests. Smooth the experience curve after level 50 before the story reaches it. Keep timing parity, palette review and campaign compatibility UNVERIFIED until measured.
 
 No multiplayer, HD rebuild, new sagas, public distribution or port work in this phase.
