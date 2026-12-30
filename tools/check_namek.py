@@ -7,7 +7,7 @@ import cast
 import check_saiyans
 import namek as chapter
 from check_otherworld import leave, report
-from emulator import DOWN, LEFT, RIGHT, UP, check, read_build
+from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
 
 TRIES = 4  # Walks past the soldiers. At least half should succeed.
 
@@ -41,11 +41,26 @@ def walk_past(p, spot, wanted, name):
     p.repeat(name, TRIES, walk, 'walks')
 
 
+def use_computer(p):
+    """Go down to the lab's computer, look at everyone the Scouter has seen and come back."""
+    start, (left, _, right, bottom) = p.e.position(), chapter.COMPUTER
+    p.go((left + right)//2, bottom - 4)
+    p.e.run(20, UP)
+    p.e.tap(A, 150)
+    p.e.capture('namek-computer')
+    check('the computer in the lab opens', not p.can_walk())
+    p.e.tap(B, 60)
+    p.e.tap(B, 90)
+    check('and closes', p.can_walk())
+    p.go(*start)
+
+
 def trip(p):
     e, p.avoid_doors = p.e, True
     p.press_until(lambda: p.flag(chapter.MET_BRIEF), 'meeting Dr. Brief')
     p.free()
     e.capture('namek-lab')
+    use_computer(p)
     print('Goku leaves Earth with', report(p))
     p.talk(cast.BRIEF, lambda: p.here() == chapter.SHIP)
     p.press_until(lambda: p.flag(chapter.HEARD_KAI), "King Kai's news")

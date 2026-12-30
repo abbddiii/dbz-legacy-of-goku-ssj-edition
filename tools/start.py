@@ -14,6 +14,7 @@ from opening import add_opening
 from otherworld import add_otherworld
 from ship import add_ship
 from saiyans import add_saiyans
+from scouter import add_scouter
 from script import Text
 from story import add_story
 from tools.webfoot.formats import bps
@@ -34,6 +35,7 @@ def build(games):
     add_frieza(image, text, games['ALGE'])
     add_kaioken(image, art)
     add_journal(image)
+    add_scouter(image)
     art.save()
     text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')

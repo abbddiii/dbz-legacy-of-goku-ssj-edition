@@ -15,9 +15,11 @@ def key(name):
 FIRST_STEPS = [
     Say(0, f'Press {key("A")} to talk to people and to pick things up. Tap the '
            f'{key("+Control Pad")} twice to run.'),
-    Say(0, f'Press {key("START")} to open the menu. The journal there says what to do next.')]
-SAVING = (f'Do you see that round plate to the southeast? Stand on it and press {key("A")}. It '
-          'saves your game, and you will feel as good as new!')
+    Say(0, f'Press {key("START")} to open the menu. The journal there says what to do next.'),
+    Say(0, f'Press {key("SELECT")} to see a map. Then press {key("L")} to scan the people around '
+           'you.')]
+SAVING = (f'See that round plate to the southeast? Stand on it and press {key("A")} to save your '
+          'game and heal.')
 BAG = f'Press {key("START")}, then {key("R")}, to find it in your bag.'
 
 

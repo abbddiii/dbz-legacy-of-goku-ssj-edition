@@ -13,6 +13,7 @@ from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face,
                     flag, heal, play_sound, raise_flag, reload, say, travel, unset, wait)
 
 LAB, SHIP = (4, 31), (4, 25)  # The ship is the gravity chamber's room.
+COMPUTER = 104, 108, 144, 128  # Where to stand in the lab to use it.
 ARRIVAL = 262, 100  # Beside Dr. Brief.
 # Maps inside a monster give way to Namek. Only ones without moving parts are used.
 LANDING, OLD_HOUSE, ROOFLESS, BROKEN, TEMPLE_GATE, TEMPLE = (
@@ -67,8 +68,10 @@ TEMPLE_START, TEMPLE_HALL = (840, 1880), (1280, 728)  # The hall leads out to th
 def leave_earth(image, text):
     lab = open_place(image, text, LAB)
     lab.close_exits()
-    lab.person(BRIEF, (232, 104), [
+    lab.database(COMPUTER)
+    lab.person(BRIEF, (200, 104), [  # Beside the stairs that lead to his computer.
         When(flag(MET_BRIEF),
+             say(BRIEF, 'My computer over there lists everyone you scanned.'),
              say(BRIEF, 'The ship is ready when you are.\n- Take off!\n- Not yet.'),
              When(first_choice(), travel(SHIP, 152, 200)))])
     lab.scene([
