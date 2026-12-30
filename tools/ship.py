@@ -2,12 +2,16 @@
 
 docs/NAMEK.md has the plan. All maps are the original's.
 """
-from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BLUE_SOLDIER, HORNED_SOLDIER, KING_KAI,
-                  NAMEK_VEGETA, SOLDIER)
+from typing import NamedTuple
+
+from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BLUE_SOLDIER, COMMANDER, FALLEN_COMMANDER,
+                  FALLEN_GENERAL, FALLEN_LEADER, GENERAL, HORNED_SOLDIER, KING_KAI, Look,
+                  NAMEK_VEGETA, SOLDIER, SQUAD_LEADER)
 from maps import door
-from namek import ORIGINALS, add_soldiers, open_original
+from moves import Plan
+from namek import CYBORGS, ORIGINALS, add_soldiers, open_original
 from otherworld import goku, name_place
-from places import until
+from places import tune, until
 from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, blast, both, face, first_choice, flag,
                     heal, raise_flag, say, travel, unset, wait, walk)
 from sidequests import reward
@@ -26,9 +30,29 @@ ISLANDS_PAD, CRATER_PAD = (850, 305), (190, 262)
 ISLAND_SOLDIERS = [(BLUE_SOLDIER, (160, 600)), (SOLDIER, (304, 264)), (BLUE_SOLDIER, (216, 176)),
                    (SOLDIER, (472, 232)), (HORNED_SOLDIER, (704, 152)),
                    (BLUE_SOLDIER, (872, 192))]
-# Four of the original's ten, because they all come running at once.
-CRATER_SOLDIERS = [(HORNED_SOLDIER, (416, 344)), (BLUE_SOLDIER, (568, 400)), (SOLDIER, (288, 112)),
-                   (SOLDIER, (264, 392))]
+CRATER_SOLDIERS = [(HORNED_SOLDIER, (416, 344))]
+
+
+class Officer(NamedTuple):
+    who: Look
+    fallen: Look
+    kind: int  # An enemy type that nothing else uses.
+    spot: tuple  # Where the original has him.
+    beaten: int  # The flag for his defeat, and the one after his last words.
+    heard: int
+    after: tuple  # Where Goku stands afterwards.
+    last_words: str
+
+
+# One of each rank. The original has three squad leaders and three generals, but they all come
+# running at once.
+OFFICERS = [
+    Officer(SQUAD_LEADER, FALLEN_LEADER, 87, (264, 392), 279, 282, (296, 392),
+            'My squad... is the best he has... And one man...'),
+    Officer(GENERAL, FALLEN_GENERAL, 95, (568, 400), 280, 283, (536, 400),
+            "I am a general of Frieza's... How could a monkey..."),
+    Officer(COMMANDER, FALLEN_COMMANDER, 113, (288, 112), 281, 284, (288, 144),
+            'A whole army... and nobody can stop you...')]
 # Shores Goku flies from, and where he lands. He flies back only if asked, because soldiers fight
 # beside those shores.
 CROSSINGS = [((336, 480, 400, 500), (320, 264)), ((576, 160, 600, 256), (728, 172))]
@@ -72,6 +96,29 @@ def fill_islands(image, text, alge):
         house.save()
 
 
+def add_officers(image, crater):
+    """Three strong guards. Goku can get to the ship without meeting them all."""
+    numbers = [dict(hp=130, experience=250, strength=14, power=8, endurance=9),
+               dict(hp=160, experience=300, strength=14, power=10, endurance=10),
+               dict(hp=200, experience=400, strength=15, power=11, endurance=10)]
+    shots = [(1, 20, 20), (2, 24, 16), (3, 30, 12)]
+    all_heard = both(*(flag(officer.heard) for officer in OFFICERS))
+    here = unset(SHIP_DONE)
+    for officer, values, (count, charge, pause) in zip(OFFICERS, numbers, shots):
+        tune(image, officer.kind, like=CYBORGS, level=12, **values)
+        Plan(image, officer.kind).fire(count, charge, pause)
+        crater.enemy(officer.kind, officer.who, officer.spot, both(here, unset(officer.beaten)),
+                     raise_flag(officer.beaten) + wait(60) + travel(CRATER, *officer.after))
+        lies_there = both(here, flag(officer.beaten))
+        last_words = say(officer.fallen, officer.last_words)
+        crater.person(officer.fallen, officer.spot, [last_words], lies_there)
+        crater.scene([
+            last_words, raise_flag(officer.heard),
+            When(all_heard,
+                 goku("That was the last of Frieza's commanders. Now there is only Frieza "
+                      'himself.'))], both(lies_there, unset(officer.heard)))
+
+
 def fill_crater(image, text, alge):
     crater = open_original(image, text, alge, CRATER, [
         door((0, 232, 32, 304), LEFT, ISLANDS, (904, 250))], pads=[CRATER_PAD])
@@ -83,6 +130,7 @@ def fill_crater(image, text, alge):
                  area=(392, 304, 456, 330))
     # They are gone once Goku goes to meet Frieza, or they would push him off his way.
     add_soldiers(crater, CRATER_SOLDIERS, until(SHIP_DONE))
+    add_officers(image, crater)
     crater.save()
 
 
@@ -140,7 +188,7 @@ def fill_rooms(image, text, alge):
     throne = open_original(image, text, alge, THRONE, [
         door(way_out, DOWN, CORRIDOR, (240, 72))], music=SPACESHIP)
     throne.desk([
-        goku('Somebody blew a hole in the window.\n'
+        goku('Somebody blew a hole in the window. I could practice on the guards outside.\n'
              '- Fly out.\n- Stay.'),
         When(first_choice(), travel(CRATER, 280, 272))], (108, 80, 240, 136))
     throne.desk([goku('What is this, some kind of chair vehicle?')], (40, 80, 108, 136))

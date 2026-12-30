@@ -50,7 +50,7 @@ ARTIFACTS = Look(340, 0), Look(341, 0), Look(342, 0)  # Red, green and blue.
 # In Pepper Town and the North woods.
 LOST_BOY, MOTHER, WOLF = Look(343, 182), Look(344, 183), Look(345, 0)
 NAMEK_VEGETA = Look(346, 184)
-ARMORED_KRILLIN, ARMORED_GOHAN = Look(347, 163), Look(348, 198)
+ARMORED_KRILLIN, ARMORED_GOHAN = Look(347, 204), Look(348, 198)
 RECOOME, BURTER, JEICE, GINYU = (Look(349 + n, 185 + n) for n in range(4))
 FALLEN_RECOOME, FALLEN_BURTER, FALLEN_JEICE, FALLEN_GINYU = (
     Look(353 + n, 185 + n) for n in range(4))
@@ -73,6 +73,9 @@ AT_GOKU, FIRED, NEAR, MIDDLE, AT_VEGETA = WALK, BLAST, PUNCH, KICK, STRIKE
 ARMY = tuple(Look(379 + n, 0) for n in range(3))
 SMALL_HERB = Look(382, 0)
 NURSE = Look(383, 201)
+# Officers of Frieza's army, around his ship.
+SQUAD_LEADER, GENERAL, COMMANDER = Look(384, 199), Look(385, 202), Look(386, 203)
+FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER = Look(387, 199), Look(388, 202), Look(389, 203)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -92,7 +95,11 @@ LOG1_NURSE = 57, 74
 LOG1_NAMEKIAN = 52, 68
 LOG1_GARDENER, LOG1_OLD_NAMEKIAN, LOG1_ELDER, LOG1_YOUNG_NAMEKIAN = 53, 54, 55, 18
 LOG1_SOLDIERS, LOG1_SOLDIER_PORTRAIT = (35, 36, 37), 38
-LOG1_NAMEK_VEGETA, LOG1_ARMORED_KRILLIN, LOG1_ARMORED_GOHAN = (79, 104), 47, (31, 51)
+LOG1_OFFICERS = (38, 38), (39, 44), (40, 45)
+# The commander's face is blue in his portrait but tan in his sprite, so these colors change.
+NO_PAINT, BLUE_FACE = {}, {3: (24, 140, 156), 4: (24, 115, 123), 5: (24, 57, 82),
+                           9: (99, 189, 206), 10: (49, 160, 180)}
+LOG1_NAMEK_VEGETA, LOG1_ARMORED_KRILLIN, LOG1_ARMORED_GOHAN = (79, 104), (47, 63), (31, 51)
 LOG1_SQUAD = {'recoome': (66, 85), 'burter': (7, 12), 'jeice': (41, 56), 'ginyu': (27, 46)}
 LOG1_FRIEZA = (23, 34), (24, 35), (25, 36), (26, 37)
 # Legacy of Goku II.
@@ -105,7 +112,8 @@ SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32
 SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
 # Which drawing of a portrait is used, if not the first. The second of ginyu is ginyu-v2.raw.
 VERSIONS = {'recoome': 4, 'burter': 2, 'jeice': 3, 'ginyu': 2, 'frieza1': 4, 'frieza2': 3,
-            'frieza3': 2, 'namekian': 2, 'gohan-armor': 3, 'gohan-gi': 3}
+            'frieza3': 2, 'namekian': 2, 'gohan-armor': 3, 'gohan-gi': 3,
+            'general': 2, 'commander': 2}
 REMADE_HASHES = {
     'recoome': '8d8dbeb525a3b8bd610bc5966c46e6702603276393df29968cce8f9319a9c04e',
     'burter': '2a18a1787c603d883ed800fe4f4cbfa887a5176e0a88a6be04daede52d4c2ad0',
@@ -121,6 +129,9 @@ REMADE_HASHES = {
     'gohan-gi': '234bccb5d591999d9a54211d26f5c544eef879cee0d4db5b9bad99fdeeffcef1',
     'dende': '8dd9363278371944956bdcb28e9f6ded6a45e853958b9a2dd83136ad7a33244f',
     'soldier': '42d8583b8ba2a73520cf8857ded80793deb36f9dddb74e257ff5c246ca972cb5',
+    'general': 'f0c2ea2cf89fa8de2ab1b9898ae1275e996e511d51058a58d4fd416f6eeb4d23',
+    'commander': '0cb9865d7863cf6f7c4027838c3fa8c6f637051f8941fc8167314ae8003e15f0',
+    'krillin-armor': '73d5ca8095d0454ce1a2091801c59ae5d1b1f9316b2357365408ef4e44bb7deb',
     'krillin': '425c1c331d612f662b512e3ae58c01f9d1827efe96305c83dcb1fdfc15119bcf',
     'bulma': 'eb6f75363e8e06434b767c38986fe2330614a062f0ab4eec3d197c239109c325',
     'gohan': '2de1d7834f03bb4c261edd6d990a20ca4b01033a1733f94dee14d77021ebee5d',
@@ -182,13 +193,18 @@ def add_from_log1(art, alge, source, name, fixed=None):
     return Look(add_walker(art, alge, number, fixed), add_portrait(art, alge, portrait, name))
 
 
-def fighter_sprite(art, alge, number, hurt=2, shots=(1, 2)):
+def repaint(art, alge, number, paint):
+    """Match a sprite's colors to the game's, with some of them changed first."""
+    return art.match([paint.get(n, color) for n, color in enumerate(log1.art_colors(alge, number))])
+
+
+def fighter_sprite(art, alge, number, hurt=2, shots=(1, 2), paint=NO_PAINT):
     """Add the art of someone who fights. `hurt` is the pose for pain.
 
     Someone who fights like the gunmen needs four shots, or the engine reads past the last one
     and the game can freeze.
     """
-    table = art.match(log1.art_colors(alge, number))
+    table = repaint(art, alge, number, paint)
 
     def pose(which, order):
         return log1.pose(alge, number, which, order)
@@ -218,10 +234,10 @@ def add_brawler(art, alge, source, name=None):
     return Look(sprite, add_portrait(art, alge, portrait, name) if portrait else 0)
 
 
-def add_fallen(art, alge, source, fighter):
+def add_fallen(art, alge, source, fighter, paint=NO_PAINT):
     number, _ = source
     return Look(art.add_sprite({STAND: log1.pose(alge, number, 2, (3, 3))},
-                               art.match(log1.art_colors(alge, number))), fighter.portrait)
+                               repaint(art, alge, number, paint)), fighter.portrait)
 
 
 def add_great_ape(art, alge):
@@ -508,7 +524,7 @@ def add_cast(art, games):
             add_stander(art, alge, LOG1_MOTHER, 'mother'),
             add_brawler(art, alge, LOG1_WOLF),
             add_from_log1(art, alge, LOG1_NAMEK_VEGETA, 'vegeta2'),
-            Look(add_walker(art, alge, LOG1_ARMORED_KRILLIN), KRILLIN.portrait),
+            Look(add_walker(art, alge, LOG1_ARMORED_KRILLIN[0]), ARMORED_KRILLIN.portrait),
             Look(add_walker(art, alge, LOG1_ARMORED_GOHAN[0]), ARMORED_GOHAN.portrait)]
     squad = [add_fighter(art, alge, source, name, shots=(1, 1, 2, 2) if name == 'jeice' else (1, 2))
              for name, source in LOG1_SQUAD.items()]
@@ -528,11 +544,19 @@ def add_cast(art, games):
     made += [add_standing(art, alge, number, 0) for number in LOG1_ARMY]
     made += [add_drawing(art, SPRIG_COLORS, SPRIG),
              add_standing(art, alge, LOG1_NURSE[0], NURSE.portrait)]
+    officers = [*zip(LOG1_OFFICERS, (SQUAD_LEADER, GENERAL, COMMANDER),
+                     (NO_PAINT, NO_PAINT, BLUE_FACE))]
+    made += [Look(fighter_sprite(art, alge, source[0], paint=paint), who.portrait)
+             for source, who, paint in officers]
+    made += [add_fallen(art, alge, *officer) for officer in officers]
     # Added last, so that no other portrait's number changes.
     late = [add_portrait(art, alge, LOG1_ARMORED_GOHAN[1], 'gohan-armor'),
             add_portrait(art, alge, LOG1_SOLDIER_PORTRAIT, 'soldier'),
             add_portrait(art, alge, LOG1_NAMEKIAN[1], 'dende'),
-            add_portrait(art, alge, LOG1_NURSE[1], 'nurse')]
+            add_portrait(art, alge, LOG1_NURSE[1], 'nurse'),
+            add_portrait(art, alge, LOG1_OFFICERS[1][1], 'general'),
+            add_portrait(art, alge, LOG1_OFFICERS[2][1], 'commander'),
+            add_portrait(art, alge, LOG1_ARMORED_KRILLIN[1], 'krillin-armor')]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
                 MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT, HERB, ROBBER, POLICE,
@@ -541,9 +565,9 @@ def add_cast(art, games):
                 ARMORED_GOHAN, RECOOME, BURTER, JEICE, GINYU, FALLEN_RECOOME, FALLEN_BURTER,
                 FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE, SUE, CORY,
                 SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST,
-                *SAPLINGS, NAMEK_TREE, GOHAN_APE, *CLASH, *ARMY, SMALL_HERB,
-                NURSE]:
+                *SAPLINGS, NAMEK_TREE, GOHAN_APE, *CLASH, *ARMY, SMALL_HERB, NURSE, SQUAD_LEADER,
+                GENERAL, COMMANDER, FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER]:
         raise ValueError(f'Cast numbers changed: {made}')
-    if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait,
-                NURSE.portrait]:
+    if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait, NURSE.portrait,
+                GENERAL.portrait, COMMANDER.portrait, ARMORED_KRILLIN.portrait]:
         raise ValueError(f'Portrait numbers changed: {late}')
