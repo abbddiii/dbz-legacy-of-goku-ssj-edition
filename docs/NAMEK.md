@@ -13,7 +13,7 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza and the 
 ## Scenes
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
-| 1 | Capsule Corporation's lab | Dr. Brief tells Goku that Bulma, Krillin and Gohan left for Namek. | He asks to take off |
+| 1 | Capsule Corporation's lab | Dr. Brief tells Goku that Bulma, Krillin and Gohan left for Namek. His computer lists everyone Goku scanned. | He asks to take off |
 | 2 | The ship | King Kai trains Goku's friends, and warns of Frieza. | The talk ends |
 | 3 | Landing and ruined village | Frieza's soldiers patrol among the houses. A save pad is next to the ship's landing place. | Any time |
 | 4 | Three houses | The elder asks Goku to put three artifacts back. Two children hide in the others. | Any time |

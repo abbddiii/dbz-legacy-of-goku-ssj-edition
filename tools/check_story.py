@@ -166,13 +166,14 @@ class Player:
             self.exits[self.here()] = [area for area in areas if area[2] - area[0] < 1024]
         return self.exits[self.here()]
 
-    def on_pad(self):
-        """Whether Goku stands on a save pad, where the punch button saves instead."""
+    def on_pad(self, margin=8):
+        """Whether Goku is on a save pad, where the punch button saves, or a step away from it."""
         x, y = self.e.position()
         areas = [struct.unpack_from('<4H', self.image.data, record - BASE + 8)
                  for _, record in Place(self.image, None, self.here()).regions
                  if self.image.word(record - BASE) == SAVE_PAD]
-        return any(area[0] <= x <= area[2] and area[1] <= y <= area[3] for area in areas)
+        return any(left - margin <= x <= right + margin and top - margin <= y <= bottom + margin
+                   for left, top, right, bottom in areas)
 
     def route(self, x, y, around=None, tight=()):
         """Shortest route in map cells that keeps away from walls, one person and tight cells.
@@ -223,10 +224,13 @@ class Player:
         return key
 
     def settle(self):
-        """Wait until neither a scene nor a new map is moving Goku."""
-        before = None
+        """Wait until neither a scene nor a new map is moving Goku, or an enemy strikes him."""
+        before, health = None, self.health()
         while before != (before := (self.here(), self.e.position())):
-            self.e.run(120)
+            for _ in range(24):
+                self.e.run(5)
+                if self.health() < health:  # Blows move him too, and he can hit back.
+                    return
 
     def go(self, x, y, frames=4000, around=None, reach=0):
         """Walk to a point, or until an exit or a warp leads elsewhere.
