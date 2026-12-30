@@ -9,6 +9,7 @@ import cast
 import check_story
 import otherworld as chapter
 import sidequests as quests
+import worldmap
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
 from emulator import B, DOWN, GOKU, LEFT, UP, check, read_build
 from kaioken import RED_GOKU
@@ -143,6 +144,8 @@ def bank_robbery(p):
     p.e.run(200)
     p.e.capture('otherworld-town')
     survive(p, 'the bank robbers')
+    check('the map of the Earth marks the town', p.flag(next(
+        mark.visited for mark in worldmap.EARTH if mark.place == quests.TOWN)))
     check('all robbers are beaten', all(map(p.flag, quests.ROBBERS_BEATEN)))
     points = p.e.read(POINTS, 1)[0]
     p.go(464, 136)
