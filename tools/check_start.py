@@ -59,6 +59,10 @@ def save_and_reload(core, raw, e, slot):
     saved, place = e.read(SAVE, SAVE_SIZE), e.position()
     battery = e.battery()
     check(f'slot {slot} writes the battery', set(battery) != {0xFF})
+    hp, max_hp = struct.unpack_from('<2h', saved, GOKU - SAVE + 0x16)
+    check('the save pad restores health', hp == max_hp > 57, hp)
+    e.run(40, UP)
+    check('Goku walks after saving', e.position() != place)
 
     again = open_slot(core, raw, slot, battery)
     loaded = again.read(SAVE, SAVE_SIZE)

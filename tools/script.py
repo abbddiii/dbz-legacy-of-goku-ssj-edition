@@ -78,6 +78,11 @@ def wait(frames):
     return call(136, frames)
 
 
+def restore_health():
+    """Give the whole party full health and energy."""
+    return call(202)
+
+
 def person(who):
     return who if who == PLAYER else who.sprite
 
