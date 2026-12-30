@@ -5,7 +5,7 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
 | 1 | Kami's Lookout | Kami asks if Goku is ready, and Nimbus takes him to the wastelands. | He says yes |
-| 2 | Wastelands | Goku feels that Piccolo, Tien, Yamcha and Chiaotzu are gone. Twelve Saibamen are on the way north, and a healing herb grows halfway. | Any time |
+| 2 | Wastelands | Goku feels that Piccolo, Tien, Yamcha and Chiaotzu are gone. Twelve Saibamen are on the way north, and a healing herb grows halfway. On each map he says a word: about the Saibamen, where Yamcha fell, where Tien and Chiaotzu did, and that Gohan is close. | Any time |
 | | Army base | Three soldiers are left of the Northern army. Nobody fights here, and nothing has to be done. | Any time |
 | 3 | Battlefield | Goku reaches Gohan and Krillin and fights Nappa. | Nappa is beaten |
 | 4 | Battlefield | Vegeta finishes Nappa off and waits. | Goku takes up the challenge |
@@ -25,7 +25,7 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | Battlefield, number 23 in the original | (20, 7) |
 
 Save pads are at the first and last wasteland maps, so there is one right before the battlefield.
-Story flags 218 to 222, 224 to 229, 304, 305 and 307 are used, because the original scripts use 223. 229 and 304 are for Gohan's change, 305 is for the two beams, and 307 goes up once the Great Ape has spoken. Before that he only stands there, because he breathed fire at Goku while the others talked. Flag 270 is for the herb. They are named in tools/saiyans.py. Flag 380 is for the find at the army base, in tools/army.py. The next chapter starts when 228 is up.
+Story flags 218 to 222, 224 to 229, 304, 305 and 307 are used, because the original scripts use 223. 229 and 304 are for Gohan's change, 305 is for the two beams, and 307 goes up once the Great Ape has spoken. Before that he only stands there, because he breathed fire at Goku while the others talked. Flag 270 is for the herb. They are named in tools/saiyans.py. Flag 380 is for the find at the army base, in tools/army.py, and 381 to 384 for what Goku says in the wastelands. The next chapter starts when 228 is up.
 Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta. They fight like the retail bandit, cyborg, destroyer and cyborg, except that Nappa and Vegeta fire energy blasts from afar instead of the cyborg's thin red laser. Nappa fires two slow ones and Vegeta three in quick succession, both after lining up with Goku and standing still for half a second. Guides to the original describe energy attacks for both. The destroyer stands still until Goku is near, and again after every blow, so a player could shoot the Great Ape from afar for nothing. It now comes after Goku from the start, and breathes fire and strikes as before. tools/moves.py makes these moves.
 
 ## Choices made for the owner to review
@@ -39,6 +39,7 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - Yajirobe's art has no walk, so he is already behind the ape when it falls.
 - The two beams are a scene and not a fight. The player only watches. The original's text calls Vegeta's attack Gambit Gun, and here it has its name from the show.
 - Nobody fights Gohan as an ape. The original's text doesn't say how he turns back. Here Krillin cuts off his tail.
+- Goku's words in the wastelands are new, like the walk itself. He speaks as he arrives, because enemies go on fighting while someone talks, and Saibamen leave him alone at that distance.
 - Dialogue is written fresh.
 
 ## Evidence

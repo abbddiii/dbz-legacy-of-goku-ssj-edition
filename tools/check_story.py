@@ -34,6 +34,7 @@ FIGHTER, REMOVED = 0x0804C484, 0x0804E454
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
 DICE = 0x03004A5C  # Eight bytes. They only change when the game asks for a random number.
 LOADED = 0x03002A64  # How many regions and exits the map has loaded.
+THINGS, TEXT_BOX = 0x03001C50, 0x08049F60  # What is on the map, count first, and one kind.
 # The sound channels, their sizes, and in each its state and its row in the table of sounds.
 CHANNELS, CHANNEL_COUNT, CHANNEL_SIZE, STATE, SOUND = 0x03003E5C, 16, 0x40, 0x10, 0x28
 SOUND_TABLE, SOUND_SIZE, REPEATING = 0x083192A8, 12, 0x101
@@ -308,15 +309,18 @@ class Player:
         if self.here() == here:  # An exit only opens to someone who walks toward it.
             self.e.run(20, way)
 
-    def close_in(self, x, y, reach=20, any_side=True):
-        """Take one step toward a point. True once beside it and facing it."""
+    def close_in(self, x, y, reach=20, any_side=True, height=32):
+        """Take one step toward a point. True once beside it and facing it.
+
+        `height` is how far above or below it he may stop.
+        """
         here = self.e.position()
         dx, dy = x - here[0], y - here[1]
         sideways, along = (RIGHT if dx > 0 else LEFT), (DOWN if dy > 0 else UP)
         if abs(dy) <= reach - 12 and abs(dx) <= reach:
             self.e.run(2, sideways)
             return True
-        if any_side and abs(dx) <= 8 and abs(dy) <= reach + 12:
+        if any_side and abs(dx) <= 8 and abs(dy) <= height + reach - 20:
             self.e.run(2, along)
             return True
         self.e.run(3, along if abs(dy) > 8 else sideways)
@@ -335,12 +339,18 @@ class Player:
     def nearest(self, who):
         return min(self.find(who), key=lambda spot: math.dist(spot, self.e.position()))
 
+    def reading(self):
+        """Whether a text box is open."""
+        things = self.e.read(THINGS + 4, 4*self.e.word(THINGS))
+        return any(self.e.word(at) == TEXT_BOX for at, in struct.iter_unpack('<I', things))
+
     def talk(self, who, done):
         """Walk up to someone and press A until the story moves on."""
         for step in range(600):
             if step % 100 == 99:  # Someone else was in the way, and is talking.
                 self.free()
-            if self.close_in(*self.nearest(who)):
+            # A press reaches 23 pixels up or down. Someone wide can keep Goku further off.
+            if self.close_in(*self.nearest(who), height=22 if step < 60 else 32):
                 for _ in range(16):
                     self.e.tap(A, 30)
                     if done():

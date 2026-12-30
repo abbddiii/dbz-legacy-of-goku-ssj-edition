@@ -19,6 +19,9 @@ from village import ENTRANCE, VILLAGE, add_village
 # Maps, by group and number.
 HOME, CRATER, OFFICE = (2, 8), (6, 16), (1, 3)
 CRATER_RIM = 46  # A row of cells.
+# The rocks in the middle of the crater, in cells: columns and rows.
+ROCKS = range(24, 32), range(27, 34)
+FACE_OFF = (144, 208), (192, 208)  # Goku and Raditz, beside the rocks.
 CITY, CAVE, DEEP_WOODS = (2, 33), (2, 90), (2, 15)  # Retail places that stay out of reach.
 BEACH = (396, 384)  # Where Goku stands on the island during scenes.
 HOUSE = [(2, n) for n in range(1, 6)]
@@ -191,7 +194,7 @@ def fill_crater(image, text):
     crater = open_place(image, text, CRATER)
 
     arriving = unset(FOUND_RADITZ)
-    crater.person(RADITZ, (200, 224), when=until(FOUND_RADITZ))
+    crater.person(RADITZ, FACE_OFF[1], when=until(FOUND_RADITZ))
     crater.person(PICCOLO, (104, 304), when=until(RADITZ_BEATEN), steps=[
         say(PICCOLO, 'Keep him busy! My new attack takes time to charge.')])
     crater.scene([
@@ -199,13 +202,13 @@ def fill_crater(image, text):
         say(PICCOLO, "Took you long enough. He's down in the crater."),
         say(GOKU, "Gohan's power... He's here! Now is a good time for Krillin's Senzu Bean."),
         heal(),
-        walk(PICCOLO, 152, 272) + walk(PLAYER, 152, 232) + face(PLAYER, RIGHT)
+        walk(PICCOLO, 144, 248) + walk(PLAYER, *FACE_OFF[0]) + face(PLAYER, RIGHT)
         + face(PICCOLO, RIGHT) + face(RADITZ, LEFT),
         say(RADITZ, "Kakarot. I don't see one hundred bodies."),
         say(GOKU, 'Give me back my son!'),
         say(RADITZ, "Two weaklings instead of one. This won't take long."),
-        raise_flag(FOUND_RADITZ) + travel(CRATER, 152, 232)], arriving)
-    crater.enemy(RADITZ_TYPE, RADITZ, (200, 224), both(flag(FOUND_RADITZ), unset(RADITZ_BEATEN)),
+        raise_flag(FOUND_RADITZ) + travel(CRATER, *FACE_OFF[0])], arriving)
+    crater.enemy(RADITZ_TYPE, RADITZ, FACE_OFF[1], both(flag(FOUND_RADITZ), unset(RADITZ_BEATEN)),
                  defeated=raise_flag(RADITZ_BEATEN) + wait(60) + travel(CRATER, 192, 352))
 
     # The last blow is on open ground, away from the rocks.
@@ -238,7 +241,9 @@ def fill_crater(image, text):
         stand_up() + heal() + wear(DEAD_GOKU) + travel(OFFICE, 232, 416)], over)
     crater.save()
     # Below this the rim of the crater, drawn in front, hides whoever stands there.
-    wall_off(image, crater, lambda x, y: y >= CRATER_RIM)
+    # The rocks, which anyone could walk into, hid fighters too.
+    wall_off(image, crater, lambda x, y: y >= CRATER_RIM or (
+        x in ROCKS[0] and y in ROCKS[1]))
 
 
 def fill_other_world(image, text):

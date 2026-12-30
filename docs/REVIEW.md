@@ -22,6 +22,8 @@ The whole game, read as a player would play it and compared with the original, f
 | The story ended in a text box, with half of Goku's friends hidden behind it. Afterwards people still told him to find Gohan, and the Lookout and Pepper Town were out of reach. | Kame House | He comes home to Chi-Chi, the credits run, people know that it is over, and the blue pads take him around. |
 | The Great Ape and Frieza hit Goku while they were still talking. | Battlefield and plains | They wait. |
 | Vegeta never fired his Gallick Gun. | Battlefield | He does before he changes, and Goku's Kamehameha beats it. |
+| The wastelands were four maps of Saibamen without a word about them, or about the friends who fell there. | Wastelands | Goku has something to say on each map. |
+| Nobody said which way leads out of the army base. | Army base | The guard at the gate does. |
 | Goku could fire the Kamehameha from the first minute. In the original, King Kai teaches it. | King Kai's planet | He teaches it after the race with Bubbles and Gregory. |
 | Kami never spoke to Goku after his death, as he does in the original. | King Yemma's office | He stands beside Goku, and tells him about the Saiyans and the wish. |
 
