@@ -52,7 +52,8 @@ def same(first, second):
 # Goku can't go back for a quest while these are false.
 ON_ISLAND = same(story.TRUCE, story.HOME_AGAIN)
 IN_WOODS = same(story.RADITZ_DEAD, story.HOME_AGAIN)
-IN_HFIL, NEAR_TOWN = unset(otherworld.LEFT_HFIL), unset(saiyans.LANDED)
+NEAR_TOWN = same(saiyans.LANDED, story.HOME_AGAIN)
+IN_HFIL = unset(otherworld.LEFT_HFIL)
 ON_NAMEK = unset(frieza.FACED)
 # Each quest, the flags that begin and complete it, and when it can be done.
 QUESTS = [

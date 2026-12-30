@@ -33,7 +33,11 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza and the 
 | 18 | The plains | Frieza shows his last form and kills Krillin. | The talk ends |
 | 19 | The dying plains | Goku becomes a Super Saiyan, sends Gohan away and fights Frieza for the last time. | Frieza is beaten |
 | 20 | The dying plains | King Kai tells of Earth's Dragon Balls, and Goku runs for the Ginyu Squad's pods. | The talk ends |
-| 21 | Kame House | A year later, everybody is alive and Goku comes back. He can now turn into a Super Saiyan. THE END. | Any time. Gohan flies him home, and Earth stays open |
+| 21 | Kame House | A year later, everybody is alive and Goku comes back to his friends. | The talk ends |
+| 22 | Goku's house | Chi-Chi scolds him and welcomes him home. THE END, and Buu's Fury's credits. A or B ends them. | The credits end |
+| 23 | Earth | Goku can now turn into a Super Saiyan, and the blue flight pads take him to his friends. See below. | Any time |
+
+After the end, the blue pads on Roshi's Island, by the bridge at Goku's house and on the Lookout ask where to fly: Kame House, home, Kami's Lookout or Capsule Corporation. Dr. Brief offers the same. Namekians are his guests, and Mr. Popo can still send Goku to Pepper Town, so its quests can be finished. Whoever spoke of looking for Gohan or of the fights ahead says something else now. This is built in tools/homecoming.py.
 
 ## Maps and flags
 | Place | Map group and number |
@@ -50,7 +54,7 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza and the 
 | The plains, 40, and the dying plains, 41 | (21, 23) and (21, 25) |
 
 Namek takes the place of the maps inside a monster, which this story does not use. Rows with moving parts, such as (21, 1), (21, 4) and (21, 6), show those parts on the new map, so they are left out. 
-Story flags 400 to 410 and 419 are used, named in tools/namek.py. 419 goes up when the temple opens its north hall. Flags 230 to 250 remember each beaten looter, because every warp pad loads the map again. The islands and the ship use 430 to 434, and 444 when Goku is ready for Frieza, named in tools/ship.py. The Ginyu Squad uses 251 to 258 and 260, named in tools/ginyu.py, and Frieza 261 to 268, named in tools/frieza.py. 267 is HOME_AGAIN in tools/story.py, which gives the people on Earth new things to say.
+Story flags 400 to 410 and 419 are used, named in tools/namek.py. 419 goes up when the temple opens its north hall. Flags 230 to 250 remember each beaten looter, because every warp pad loads the map again. The islands and the ship use 430 to 434, and 444 when Goku is ready for Frieza, named in tools/ship.py. The Ginyu Squad uses 251 to 258 and 260, named in tools/ginyu.py, and Frieza 261 to 266 and 273 to 275, named in tools/frieza.py. The ending uses 268, 271 and 272, named in tools/homecoming.py. 267 is HOME_AGAIN in tools/sidequests.py, which gives the people on Earth new things to say.
 Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like the retail cyborg. Types 97, 98, 99 and 101 are Recoome, Burter, Jeice and Ginyu. Jeice fights like the gunmen of the woods and the others like the cyborg, but each has energy blasts of his own from tools/moves.py. Recoome charges for a second and fires four in a row. Burter fires one with hardly a pause. Jeice fires from middle distance instead of walking up. Ginyu fires three and lines up with Goku again before each. Types 102 to 105 are Frieza's forms, which fight like the cyborg too.
 
 ## Choices made for the owner to review
@@ -81,11 +85,16 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - Krillin dies on the plains, and the Dragon Balls bring him back, as in the original.
 - The Super Saiyan has no time limit in the last fight. Goku can use energy attacks as well, and hits much harder.
 - Afterwards the Super Saiyan is a skill, as in Buu's Fury: choose it with L and hold B. It is separate from the Kaio-ken in OTHERWORLD.md. It uses up its own energy.
-- The original ends with a few lines of text. Here they lead into a scene at Kame House, and the game goes on after it.
+- The original ends with a few lines of text. Here they lead into scenes at Kame House and at home, and the game goes on after them.
+- The credits are the ones of Buu's Fury, unchanged, because they name the people whose engine, art and music this is. There they can't be ended early after the story.
+- Flying from the blue pads is a choice from a list. In Buu's Fury they open a map to fly over, which leads into its own story.
+- Enemies go on fighting while others talk, and Frieza's last form could take most of Goku's health before the fight. Now he and the two forms before him only talk first, and the map loads again for the fight.
+- On the dying plains nobody can walk behind the two columns of lava, where the picture hid both fighters.
 - Dialogue is written fresh.
 
 ## Evidence
-VERIFIED tools/check_frieza.py on the same emulator, going on from the ship with the same Goku, with 215 health and 22 in each stat. He wins 6 of 6 fights with each of the first three forms and 11 of 12 with the last, where he is a Super Saiyan, gets home as himself, turns into a Super Saiyan with L and B, and flies home with Gohan. Captures are local/frieza-*.png.
+VERIFIED tools/check_frieza.py on the same emulator, going on from the ship with the same Goku, with 215 health and 22 in each stat. He wins 6 of 6 fights with each of the first three forms and 11 of 12 with the last, where he is a Super Saiyan, gets home as himself, turns into a Super Saiyan with L and B, and flies between all four places. His health does not change while Frieza talks. Captures are local/frieza-*.png.
+VERIFIED by eye that the credits run to their end in a little over two minutes and that Goku is at home afterwards.
 VERIFIED tools/check_ginyu.py in headless mGBA 0.9.3 on Linux. Goku goes on from the temple in the same playthrough, rests at the save pad before each fight, can walk on after it, and leaves the valley with 7414 experience. Captures are local/ginyu-*.png.
 VERIFIED the squad's fights from many starting moments, none of which froze. With their energy blasts Goku won 40 of 40 fights against Recoome and against Ginyu, and 39 of 40 against Burter and Jeice together. Before them it was the same. Burter's strength went from 15 to 16 and Jeice's from 13 to 16, because the pair got easier once Jeice kept his distance. tools/check_ginyu.py also stands still until each of the four hits Goku from afar.
 VERIFIED that solid ground stops an energy blast. With the cells around Goku closed in the game's own collision grid for shots, none of the blasts of the squad, Raditz, Nappa or Vegeta reached him, against 13 to 51 for each fight with the grid untouched. Bosses still fire at a wall, because the engine's conditions for a plan only measure distance. Water and drops stop walkers but not shots.

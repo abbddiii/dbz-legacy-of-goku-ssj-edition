@@ -8,7 +8,7 @@ from maps import keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
 from script import (FANFARE, SOLAR_FLARE, UP, Say, When, both, face, flag, learn_skill, play_sound,
                     raise_flag, reload, say, travel, unset, vanish, walk)
-from sidequests import reward
+from sidequests import reward, until_home
 
 RIVER, NESTING_BANK, LAIR, DEEPER = (15, 9), (15, 10), (15, 11), (15, 12)
 FAR_BANKS = (15, 18), (15, 17)  # Goku can't get there, but the retail forest goes on there.
@@ -46,7 +46,9 @@ def add_river(image, text, wolf):
     add_thief(lair)
     lair.close_exits_to(DEEPER)
     lair.region([
-        say(GOKU, 'That only leads deeper into the forest. Gohan is the other way!'),
+        *until_home(
+            [say(GOKU, 'That only leads deeper into the forest. Gohan is the other way!')],
+            [say(GOKU, "That only leads deeper into the forest. I'd be late for dinner!")]),
         travel(LAIR, 152, 256)], ALWAYS, ON_ARRIVAL, (120, 288, 193, 313))
     lair.save()
     keep_in_reach(image, lair)
@@ -89,8 +91,11 @@ def add_mother(bank):
         When(flag(EGG_HOME), say(PTERODACTYL, 'Shhh! My baby is sleeping. *happy squawk*')),
         When(both(flag(FOUND_EGG), unset(EGG_HOME)),
              say(PTERODACTYL, 'My egg! You brought my egg!'),
-             say(GOKU, 'I know how it feels. Somebody took my boy, too.'),
-             say(PTERODACTYL, 'Then find him! And hit that thief as hard as I would!'),
+             *until_home(
+                 [say(GOKU, 'I know how it feels. Somebody took my boy, too.'),
+                  say(PTERODACTYL, 'Then find him! And hit that thief as hard as I would!')],
+                 [say(GOKU, 'I know how it feels. Somebody took my boy once.'),
+                  say(PTERODACTYL, 'And you got him back! We parents always do.')]),
              raise_flag(EGG_HOME), *reward(2), reload(NESTING_BANK)),
         When(unset(FOUND_EGG),
              say(PTERODACTYL, '*sniff* My egg... A big brute took it from my nest and flew off to '

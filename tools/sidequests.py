@@ -14,6 +14,7 @@ from script import (DUEL, DYNA_CAP, FANFARE, HERBS, SENZU_BEAN, Say, When, both,
                     play_sound, raise_flag, reload, say, take_item, travel, unset, vanish, wait,
                     walk)
 
+HOME_AGAIN = 267  # Raised after Namek, at the end of the story.
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
 RETURNED_MAGAZINES, MET_TIEN, MET_YAMCHA, FOUND_NEKO, RETURNED_NEKO = range(323, 328)
@@ -35,6 +36,11 @@ def reward(points):
     """Give stat points, and say so."""
     return [give_points(points) + play_sound(FANFARE),
             Say(0, f'You gained {points} stat point{"s" if points > 1 else ""}!')]
+
+
+def until_home(before, after):
+    """Steps for the time before Goku comes home from Namek, and others for afterwards."""
+    return [When(unset(HOME_AGAIN), *before), When(flag(HOME_AGAIN), *after)]
 
 
 # What Roshi says first when Goku talks to him. Later steps come first, so that none runs right
@@ -73,16 +79,22 @@ def add_capsule(image, text, n, key, spot):
 def add_friends(image, text, woods):
     """People in the clearings on the way to Raditz."""
     first = Place(image, text, woods[0])
-    first.person(CHIAOTZU, (96, 152), [say(CHIAOTZU, 'We believe in you, Goku!')])
+    first.person(CHIAOTZU, (96, 152), until_home(
+        [say(CHIAOTZU, 'We believe in you, Goku!')],
+        [say(CHIAOTZU, 'You did it, Goku! We knew you would!')]))
     first.person(TIEN, (128, 152), [
         When(unset(MET_TIEN),
-             say(TIEN, 'Goku! What brings you all the way out here?'),
-             say(GOKU, 'Somebody took Gohan. I have to get him back.'),
-             say(TIEN, 'What?! Then let us help you!'),
-             say(GOKU, 'Thanks, but Piccolo is already coming along.'),
-             say(TIEN, 'Piccolo?! ...I will not ask. At least warm up with me first.'),
+             *until_home(
+                 [say(TIEN, 'Goku! What brings you all the way out here?'),
+                  say(GOKU, 'Somebody took Gohan. I have to get him back.'),
+                  say(TIEN, 'What?! Then let us help you!'),
+                  say(GOKU, 'Thanks, but Piccolo is already coming along.'),
+                  say(TIEN, 'Piccolo?! ...I will not ask. At least warm up with me first.')],
+                 [say(TIEN, 'Goku! You are back! Come on, show me what you learned on Namek.')]),
              raise_flag(MET_TIEN), *reward(1)),
-        say(TIEN, 'Keep your guard up. Those bandits hit harder in a group.')])
+        *until_home(
+            [say(TIEN, 'Keep your guard up. Those bandits hit harder in a group.')],
+            [say(TIEN, 'So you beat Frieza. Give me a year, and I will ask you for a match.')])])
     first.save()
 
     ledges = Place(image, text, woods[2])
@@ -98,15 +110,22 @@ def add_friends(image, text, woods):
     glade = Place(image, text, woods[4])
     glade.person(WISE_MAN, (56, 104), [
         When(flag(RETURNED_NEKO),
-             say(WISE_MAN, 'Neko likes you, and he is a fine judge of people. You will find '
-                           'your son.')),
+             *until_home(
+                 [say(WISE_MAN, 'Neko likes you, and he is a fine judge of people. You will find '
+                                'your son.')],
+                 [say(WISE_MAN, 'You found your son, I hear. Neko never doubted it.')])),
         When(both(flag(FOUND_NEKO), unset(RETURNED_NEKO)),
              say(WISE_MAN, 'Neko! There you are, you little rascal!'),
              say(NEKO, 'Purrr...'),
-             say(WISE_MAN, 'You stopped to help a cat while your own heart is heavy. Let me '
-                           'ease it, and show you how to use your strength.'),
+             *until_home(
+                 [say(WISE_MAN, 'You stopped to help a cat while your own heart is heavy. Let me '
+                                'ease it, and show you how to use your strength.')],
+                 [say(WISE_MAN, 'A strong man who stops to help a cat! Let me show you how to use '
+                                'that strength.')]),
              raise_flag(RETURNED_NEKO), *reward(2),
-             say(WISE_MAN, 'Take these herbs too. The road gets rough from here.'),
+             *until_home(
+                 [say(WISE_MAN, 'Take these herbs too. The road gets rough from here.')],
+                 [say(WISE_MAN, 'Take these herbs too. You never know when you need them.')]),
              give_item(HERBS) + wait(60) + give_item(HERBS)),
         When(unset(FOUND_NEKO),
              say(WISE_MAN, 'Have you seen a small black cat? Neko wandered off to the ledges '
@@ -124,12 +143,17 @@ def add_friends(image, text, woods):
                                              'stops training!')])
     camp.person(YAMCHA, (176, 104), [
         When(unset(MET_YAMCHA),
-             say(YAMCHA, 'Whoa, Goku! Something huge came down past those trees. Is that '
-                         'where you are headed?'),
-             say(GOKU, 'Yeah. He has Gohan.'),
-             say(YAMCHA, "Then hit him low and don't stop. Look, like this!"),
+             *until_home(
+                 [say(YAMCHA, 'Whoa, Goku! Something huge came down past those trees. Is that '
+                              'where you are headed?'),
+                  say(GOKU, 'Yeah. He has Gohan.'),
+                  say(YAMCHA, "Then hit him low and don't stop. Look, like this!")],
+                 [say(YAMCHA, 'Goku! A whole year, man! I have a new move. Look, like this!')]),
              raise_flag(MET_YAMCHA), *reward(1)),
-        say(YAMCHA, 'Rest on that pad before you go in. You will need it.')])
+        *until_home(
+            [say(YAMCHA, 'Rest on that pad before you go in. You will need it.')],
+            [say(YAMCHA, 'Just a big hole in the ground now, past those trees. Funny how it all '
+                         'began there.')])])
     camp.save()
 
 
@@ -195,13 +219,17 @@ def add_lookout_friends(image, text, lookout):
     place.person(KORIN, (220, 300), [
         say(KORIN, 'It has been a while, Goku. You look worn out. Eat this Senzu Bean.'), heal(),
         say(GOKU, 'Thanks, Korin! I feel great!'),
-        say(KORIN, 'The rest went to your friends. They will need every one.'),
+        *until_home(
+            [say(KORIN, 'The rest went to your friends. They will need every one.')],
+            [say(KORIN, 'A new crop is coming in. Even heroes should not eat them like candy!')]),
         When(carries(SENZU_BEAN), say(KORIN, 'You still carry a bean. Eat it when you must.')),
         When(lacks(SENZU_BEAN),
              say(KORIN, 'I kept one back for you. Put it in your bag, and do not waste it!'),
              give_item(SENZU_BEAN), Say(0, BAG))])
     place.person(POPO, (430, 300), [
-        say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.'),
+        *until_home(
+            [say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.')],
+            [say(POPO, 'Mr. Popo grew new flowers while you were in space. Welcome back.')]),
         say(GOKU, 'Thanks, Mr. Popo! They look nice.'),
         When(flag(SAVED_BANK),
              say(POPO, 'Pepper Town is quiet now. Do you want to go back there?\n- Yes, please.\n'
@@ -210,7 +238,7 @@ def add_lookout_friends(image, text, lookout):
         When(unset(SAVED_BANK),
              raise_flag(HEARD_OF_ROBBERS),
              say(POPO, 'There is trouble in Pepper Town, on the way to the wastelands. Robbers. '
-                       'Will you look?\n- I can spare a minute.\n- My friends need me first.'),
+                       'Will you look?\n- I can spare a minute.\n- Not now.'),
              When(first_choice(), travel(TOWN, 520, 48)))])
     place.save()
 

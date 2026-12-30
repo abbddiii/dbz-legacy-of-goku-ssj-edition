@@ -2,7 +2,8 @@
 from struct import pack, pack_into, unpack_from
 
 from rom import BASE, pointers
-from script import hide_bars, put_conversation, put_script, show_bars, travel
+from script import (both, flag, hide_bars, play_music, put_conversation, put_script, raise_flag,
+                    show_bars, travel, unset)
 
 MAPS, MAP_COUNT, MAP_SIZE = 0x8A58, 452, 56
 REGION_COUNT, PEOPLE_COUNT, REGIONS, PEOPLE, GRAPHICS, SCRIPTS = 3, 4, 0x10, 0x14, 0x2C, 0x30
@@ -24,14 +25,14 @@ ENEMY_NUMBERS = {'experience': ('<I', 0), 'hp': ('<I', 4), 'level': ('B', 12),
 ALWAYS = 0
 
 
-def once(flag):
+def once(n):
     """Present after the flag is raised."""
-    return 1 << 16 | flag
+    return 1 << 16 | n
 
 
-def until(flag):
+def until(n):
     """Present until the flag is raised."""
-    return 2 << 16 | flag
+    return 2 << 16 | n
 
 
 def find_map(image, key):
@@ -106,6 +107,18 @@ class Place:
     def scene(self, steps, when, start=ON_ARRIVAL, area=(0, 0, 2048, 2048)):
         """Play steps without the bars, as soon as the map appears."""
         self.region([hide_bars(), *steps, show_bars()], when, start, area)
+
+    def talk_first(self, kind, who, spot, when, talked, words, start, song, defeated):
+        """Let an enemy speak before he fights, and only then come after Goku.
+
+        Enemies go on fighting while others talk, and Goku can't defend himself then. So someone
+        harmless stands there until the flag `talked` is up. `start` is Goku's map and spot.
+        """
+        talking, fighting = both(when, unset(talked)), both(when, flag(talked))
+        self.person(who, spot, when=talking)
+        self.scene([*words, raise_flag(talked) + travel(*start)], talking)
+        self.scene([play_music(song)], fighting)
+        self.enemy(kind, who, spot, fighting, defeated)
 
     def move_enemy(self, old, new):
         """Put an enemy of the original somewhere else on its map."""

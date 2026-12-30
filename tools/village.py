@@ -9,7 +9,7 @@ from places import NAME_FIELD, name_place, once, open_place, until
 from river import add_river
 from script import (FANFARE, PLAYER, UP, When, both, face, first_choice, flag, heal, play_sound,
                     raise_flag, say, travel, unset, vanish, walk)
-from sidequests import reward
+from sidequests import reward, until_home
 
 VILLAGE, HUT, HOLLOW = (15, 1), (15, 33), (1, 13)
 FOREST, FORK, CLIFFS, POND = (15, 2), (15, 3), (15, 4), (15, 7)
@@ -30,9 +30,13 @@ def add_village(image, text, clearing, way_back, wolf):
     add_cory(village)
     village.person(APRON_MOTHER, (272, 504), [
         say(APRON_MOTHER, 'Oh! You startled me. Are you looking for my boys?'),
-        say(GOKU, "I'm looking for mine. His name is Gohan."),
-        say(APRON_MOTHER, 'He has not been here, I am sorry. Mine are outside. Cory sighs all '
-                          'day, and his little brother cries about a boat.')])
+        *until_home(
+            [say(GOKU, "I'm looking for mine. His name is Gohan."),
+             say(APRON_MOTHER, 'He has not been here, I am sorry.')],
+            [say(GOKU, 'Nope! Mine is at home, doing his homework.'),
+             say(APRON_MOTHER, 'Lucky you!')]),
+        say(APRON_MOTHER, 'Mine are outside. Cory sighs all day, and his little brother cries '
+                          'about a boat.')])
     village.save()
 
     hut = open_place(image, text, HUT)
