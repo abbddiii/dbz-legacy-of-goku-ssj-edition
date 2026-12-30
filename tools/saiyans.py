@@ -31,7 +31,7 @@ SAIBAMEN_AT = {PATH[0]: [(170, 330), (180, 220), (130, 110)],
 (LANDED, FOUND_SAIYANS, NAPPA_BEATEN, NAPPA_DEAD, CHALLENGED, VEGETA_BEATEN, APE_BEATEN,
  TAIL_CUT, SPARED, ENDED) = 218, 219, 220, 221, 222, 224, 225, 226, 227, 228
 GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
-BEAMS_MET = 305  # Before Vegeta changes.
+BEAMS_MET, APE_TALKED = 305, 307  # Before Vegeta changes, and before he attacks.
 ATE_HERB = 270
 
 # Enemy types that nothing else in the story uses, and original ones they fight like.
@@ -180,16 +180,15 @@ def meet_beams(field):
 def fight_ape(field):
     """Vegeta changes the moment he is beaten, and the fight goes straight on."""
     changed = both(flag(BEAMS_MET), unset(APE_BEATEN))
-    field.enemy(APE_TYPE, GREAT_APE, RIVAL, changed,
-                defeated=raise_flag(APE_BEATEN) + wait(60) + travel(FIELD, *START))
-    field.scene([
+    field.talk_first(APE_TYPE, GREAT_APE, RIVAL, changed, APE_TALKED, [
         play_music(DANGER) + face(PLAYER, RIGHT) + face(GREAT_APE, LEFT),
         say(VEGETA, 'Beaten by a low-class clown? NO! Look at the light I made, Kakarot!'),
         say(GREAT_APE, 'NOW YOU SEE WHAT A SAIYAN PRINCE REALLY IS!'),
         say(GOKU, "He's as big as a house... So that's what killed Grandpa."),
         say(KING_KAI, "Goku! It's King Kai. The whole planet is lending you its strength! "
                        'Use the Spirit Bomb!'),
-        heal()], changed)
+        heal()], (FIELD, *START), DANGER,
+        defeated=raise_flag(APE_BEATEN) + wait(60) + travel(FIELD, *START))
 
 
 def cut_tail(field):

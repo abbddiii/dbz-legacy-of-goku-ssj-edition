@@ -11,6 +11,7 @@ from otherworld import goku, name_place
 from places import ALWAYS, once, open_place, tune, until
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice,
                     flag, heal, play_sound, raise_flag, reload, say, travel, unset, wait)
+from sidequests import HOME_AGAIN
 
 LAB, SHIP = (4, 31), (4, 25)  # The ship is the gravity chamber's room.
 COMPUTER = 104, 108, 144, 128  # Where to stand in the lab to use it.
@@ -76,7 +77,8 @@ def leave_earth(image, text):
     lab = open_place(image, text, LAB)
     lab.close_exits()
     lab.database(COMPUTER)
-    lab.person(BRIEF, (200, 104), [  # Beside the stairs that lead to his computer.
+    # Beside the stairs that lead to his computer.
+    lab.person(BRIEF, (200, 104), when=until(HOME_AGAIN), steps=[
         When(flag(MET_BRIEF),
              say(BRIEF, 'My computer over there lists everyone you scanned.'),
              say(BRIEF, 'The ship is ready when you are.\n- Take off!\n- Not yet.'),

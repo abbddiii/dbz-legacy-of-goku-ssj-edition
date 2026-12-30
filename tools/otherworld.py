@@ -14,8 +14,8 @@ from script import (BROTHERS, DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, L
                     RIGHT, SPIRIT_BOMB, UP, Say, When, both, face, first_choice, flag,
                     forget_skill, give_points, heal, learn_skill, lie_down, play_music, play_sound,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
-from sidequests import (TOWN, add_lookout_friends, add_lost_boy, add_princess_snake, add_spirits,
-                        add_town)
+from sidequests import (HOME_AGAIN, TOWN, add_lookout_friends, add_lost_boy, add_princess_snake,
+                        add_spirits, add_town)
 from story import BANDITS, RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
@@ -294,7 +294,7 @@ def fill_room(image, text, alge):
 def fill_lookout(image, text):
     lookout = open_place(image, text, LOOKOUT)
     lookout.reroute(PALACE, LOOKOUT, (312, 262))
-    lookout.person(KAMI, (300, 376), [
+    lookout.person(KAMI, (300, 376), when=until(HOME_AGAIN), steps=[
         say(KAMI, 'The wastelands, Goku. Your friends cannot hold out for long.\n'
                   "- I'm on my way!\n- Give me a moment."),
         When(first_choice(), goku('Flying Nimbus!'), travel(WASTES, 150, 250))])

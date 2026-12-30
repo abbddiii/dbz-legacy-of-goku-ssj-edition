@@ -5,15 +5,20 @@ It plays the earlier chapters first. Captures go to local/frieza-*.png for visua
 import cast
 import check_ship
 import frieza as chapter
+import homecoming
 import ship
 from check_otherworld import kaioken, leave, report
 from check_ship import look_up
 from check_story import MANY_TRIES
-from emulator import B, GOKU, check, read_build
+from emulator import A, B, DOWN, GOKU, check, read_build
 from frieza import SUPER_SAIYAN
+from namek import LAB
+from otherworld import LOOKOUT
+from sidequests import TOWN
 from story import HOME, HOME_AGAIN, ISLAND
 
 TRIES = 6  # Fights with each of the first three forms. At least half should be won.
+CREDITS = 200  # Frames to look at them. Pressing A then ends them.
 LOOK, SUPER_LOOKS = GOKU + 0x14, (3, 4)
 
 
@@ -22,6 +27,11 @@ def is_super(p):
 
 
 def fight(p, n, done, tries=TRIES):
+    if n in chapter.TALKED:
+        full = p.health()
+        p.press_until(lambda: p.flag(chapter.TALKED[n]), "Frieza's words")
+        check(f'form {n + 1} waits until the talking is over', p.health() >= full, p.health())
+        p.e.run(200)
     p.free()
     p.e.capture(f'frieza-{n + 1}')
     p.win(cast.FRIEZA[n], f'Goku can beat form {n + 1} of Frieza', tries)
@@ -40,6 +50,47 @@ def leave_ship(p):
     look_up(p, (424, 330), lambda: p.here() == chapter.PLAINS, 'the flight to Frieza')
 
 
+def come_home(p):
+    p.press_until(lambda: p.flag(homecoming.MET_FRIENDS), 'meeting the friends')
+    p.press_until(lambda: p.flag(homecoming.ENDED), 'the end of the story')
+    p.e.tap(A, 60)
+    p.e.run(CREDITS)
+    p.press_until(lambda: p.flag(homecoming.FREE), 'the time after the credits')
+    p.free()
+    p.e.capture('frieza-home')
+    check('Goku is back on Earth, and himself again', p.here() == HOME and not is_super(p))
+
+
+def fly(p, to):
+    """Fly from the blue pad of this place to another."""
+    here = p.here()
+    left, top, right, bottom = homecoming.FLIGHTS[here][2]
+    p.go((left + right)//2, (top + bottom)//2)
+    p.e.tap(A, 240)
+    choice = [key for key in homecoming.FLIGHTS if key != here].index(to)
+    for second in [0] if choice == 0 else [1, choice - 1]:
+        if second:
+            p.e.tap(DOWN, 20)
+        p.e.tap(A, 240)
+    p.free()
+    check(f'Goku can fly from {here} to {to}', p.here() == to, p.here())
+
+
+def visit_friends(p):
+    fly(p, HOME)
+    fly(p, LAB)
+    p.e.capture('frieza-lab')
+    p.talk(cast.BRIEF, lambda: p.here() == ISLAND)
+    p.free()
+    fly(p, HOME)
+    fly(p, LOOKOUT)
+    p.e.capture('frieza-lookout')
+    x, y = p.find(cast.POPO)[0]
+    p.go(x, y + 28)
+    p.talk(cast.POPO, lambda: p.here() == TOWN)
+    p.free()
+
+
 def play(core, raw):
     p = check_ship.play(core, raw)
     leave_ship(p)
@@ -49,14 +100,12 @@ def play(core, raw):
         fight(p, n, beaten)
     p.press_until(lambda: p.here() == chapter.DYING_PLAINS, 'losing Krillin')
     p.e.run(200)
-    p.free()
+    p.press_until(lambda: p.flag(chapter.TALKED[3]), "Frieza's last words")
     check('Goku is a Super Saiyan', is_super(p))
     fight(p, 3, chapter.FRIEZA_BEATEN, MANY_TRIES)
     p.press_until(lambda: p.flag(HOME_AGAIN), 'the end of Namek')
-    p.press_until(lambda: p.flag(chapter.ENDED), 'the end of the story')
-    p.free()
-    p.e.capture('frieza-home')
-    check('Goku is back on Earth, and himself again', p.here() == ISLAND and not is_super(p))
+    come_home(p)
+    fly(p, ISLAND)  # Nobody can fight at home.
     kaioken(p)
     p.choose(SUPER_SAIYAN)
     p.e.run(240, B)
@@ -64,7 +113,7 @@ def play(core, raw):
     check('Goku can turn into a Super Saiyan', is_super(p))
     goals = p.goals()
     check('the journal has nothing left to do', not goals[0], goals)
-    p.talk(cast.YOUNG_GOHAN, lambda: p.here() == HOME)
+    visit_friends(p)
     print('At the end:', report(p))
     print('Review local/frieza-*.png')
     return p

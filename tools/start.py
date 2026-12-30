@@ -9,6 +9,7 @@ from flare import add_solar_flare
 from frieza import add_frieza
 from ginyu import add_squad
 from herbs import add_herbs
+from homecoming import add_homecoming
 from journal import add_journal
 from kaioken import add_kaioken
 from levels import add_levels
@@ -41,6 +42,7 @@ def build(games):
     add_squad(image, text, games['ALGE'])
     add_ship(image, text, games['ALGE'])
     add_frieza(image, text, games['ALGE'])
+    add_homecoming(image, text)
     add_kaioken(image, art)
     add_solar_flare(image)
     add_spirit_bomb(image)
