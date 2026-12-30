@@ -191,7 +191,7 @@ def blind_wolves(p):
 
 def cross_river(p, go, back):
     """Go around from the pond to the cliffs, and on the way help the old man over the river."""
-    stones = {place: flag for flag, (place, _) in river.STONES.items()}
+    stones = dict(zip(river.STONES, flags.FOUND_STONES))
 
     def find_stone():
         check('wolves prowl around the stone', cast.WOLF in p.enemies() and p.standing())
