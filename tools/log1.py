@@ -15,6 +15,8 @@ SCREEN = 30, 20  # Maps are made of screens this many tiles wide and high.
 # Where a map's shared tiles and its screens' own tiles go in video memory.
 SHARED_TILES, OWN_TILES = 146, 346
 FLIP_X, FLIP_Y = 0x400, 0x800
+CONTENTS, REGIONS = 20, 24  # Fields of a map's row and of the list of what is on it.
+EXIT = 0x0800356D
 
 
 def unpack_lz77(data):
@@ -140,6 +142,15 @@ def tile_set(data, record):
     address, layers = unpack_from('<2I', data, record)
     raw = unpack(data[address-BASE:address-BASE+0x10000], layers)
     return [raw[i:i+64] for i in range(0, len(raw) - 63, 64)]
+
+
+def read_exits(data, number):
+    """The exits of a map as (area, the map they lead to, the spot there)."""
+    contents = pointer(data, MAPS + MAP_SIZE*number + CONTENTS)
+    count, regions = unpack_from('<2I', data, contents + REGIONS)
+    records = [pointer(data, regions - BASE + 4*i) for i in range(count)]
+    exits = [unpack_from('<I4h4H', data, at) for at in records]
+    return [(tuple(exit[1:5]), exit[6], tuple(exit[7:])) for exit in exits if exit[0] == EXIT]
 
 
 def read_map(data, number):

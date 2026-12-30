@@ -13,7 +13,7 @@ FIRST_SPRITE = 10  # The first registry entry is sprite 10.
 HEADER = 84  # A sprite's header. Its first byte counts the animations that follow.
 # Animations by number. An enemy asks for the ones its behavior needs.
 STAND, WALK, PUNCH, KICK, STRIKE, BLOCK, HURT, SHOOT = 0, 1, 4, 5, 6, 7, 9, 18
-SHAPES = {(16, 32): (0xA000, 0x8000), (32, 32): (0x2000, 0x8000),
+SHAPES = {(16, 16): (0x2000, 0x4000), (16, 32): (0xA000, 0x8000), (32, 32): (0x2000, 0x8000),
           (32, 64): (0xA000, 0xC000), (64, 32): (0x6000, 0xC000)}  # Hardware attributes.
 FLIPPED = 0x1000
 

@@ -7,6 +7,7 @@ review.
 
 import cast
 import check_otherworld
+import namek
 import otherworld
 import saiyans as chapter
 from check_otherworld import leave, report, survive
@@ -64,10 +65,11 @@ def play(core, raw):
     e.capture('saiyans-mercy')
     p.press_until(lambda: p.flag(chapter.SPARED), 'mercy')
     p.press_until(lambda: p.flag(chapter.ENDED), 'the end')
-    p.free()
     e.capture('saiyans-end')
+    p.press_until(lambda: p.here() == namek.LAB, 'the next chapter')
     print('At the end:', report(p))
     print('Review local/saiyans-*.png')
+    return p
 
 
 if __name__ == '__main__':

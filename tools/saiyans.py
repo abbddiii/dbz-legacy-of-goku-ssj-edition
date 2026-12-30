@@ -7,6 +7,7 @@ from cast import (FALLEN_NAPPA, FALLEN_VEGETA, GOKU, GREAT_APE, KING_KAI, KRILLI
                   VEGETA, YAJIROBE, YOUNG_GOHAN)
 from log1 import read_map
 from maps import door, replace_map
+from namek import ARRIVAL, LAB
 from otherworld import WASTES
 from places import once, open_place, tune, until
 from script import (BIG_BLAST, DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both,
@@ -166,7 +167,7 @@ def spare_vegeta(field):
         say(KRILLIN, "Without him, Earth's Dragon Balls are gone. But those two talked about "
                      'a place called Namek. That is where Kami came from!'),
         say(GOKU, 'More Dragon Balls... Then we know where to go next.'),
-        raise_flag(ENDED)], both(flag(SPARED), unset(ENDED)))
+        raise_flag(ENDED) + travel(LAB, *ARRIVAL)], both(flag(SPARED), unset(ENDED)))
 
 
 def fill_field(image, text, alge):

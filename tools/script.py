@@ -60,6 +60,8 @@ def first_choice():
 
 # Actions. A walk takes a speed, where 100 is normal, and ignores walls.
 def raise_flag(n):
+    if n > 447:
+        raise ValueError(f'Flag {n} is a mark for a visited map')
     return call(29, n)
 
 
