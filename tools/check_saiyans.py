@@ -11,12 +11,13 @@ import check_otherworld
 import namek
 import otherworld
 import saiyans as chapter
-from check_otherworld import leave, report, survive
-from emulator import check, read_build
-from script import DANGER
+from check_otherworld import aside, leave, report, survive
+from check_story import MANY_TRIES, SKILLS
+from emulator import SAVE, check, read_build
+from script import DANGER, KAIOKEN
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
-TRIES = 6  # Fights with each Saiyan. At least half should be won.
+TRIES = 6  # Fights with Nappa and the Great Ape. At least half should be won.
 
 
 def meet(p, who):
@@ -27,6 +28,18 @@ def meet(p, who):
             return
         p.attack(enemies)
     raise SystemExit('No enemy came near Goku')
+
+
+def older_save(p):
+    """Use a save pad with a Goku who trained before King Kai taught the Kaio-ken."""
+    at, flag = SAVE + 0x55 + (otherworld.TAUGHT_KAIOKEN >> 3), otherworld.TAUGHT_KAIOKEN & 7
+    p.e.write(at, bytes([p.e.read(at, 1)[0] & ~(1 << flag)]))
+    skills = [skill for skill in p.skills() if skill != KAIOKEN]
+    p.e.write(SKILLS, bytes([len(skills), *skills]))
+    for _ in range(2):
+        p.use_pad(*PADS[otherworld.WASTES])
+        p.free()
+    check('a save pad teaches the Kaio-ken once', p.skills() == [*skills, KAIOKEN], p.skills())
 
 
 def play(core, raw):
@@ -50,6 +63,8 @@ def play(core, raw):
         e.capture(f'saiyans-path-{n + 1}')
         if places[n] in PADS:
             p.use_pad(*PADS[places[n]])
+        if n == 0:
+            aside(p, older_save)
         leave(p, way, places[n + 1])
 
     p.press_until(lambda: p.flag(chapter.FOUND_SAIYANS), 'meeting the Saiyans')
@@ -65,7 +80,7 @@ def play(core, raw):
     e.run(200)
     print('Before Vegeta:', report(p))
     e.capture('saiyans-vegeta')
-    p.win(cast.VEGETA, 'Goku can beat Vegeta', TRIES)
+    p.win(cast.VEGETA, 'Goku can beat Vegeta', MANY_TRIES)
     p.press_until(lambda: p.flag(chapter.VEGETA_BEATEN), 'the change')
     e.run(200)
     e.capture('saiyans-ape')

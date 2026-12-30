@@ -24,6 +24,7 @@ DANGER = 32  # Plays when Majin Buu arrives in the original.
 HEAVY_BLOW, BIG_BLAST, FANFARE = 51, 32, 42
 # Items, numbered as in the game's own table.
 SENZU_BEAN, DYNA_CAP = 21, 22
+KAIOKEN = 22  # A skill. It is Super Saiyan 3 in the original, see kaioken.py.
 GIVE_POINTS = 153  # A command the original has no use for here. add_give_points replaces it.
 
 

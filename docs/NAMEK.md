@@ -75,12 +75,12 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - Frieza's forms each fill Goku's health when they are beaten, because the original has no save pad there either. Losing means starting again from the pad beside the ship.
 - Krillin dies on the plains, and the Dragon Balls bring him back, as in the original.
 - The Super Saiyan has no time limit in the last fight. Goku can use energy attacks as well, and hits much harder.
-- Afterwards the Super Saiyan is a skill, as in Buu's Fury: choose it with L and hold B. It uses up its own energy.
+- Afterwards the Super Saiyan is a skill, as in Buu's Fury: choose it with L and hold B. It is separate from the Kaio-ken in OTHERWORLD.md. It uses up its own energy.
 - The original ends with a few lines of text. Here they lead into a scene at Kame House, and the game goes on after it.
 - Dialogue is written fresh.
 
 ## Evidence
-VERIFIED tools/check_frieza.py on the same emulator, going on from the ship with the same Goku, with 215 health and 22 in each stat. He wins 6 of 6 fights with each form, is a Super Saiyan in the last one, gets home as himself, turns into a Super Saiyan with L and B, and flies home with Gohan. Captures are local/frieza-*.png.
+VERIFIED tools/check_frieza.py on the same emulator, going on from the ship with the same Goku, with 215 health and 22 in each stat. He wins 6 of 6 fights with each of the first three forms and 11 of 12 with the last, where he is a Super Saiyan, gets home as himself, turns into a Super Saiyan with L and B, and flies home with Gohan. Captures are local/frieza-*.png.
 VERIFIED tools/check_ginyu.py in headless mGBA 0.9.3 on Linux. Goku goes on from the temple in the same playthrough, rests at the save pad before each fight, can walk on after it, and leaves the valley with 7414 experience. Captures are local/ginyu-*.png.
 VERIFIED the squad's fights from many starting moments, none of which froze. Goku won 19 of 24 fights against Recoome and 15 of 24 against Ginyu, and 51 of 56 against Burter and Jeice together.
 VERIFIED tools/check_namek.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all chapters by the controls alone, to the end of the temple. Goku leaves Earth at 181 health, reaches the temple in 4 of 4 walks past the soldiers with 89 to 137 left, and ends the temple with 146 of 191. In each walk he takes the soldiers on at a different distance, because they stand still until he comes near. Captures are local/namek-*.png.
