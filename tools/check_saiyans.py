@@ -13,7 +13,7 @@ import otherworld
 import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
 from check_story import MANY_TRIES, SKILLS
-from emulator import SAVE, check, read_build
+from emulator import check, read_build
 from script import DANGER, KAIOKEN
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
@@ -32,14 +32,23 @@ def meet(p, who):
 
 def older_save(p):
     """Use a save pad with a Goku who trained before King Kai taught the Kaio-ken."""
-    at, flag = SAVE + 0x55 + (otherworld.TAUGHT_KAIOKEN >> 3), otherworld.TAUGHT_KAIOKEN & 7
-    p.e.write(at, bytes([p.e.read(at, 1)[0] & ~(1 << flag)]))
+    p.set_flag(otherworld.TAUGHT_KAIOKEN, False)
     skills = [skill for skill in p.skills() if skill != KAIOKEN]
     p.e.write(SKILLS, bytes([len(skills), *skills]))
     for _ in range(2):
         p.use_pad(*PADS[otherworld.WASTES])
         p.free()
     check('a save pad teaches the Kaio-ken once', p.skills() == [*skills, KAIOKEN], p.skills())
+
+
+def older_ending(p):
+    """Enter the battlefield as in a save from when the story ended with Vegeta's escape."""
+    for step in range(chapter.FOUND_SAIYANS, chapter.ENDED + 1):
+        p.set_flag(step, True)
+    leave(p, (104, 8), chapter.FIELD)
+    p.press_until(lambda: p.here() == namek.LAB, 'the way on from an older ending')
+    p.press_until(lambda: p.flag(namek.MET_BRIEF), 'meeting Dr. Brief')
+    check('an older save goes on to Namek', True)
 
 
 def play(core, raw):
@@ -65,6 +74,8 @@ def play(core, raw):
             p.use_pad(*PADS[places[n]])
         if n == 0:
             aside(p, older_save)
+        if places[n] == chapter.CAMP:
+            aside(p, older_ending)
         leave(p, way, places[n + 1])
 
     p.press_until(lambda: p.flag(chapter.FOUND_SAIYANS), 'meeting the Saiyans')

@@ -49,6 +49,12 @@ class Player:
     def flag(self, n):
         return bool(self.e.read(SAVE + 0x55 + (n >> 3), 1)[0] >> (n & 7) & 1)
 
+    def set_flag(self, n, up):
+        """Change a save flag in memory, to stand in for a save from an older build."""
+        at = SAVE + 0x55 + (n >> 3)
+        old = self.e.read(at, 1)[0]
+        self.e.write(at, bytes([old | 1 << (n & 7) if up else old & ~(1 << (n & 7))]))
+
     def here(self):
         return tuple(self.e.read(MAP, 2))
 
@@ -489,6 +495,7 @@ def play(core, raw):
     p.talk(cast.GOHAN, lambda: p.flag(story.MET_GOHAN))
     p.free()
     check('nothing lands early', not p.flag(story.RADITZ_LANDED))
+    p.set_flag(story.PROLOGUE, False)  # As in a save from before the game had first lines.
     p.talk(cast.KRILLIN, lambda: p.flag(story.RADITZ_LANDED))
     island_song, scene_songs = p.song(), set()
     p.press_until(lambda: scene_songs.add(p.song()) or p.flag(story.GOHAN_TAKEN),
@@ -496,6 +503,8 @@ def play(core, raw):
     e.run(200)
     check('Raditz brings his own song, and it ends when he leaves',
           DANGER in scene_songs and p.song() == island_song != DANGER, scene_songs)
+    check('an older save skips the first lines later on', not p.flag(story.PROLOGUE))
+    p.set_flag(story.PROLOGUE, True)
     check('Gohan and Raditz are gone', not p.find(cast.GOHAN) and not p.find(cast.RADITZ))
     check('Piccolo is here', len(p.find(cast.PICCOLO)) == 1)
     p.press_until(lambda: p.flag(story.TRUCE), 'the truce')

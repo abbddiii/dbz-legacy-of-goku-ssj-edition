@@ -7,7 +7,7 @@ from cast import (FALLEN_NAPPA, FALLEN_VEGETA, GOKU, GREAT_APE, HERB, KING_KAI, 
                   SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
 from log1 import read_map
 from maps import door, replace_map
-from namek import ARRIVAL, LAB
+from namek import ARRIVAL, LAB, MET_BRIEF
 from otherworld import WASTES
 from places import once, open_place, tune, until
 from script import (BIG_BLAST, DANGER, DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When,
@@ -56,6 +56,7 @@ def fill_path(image, text):
         face(PLAYER, UP),
         say(GOKU, 'Gohan and Krillin are still fighting, north of here. Hold on!'),
         raise_flag(LANDED)], until(LANDED))
+    catch_up(landing)
     landing.save()
     for key, spots in SAIBAMEN_AT.items():
         place = open_place(image, text, key)
@@ -68,7 +69,15 @@ def fill_path(image, text):
         place.save()
     camp = open_place(image, text, CAMP)
     camp.reroute(FIELD, FIELD, (28, 476))
+    catch_up(camp)
     camp.save()
+
+
+def catch_up(place):
+    """Send Goku on to Dr. Brief. In older saves the story ended with him on the battlefield."""
+    place.scene([
+        say(GOKU, 'Krillin and Gohan are on their way to Namek. Time to catch up with them!'),
+        travel(LAB, *ARRIVAL)], both(flag(ENDED), unset(MET_BRIEF)))
 
 
 def meet_nappa(field):
@@ -196,6 +205,7 @@ def fill_field(image, text, alge):
     fight_ape(field)
     cut_tail(field)
     spare_vegeta(field)
+    catch_up(field)
     field.save()
 
 

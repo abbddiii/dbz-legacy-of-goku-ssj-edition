@@ -57,7 +57,7 @@ def fill_island(image, text):
     island.scene([
         Say(0, 'It has been five years since Goku last saw his oldest friends. Today he brings his '
                'son Gohan to meet them, at the house of his old teacher, Master Roshi.'),
-        raise_flag(PROLOGUE)], until(PROLOGUE))
+        raise_flag(PROLOGUE)], both(unset(PROLOGUE), unset(RADITZ_LANDED)))  # Older saves lack it.
     island.person(KRILLIN, (448, 368), wander=(416, 344, 480, 408), steps=[
         When(before,
              say(KRILLIN, "Hey, Goku! Married life hasn't slowed you down, has it?"),
