@@ -6,6 +6,7 @@ from army import add_army
 from art import Art
 from cast import add_cast
 from flare import add_solar_flare
+from flying import add_flying
 from frieza import add_frieza
 from ginyu import add_squad
 from herbs import add_herbs
@@ -24,6 +25,7 @@ from saplings import add_saplings
 from scouter import add_scouter
 from spirit_bomb import add_spirit_bomb
 from script import Text
+from river import RIVERBANKS
 from story import add_story
 from tools.webfoot.formats import bps
 from truce import add_truce
@@ -54,7 +56,7 @@ def build(games):
     fill_house(image, text)
     add_journal(image)
     add_scouter(image)
-    add_truce(image)
+    add_truce(image, add_flying(image, RIVERBANKS))
     mark_earth(image)
     art.save()
     text.save()

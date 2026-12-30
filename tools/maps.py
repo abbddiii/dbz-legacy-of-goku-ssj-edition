@@ -32,6 +32,7 @@ FLIPS = (0, False, False), (0x400, True, False), (0x800, False, True), (0xC00, T
 JOINED, EXIT_EVENT = 0x080072CD, 0x0800776D
 STEP = {DOWN: (0, 16), UP: (0, -16), LEFT: (-16, 0), RIGHT: (16, 0)}
 RIM = 16  # How far keep_in_reach() moves the edge of a map inward.
+EDGE = 4  # Cells of 8 pixels, deeper than any way out along the edge.
 BODY = 16, 8  # The ground a character takes up. Its position is the top left corner.
 
 
@@ -208,6 +209,27 @@ def wall_off(image, place, blocked):
     pack_into('<I', image.data, record + WALLS, BASE + image.put(walls))
 
 
+def map_size(image, record):
+    scroll = unpack_from('<2H', image.data, record + SCROLL)
+    return [(a + b)//8*8 for a, b in zip(scroll, VIEW)]
+
+
+def fly_inland(image, place):
+    """Along the edge of a map, let Goku fly only where he could walk.
+
+    Otherwise he could leave over water, and stand in it on the next map.
+    """
+    record = image.follow(image.follow(place.at + GRAPHICS))
+    width, height = (size//8 for size in map_size(image, record))
+    walk, air = (map_collision.read_grid(bytes(image.data), BASE + record, kind).grid
+                 for kind in (map_collision.WALK, map_collision.SECOND))
+    closed = [(x, y) for x in range(width) for y in range(height)
+              if not (EDGE <= x < width - EDGE and EDGE <= y < height - EDGE)
+              and not map_collision.walkable(walk, x, y)]
+    air = map_collision.encode(map_collision.with_cells(air, closed, False))
+    pack_into('<I', image.data, record + WALLS + 4, BASE + image.put(air))
+
+
 def keep_in_reach(image, place):
     """Wall off the edge of a map where Goku fights someone strong.
 
@@ -215,8 +237,7 @@ def keep_in_reach(image, place):
     him again. The ways out now begin just inside the new walls, so only they lead Goku away.
     """
     record = image.follow(image.follow(place.at + GRAPHICS))
-    scroll = unpack_from('<2H', image.data, record + SCROLL)
-    width, height = ((a + b)//8*8 for a, b in zip(scroll, VIEW))
+    width, height = map_size(image, record)
     wall_off(image, place, lambda x, y: not (
         RIM <= 8*x < width - RIM and RIM <= 8*y < height - RIM))
     near, right, bottom = RIM + 4, width - RIM - BODY[0] - 4, height - RIM - BODY[1] - 4

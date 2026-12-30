@@ -18,11 +18,13 @@ import story
 import village
 import worldmap
 from check_otherworld import survive
-from check_story import EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
-from emulator import B, DOWN, LEFT, UP, check, read_build
+from check_story import ENERGY, EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
+from emulator import B, DOWN, LEFT, RIGHT, UP, R, check, read_build
 from script import DYNA_CAP, HERBS, SOLAR_FLARE
 from truce import TALKING
 
+# What a character does right now. The routines for flying are the only ones in new space.
+ACTION, NEW_SPACE = 0x14, 0x08800000
 MIXING, WHITE_OUT = 0x04000050, b'\xbf\0'  # How the screen brightens during a Solar Flare.
 
 
@@ -184,6 +186,8 @@ def cross_river(p, go, back):
     go((15, 8), 132, 8)
     find_stone()
     go(river.RIVER, 250, 8)
+    p.free()
+    fly_over_river(p, go, back)
     return_egg(p, back)
     call_over(lambda: not p.can_walk())
     check('three stones are needed', not p.flag(river.STONES_LAID))
@@ -208,6 +212,50 @@ def cross_river(p, go, back):
     back((15, 6))
     back((15, 5))
     back(village.CLIFFS)
+
+
+def fly_over_river(p, go, back):
+    """Fly to the far bank and back, for what lies there, and run out of energy once."""
+    e = p.e
+
+    def flying():
+        return e.word(e.word(e.player() + ACTION)) >= NEW_SPACE
+
+    def hop(key, frames, lands=True):
+        for wait in 8, 20:
+            e.run(4, R)
+            e.run(wait)
+        e.run(frames, key)
+        e.run(4, R)
+        e.run(20)
+        check('Goku lands' if lands else 'he stays in the air over water',
+              flying() != lands, e.position())
+
+    check('Goku remembers that he can fly', p.flag(river.LEARNED_TO_FLY))
+    p.go(180, 250)
+    start, before = e.position(), e.read(ENERGY, 2)
+    hop(UP, 30, lands=False)
+    check('flying takes energy', e.read(ENERGY, 2) < before)
+    e.write(ENERGY, bytes(2))
+    e.run(17, RIGHT)
+    e.run(60)
+    check('without energy he goes back', e.position() == start and not flying(),
+          e.position())
+    e.write(ENERGY, before)
+    hop(UP, 90)
+    check('he is over the river', e.position()[1] < 100, e.position())
+    e.capture('sidequests-far-bank')
+    go(river.NESTING_BANK, 380, 150)
+    p.go(205, 116)
+    e.run(20, UP)
+    points = e.read(POINTS, 1)[0]
+    p.press_until(lambda: p.flag(river.PUSHED_ROCK), 'the rock')
+    p.free()
+    points = e.read(POINTS, 1)[0] - points
+    check('the old rock gives stat points', points == 2, points)
+    hop(DOWN, 75)
+    check('and he is back', e.position()[1] > 190, e.position())
+    back(river.RIVER)
 
 
 def stand_still(p):
