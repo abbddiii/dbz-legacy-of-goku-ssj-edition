@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Status: early development">
+  <img src="https://img.shields.io/badge/status-first%20draft%2C%20playable-orange" alt="Status: first draft, playable">
   <img src="https://img.shields.io/badge/platform-Game%20Boy%20Advance-6f42c1" alt="Platform: Game Boy Advance">
   <img src="https://img.shields.io/badge/ROMs-not%20included-lightgrey" alt="ROMs not included">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
@@ -22,25 +22,23 @@
 
 *The Legacy of Goku* tells the start of the story, but its sequels play much better. This project rebuilds that first story on the last game's engine, with *Legacy of Goku II* as the guide for difficulty.
 
-## Where it stands
+## What you can play
 
-The whole story can be played from the first scene to the end, as a first draft. What comes next is balance, polish and more side quests.
+The whole story, from Roshi's Island to the end, as a first draft. An automated player finishes it from a new game. What comes next is balance, polish and more to find.
 
-| Part | State |
+| Chapter | What happens |
 |---|---|
-| Island and house you can walk through | Working |
-| Bulma, child Gohan and Krillin with early-story sprites and portraits | Working, art under review |
-| Talking to each of them | Working |
-| Practice fight in a separate test build | Working, balance untested |
-| New game that starts with a living Goku | Working, starts at level 1 with stats based on Legacy of Goku II, balance untested |
-| Saving and loading | Working, on save pads along the way |
-| Story from the opening through the Raditz fight | Working, first draft |
-| Snake Way, HFIL and King Kai | Working, first draft |
-| Nappa and Vegeta | Working, first draft |
-| Namek, the Ginyu Squad and Frieza | Working, first draft |
-| Side quests | The first ones work, see [docs/SIDEQUESTS.md](docs/SIDEQUESTS.md) |
+| Earth | Raditz takes Gohan, and Goku follows him through the woods |
+| The Other World | King Yemma, Snake Way, HFIL and training with King Kai |
+| The Saiyans | Pepper Town, the wastelands, Nappa and Vegeta |
+| Namek | The temple, the Ginyu Squad and Frieza |
 
-[docs/STATUS.md](docs/STATUS.md) has the evidence behind each result, and [docs/ROADMAP.md](docs/ROADMAP.md) has the order of work.
+- **Six skills:** Energy Blast, Solar Flare, Kamehameha, Kaio-ken, Spirit Bomb and Super Saiyan.
+- **Side quests:** more than a dozen, for stat points and other rewards.
+- **Flying:** over water and cliffs on some maps, as in the original.
+- **Help on the way:** a journal with your next goal, a Scouter that knows everyone in the story, and lessons when you need them.
+
+The [player's guide](docs/GUIDE.md) has the controls, the skills and the known flaws. [docs/STATUS.md](docs/STATUS.md) has the evidence behind each result, and [docs/ROADMAP.md](docs/ROADMAP.md) has the order of work.
 
 ## Getting started
 
@@ -57,22 +55,29 @@ pwsh -NoProfile -File smoke.ps1
 
 **Build the game**
 
-Put ZIPs of your own USA copies of the three games in `roms/`, then run:
+1. Run `setup.ps1` once, as above.
+2. Put a ZIP of each of your own three games in `roms/`: *The Legacy of Goku*, *The Legacy of Goku II* and *Buu's Fury*, all from the USA. The script knows them by their contents, so the file names don't matter.
+3. Run the build:
 
-```powershell
-python tools/start.py
-```
+   ```powershell
+   python tools/start.py
+   ```
 
-It checks each game's hash and writes `build/start.gba`. To play it through automatically, follow the emulator notes in [docs/TOOLING.md](docs/TOOLING.md) and run `python tools/check_start.py`.
+It writes two files and never changes your games:
 
-Everything you build stays in ignored folders on your computer.
+- `build/start.gba` is the game. Open it in a Game Boy Advance emulator.
+- `build/start.bps` is a patch that turns your own *Buu's Fury* into the same game, with any BPS patcher. Please don't share either file, because both contain parts of the original games.
+
+If it says `No verified ... ZIP in roms/`, that game is missing or another version. `BG3E` is *Buu's Fury*, `ALGE` is *The Legacy of Goku* and `ALFE` is *The Legacy of Goku II*.
+
+To have the game play itself as a test, follow the emulator notes in [docs/TOOLING.md](docs/TOOLING.md). Everything you build stays in ignored folders on your computer.
 
 ## What's inside
 
 | Path | What it holds |
 |---|---|
 | `tools/` | Scripts that import characters, patch the engine, build and check |
-| `docs/` | Status, roadmap, decisions, character notes and tooling |
+| `docs/` | Player's guide, chapters, side quests, status, roadmap and tooling |
 | `rag/` | An index of where each piece of evidence lives |
 | `.githooks/` | Checks that keep game data out of commits |
 
