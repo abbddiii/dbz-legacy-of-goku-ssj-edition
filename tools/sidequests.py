@@ -6,11 +6,12 @@ for its own places.
 from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, INVENTOR, KORIN, LOST_BOY, MAGAZINE,
                   MOTHER, NEKO, POLICE, POPO, PRINCESS_SNAKE, PUAR, ROBBER, ROSHI, SPIRIT, TIEN,
                   TOWNSPEOPLE, WISE_MAN, WOLF, YAMCHA)
+from follow import follow
 from lessons import BAG
 from opening import ISLAND
 from places import Place, once, open_place, until
-from script import (DUEL, DYNA_CAP, FANFARE, HERBS, SENZU_BEAN, Say, When, both, carries,
-                    first_choice, flag, give_item, give_points, heal, lacks, play_music,
+from script import (ADD, DUEL, DYNA_CAP, EQUAL, FANFARE, HERBS, PUSH, SENZU_BEAN, Say, When, both,
+                    carries, first_choice, flag, give_item, give_points, heal, lacks, play_music,
                     play_sound, raise_flag, reload, say, take_item, travel, unset, vanish, wait,
                     walk)
 
@@ -19,7 +20,9 @@ HOME_AGAIN = 267  # Raised after Namek, at the end of the story.
 MAGAZINES = range(320, 323)
 RETURNED_MAGAZINES, MET_TIEN, MET_YAMCHA, FOUND_NEKO, RETURNED_NEKO = range(323, 328)
 DANCED, BEAT_SNAKE, SNAKE_OVER, ASKED_FOR_SPIRITS = range(328, 332)
-SPIRITS, RETURNED_SPIRITS = range(332, 335), 335
+SPIRITS, RETURNED_SPIRITS = range(332, 335), 335  # Each one is back with the attendant.
+LED = range(276, 279)  # Goku has asked each one to come along.
+IN_LINE = (120, 88), (104, 104), (120, 120)
 ATE_HERB = 336
 ROBBERS_BEATEN, SAVED_BANK = range(337, 340), 340
 FOUND_BOY, BOY_HOME = 341, 342
@@ -182,35 +185,71 @@ def add_princess_snake(image, text, road, kind):
     place.save()
 
 
+def following(n):
+    """Whether Goku is leading this spirit back."""
+    return both(flag(LED[n]), unset(SPIRITS[n]))
+
+
+def leading(spirits=range(3)):
+    """How many of these spirits Goku is leading, which is never more than one."""
+    first, *more = map(following, spirits)
+    return first + b''.join(check + bytes([ADD]) for check in more)
+
+
+def leads_no_one(spirits=range(3)):
+    return leading(spirits) + bytes([PUSH, 0, EQUAL])
+
+
 def add_spirits(image, text, landing, side_paths):
-    """Three spirits hide on the side paths. Their attendant waits where Goku lands."""
+    """Three spirits hide on the side paths. Goku leads them back one at a time, as in the original.
+
+    Their attendant waits where Goku lands.
+    """
+    behind = follow(image, *LED)
     place = Place(image, text, landing)
+    thanks = [
+        say(ATTENDANT, 'That is all of them! King Yemma never has to hear about this.'),
+        say(GOKU, 'They just wanted a walk, I think.'),
+        say(ATTENDANT, 'Then the walk did you good, too. Take this for your trouble.'),
+        raise_flag(RETURNED_SPIRITS) + raise_flag(ASKED_FOR_SPIRITS), *reward(2)]
+    back = both(*map(flag, SPIRITS))
     place.person(ATTENDANT, (160, 88), [
         When(flag(RETURNED_SPIRITS),
              say(ATTENDANT, 'All spirits present. I am never taking my eyes off them again.')),
-        When(both(*map(flag, SPIRITS), unset(RETURNED_SPIRITS)),
-             say(ATTENDANT, 'That is all of them! King Yemma never has to hear about this.'),
-             say(GOKU, 'They just wanted a walk, I think.'),
-             say(ATTENDANT, 'Then the walk did you good, too. Take this for your trouble.'),
-             raise_flag(RETURNED_SPIRITS) + raise_flag(ASKED_FOR_SPIRITS), *reward(2)),
-        When(both(flag(ASKED_FOR_SPIRITS), unset(RETURNED_SPIRITS)),
+        When(both(back, unset(RETURNED_SPIRITS)), *thanks),  # In saves from before they followed.
+        When(both(flag(ASKED_FOR_SPIRITS), unset(RETURNED_SPIRITS), leads_no_one()),
              say(ATTENDANT, 'Still missing some. Three spirits, up the path behind me.')),
-        When(unset(ASKED_FOR_SPIRITS),
+        When(both(unset(ASKED_FOR_SPIRITS), leads_no_one()),
              say(ATTENDANT, 'Three spirits slipped away while I did my filing. I am so fired!'),
              say(GOKU, 'Where did they go?'),
-             say(ATTENDANT, 'Up the path behind me, where the zombies are. If you find them, '
-                            'send them back to me. Please!'),
-             raise_flag(ASKED_FOR_SPIRITS))])
+             say(ATTENDANT, 'Up the path behind me, where the zombies are. Lead them back to me, '
+                            'one at a time. They do not get along. Please!'),
+             raise_flag(ASKED_FOR_SPIRITS)),
+        When(leading(),
+             say(ATTENDANT, 'You found one! Back in line, you, and no more walks.'),
+             *(When(following(n), raise_flag(found)) for n, found in enumerate(SPIRITS)),
+             When(back, *thanks),
+             raise_flag(ASKED_FOR_SPIRITS) + reload(landing))])
+    for spot, found in zip(IN_LINE, SPIRITS):
+        place.person(SPIRIT, spot, when=once(found))
+    for n, behavior in enumerate(behind):
+        place.follower(SPIRIT, behavior, following(n))
     place.save()
     spots = (200, 104), (128, 112), (160, 128)
-    lines = ('Is it filing time already? Fine, I am going.',
-             'I was here first! ...Oh, you mean back there. All right.',
-             'They called me evil! I only bite sometimes. I will go if you ask nicely.')
-    for found, key, spot, line in zip(SPIRITS, side_paths, spots, lines):
+    lines = (('Is it filing time already? Fine. You go ahead, I am right behind you.',
+              'With him along? I would only get lost again. Come back when you are alone.'),
+             ('I was here first! ...Oh, you mean back there. All right, lead the way.',
+              'I do not walk with other spirits. Take that one home first.'),
+             ('They called me evil! I only bite sometimes. I will come if you ask nicely.',
+              'Two of us at once? I might bite. Come back alone.'))
+    for here, (key, spot, (yes, no)) in enumerate(zip(side_paths, spots, lines)):
         path = Place(image, text, key)
-        path.person(SPIRIT, spot, when=until(found), steps=[
-            # It floats out of sight. Loading the map again would bring the zombies back.
-            say(SPIRIT, line), raise_flag(found), walk(SPIRIT, spot[0], -40, 200)])
+        others = [n for n in range(3) if n != here]
+        path.person(SPIRIT, spot, when=until(SPIRITS[here]), behavior=behind[here], steps=[
+            When(leading(others), say(SPIRIT, no)),
+            When(leads_no_one(others), say(SPIRIT, yes), raise_flag(LED[here]))])
+        for n in others:
+            path.follower(SPIRIT, behind[n], following(n))
         path.save()
 
 

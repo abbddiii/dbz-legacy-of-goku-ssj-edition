@@ -15,7 +15,7 @@ from script import (BROTHERS, DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, L
                     forget_skill, give_points, heal, learn_skill, lie_down, play_music, play_sound,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
 from sidequests import (HOME_AGAIN, TOWN, add_lookout_friends, add_lost_boy, add_princess_snake,
-                        add_spirits, add_town)
+                        add_spirits, add_town, leads_no_one)
 from story import BANDITS, RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
@@ -108,7 +108,7 @@ def fill_landing(image, text):
     for key, spots in SIDE_PATHS.items():
         side = open_place(image, text, key)
         for spot in spots:
-            side.enemy(*ZOMBIE, spot)
+            side.enemy(*ZOMBIE, spot, when=leads_no_one())  # They let a spirit pass.
         side.save()
 
 
