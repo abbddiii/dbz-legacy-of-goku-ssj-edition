@@ -67,3 +67,4 @@ VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in th
 - Bubbles and Gregory, native sprites 40 and 135, text only. Not compared with the original.
 - Goku has the halo (sprite 117) until he leaves King Kai, then the living look (sprite 115).
 - Zombies, native sprite 170.
+- Raditz in the grove, sprites 310 and 312, portrait 166, as in the Raditz chapter. He has no halo.

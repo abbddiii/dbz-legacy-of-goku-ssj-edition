@@ -12,7 +12,7 @@ VERIFIED the practice room in build/trial.gba, with tools/check_trial.py in mGBA
 The island, cast, krillin, portrait, roster and faces builds were steps toward the start build. Each was made from the last, and their scripts and hashes are in Git history up to commit b4ef973. VERIFIED that the direct build kept their art: all 72 sprite frames and the three portraits match the faces build pixel for pixel.
 
 ## Start build (latest playable)
-VERIFIED build/start.gba e96e109aa07e1a8f69a134e4c558430b34a8c3e42d97b700ea9ef1538ffe3665 and build/start.bps d9e3cb228b2a316a73a6260ac9462e66fefb6879b6725eff2f00488813ecfe58. Two builds on Linux matched. This version was not built on Windows, but the builds of both systems have matched so far, last checked at commit 0dbf3aa. tools/check_start.py, tools/check_story.py and tools/check_otherworld.py pass on Linux. These hashes include the remade portraits described in TOOLING.md.
+VERIFIED build/start.gba 9805a2ceae47453bdb4afa29d006accbb875ad262ec11cdb6a0921c0d59ba53a and build/start.bps c115b8a4ed83736127bb39c217737ef8251a3e9e74192607893c95cdd090836e. Two builds on Linux matched. This version was not built on Windows, but the builds of both systems have matched so far, last checked at commit 0dbf3aa. tools/check_start.py, tools/check_story.py and tools/check_otherworld.py pass on Linux. These hashes include the remade portraits described in TOOLING.md.
 VERIFIED the story plays from New Game to King Yemma. See RADITZ.md for its scenes, evidence and open points.
 VERIFIED the story plays from King Yemma to Kami's Lookout. See OTHERWORLD.md.
 VERIFIED in a one-off check that tools/log1.py reads all 42 maps of the original, and none has more tiles than one map can hold here. Only King Kai's planet is in the game.

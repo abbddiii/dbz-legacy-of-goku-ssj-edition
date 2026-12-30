@@ -5,18 +5,19 @@ up and the map loads again, with the runner somewhere else or gone.
 """
 from struct import pack
 
-from cast import BUBBLES, GOZ, GREGORY, KAMI, KING_KAI, MEZ, Look
+from cast import BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ, Look
 from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import joined_exit, replace_map
-from places import ALWAYS, ON_ARRIVAL, Place, find_map, tune, until
+from places import ALWAYS, ON_ARRIVAL, Place, find_map, once, tune, until
 from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, both, call, face, flag, lie_down,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk,
                     wear)
+from story import RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
 LANDING, BEND, LEDGE, LAKE, SHORE = (18, 1), (18, 2), (18, 3), (18, 5), (18, 6)
-ORCHARD, ARENA, GROVE = (18, 9), (18, 10), (18, 11)
+ORCHARD, MAZE, GROVE = (18, 9), (18, 10), (18, 11)  # Spikes block the maze.
 SIDE_PATHS = {(18, 12): [(130, 120)], (18, 13): [(100, 80)],
               (18, 14): [(120, 200), (220, 200), (170, 260)]}
 # Ledges and walls cannot be crossed on these, so the paths go around them.
@@ -30,13 +31,15 @@ BUBBLES_RAN = range(179, 182)  # The last one means caught.
 GREGORY_STARTED = 182
 GREGORY_RAN = range(183, 186)
 TRAINED, HOME = 216, 217  # The original scripts use 187 to 215.
+# Optional scenes take flags from 300 up, clear of the story's.
+FOUND_BROTHER, BEAT_BROTHER, REMATCH_OVER = 300, 301, 302
 ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this chapter uses it.
 GOKU = LIVING_GOKU.portrait
 # King Kai's planet borrows a map whose name is text the rest of the story does not show.
 PLACE_NAMES, NAME_FIELD = 0x6BCE8, 12
 # A script command that no script here uses, replaced by one that adds stat points.
 COMMANDS, GIVE_POINTS = 0x55098, 153
-TRAINING = 10
+TRAINING, REMATCH = 10, 5
 
 
 def add_give_points(image):
@@ -127,7 +130,8 @@ def fill_race(image, text):
              say(GOZ, 'You look hungry. Past the water there is an orchard, and one tree there '
                       'has a very special fruit. Eat first!'),
              raise_flag(CAUGHT_GOZ)),
-        say(GOZ, 'Follow the water to the orchard. The fruit is on the big tree by the cracks.')])
+        say(GOZ, 'Follow the water to the orchard. The fruit is on the big tree by the cracks.'),
+        say(GOZ, 'Stay out of the grove below it. A sore loser with a tail is sulking there.')])
     # The way back is behind the fence on the right.
     lake.region([travel(LEDGE, 190, 40)], ALWAYS, ON_ARRIVAL, (272, 96, 304, 312))
     lake.reroute(LEDGES, SHORE, (90, 270))
@@ -141,11 +145,10 @@ def fill_orchard(image, text):
     shore.reroute(LEDGES, LAKE, (30, 200))
     shore.reroute(BRIDGE, ORCHARD, (24, 236))
     shore.save()
-    for key in (ARENA, GROVE):
-        open_place(image, text, key).save()
 
     orchard = open_place(image, text, ORCHARD)
     orchard.reroute(FALLS, SHORE, (280, 60))
+    orchard.reroute(MAZE, GROVE, (30, 80))
     orchard.desk([
         When(both(flag(CAUGHT_GOZ), unset(ATE_FRUIT)),
              goku('Wow, look at that fruit! Just one bite...'),
@@ -164,6 +167,35 @@ def fill_orchard(image, text):
         goku('Thanks, Goz! You two are all right!'),
         raise_flag(LEFT_HFIL), travel(PLANET, 152, 400)], chased)
     orchard.save()
+
+
+def fill_rematch(image, text):
+    """Raditz is in the grove below the orchard. Goku can leave without ever meeting him."""
+    grove = open_place(image, text, GROVE)
+    grove.reroute(MAZE, ORCHARD, (360, 270))
+    grove.person(RADITZ, (190, 170), when=until(FOUND_BROTHER))
+    grove.scene([
+        walk(PLAYER, 130, 170), face(PLAYER, RIGHT), face(RADITZ, LEFT),
+        goku('Raditz! So this is where you ended up.'),
+        say(RADITZ, 'Kakarot! One lucky shot, and I am stuck with two giggling ogres!'),
+        goku('Mez and Goz? I like them!'),
+        say(RADITZ, 'Enough! This time there is no Namekian to help you.'),
+        raise_flag(FOUND_BROTHER), reload(GROVE)], until(FOUND_BROTHER),
+        area=(48, 144, 288, 288))  # Below the save pad.
+    grove.enemy(RADITZ_TYPE, RADITZ, (190, 170),
+                both(flag(FOUND_BROTHER), unset(BEAT_BROTHER)),
+                defeated=raise_flag(BEAT_BROTHER) + wait(60) + travel(GROVE, 150, 170))
+    grove.person(FALLEN_RADITZ, (190, 170), when=once(BEAT_BROTHER), steps=[
+        say(RADITZ, 'Go away, Kakarot. I am resting.')])
+    grove.scene([
+        face(PLAYER, RIGHT),
+        say(RADITZ, 'Twice... And this time you did it alone.'),
+        goku('That was a great match! Come and train with me. King Kai lives right up there!'),
+        say(RADITZ, 'Save your pity. Next to Vegeta and Nappa, I am nothing. You will see.'),
+        call(GIVE_POINTS, REMATCH),
+        goku("Then I'd better keep going. I feel stronger already! I have 5 points to spend."),
+        raise_flag(REMATCH_OVER)], both(flag(BEAT_BROTHER), unset(REMATCH_OVER)))
+    grove.save()
 
 
 def add_chase(place, key, who, flags, start, spots, lines):
@@ -245,5 +277,6 @@ def add_otherworld(image, text, alge):
     fill_landing(image, text)
     fill_race(image, text)
     fill_orchard(image, text)
+    fill_rematch(image, text)
     fill_planet(image, text, alge)
     fill_lookout(image, text)
