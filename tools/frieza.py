@@ -185,7 +185,8 @@ def add_frieza(image, text, alge):
     set_enemies(image)
     keep_super_saiyan(image)
     leave_ship(image, text)
-    plains = open_original(image, text, alge, PLAINS, [])
+    # Only the dying plains keep fighters from walking out of sight behind the two hills.
+    plains = open_original(image, text, alge, PLAINS, [], walls=DYING_PLAINS)
     for friend, spot in FRIENDS.items():
         plains.person(friend, spot, when=until(KRILLIN_LOST), steps=[
             say(friend, 'Be careful! He keeps getting stronger!')])
