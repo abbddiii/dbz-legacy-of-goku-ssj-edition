@@ -1,0 +1,14 @@
+vendor/
+local/
+build/
+*.gba
+*.zip
+*.7z
+*.sav
+*.srm
+*.ips
+*.bps
+*.ups
+*.bin
+.env*
+__pycache__/
