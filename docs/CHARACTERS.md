@@ -36,3 +36,8 @@ VERIFIED extraction, conversion, rendering and four-direction idle and walk anim
 
 ### First island visit — faces build
 VERIFIED extraction, 2x nearest-neighbor conversion and in-game dialogue playback. Bulma ALGE portrait index 11 at file 0x53BA40 to BG3E 164, blue hair with original pink background. Child Gohan ALGE index 49 at 0x53DF0C to 165, red hat and white background. Each required 13 of 14 visible palette colors approximated. Both are candidates pending owner review of colors, cropping and different portrait scale from ALFE Krillin. No new transformations or animated portrait behavior. Native 0..162 and Krillin 163 preserved. All 72 previously imported NPC poses rechecked. These changes apply only to faces.gba. Roster remains the text-only control for this pair.
+
+### Player Goku, first island visit (start build)
+Candidate pending owner review. Scene is the opening outside Kame House, before Raditz. Source is BG3E appearance 0, runtime sprite 115 (art 105), in place of the default appearance 2, sprite 117 (art 107), which has the halo. Native art, so no extraction or conversion was needed.
+- VERIFIED rendering without the halo, standing, walking and firing Kamehameha in mGBA. See local/start-slot1.png and local/start-status.png. The status portrait has no halo.
+- UNVERIFIED period match. This is Buu's Fury art of an older Goku. Hair, gi and body proportions have not been compared with the LOG1 opening, and no LOG1 player art was imported. No transformation is available from the selectable attacks.

@@ -31,8 +31,8 @@ There is a playable test scene, not a full game yet.
 | Bulma, child Gohan and Krillin with early-story sprites and portraits | Working, art under review |
 | Talking to each of them | Working, placeholder lines |
 | Practice fight in a separate test build | Working, balance untested |
-| New game that starts with a living Goku | Next |
-| Saving and loading | Not tested |
+| New game that starts with a living Goku | Working, starts at level 1 with stats based on Legacy of Goku II, balance untested |
+| Saving and loading | Next, not tested |
 | Story from the opening to Raditz | Planned |
 
 [docs/STATUS.md](docs/STATUS.md) has the evidence behind each result, and [docs/ROADMAP.md](docs/ROADMAP.md) has the order of work.

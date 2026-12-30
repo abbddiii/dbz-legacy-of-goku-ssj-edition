@@ -6,12 +6,13 @@ Read AGENTS.md and docs/CHARACTERS.md, then STATUS, ROADMAP, DECISIONS, TOOLING 
 The goal is a private conventional GBA patch telling the first Legacy of Goku story in the Buu’s Fury engine. Use sequel movement and combat, Legacy II difficulty as reference, original pixel art and owner-directed balance. Owner supplies local materials and makes creative calls. No public release, branding change, license selection without the owner, and no browser port or native recompilation work. Never commit or upload ROMs, extracted data, saves, screenshots or patches. Read AGENTS.md for the standing era-specific character reporting rule.
 
 ## What the owner can play
-Open build/faces.gba in a GBA emulator. Start single player and advance through the existing intro. On the first controllable blue path walk right into the test warp. On the island face each wandering NPC and press A. The island has a ground floor and upstairs. The separate build/trial.gba contains the combat experiment. No integrated campaign or intended return to Snake Way from the island. Keep trial, island, cast, krillin and portrait as controls. probe31 and probe212 are diagnostics only.
+Open build/start.gba in a GBA emulator and choose New Game. It opens outside Kame House with Goku at level 1. Face each wandering NPC and press A. The earlier build/faces.gba keeps the retail intro and reaches the same island by walking right on the first controllable blue path. The island has a ground floor and upstairs. The separate build/trial.gba contains the combat experiment. No integrated campaign or intended return to Snake Way from the island. Keep trial, island, cast, krillin and portrait as controls. probe31 and probe212 are diagnostics only.
 
 ## Resume without rebuilding the parent
 1. Check Get-FileHash build/portrait.gba,build/roster.gba against STATUS.md. The portrait parent must start fb537d0e. Review local/ALGE-5700.png and local/roster-12600.png. The latter shows the three imported actors together.
 2. Run pwsh -NoProfile -File roster.ps1 -Faces from the root with the existing roster parent. This rewrites only the derived faces outputs and test evidence. If the roster is missing, first run the same command without -Faces. Expect three talk matches, then 24 cell matches per actor. Use the executable commands below if a dependency is missing.
-3. Resume the first unresolved item in ROADMAP. Keep scripts, tests and evidence notes current. Confirm a new build in mGBA before calling it playable. Make small commits on a branch. Keep the existing demos available as regressions.
+3. Run tools/start.py with the SDK Python, then python tools/check_start.py, to rebuild and check the start build.
+4. Resume the first unresolved item in ROADMAP. Keep scripts, tests and evidence notes current. Confirm a new build in mGBA before calling it playable. Make small commits on a branch. Keep the existing demos available as regressions.
 
 ## Recreate the parent only if necessary
 The ignored inputs are present on this machine. A Git clone alone does not contain them. The exact SDK and supporting checkouts are pinned in upstream.lock. The mGBA DLL digest and archive acquisition notes are in TOOLING.md. Do not overwrite an existing mismatched input. PowerShell commands from the root follow.
@@ -25,6 +26,8 @@ The ignored inputs are present on this machine. A Git clone alone does not conta
     & $py tools/portrait.py
     pwsh -NoProfile -File roster.ps1
     pwsh -NoProfile -File roster.ps1 -Faces
+    & $py tools/start.py
+    python tools/check_start.py
 
 The three owner ZIPs are under roms/. BG3E is Buu’s Fury, ALGE is LOG1, ALFE is LOG2. The SDK Python is 3.12. The separate headless runner uses system python. Parent generation also creates local/krillin-0.png and -1.png needed for pose checks. If only these sheets are missing run the SDK Python on tools/krillin.py. The SDK publication step may hit Windows os.link error 5 under sandbox restrictions. Use the approved local build environment. Profiles, tool versions, dependency SHAs and failure details are in TOOLING.md and upstream.lock.
 

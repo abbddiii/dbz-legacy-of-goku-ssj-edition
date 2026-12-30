@@ -1,2 +1,2 @@
 # Local project entry point
-Before work read AGENTS.md and docs/CLAUDE_TAKEOVER.md. Follow the linked living documents and standing character report rule. Use git status -sb and confirm local/handoff.txt before changing anything. Latest playable build is build/faces.gba. Its unchanged parent is build/roster.gba. Next task is living Goku initialization.
+Before work read AGENTS.md and docs/CLAUDE_TAKEOVER.md. Follow the linked living documents and standing character report rule. Use git status -sb and confirm local/handoff.txt before changing anything. Latest playable build is build/start.gba, a new game that opens with a level 1 living Goku outside Kame House. Its unchanged parent is build/faces.gba. Next task is ROADMAP item 1, saving and early balance.
