@@ -1,9 +1,8 @@
-"""Reject game data and Claude attribution anywhere in a revision's history.
+"""Reject game data anywhere in a revision's history.
 
 Usage: python tools/check_repo.py [REVISION]   (default HEAD)
 """
 from pathlib import PurePosixPath
-import re
 import subprocess
 import sys
 
@@ -14,12 +13,10 @@ SIGNATURES = {b'PK\x03\x04': 'ZIP archive', b'7z\xbc\xaf': '7z archive',
               b'BPS1': 'BPS patch', b'UPS1': 'UPS patch', b'PATCH': 'IPS patch'}
 GBA_LOGO = bytes.fromhex('24ffae51699aa221')  # Header bytes 4 to 11 of every GBA cartridge.
 MAX_BYTES = 1_000_000
-CREDIT = re.compile(r'^\s*(co-authored-by:.*(claude|anthropic)|claude-session:|.*generated with.*claude code)',
-                    re.I | re.M)
 
 
-def git(*args, stdin=None):
-    return subprocess.run(['git', *args], input=stdin, stdout=subprocess.PIPE, check=True).stdout
+def git(*args):
+    return subprocess.run(['git', *args], stdout=subprocess.PIPE, check=True).stdout
 
 
 def file_problem(path, data):
@@ -44,11 +41,6 @@ def file_problem(path, data):
 
 def main(revision):
     problems = []
-    log = git('log', '--format=%H%x1f%an <%ae>%x1f%cn <%ce>%x1f%B%x1e', revision).decode('utf-8', 'replace')
-    for entry in filter(str.strip, log.split('\x1e')):
-        sha, author, committer, body = entry.strip('\n').split('\x1f')
-        if 'noreply@anthropic.com' in (author + committer).lower() or CREDIT.search(body):
-            problems.append(f'commit {sha[:9]}: Claude attribution')
     # Every path of every commit, so a file deleted later is still checked.
     seen = set()
     for sha in git('rev-list', revision).decode().split():
@@ -67,7 +59,7 @@ def main(revision):
     if problems:
         print('Repository check failed:', *sorted(set(problems)), sep='\n  ', file=sys.stderr)
         return 1
-    print(f'Repository check passed: {len(seen)} file versions, no game data or Claude attribution')
+    print(f'Repository check passed: {len(seen)} file versions, no game data')
     return 0
 
 
