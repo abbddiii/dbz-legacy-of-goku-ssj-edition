@@ -57,7 +57,26 @@ Namek takes the place of the maps inside a monster, which this story does not us
 Story flags 400 to 410 and 419 are used, named in tools/namek.py. 419 goes up when the temple opens its north hall. Flags 230 to 250 remember each beaten looter, because every warp pad loads the map again. The islands and the ship use 430 to 434, and 444 when Goku is ready for Frieza, named in tools/ship.py. The Ginyu Squad uses 251 to 258 and 260, named in tools/ginyu.py, and Frieza 261 to 266 and 273 to 275, named in tools/frieza.py. The ending uses 268, 271 and 272, named in tools/homecoming.py. 267 is HOME_AGAIN in tools/sidequests.py, which gives the people on Earth new things to say.
 Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like the retail cyborg. Types 97, 98, 99 and 101 are Recoome, Burter, Jeice and Ginyu. Jeice fights like the gunmen of the woods and the others like the cyborg, but each has energy blasts of his own from tools/moves.py. Recoome charges for a second and fires four in a row. Burter fires one with hardly a pause. Jeice fires from middle distance instead of walking up. Ginyu fires three and lines up with Goku again before each. Types 102 to 105 are Frieza's forms, which fight like the cyborg too. Types 87, 95 and 113 are the officers at the ship, who line up with Goku and fire one, two and three blasts. Their flags are 279 to 284, named in tools/ship.py.
 
+## Flying
+In the original Goku can fly over Namek's water and cliffs. Its maps have a flying grid for that, `air` in tools/log1.py, and he follows it here too. It is one open area over nearly the whole map, with a few walls: the pillar in the valley can only be reached from the south, and the cliffs outside the temple only be crossed in certain places. tools/heights.py says where he can fly:
+
+| Map | Fly? | Why |
+|---|---|---|
+| Outside the temple | Yes | The ridge in the north and the plateau in the north-east have no exits, and no soldier bars the short way to the door. |
+| Valley | After the Ginyu Squad | Before, he would fly past their fights, and two quick blocks take off by accident. |
+| Islands | Yes, in two parts | He can't fly from the west to the east, or he would pass every soldier in the air. The second shore scene still carries him over. |
+| Landing | No | Nothing is out of reach on foot, and he would pass every soldier. |
+| Crater | No | He would fly past the officers, straight to the hatch. |
+| Temple, houses, ship and both plains | No | Doors, artifacts and fights with bosses. |
+
+No flight reaches a shore where a scene carries Goku over, a door, or the corner that leads from the valley to the islands. He has to land and walk there. The lake by Goku's house explains how to fly. In an older save past it, the first map where he can fly does.
+
+What only flying leads to: Senzu Beans on the plateau outside the temple and on a pillar in the valley, herbs on the ridge outside the temple and on an island south of the middle one, a big healing herb on an island in the south-east, and a boy on one in the north-west, see SIDEQUESTS.md. The beans are where the original has them. Flags 286 to 292 remember what he found. A trip there and back costs 12 to 40 of the 73 to 81 points of energy he has by then. A Goku who lands on an island without any has to wait, because one point comes back every ten seconds.
+
+UNVERIFIED which of the original's items are its flight charges. Kinds 0x20 and 0x21 lie on spots that suit them, such as the shores: (784, 432), (936, 376) and (824, 56) outside the temple, (216, 272), (480, 328), (856, 120) and (912, 560) in the valley, (160, 336), (296, 24), (392, 416), (576, 600) and more on the islands, and (664, 32), (136, 32) and (16, 48) in the crater.
+
 ## Choices made for the owner to review
+- The boy on the far island is not in the original. The original has only items there.
 - Namek uses the original's own maps, because Buu's Fury has no Namek. Grass and sky use the closest colors in its palette.
 - The original opens with Goku in the hospital. Dr. Brief mentions it instead.
 - The original has no save pads. One from Buu's Fury is drawn beside the landing place.
@@ -100,6 +119,8 @@ VERIFIED the squad's fights from many starting moments, none of which froze. Wit
 VERIFIED that solid ground stops an energy blast. With the cells around Goku closed in the game's own collision grid for shots, none of the blasts of the squad, Raditz, Nappa or Vegeta reached him, against 13 to 51 for each fight with the grid untouched. Bosses still fire at a wall, because the engine's conditions for a plan only measure distance. Water and drops stop walkers but not shots.
 VERIFIED tools/check_namek.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all chapters by the controls alone, to the end of the temple. Goku leaves Earth at 181 health, reaches the temple in 4 of 4 walks past the soldiers with 89 to 137 left, and ends the temple with 146 of 191. In each walk he takes the soldiers on at a different distance, because they stand still until he comes near. Captures are local/namek-*.png.
 VERIFIED in one-off checks that fought each of Frieza's forms and Ginyu 48 times, each fight begun differently, with the Goku who played the whole story. In a middling fight his health falls to 144, 128, 108 and 56 of 209 against forms 1 to 4, and he wins 48, 48, 48 and 41. Against Ginyu it falls to 96 of 188, and he wins 48. He starts each fight a few blows short of full health, because the enemy comes at him at once. Gathering the Kaio-ken right in front of the first three forms costs more than it brings: 107, 73 and 81, with 48, 46 and 45 wins.
+VERIFIED tools/check_heights.py, which the checks of Namek call: Goku flies to all six finds by the controls, takes each once, brings the boy home, and flies back from the ridge, the plateau and the pillar. He can't take off in the valley before the squad is beaten, and is stopped on the way from the western islands to the east. Each part is undone afterwards. Captures are local/heights-*.png, and the drawings were looked at in the game.
+VERIFIED in one-off checks: the ways out taken in the air lead to the next map with Goku on his feet, the shore scenes leave a flying Goku alone and still carry a walking one, and a save from before flying gets the explanation on each of the three maps.
 VERIFIED in one-off checks: all three houses both ways, the way between the landing and the temple both ways, and the save pad, which fills Goku's health.
 VERIFIED by tracing the temple's walls and its 34 warp pads: every looter, tablet and pedestal can be reached, and every room a pad leads to has a way back out.
 VERIFIED tools/check_ship.py on the same emulator, going on from the valley with the same Goku. He reaches the ship in 4 of 4 walks and gets in in 4 of 4, visits all four rooms, rests and hears the news. Before that he beats each officer in 8 of 8 fights, starting from the save pad and fighting whoever else comes, and then goes on as if he had left them alone. His next fights with Frieza are not made easier by it. Captures are local/ship-*.png.

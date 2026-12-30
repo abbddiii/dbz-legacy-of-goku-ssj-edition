@@ -6,9 +6,10 @@ import math
 
 import cast
 import check_ginyu
+import check_heights
 import ship as chapter
 from check_namek import attempt, walk_past
-from check_otherworld import leave, report
+from check_otherworld import aside, leave, report
 from check_story import TRIES
 from emulator import UP, check, read_build
 from music import SPACESHIP
@@ -27,6 +28,7 @@ def cross_islands(p):
     p.press_until(lambda: p.flag(chapter.SAW_ISLANDS), 'seeing the islands')
     p.free()
     p.e.capture('ship-islands')
+    aside(p, check_heights.on_islands)
     # The first soldier stands near a door, where a blow could push Goku through.
     for shore, landing, reach in (((368, 492), (320, 264), 40), ((584, 208), (728, 172), 110)):
         attempt(p, lambda: p.go(*shore, frames=9000, reach=reach),

@@ -7,9 +7,10 @@ from art import Art
 from cast import add_cast
 from fishing import add_big_fish
 from flare import add_solar_flare
-from flying import add_flying
+from flying import add_flying, plain_sky
 from frieza import add_frieza
 from ginyu import add_squad
+from heights import add_heights, namek_skies
 from herbs import add_herbs
 from homecoming import add_homecoming
 from house import fill_house
@@ -54,11 +55,13 @@ def build(games):
     add_solar_flare(image)
     add_spirit_bomb(image)
     add_herbs(image, text, art)
+    add_heights(image, text)
     fill_house(image, text)
     add_big_fish(image, text)
     add_journal(image)
     add_scouter(image)
-    add_truce(image, add_flying(image, [HOME, *RIVERBANKS]))
+    skies = [plain_sky(image, text, key) for key in (HOME, *RIVERBANKS)]
+    add_truce(image, add_flying(image, skies + namek_skies(image, text, games['ALGE'])))
     mark_earth(image)
     art.save()
     text.save()

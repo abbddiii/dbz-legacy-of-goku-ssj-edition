@@ -4,9 +4,10 @@ It plays the earlier chapters first, so Goku has the health, stats and experienc
 Captures go to local/ginyu-*.png for visual review.
 """
 import cast
+import check_heights
 import check_namek
 import ginyu as chapter
-from check_otherworld import leave, report
+from check_otherworld import aside, leave, report
 from emulator import LEFT, check, read_build
 from music import CHAMPION, TOURNAMENT
 from ship import ISLANDS
@@ -57,6 +58,7 @@ def play(core, raw):
     leave(p, (1384, 12), chapter.VALLEY)
     p.press_until(lambda: p.flag(chapter.ARRIVED), 'finding his friends')
     p.free()
+    check('he can not fly past the squad', not p.take_off())
     p.e.capture('ginyu-friends')
     p.go(224, 120)
     p.e.run(30, LEFT)
@@ -74,6 +76,7 @@ def play(core, raw):
     p.e.capture('ginyu-end')
     check('his friends went ahead', not p.find(cast.NAMEK_VEGETA))
     p.use_pad(*chapter.PAD)
+    aside(p, check_heights.on_pillar)
     leave(p, (180, 120), ISLANDS)
     print('At the end:', report(p))
     print('Review local/ginyu-*.png')
