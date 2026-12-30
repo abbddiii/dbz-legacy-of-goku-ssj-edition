@@ -119,6 +119,7 @@ VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in th
 - Frieza's soldiers, sprites 337 to 339. One of them talks, outside the temple, with portrait 199, a remake of ALGE portrait 38. Sprites from ALGE art 35 to 37: standing, walking, punching, kicking, energy attack and pain. The first frame of pain stands for blocking.
 - King Kai speaks without being seen, native portrait 87. Goku keeps the living look (sprite 115).
 - The three artifacts, sprites 340 to 342, are new drawings: a round jewel in a gold ring, in red, green and blue.
+- The saplings, sprites 373 and 374, and a planted tree, sprite 375, are new drawings by tools/cast.py, in the colors of a green tree. No portrait. The two saplings look the same, because the game finds people on a map by their sprite.
 - Vegeta on Namek, sprite 346, portrait 184. Sprite from ALGE art 79, in armor without shoulder pads. The portrait is native portrait 144 with the armor of art 79.
 - The Ginyu Squad: Recoome, sprite 349 and portrait 185, Burter, 350 and 186, Jeice, 351 and 187, and Captain Ginyu, 352 and 188. Sprites 353 to 356 show them beaten. Sprites from ALGE art 66, 7, 41 and 27, used like Vegeta's in the Saiyan chapter. The portraits of Burter and Ginyu are new drawings after the show. Those of Recoome and Jeice start from Legacy II portraits. Reviewed in local/ginyu-*.png.
 - Krillin in his gi and Gohan at five, sprites 307 and 323, stand in the valley before they change into armor.
