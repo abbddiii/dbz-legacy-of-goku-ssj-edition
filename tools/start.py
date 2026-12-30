@@ -10,6 +10,7 @@ from frieza import add_frieza
 from ginyu import add_squad
 from herbs import add_herbs
 from homecoming import add_homecoming
+from house import fill_house
 from journal import add_journal
 from kaioken import add_kaioken
 from levels import add_levels
@@ -48,6 +49,7 @@ def build(games):
     add_solar_flare(image)
     add_spirit_bomb(image)
     add_herbs(image, text, art)
+    fill_house(image, text)
     add_journal(image)
     add_scouter(image)
     add_truce(image)
