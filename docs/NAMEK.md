@@ -72,6 +72,8 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - Burter and Jeice fight side by side, as in the show. The original has them apart.
 - Ginyu does not swap bodies with Goku, as in the original game. The original has no Guldo either.
 - The squad stays where it fell. Vegeta complains about that instead of finishing them off.
+- Frieza's first three forms were easier than Ginyu, so they have more health and hit harder now, each form more than the one before. The last form is unchanged and stays the hardest.
+- On the plains, nobody can be knocked behind the hills, where the picture hid both fighters.
 - Frieza's forms each fill Goku's health when they are beaten, because the original has no save pad there either. Losing means starting again from the pad beside the ship.
 - Krillin dies on the plains, and the Dragon Balls bring him back, as in the original.
 - The Super Saiyan has no time limit in the last fight. Goku can use energy attacks as well, and hits much harder.
@@ -84,7 +86,7 @@ VERIFIED tools/check_frieza.py on the same emulator, going on from the ship with
 VERIFIED tools/check_ginyu.py in headless mGBA 0.9.3 on Linux. Goku goes on from the temple in the same playthrough, rests at the save pad before each fight, can walk on after it, and leaves the valley with 7414 experience. Captures are local/ginyu-*.png.
 VERIFIED the squad's fights from many starting moments, none of which froze. Goku won 19 of 24 fights against Recoome and 15 of 24 against Ginyu, and 51 of 56 against Burter and Jeice together.
 VERIFIED tools/check_namek.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all chapters by the controls alone, to the end of the temple. Goku leaves Earth at 181 health, reaches the temple in 4 of 4 walks past the soldiers with 89 to 137 left, and ends the temple with 146 of 191. In each walk he takes the soldiers on at a different distance, because they stand still until he comes near. Captures are local/namek-*.png.
-VERIFIED in a one-off check that fought each of Frieza's forms 24 times from different moments, at the same level: 23, 23, 22 and 22 wins, and no freeze.
+VERIFIED in one-off checks that fought each of Frieza's forms and Ginyu 48 times, each fight begun differently, with the Goku who played the whole story. In a middling fight his health falls to 144, 128, 108 and 56 of 209 against forms 1 to 4, and he wins 48, 48, 48 and 41. Against Ginyu it falls to 96 of 188, and he wins 48. He starts each fight a few blows short of full health, because the enemy comes at him at once. Gathering the Kaio-ken right in front of the first three forms costs more than it brings: 107, 73 and 81, with 48, 46 and 45 wins.
 VERIFIED in one-off checks: all three houses both ways, the way between the landing and the temple both ways, and the save pad, which fills Goku's health.
 VERIFIED by tracing the temple's walls and its 34 warp pads: every looter, tablet and pedestal can be reached, and every room a pad leads to has a way back out.
 VERIFIED tools/check_ship.py on the same emulator, going on from the valley with the same Goku. He reaches the ship in 4 of 4 walks and gets in in 4 of 4, visits all four rooms, rests and hears the news. Captures are local/ship-*.png.

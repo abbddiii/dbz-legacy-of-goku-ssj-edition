@@ -98,11 +98,16 @@ def leave_earth(image, text):
     ship.save()
 
 
-def open_original(image, text, alge, key, exits, pads=()):
+def open_original(image, text, alge, key, exits, pads=(), walls=None):
+    """Put one of the original's maps in place. `walls` is one more place whose walls count here."""
     place = open_place(image, text, key)
     place.regions = []  # Its save pads are not on the new map.
     place.copy(MUSIC, WASTELAND)
-    replace_map(image, place, read_map(alge, ORIGINALS[key]), exits, pads)
+    source = read_map(alge, ORIGINALS[key])
+    if walls:
+        other = read_map(alge, ORIGINALS[walls]).walk
+        source = source._replace(walk=[here and there for here, there in zip(source.walk, other)])
+    replace_map(image, place, source, exits, pads)
     return place
 
 

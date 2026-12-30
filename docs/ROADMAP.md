@@ -15,10 +15,9 @@ VERIFIED the story on Namek, to the end of the story. See NAMEK.md.
 VERIFIED a review of the whole story against the original. REVIEW.md lists what was fixed, how hard each fight is and what still differs.
 VERIFIED the first side quests. SIDEQUESTS.md lists them and what the original has that is still missing.
 The story can be finished. What is left makes it better.
-1. Tune Frieza's first three forms, which are easier than Ginyu, once the Kaio-ken is in.
-2. Tune the level 1 stats and all fights with owner playtests. Keep timing parity, palette review and campaign compatibility UNVERIFIED until measured.
-3. Polish each chapter after the owner has played it, starting with Raditz. REVIEW.md lists what still differs from the original.
-4. New portraits for Krillin and Gohan in armor.
-5. The side quests that are still missing. See SIDEQUESTS.md.
+1. Tune the level 1 stats and all fights with owner playtests. Keep timing parity, palette review and campaign compatibility UNVERIFIED until measured.
+2. Polish each chapter after the owner has played it, starting with Raditz. REVIEW.md lists what still differs from the original.
+3. New portraits for Krillin and Gohan in armor.
+4. The side quests that are still missing. See SIDEQUESTS.md.
 
 No multiplayer, HD rebuild, new sagas, public distribution or port work in this phase.

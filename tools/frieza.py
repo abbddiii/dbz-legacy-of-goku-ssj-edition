@@ -37,9 +37,9 @@ FRIENDS = {ARMORED_KRILLIN: (176, 448), ARMORED_GOHAN: (168, 496)}
 
 def set_enemies(image):
     for kind, level, hp, experience, strength, power, endurance in (
-            (FORMS[0], 12, 180, 400, 13, 12, 10),
-            (FORMS[1], 13, 200, 500, 14, 13, 10),
-            (FORMS[2], 14, 220, 600, 16, 14, 10),
+            (FORMS[0], 12, 300, 400, 15, 13, 11),
+            (FORMS[1], 13, 360, 500, 17, 14, 12),
+            (FORMS[2], 14, 460, 600, 18, 16, 13),
             (FORMS[3], 17, 800, 2000, 18, 17, 13)):
         tune(image, kind, like=CYBORGS, level=level, hp=hp, experience=experience,
              strength=strength, power=power, endurance=endurance)
@@ -185,7 +185,8 @@ def add_frieza(image, text, alge):
     set_enemies(image)
     keep_super_saiyan(image)
     leave_ship(image, text)
-    plains = open_original(image, text, alge, PLAINS, [])
+    # Only the dying plains keep fighters from walking out of sight behind the two hills.
+    plains = open_original(image, text, alge, PLAINS, [], walls=DYING_PLAINS)
     for friend, spot in FRIENDS.items():
         plains.person(friend, spot, when=until(KRILLIN_LOST), steps=[
             say(friend, 'Be careful! He keeps getting stronger!')])
