@@ -6,6 +6,7 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 |---|---|---|---|
 | 1 | Kami's Lookout | Kami asks if Goku is ready, and Nimbus takes him to the wastelands. | He says yes |
 | 2 | Wastelands | Goku feels that Piccolo, Tien, Yamcha and Chiaotzu are gone. Twelve Saibamen are on the way north, and a healing herb grows halfway. | Any time |
+| | Army base | Three soldiers are left of the Northern army. Nobody fights here, and nothing has to be done. | Any time |
 | 3 | Battlefield | Goku reaches Gohan and Krillin and fights Nappa. | Nappa is beaten |
 | 4 | Battlefield | Vegeta finishes Nappa off and waits. | Goku takes up the challenge |
 | 5 | Battlefield | Krillin throws Goku the last Senzu Bean. The fight with Vegeta. | Vegeta is beaten |
@@ -20,13 +21,16 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | Place | Map group and number |
 |---|---|
 | Wastelands | (20, 1) to (20, 6), native, without their retail people and scenes |
+| Army base, number 22 in the original | (20, 10), between (20, 5) and (20, 6) |
 | Battlefield, number 23 in the original | (20, 7) |
 
 Save pads are at the first and last wasteland maps, so there is one right before the battlefield.
-Story flags 218 to 222, 224 to 229, 304 and 305 are used, because the original scripts use 223. 229 and 304 are for Gohan's change, and 305 for the two beams. Flag 270 is for the herb. They are named in tools/saiyans.py. The next chapter starts when 228 is up.
+Story flags 218 to 222, 224 to 229, 304 and 305 are used, because the original scripts use 223. 229 and 304 are for Gohan's change, and 305 for the two beams. Flag 270 is for the herb. They are named in tools/saiyans.py. Flag 380 is for the find at the army base, in tools/army.py. The next chapter starts when 228 is up.
 Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta. They fight like the retail bandit, cyborg, destroyer and cyborg, except that Nappa and Vegeta fire energy blasts from afar instead of the cyborg's thin red laser. Nappa fires two slow ones and Vegeta three in quick succession, both after lining up with Goku and standing still for half a second. Guides to the original describe energy attacks for both. The destroyer stands still until Goku is near, and again after every blow, so a player could shoot the Great Ape from afar for nothing. It now comes after Goku from the start, and breathes fire and strikes as before. tools/moves.py makes these moves.
 
 ## Choices made for the owner to review
+- The army base is the original's own map. There it lies between a city and the battlefield. Here Goku comes from the wastelands, so he walks through it the other way.
+- Behind the barracks lie training weights for 1 stat point. The original has an item there too, but which one was not found out.
 - The battlefield is the original's own map. Its rocks and grass use the closest colors in Buu's Fury's palette.
 - The original has no Saibamen. These are drawn new for the walk to the battlefield, which is new too.
 - The original's Great Ape only stands and walks, so its blows are lunges.
@@ -51,6 +55,7 @@ VERIFIED on Linux that the Great Ape is about as hard now that it comes after Go
 VERIFIED on Linux that nobody can be knocked into the way out of the battlefield. A blow could carry Vegeta to the edge of the map, inside the exit, where Goku left the map before he could hit him. keep_in_reach() in tools/maps.py now walls off the edge of the maps with a strong enemy and a way out. In the same build without those walls Goku won 99 of 108, so Vegeta is as strong as before.
 VERIFIED in one-off checks on Linux, with the build of commit e0143f0. Goku was walked through the exits between the wastelands and the battlefield every 8 pixels along their width, 79 crossings, and none left him stuck. Random input from nine points of the chapter, with his health held up, never left its maps or stopped the game. Losing to Nappa, Vegeta or the Great Ape plays the losing song and returns to the title. Goku can walk out of each fight, save on the pad and load that save, and the same fight and song start again when he returns. The maps' own song comes back after each fight.
 VERIFIED in a one-off check that walked from the first save pad to the last wasteland 24 times, begun at different moments. Goku came through 24 of 24 times with 94 to 129 of about 150 health. Before the herb, and with one Saibaman behind a rock, it was 22 of 24 with as little as 33.
+VERIFIED in one-off checks on Linux: every way in and out of the army base, walked at 28 places along its two exits. tools/check_saiyans.py also speaks to the three soldiers and picks up the weights, then goes on as if Goku had left them. The original keeps a wall across the road until its story opens it, and here it is open from the start.
 VERIFIED in one-off checks: the way back from the battlefield to the save pad and in again before Vegeta's fight, and the way back out of the last wasteland map.
 VERIFIED fixed: walking back from the battlefield to the save pad put Goku inside the rocks beside the gate, where he could not move in any direction. This came in with commit 08b4232. He now arrives in the gap, and tools/check_ways.py finds such spots on every map of the story.
 UNVERIFIED how much a player enjoys the fights, how the songs suit the fights, and the two sound effects.
