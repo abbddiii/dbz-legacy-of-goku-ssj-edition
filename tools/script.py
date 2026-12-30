@@ -74,6 +74,10 @@ def join_party():
     return call(151, PLAYER)
 
 
+def learn_skill(skill):
+    return call(164, PLAYER, skill)
+
+
 def forget_skill(skill):
     return call(165, PLAYER, skill)
 

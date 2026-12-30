@@ -1,5 +1,5 @@
 """Add sprites and portraits to the game's tables, in its shared palette."""
-from struct import pack
+from struct import pack, pack_into, unpack_from
 from typing import NamedTuple
 
 from rom import BASE, pointers
@@ -11,6 +11,8 @@ SPRITES, PORTRAITS, PALETTE = 0x3C0, 0x12194, 0x5652C
 SPRITE_COUNT, PORTRAIT_COUNT = 297, 163
 FIRST_SPRITE = 10  # The first registry entry is sprite 10.
 HEADER = 84  # A sprite's header. Its first byte counts the animations that follow.
+FRAME_BYTES = 2  # Where the header keeps the size of a frame.
+MOST_FRAME_BYTES = 4096  # The engine unpacks a frame into a space this big.
 # Animations by number. An enemy asks for the ones its behavior needs.
 STAND, WALK, PUNCH, KICK, STRIKE, BLOCK, HURT, SHOOT = 0, 1, 4, 5, 6, 7, 9, 18
 SHAPES = {(16, 16): (0x2000, 0x4000), (16, 32): (0xA000, 0x8000), (32, 32): (0x2000, 0x8000),
@@ -69,7 +71,14 @@ class Art:
         """
         image = self.image
         source = image.follow(image.follow(SPRITES) + 4*(model - FIRST_SPRITE))
-        header = image.data[source:source+HEADER]
+        header = bytearray(image.data[source:source+HEADER])
+        # Someone who is hit flashes, drawn from a copy that has only this many bytes.
+        size, = unpack_from('<H', header, FRAME_BYTES)
+        size = max(size, *(len(piece.pixels) for frames in animations.values()
+                           for frame in frames for piece in frame))
+        if size > MOST_FRAME_BYTES:
+            raise ValueError(f'A frame of {size} bytes is too big for the engine')
+        pack_into('<H', header, FRAME_BYTES, size)
         made = {number: self.put_animation(frames, table)
                 for number, frames in animations.items()}
         slots = [made.get(n, made[STAND] if image.word(source + HEADER + 4*n) else None)
