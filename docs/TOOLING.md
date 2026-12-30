@@ -18,6 +18,7 @@ Put ZIPs of the three USA games in roms/ and run setup.ps1 once, then from the r
     python tools/check_frieza.py
 
 Each chapter's check plays the ones before it too, so check_frieza.py runs them all, from check_story.py to check_ship.py. It takes a few minutes.
+tools/check_ways.py needs no emulator and takes a second. It follows every exit and scripted trip of the story and checks that Goku can stand where he arrives. Run it after changing a map or an exit.
 
 The build needs only Python 3.10 or newer and takes a few seconds. It uses the SDK in vendor/ for its codecs, not its project builder.
 - tools/rom.py reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables. Everything after the build's own data stays erased.

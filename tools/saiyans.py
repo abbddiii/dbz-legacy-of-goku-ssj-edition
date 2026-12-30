@@ -189,7 +189,7 @@ def spare_vegeta(field):
 def fill_field(image, text, alge):
     field = open_place(image, text, FIELD)
     replace_map(image, field, read_map(alge, LOG1_FIELD), [
-        door((0, 432, 12, 488), LEFT, CAMP, (120, 28))])
+        door((0, 432, 12, 488), LEFT, CAMP, (104, 36))])
     field.person(VEGETA, (384, 176), when=until(NAPPA_DEAD))
     for friend, spot in FRIENDS.items():
         field.person(friend, spot, steps=[
