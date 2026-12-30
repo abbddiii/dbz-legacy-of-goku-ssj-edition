@@ -8,6 +8,9 @@ import itertools
 import math
 import random
 import struct
+import sys
+from hashlib import sha256
+from pathlib import Path
 
 import cast
 import journal
@@ -616,7 +619,8 @@ class Player:
     def use_pad(self, x, y):
         """Save on a pad, which also restores health. A blow can interrupt him.
 
-        The save goes to local/saves too, for check_saves.py.
+        The save goes to local/saves too, for check_saves.py, in a folder for this build and
+        with the name of the running script.
         """
         for _ in range(TRIES):
             self.go(x, y, reach=60)
@@ -626,9 +630,10 @@ class Player:
             self.e.tap(A)
             self.e.run(40, UP)
             if healed:
-                folder, place = root/'local/saves', '-'.join(map(str, self.here()))
-                folder.mkdir(exist_ok=True)
-                (folder/f'{story_step(self):02}-{place}.sav').write_bytes(self.e.battery())
+                folder = root/'local/saves'/sha256(self.image.data).hexdigest()[:8]
+                folder.mkdir(parents=True, exist_ok=True)
+                name = Path(sys.argv[0]).stem, f'{story_step(self):02}', *map(str, self.here())
+                (folder/f'{"-".join(name)}.sav').write_bytes(self.e.battery())
                 return
         raise SystemExit(f'No rest on the save pad at {x, y} on {self.here()}')
 
