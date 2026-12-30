@@ -20,8 +20,8 @@ from script import (DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA,
                     RIGHT, SPIRIT_BOMB, UP, When, both, face, first_choice, flag, forget_skill,
                     give_points, heal, learn_skill, lie_down, play_music, play_sound, raise_flag,
                     reload, say, stand_up, travel, unset, wait, walk, wear)
-from sidequests import (NORTH_WOODS, add_lookout_friends, add_princess_snake, add_spirits,
-                        leads_no_one)
+from sidequests import NORTH_WOODS, add_lookout_friends, add_princess_snake
+from spirits import add_spirits, leads_no_one
 from steps import goku
 
 SNAKE_WAY = (1, 1)
@@ -336,5 +336,5 @@ def add_otherworld(image, text, alge):
     fill_room(image, text, alge)
     fill_lookout(image, text)
     add_princess_snake(image, text, SNAKE_WAY)
-    add_spirits(image, text, LANDING, SIDE_PATHS, CAUGHT_GOZ)
+    add_spirits(image, text, LANDING, SIDE_PATHS)
     add_lookout_friends(image, text, LOOKOUT)
