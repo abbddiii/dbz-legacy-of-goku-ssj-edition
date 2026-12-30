@@ -9,9 +9,10 @@ from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, INVENTOR, KORIN, LOS
 from lessons import BAG
 from opening import ISLAND
 from places import Place, once, open_place, until
-from script import (DUEL, DYNA_CAP, FANFARE, SENZU_BEAN, Say, When, both, carries, first_choice,
-                    flag, give_item, give_points, heal, lacks, play_music, play_sound, raise_flag,
-                    reload, say, take_item, travel, unset, vanish, wait, walk)
+from script import (DUEL, DYNA_CAP, FANFARE, HERBS, SENZU_BEAN, Say, When, both, carries,
+                    first_choice, flag, give_item, give_points, heal, lacks, play_music,
+                    play_sound, raise_flag, reload, say, take_item, travel, unset, vanish, wait,
+                    walk)
 
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
@@ -43,7 +44,9 @@ MAGAZINE_TALK = [
          say(ROSHI, 'My magazines! All three of them! I was sure Oolong had run off with them.'),
          say(GOKU, "I don't get it. There isn't a single fighting move in here."),
          say(ROSHI, "Er... You'll understand when you're older. Here, let me teach you a trick."),
-         raise_flag(RETURNED_MAGAZINES), *reward(2)),
+         raise_flag(RETURNED_MAGAZINES), *reward(2),
+         say(ROSHI, 'And take this herb along. It heals you when you eat it.'),
+         give_item(HERBS), Say(0, BAG)),
     When(unset(RETURNED_MAGAZINES),
          say(ROSHI, 'Goku, I have lost three of my magazines. If you see one lying around, '
                     'pick it up for me. And no peeking!'),
@@ -102,7 +105,9 @@ def add_friends(image, text, woods):
              say(NEKO, 'Purrr...'),
              say(WISE_MAN, 'You stopped to help a cat while your own heart is heavy. Let me '
                            'ease it, and show you how to use your strength.'),
-             raise_flag(RETURNED_NEKO), *reward(2)),
+             raise_flag(RETURNED_NEKO), *reward(2),
+             say(WISE_MAN, 'Take these herbs too. The road gets rough from here.'),
+             give_item(HERBS) + wait(60) + give_item(HERBS)),
         When(unset(FOUND_NEKO),
              say(WISE_MAN, 'Have you seen a small black cat? Neko wandered off to the ledges '
                            'by the river, north of here. My legs are too old to follow.'),
