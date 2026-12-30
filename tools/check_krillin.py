@@ -45,14 +45,14 @@ def locate(screen, mask):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--capture', choices=('krillin', 'portrait', 'roster'), default='krillin')
+    parser.add_argument('--capture', choices=('krillin', 'portrait', 'roster', 'faces'), default='krillin')
     parser.add_argument('--actor', choices=('krillin','bulma','gohan'), default='krillin')
     args = parser.parse_args()
     capture = args.capture
     sheets = list(poses(args.actor))
     seen = {}
     frames = list(range(9450, 13001, 7))
-    if capture == 'roster':
+    if capture in ('roster', 'faces'):
         frames.extend(range(13001, 16501, 7))
     for frame in frames:
         rgb, width, height, _ = decode_truecolour((local / f'{capture}-{frame}.png').read_bytes())

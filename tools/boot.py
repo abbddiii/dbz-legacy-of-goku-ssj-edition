@@ -65,7 +65,7 @@ def buttons(port, device, index, button):
             return int((button == 7 and frame < 9340) or
                        (button == direction and 9440 <= frame < stop) or
                        (button == 8 and frame == stop+1))
-        if talk and rom.stem == 'roster':
+        if talk and rom.stem in ('roster', 'faces'):
             return int((button == 7 and (frame < 9340 or 9440 <= frame < 9470)) or
                        (button == 5 and 9470 <= frame < 9483) or (button == 8 and frame == 9484))
         if talk:
@@ -128,7 +128,7 @@ if label == 'ALGE':
     captures = set(range(300, 9001, 150))
 if krillin:
     captures = set(range(9450, 13001, 7))
-    if label == 'roster':
+    if label in ('roster', 'faces'):
         captures.update(range(13001, 16501, 7))
 observed = {}
 checkpoints = {
@@ -155,13 +155,18 @@ if talk and rom.stem in ('portrait', 'probe31', 'probe212'):
             9450: 'af15a3f027dcea6e2c7da930ac4fcd1d73a7883f6f1518d5db9b218b574c4187',
             9600: 'c5f41abcb3520dd46842210a664ea120b252e8270e3ec4a6b54b10af4565426e',
         }
-if rom.stem == 'roster' and (speaker or talk):
+if rom.stem in ('roster', 'faces') and (speaker or talk):
     verify = True
     checkpoints = {9600: {
         'bulma': '228071936252e1ba5b9b27612acc74637813e2f27c751c408d5d07ae80cd084f',
         'gohan': '3e7b96217efe5503fb21f2f2a79b76b05bbad45d6dd8557c4bdb3413d870c744',
         'talk': '493448421126c932ccc0e6786a67778f021e6ccbeedbcecaef97c6fc9c137aeb',
     }[speaker or 'talk']}
+    if rom.stem == 'faces' and speaker:
+        checkpoints[9600] = {
+            'bulma': 'fde08e9f0f0c033f795682812402d64eb9bb6729447c9d0d114b5f24ed5a436f',
+            'gohan': 'c1380acffaf5901c9529df4b795458152fcd57774f1fba32ebb49582a467dea5',
+        }[speaker]
 frame = 0
 lib.retro_init()
 lib.retro_load_game.restype = c.c_bool
@@ -177,4 +182,4 @@ if verify:
     changed = [n for n in checkpoints if observed.get(n) != checkpoints[n]]
     if changed:
         raise SystemExit(f'Reference frames need visual review: {changed}')
-    print(f'{label} matched {len(checkpoints)} checkpoints')
+    print(f'{label} matched all {len(checkpoints)} reference frames')

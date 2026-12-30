@@ -1,5 +1,5 @@
 # Status
-Main control at commit 61ed345 is build/roster.gba. See the roster section below for hashes. Earlier entries are separate experiments. Read CLAUDE_TAKEOVER.md for the build chain and ROADMAP.md for current priorities.
+Latest build is build/faces.gba. See the final section for hashes and tests. Main control at commit 61ed345 is build/roster.gba. See the roster section below for hashes. Earlier entries are separate experiments. Read CLAUDE_TAKEOVER.md for the build chain and ROADMAP.md for current priorities.
 VERIFIED main, see local/handoff.txt for exact commit and status. No remote. Bootstrap commits fcefd60, 648a71e, a38c29d. Original synthetic run 387 passed, 12 skipped without ROM. ROM-backed follow-up 27 passed including those 12 (local/rom-retest.log). Initial sandbox failures in local/rom-tests.log.
 VERIFIED all three owner-selected ZIP game payloads match SDK USA revision 0 profiles. Only BG3E was staged, SHA256 940ad5f01db4465b8877dfe739510cbf34f4ea3d390f3df13519808bc36f059e before and after. Archives unchanged.
 VERIFIED two independent Postboy builds and BPS round trips produced identical SHA256 values
@@ -22,6 +22,10 @@ VERIFIED build/krillin.gba SHA256 26f6fe887de686355d7cf8c6cd630705f4373e42aa4904
 VERIFIED build/portrait.gba fb537d0efb9cd9f5d00710353a434129a0ec8e4df171475e6a4af0b2658dd136 and build/portrait.bps eeb4ecbc0a3d99dae86b8b01a324387be22fb7017ccd7c678c7f178f26b419d2. Two builds matched and BPS reapplied. Talk and idle/walk replays passed using portrait-specific captures. Native portrait table entries 0 through 162 preserved. Use this ROM for playtesting, not the diagnostic variants.
 VERIFIED two mGBA checkpoints each for portrait, probe31 and probe212. The latter two are isolated experiments. Postboy refuses a second created character. The game displayed 307 and 308 together using a separate expanded registry. UNVERIFIED independent second imported animation set, other campaigns and save/reload.
 
-## Roster build (latest playable test)
+## Roster build (parent control)
 VERIFIED build/roster.gba 60c174496b3e624bb854aaa4a33b5659650c8f4cdec31237dbec4227576e2ad0 and build/roster.bps 2866c136352d3411b4eaa5e02d1b2ec4b1fba920197c2530215cb52d4d4b7dad. Two final builds matched. BPS reapplied to the clean 8 MiB BG3E source. Source and portrait proof retained their original hashes. pwsh -NoProfile -File roster.ps1 exited 0. Three dialogue checks and 72 converted sheet cells passed in mGBA. Evidence in local/roster-{bulma,gohan,krillin}.txt and local/roster-{bulma,gohan,talk}-9600.png.
 UNVERIFIED exact source playback timing, Gohan and Bulma portraits, save persistence and campaign initialization. The scene remains a test warp off Snake Way.
+
+## Faces build (latest playable)
+VERIFIED build/faces.gba 7d5359b163e0249f25611b68f099739d820fd77f890b2e2ee0e6fdd3e7a9dc78 and build/faces.bps 8081d4bc8e641a9f3638ef7dad76cdabbd6dba7438f8d5a9da9e34e337770783. Two builds matched and the clean-base BPS round trip passed. pwsh -NoProfile -File roster.ps1 -Faces exited 0. All three independent talks matched reviewed captures at frame 9600 and the 72 actor cells passed on this build. Inspect local/faces-{bulma,gohan,talk}-9600.png and local/faces-{bulma,gohan,krillin}.txt. UNVERIFIED original color fidelity, living-player start, save persistence and story progression. Next start with ROADMAP item 1.
+Trial backlog: isolate blocked cells x=35 y=19..25 because the exit precedes them. Confirm defeat and re-entry. The original left return at x=112..120 failed. The rightward exit at x=256..276 worked.

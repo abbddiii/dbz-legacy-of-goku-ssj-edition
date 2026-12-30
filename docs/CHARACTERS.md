@@ -33,3 +33,6 @@ VERIFIED extraction, conversion, rendering and four-direction idle and walk anim
 - Child Gohan from ALGE art 29 (0x085C1800), runtime ID 309. Small stature, red hat and yellow outfit from the original opening. Ten of 15 opaque indices approximated. Text only pending portrait.
 - Krillin from ALFE 0x082E94B4, runtime ID 307, portrait 163. Same bald orange-gi candidate as the previous proof. Six of 17 visible sprite indices and three of 21 opaque portrait indices approximated. Verified again alongside both ALGE actors.
 - Native Roshi 176 / 97 remains provisional. The player retains Buu’s Fury opening state including the halo. No new verification for their period fit.
+
+### First island visit — faces build
+VERIFIED extraction, 2x nearest-neighbor conversion and in-game dialogue playback. Bulma ALGE portrait index 11 at file 0x53BA40 to BG3E 164, blue hair with original pink background. Child Gohan ALGE index 49 at 0x53DF0C to 165, red hat and white background. Each required 13 of 14 visible palette colors approximated. Both are candidates pending owner review of colors, cropping and different portrait scale from ALFE Krillin. No new transformations or animated portrait behavior. Native 0..162 and Krillin 163 preserved. All 72 previously imported NPC poses rechecked. These changes apply only to faces.gba. Roster remains the text-only control for this pair.

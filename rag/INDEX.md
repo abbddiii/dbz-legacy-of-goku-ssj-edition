@@ -11,3 +11,4 @@ ALFE Krillin to BG3E NPC in tools/krillin.py, placement in tools/island.py, repl
 See tools/portrait.py, tools/capacity.py and docs/TOOLING.md for ALFE portrait discovery, two-ID playback and limits.
 Latest island roster in tools/roster.py and roster.ps1. Source art IDs and visual differences in docs/CHARACTERS.md. Use docs/TOOLING.md for reproduction.
 Start at CLAUDE.md and docs/CLAUDE_TAKEOVER.md. Follow docs/ROADMAP.md for the ranked queue. git grep -in portrait -- tools docs rag searches tracked evidence without scanning private binaries.
+Latest faces build and verification in tools/faces.py and roster.ps1 -Faces. See TOOLING original island portraits for discovery method and engine offsets. Current priorities in ROADMAP.md.
