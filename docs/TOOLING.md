@@ -82,6 +82,7 @@ Offsets are in the original files.
 - Sprites are named at 0x3C0 and 0x1715C, from number 10. Portraits are named at 0x12194 and packed text at 0x123CC.
 - A condition is 0 for always, or a pointer to a script that ends with 17. The bytes 0, 0, 17 answer no, and 0, 1, 17 answer yes.
 - An enemy is a 32-byte record: class 0x0800FD55, a condition, enemy type, x and y, sprite, an event for its defeat, 1 and a movement record. Enemy types are 28-byte rows at 0x711274. tools/places.py names the fields that are understood.
+- How an enemy behaves decides how many frames of each animation the engine asks for, and it doesn't check that the sprite has them. A missing one is read from whatever follows, unpacked over other memory, and can freeze the game much later. Give a new sprite at least as many frames as the original sprite of the type it is tuned like. The gunmen, type 44, need four of animation 18, and the cyborgs, type 17, need two.
 - A sprite is an 84-byte header, whose first byte counts the animation pointers after it. Animation 0 is standing, 1 walking, 4 to 6 blows, 7 blocking, 9 hurt and 18 an energy attack. An animation is a frame count and four facings per frame.
 - A map's exits are 24-byte records listed in its graphics record at +0x44, with the destination group and number at +0x11 and the arrival place at +0x14.
 - Flags are bits from save + 0x55. Story flags end at 447. From 448 on, the engine marks each map as visited when Goku enters it. A melee blow is A and an energy attack is B.

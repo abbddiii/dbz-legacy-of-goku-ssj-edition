@@ -25,6 +25,7 @@ def challenge(p, who, spot, called, name):
     p.win(who, f'Goku can beat {name}', TRIES)
     p.e.run(200)
     p.free()
+    check('he can walk on', p.can_walk())
     p.spend_points()
     print(f'After {name}:', report(p))
 
@@ -46,6 +47,7 @@ def fight_pair(p):
     p.e.restore(won[-1])
     p.e.run(300)
     p.free()
+    check('he can walk on', p.can_walk())
     check('both lie where they fell', p.find(cast.FALLEN_BURTER) and p.find(cast.FALLEN_JEICE))
     p.spend_points()
     p.e.capture('ginyu-pair-beaten')

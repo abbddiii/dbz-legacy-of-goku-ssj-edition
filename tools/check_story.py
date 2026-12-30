@@ -262,20 +262,38 @@ class Player:
         loaded = self.e.word(LOADED)
         if loaded > LOADED_LIMIT:
             raise SystemExit(f'{loaded} regions and exits on {self.here()}')
-        for _ in range(40):
-            for key in (DOWN, UP):
+        for n in range(40):
+            # Something may stand above and below him.
+            for key in (DOWN, UP) if n < 20 else (LEFT, RIGHT):
                 before = self.e.position()
                 self.e.run(12, key)
                 self.e.run(2)
                 if self.e.position() != before:
                     return
             self.e.tap(A, 30)
-        raise SystemExit('A conversation never ended')
+        before = self.e.read(WORK_RAM, WORK_RAM_SIZE)
+        self.e.run(30)
+        frozen = self.e.read(WORK_RAM, WORK_RAM_SIZE) == before
+        raise SystemExit('The game froze' if frozen else 'Goku is stuck, or still talking')
 
-    def attack(self, enemies):
+    def can_walk(self):
+        """Whether Goku can leave the spot he stands on."""
+        start, here = self.e.state(), self.e.position()
+        for way in (DOWN, UP, LEFT, RIGHT):
+            self.e.restore(start)
+            self.e.run(16, way)
+            if math.dist(here, self.e.position()) > 12:
+                break
+        moved = math.dist(here, self.e.position()) > 12
+        self.e.restore(start)
+        return moved
+
+    def attack(self, enemies, any_side=False):
         """Take one step in a fight with the nearest of these enemies.
 
-        Return where it is if there is no way to it.
+        Return where it is if there is no way to it. With `any_side`, punch from above or below
+        too when no blow has landed for a while. That is safer against zombies, but loses more
+        duels.
         """
         here = self.e.position()
         x, y = min(enemies, key=lambda p: abs(p[0]-here[0]) + abs(p[1]-here[1]))
@@ -287,8 +305,8 @@ class Player:
             if not route:
                 return x, y
             self.follow(route, 3, self.stuck)
-        # Blows land best from the side, but there is not always room there.
-        elif self.close_in(x, y, any_side=self.waiting > 10):
+        # Blows land best from the side.
+        elif self.close_in(x, y, any_side=any_side and self.waiting > 10):
             self.e.tap(A, 14)
             self.stuck = self.waiting = 0
         else:
@@ -345,7 +363,7 @@ class Player:
         while (self.e.frame < end and self.here() == place and self.health() > 0
                and (near := standing())):
             before = self.e.word(EXPERIENCE)
-            unreachable.add(self.attack(near))
+            unreachable.add(self.attack(near, any_side=True))
             if self.e.word(EXPERIENCE) > before:
                 self.e.run(60)
                 self.free()

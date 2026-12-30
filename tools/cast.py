@@ -147,8 +147,12 @@ def add_from_log1(art, alge, source, name, fixed=None):
     return Look(add_walker(art, alge, number, fixed), add_portrait(art, alge, portrait, name))
 
 
-def fighter_sprite(art, alge, number, hurt=2):
-    """Add the art of someone who fights. `hurt` is the pose for pain."""
+def fighter_sprite(art, alge, number, hurt=2, shots=(1, 2)):
+    """Add the art of someone who fights. `hurt` is the pose for pain.
+
+    Someone who fights like the gunmen needs four shots, or the engine reads past the last one
+    and the game can freeze.
+    """
     table = art.match(log1.art_colors(alge, number))
 
     def pose(which, order):
@@ -157,12 +161,13 @@ def fighter_sprite(art, alge, number, hurt=2):
     return art.add_sprite({
         STAND: pose(0, (0, 1)), WALK: pose(1, range(4)), PUNCH: pose(3, range(4)),
         KICK: pose(4, range(4)), STRIKE: pose(3, range(4)), BLOCK: pose(hurt, (0,)),
-        HURT: pose(hurt, (0, 0, 0)), SHOOT: pose(5, (1, 2))}, table, FIGHTER)
+        HURT: pose(hurt, (0, 0, 0)), SHOOT: pose(5, shots)}, table, FIGHTER)
 
 
-def add_fighter(art, alge, source, name, hurt=2):
+def add_fighter(art, alge, source, name, **poses):
     number, portrait = source
-    return Look(fighter_sprite(art, alge, number, hurt), add_portrait(art, alge, portrait, name))
+    return Look(fighter_sprite(art, alge, number, **poses),
+                add_portrait(art, alge, portrait, name))
 
 
 def add_brawler(art, alge, source, name=None):
@@ -351,7 +356,8 @@ def add_cast(art, games):
             add_from_log1(art, alge, LOG1_NAMEK_VEGETA, 'vegeta2'),
             Look(add_walker(art, alge, LOG1_ARMORED_KRILLIN), KRILLIN.portrait),
             Look(add_walker(art, alge, LOG1_ARMORED_GOHAN), YOUNG_GOHAN.portrait)]
-    squad = [add_fighter(art, alge, source, name) for name, source in LOG1_SQUAD.items()]
+    squad = [add_fighter(art, alge, source, name, shots=(1, 1, 2, 2) if name == 'jeice' else (1, 2))
+             for name, source in LOG1_SQUAD.items()]
     made += squad + [add_fallen(art, alge, source, fighter)
                      for source, fighter in zip(LOG1_SQUAD.values(), squad)]
     made.append(add_capsule(art))

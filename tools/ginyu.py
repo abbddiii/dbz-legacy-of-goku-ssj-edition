@@ -28,7 +28,8 @@ FRIENDS = {KRILLIN: (640, 536), YOUNG_GOHAN: (712, 536), NAMEK_VEGETA: (704, 488
 AFTER = {KRILLIN: (456, 472), YOUNG_GOHAN: (456, 504), NAMEK_VEGETA: (552, 456)}
 BRIDGE, STAGE = (536, 256), (512, 416)  # Where Recoome and Ginyu wait.
 PAIR = {BURTER: (656, 184), JEICE: (696, 200)}
-END = 496, 488
+# Where Goku stands after a fight. Left where he was, he could be stuck in someone lying there.
+BY_RECOOME, BY_PAIR, END = (536, 312), (676, 172), (496, 488)
 
 
 def set_squad(image):
@@ -38,7 +39,7 @@ def set_squad(image):
          power=12, endurance=10)
     tune(image, JEICE_TYPE, like=GUNMEN, level=12, hp=160, experience=400, strength=13,
          power=14, endurance=10)
-    tune(image, GINYU_TYPE, like=CYBORGS, level=14, hp=420, experience=900, strength=20,
+    tune(image, GINYU_TYPE, like=CYBORGS, level=14, hp=400, experience=900, strength=18,
          power=16, endurance=12)
 
 
@@ -80,7 +81,7 @@ def fight_recoome(valley):
     fighting = both(flag(CALLED_RECOOME), unset(RECOOME_BEATEN))
     valley.scene([play_music(DUEL)], fighting)
     valley.enemy(RECOOME_TYPE, RECOOME, (544, 312), fighting,
-                 defeated=raise_flag(RECOOME_BEATEN) + wait(60) + reload(VALLEY))
+                 defeated=raise_flag(RECOOME_BEATEN) + wait(60) + travel(VALLEY, *BY_RECOOME))
     valley.person(FALLEN_RECOOME, (488, 312), when=once(RECOOME_BEATEN), steps=[
         say(RECOOME, 'Beaten by... a single man... How could this be?')])
 
@@ -104,7 +105,8 @@ def fight_pair(valley):
     for who, kind, beaten in ((BURTER, BURTER_TYPE, BURTER_BEATEN),
                               (JEICE, JEICE_TYPE, JEICE_BEATEN)):
         valley.enemy(kind, who, PAIR[who], both(flag(CALLED_PAIR), unset(beaten)),
-                     defeated=raise_flag(beaten) + when_true(over, wait(60) + reload(VALLEY)))
+                     defeated=raise_flag(beaten) + when_true(
+                         over, wait(60) + travel(VALLEY, *BY_PAIR)))
         valley.scene([play_music(DUEL)], both(flag(CALLED_PAIR), unset(beaten)))
     valley.person(FALLEN_BURTER, (648, 188), when=over, steps=[
         say(BURTER, "I don't get it... I'm the fastest there is...")])
