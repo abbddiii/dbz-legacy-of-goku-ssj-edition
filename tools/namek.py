@@ -3,7 +3,7 @@
 docs/NAMEK.md has the plan. Namek's maps are the original's, in the place of maps this story does
 not use.
 """
-from cast import (ARTIFACTS, BLUE_SOLDIER, BRIEF, ELDER, GARDENER, HORNED_SOLDIER, KING_KAI,
+from cast import (ARTIFACTS, BLUE_SOLDIER, BRIEF, ELDER, HORNED_SOLDIER, KING_KAI,
                   NAMEKIAN, OLD_NAMEKIAN, SOLDIER, YOUNG_NAMEKIAN)
 from log1 import read_exits, read_map
 from maps import door, replace_map
@@ -138,9 +138,6 @@ def fill_landing(image, text, alge):
         say(OLD_NAMEKIAN, 'They burned our village, and now they are looting the temple in the '
                           'north! Please, talk to our elder. He is in the house behind me.'),
         say(OLD_NAMEKIAN, 'The path to the temple starts in the north-west.')])
-    landing.person(GARDENER, (680, 512), [
-        say(GARDENER, 'H-have you s-seen any saplings, friend? Trees gave our world its life.'),
-        goku('I will keep my eyes open. Stay hidden, all right?')])
     landing.person(NAMEKIAN, (224, 272), [
         say(NAMEKIAN, "Men in white armor did this. They all answer to Frieza.")])
     for x, y in SEALED_DOORS:

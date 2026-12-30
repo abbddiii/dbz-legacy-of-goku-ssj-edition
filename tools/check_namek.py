@@ -3,10 +3,14 @@
 It plays the earlier chapters first, so Goku has the health, stats and experience he earned.
 Captures go to local/namek-*.png for visual review.
 """
+import math
+
 import cast
 import check_saiyans
 import namek as chapter
-from check_otherworld import leave, report
+import saplings
+from check_otherworld import aside, leave, report
+from check_story import POINTS
 from emulator import DOWN, LEFT, RIGHT, UP, check, read_build
 
 TRIES = 4  # Walks past the soldiers. At least half should succeed.
@@ -67,6 +71,53 @@ def village(p):
     p.spend_points()
     p.use_pad(*chapter.GATE_PAD)
     p.e.capture('namek-gate')
+    aside(p, plant_trees)
+
+
+def plant(p, n):
+    """Go to the nth sapling past the soldiers and plant it."""
+    who, flag = cast.SAPLINGS[n % 2], saplings.PLANTED[n]
+    x, y = p.find(who)[0]
+
+    def dig():
+        if p.route(x, y + 24):
+            p.go(x, y + 24, frames=9000, reach=110)
+        near = [spot for spot in p.standing() if math.dist(spot, (x, y)) < 110]
+        if p.health() > 0 and math.dist(p.e.position(), (x, y)) < 60 and not near:
+            p.talk(who, lambda: p.flag(flag))
+
+    attempt(p, dig, lambda: p.flag(flag))
+    p.e.run(120)
+    p.free()
+    p.e.capture(f'namek-sapling-{n + 1}')
+
+
+def plant_trees(p):
+    """Plant the saplings outside the temple, then those by the village, and tell the gardener."""
+    p.clear_map(9000)
+    p.use_pad(*chapter.GATE_PAD)
+    plant(p, 2)
+    plant(p, 3)
+    p.go_back(chapter.LANDING)
+    p.use_pad(*chapter.LANDING_PAD)
+    p.clear_map(9000)
+    plant(p, 0)
+    x, y = p.find(cast.GARDENER)[0]
+    p.go(x, y + 28)
+    p.talk(cast.GARDENER, lambda: p.flag(saplings.ASKED_FOR_TREES))
+    p.free()
+    check('three trees are not enough', not p.flag(saplings.SAVED_TREES))
+    goal = 'Plant the four saplings on Namek'
+    check('the journal remembers the saplings', goal in p.goals()[0])
+    plant(p, 1)
+    p.go(x, y + 28)
+    points = p.e.read(POINTS, 1)[0]
+    p.talk(cast.GARDENER, lambda: p.flag(saplings.SAVED_TREES))
+    p.e.run(200)
+    p.free()
+    check('the gardener gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
+    check('the journal counts it as done', goal in p.goals()[1])
+    print('Goku saved the trees with', report(p))
 
 
 def attempt(p, act, worked):

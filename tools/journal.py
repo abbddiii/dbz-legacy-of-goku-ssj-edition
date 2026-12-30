@@ -7,6 +7,7 @@ import namek
 import otherworld
 import river
 import saiyans
+import saplings
 import ship
 import sidequests
 import story
@@ -52,6 +53,7 @@ def same(first, second):
 ON_ISLAND = same(story.TRUCE, story.HOME_AGAIN)
 IN_WOODS = same(story.RADITZ_DEAD, story.HOME_AGAIN)
 IN_HFIL, NEAR_TOWN = unset(otherworld.LEFT_HFIL), unset(saiyans.LANDED)
+ON_NAMEK = unset(frieza.FACED)
 # Each quest, the flags that begin and complete it, and when it can be done.
 QUESTS = [
     ("Find Master Roshi's three magazines", sidequests.ASKED_FOR_MAGAZINES,
@@ -72,6 +74,8 @@ QUESTS = [
     ('Stop the robbers in Pepper Town', sidequests.HEARD_OF_ROBBERS, sidequests.SAVED_BANK,
      NEAR_TOWN),
     ('Find the boy in the North woods', sidequests.ASKED_FOR_BOY, sidequests.BOY_HOME, NEAR_TOWN),
+    ('Plant the four saplings on Namek', saplings.ASKED_FOR_TREES, saplings.SAVED_TREES,
+     ON_NAMEK),
 ]
 
 

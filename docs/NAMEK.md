@@ -69,7 +69,7 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - Frieza's ship plays the song of Babidi's ship. The rest of Namek has the wasteland's.
 - From the original, Goku remarks on three sealed houses in the village, the hole in another one, and Frieza's chair. A soldier outside the temple is too lazy to fight, and talks about the Ginyu Squad. He is gone after the temple.
 - The vest from the armory only fills Goku's health for now.
-- The gardener asks about saplings, as in the original. That side quest is not built.
+- The gardener's saplings are a side quest, as in the original. See SIDEQUESTS.md.
 - In the original the squad can be fought in any order. Here Recoome blocks the bridge to the cliffs, and Ginyu waits for the other three.
 - Burter and Jeice fight side by side, as in the show. The original has them apart.
 - Ginyu does not swap bodies with Goku, as in the original game. The original has no Guldo either.
