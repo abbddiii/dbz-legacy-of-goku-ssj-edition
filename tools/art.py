@@ -27,18 +27,22 @@ class Piece(NamedTuple):
     pixels: bytes  # Color numbers from the original game's palette.
 
 
+def match(colors, palette, fixed=None):
+    """A table from each original color to the closest one here. Color 0 is transparent."""
+    table = [0] + [min(range(1, 256), key=lambda i: sum(
+        (a-b)**2 for a, b in zip(rgb, palette[i]))) for rgb in colors[1:]]
+    for index, color in (fixed or {}).items():
+        table[index] = color
+    return bytes(table).ljust(256, b'\0')
+
+
 class Art:
     def __init__(self, image):
         self.image, self.sprites, self.portraits, self.tiles = image, [], [], {}
         self.palette = decode_palette(bytes(image.data), PALETTE).rgb
 
     def match(self, colors, fixed=None):
-        """A table from each original color to the closest one here. Color 0 is transparent."""
-        table = [0] + [min(range(1, 256), key=lambda i: sum(
-            (a-b)**2 for a, b in zip(rgb, self.palette[i]))) for rgb in colors[1:]]
-        for index, color in (fixed or {}).items():
-            table[index] = color
-        return bytes(table).ljust(256, b'\0')
+        return match(colors, self.palette, fixed)
 
     def put_pixels(self, pixels):
         if pixels not in self.tiles:
