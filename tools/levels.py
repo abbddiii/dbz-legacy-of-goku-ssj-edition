@@ -16,11 +16,12 @@ STAT_ROOM = 10
 def start_at_level_one(image, alfe):
     """Give levels 1 to 200 one experience table and let the engine use all of it."""
     early = unpack_from('<50I', alfe, LOG2_LEVELS)
-    late = unpack_from('<151I', image.data, LATE_LEVELS)
-    # Legacy II ends at the level where Buu's Fury begins, so the curves join there.
-    table = early + tuple(early[-1] + n for n in late[1:])
-    if early[0] or late[0] or any(a >= b for a, b in zip(table, table[1:])):
-        raise ValueError('Unexpected experience tables')
+    if early[0] or any(a >= b for a, b in zip(early, early[1:])):
+        raise ValueError('Unexpected experience table')
+    # Legacy II ends at level 50. Every later level costs as much as that one did. The Buu's Fury
+    # curve starts over there, so its next levels would come after almost every fight.
+    step = early[-1] - early[-2]
+    table = early + tuple(early[-1] + step*n for n in range(1, 151))
     # Keep the save pointer word just below the table, where two routines look for it.
     word = image.put(image.data[SAVE_WORD:SAVE_WORD+4] + pack('<200I', *table))
     image.repoint(SAVE_WORD, word)
