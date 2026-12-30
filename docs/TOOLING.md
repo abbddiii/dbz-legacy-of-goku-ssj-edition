@@ -83,6 +83,11 @@ Buu's Fury starts at level 50. Its 151 thresholds are at file 0x6B7084, right af
 Experience is at party record +0x24, STR, POW, END and SPD at +0x28, unspent stat points at +0x2C, and current and maximum HP and EP at +0x16 to +0x1C. Energy recovers about every 596 frames by a share of the maximum, rounded down. The share was 0 at maximum 20 and 30, and 1 at 38 to 64.
 The skill level query at 0x13BCC halts the game for a skill the character lacks, and the level-up script asks it about Instant Transmission. The build makes it return 255 instead, which that script treats as already upgraded. Any other script that relied on the assertion would now see 255.
 
+## Play checks and saving
+tools/emulator.py holds the headless player shared by check_start.py and check_trial.py: input, memory access, screenshots, walking to a map position and opening a save slot. Use it for new checks. tools/boot.py is the older frame-matching player for the parent builds. The core keeps global state, so only the newest Emulator in a process works.
+Goku's actor is at the word at 0x03002BE0, plus 4, then followed again. Its position is x and y at +0x1A0 in 1/256 pixels.
+A save pad is a map region, a 16-byte record with 0x08007499, 0x0800770D and left, top, right and bottom as halfwords. Regions are the eight-byte entries listed at map record +0x10. The retail game has 43. The pad art is part of the map. Island map 113 already has one at 515,430 to 551,473, and the cloned island keeps it. The save is 0x8A8 bytes from 0x03001068. The chapter name on the save screens is the UTF-16 string at file 0x5DE1C.
+
 ## Phone testing
 tools/to_phone.py sends a build through Tailscale's file transfer (Taildrop), which only reaches devices on the same account. The phone must be connected to Tailscale at the time, so use --wait. The script refuses files without a GBA header and skips builds it already sent, noted in build/phone-sent.txt.
 On iPhone, open the file from the Tailscale notification and share it to Delta. Delta identifies a game by the SHA1 of its file (DatabaseManager.swift upstream), so each new build appears as a separate game with its own empty save. To carry a save over, long-press the old build, then Manage Save File, Export Save File, and import it on the new build the same way. Save states should not be carried between builds.

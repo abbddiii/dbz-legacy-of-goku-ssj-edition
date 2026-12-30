@@ -35,6 +35,8 @@ ALFE_GOKU, ALFE_XP = 0x1D9548 + 4*28, 0x1D9834
 # Legacy II has no speed stat, so keep Goku's Buu's Fury value. Its 20 energy would never
 # recover here, because this engine rounds recovery down to 0 at 30. At 40 it works.
 ENERGY, SPEED = 40, 50
+# The first chapter's name on the save screens.
+CHAPTER, OLD_CHAPTER, NEW_CHAPTER = 0x5DE1C, 'Other World Saga', 'Saiyan Saga'
 
 
 def number(value):
@@ -55,7 +57,8 @@ def opening():
     script = bytes([1, 0, 0]) + call(JOIN, 0)
     for skill in LATER_SKILLS:
         script += call(REMOVE_SKILL, 0, skill)
-    script += bytes([2, SHOW_HUD]) + call(WARP, *ISLAND, 0, *DOORSTEP) + bytes([17])
+    # The bars come after the warp. Shown before it, they appear over the slot menu.
+    script += call(WARP, *ISLAND, 0, *DOORSTEP) + bytes([2, SHOW_HUD, 17])
     return pack('<II', BASE + SPACE + 8, 0) + script + bytes(-len(script) % 4)
 
 
@@ -119,6 +122,11 @@ def allow_missing_skills(image):
     swap(image, 0x13BEE, 'ff22' '8e32', 'ff20' '10bd')
 
 
+def rename_chapter(image):
+    old, new = (name.encode('utf-16le') for name in (OLD_CHAPTER, NEW_CHAPTER))
+    swap(image, CHAPTER, old.hex(), new.ljust(len(old), b'\0').hex())
+
+
 def build(parent, alfe):
     if sha256(parent).hexdigest() != FACES:
         raise ValueError('Expected the verified faces build')
@@ -135,6 +143,7 @@ def build(parent, alfe):
     pack_into('<I', image, INTRO_POOL, BASE + SPACE)
     level_from_one(image, alfe)
     allow_missing_skills(image)
+    rename_chapter(image)
     _, max_hp, _, _, _, _, *stats = unpack_from('<4H2B3H', alfe, ALFE_GOKU)
     pack_into('<BxHH4B', image, GOKU_DEFAULTS, 1, max_hp, ENERGY,
               *(n >> 8 for n in stats), SPEED)

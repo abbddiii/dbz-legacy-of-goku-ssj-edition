@@ -12,4 +12,4 @@ See tools/portrait.py, tools/capacity.py and docs/TOOLING.md for ALFE portrait d
 Latest island roster in tools/roster.py and roster.ps1. Source art IDs and visual differences in docs/CHARACTERS.md. Use docs/TOOLING.md for reproduction.
 Start at CLAUDE.md and docs/CLAUDE_TAKEOVER.md. Follow docs/ROADMAP.md for the ranked queue. git grep -in portrait -- tools docs rag searches tracked evidence without scanning private binaries.
 Latest faces build and verification in tools/faces.py and roster.ps1 -Faces. See TOOLING original island portraits for discovery method and engine offsets. Current priorities in ROADMAP.md.
-Living Goku start in tools/start.py and tools/check_start.py. New-game trace, save layout and native slots in TOOLING under Living Goku start. Level and experience patches under Levels below 50.
+Living Goku start in tools/start.py and tools/check_start.py. New-game trace, save layout and native slots in TOOLING under Living Goku start. Level and experience patches under Levels below 50. Shared player for checks in tools/emulator.py, practice room check in tools/check_trial.py.
