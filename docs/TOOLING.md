@@ -15,8 +15,9 @@ Put ZIPs of the three USA games in roms/ and run setup.ps1 once, then from the r
 
     python tools/start.py
     python tools/check_start.py
-    python tools/check_story.py
-    python tools/check_otherworld.py
+    python tools/check_saiyans.py
+
+Each chapter's check plays the ones before it too, so check_saiyans.py runs check_story.py and check_otherworld.py. It takes a minute or two.
 
 The build needs only Python 3.10 or newer and takes a few seconds. It uses the SDK in vendor/ for its codecs, not its project builder.
 - tools/rom.py reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables. Everything after the build's own data stays erased.
@@ -25,12 +26,12 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/cast.py names everyone's sprite and portrait and adds the new ones.
 - tools/script.py writes the game's bytecode, conversations and text.
 - tools/places.py edits a map's people, enemies, scenes and exits.
-- tools/story.py and tools/otherworld.py hold the story itself, one file per chapter: who stands where and what they say.
+- tools/story.py, tools/otherworld.py and tools/saiyans.py hold the story itself, one file per chapter: who stands where and what they say.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
 - tools/start.py runs these and writes build/start.gba and build/start.bps.
 
-The build looks for remade portraits in the ignored local/portraits folder, as NAME.raw with one shared palette color per byte, and checks each one's hash. They contain game art, so they are not in Git. Without them the original portraits are used and the hashes in STATUS.md will not match.
+The build looks for remade portraits in the ignored local/portraits folder, as NAME.raw with one shared palette color per byte, and checks each one's hash. They contain game art, so they are not in Git. The Saibamen are in local/sprites/saibaman.raw in the same way, as 32x32 cells: two standing frames, four walking, four attacking and three hurt, each facing down, up, left and right. Without these files the original art is used and the hashes in STATUS.md will not match.
 
 ## Add to the story
 Write a chapter as one file with a function per map, called from tools/start.py. Open a map with open_place(), which takes out its retail people and scenes, or with Place to keep them. Add people, enemies and scenes, then save() it.

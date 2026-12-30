@@ -21,7 +21,8 @@ from script import DANGER
 from tools.webfoot.formats import map_collision
 
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
-SPRITE, PLACE = 0x58, 0x1A0  # Fields of a live character: its sprite and its position.
+# Fields of a live character: its sprite, its position and, for an enemy, its health.
+SPRITE, PLACE, ENEMY_HEALTH = 0x58, 0x1A0, 0x28C
 # The song now playing, as a pointer into the song table.
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
@@ -48,15 +49,16 @@ class Player:
     def song(self):
         return (self.e.word(SONG) - SONGS)//SONG_SIZE
 
-    def find(self, who):
-        """Positions of every live character with this look."""
+    def find(self, who, standing=False):
+        """Positions of everyone with this look, or only of enemies that are not beaten."""
         look = self.image.word(self.image.follow(SPRITES) + 4*(who.sprite - FIRST_SPRITE))
         memory, wanted = self.e.read(WORK_RAM, WORK_RAM_SIZE), struct.pack('<I', look)
         at, found = memory.find(wanted), []
         while at >= 0:
-            if at % 4 == 0 and SPRITE <= at < WORK_RAM_SIZE - PLACE:
+            if at % 4 == 0 and SPRITE <= at < WORK_RAM_SIZE - ENEMY_HEALTH:
                 x, y = struct.unpack_from('<II', memory, at - SPRITE + PLACE)
-                if 0 < x >> 8 < 1024 and 0 < y >> 8 < 1024:
+                health = struct.unpack_from('<I', memory, at - SPRITE + ENEMY_HEALTH)[0]
+                if 0 < x >> 8 < 1024 and 0 < y >> 8 < 1024 and (health or not standing):
                     found.append((x >> 8, y >> 8))
             at = memory.find(wanted, at + 1)
         return found
@@ -72,7 +74,10 @@ class Player:
         return 0 <= x < 256 and 0 <= y < 256 and map_collision.walkable(grid, x, y)
 
     def route(self, x, y, around=None, tight=()):
-        """Shortest route in map cells that keeps away from walls, one person and tight cells."""
+        """Shortest route in map cells that keeps away from walls, one person and tight cells.
+
+        Empty if there is no way.
+        """
         start, goal = tuple(n//8 for n in self.e.position()), (x//8, y//8)
         queue, back, cost = [(0, start)], {start: None}, {start: 0}
         while queue:
@@ -95,7 +100,7 @@ class Player:
                 if so_far + step < cost.get(near, 1 << 30):
                     cost[near], back[near] = so_far + step, cell
                     heapq.heappush(queue, (cost[near], near))
-        raise SystemExit(f'No way from {self.e.position()} to {x, y} on {self.here()}')
+        return []
 
     def toward(self, column, row):
         """The key that leads to the middle of a map cell."""
@@ -109,10 +114,16 @@ class Player:
             cell = tuple(n//8 for n in self.e.position())
             if route[:1] != [cell]:
                 route = self.route(x, y, around, tight)
+                if not route:
+                    raise SystemExit(f'No way from {self.e.position()} to {x, y} on {start}')
             if len(route) < 2:
                 break
             before = self.e.position()
-            self.e.run(2, self.toward(*route[1]))
+            key = self.toward(*route[1])
+            if stuck:  # A wall can keep Goku off the middle of a cell, so just go on.
+                step = route[1][0] - cell[0], route[1][1] - cell[1]
+                key = {(1, 0): RIGHT, (-1, 0): LEFT, (0, 1): DOWN, (0, -1): UP}[step]
+            self.e.run(2, key)
             frames -= 2
             stuck = 0 if self.e.position() != before else stuck + 1
             if stuck > 8:  # Goku is wider than a cell, so look for another way.
@@ -173,14 +184,20 @@ class Player:
         raise SystemExit('A conversation never ended')
 
     def attack(self, enemies):
-        """Take one step in a fight with the nearest of these enemies."""
+        """Take one step in a fight with the nearest of these enemies.
+
+        Return where it is if there is no way to it.
+        """
         here = self.e.position()
         x, y = min(enemies, key=lambda p: abs(p[0]-here[0]) + abs(p[1]-here[1]))
         dx, dy = abs(x - here[0]), abs(y - here[1])
         if dx < 10 and dy < 14:
             self.step_back(here)
         elif dx + dy > 40 and self.open(x//8, y//8):
-            self.e.run(3, self.toward(*self.route(x, y)[1]))
+            route = self.route(x, y)
+            if not route:
+                return x, y
+            self.e.run(3, self.toward(*route[1]))
         # Blows land best from the side.
         elif self.close_in(x, y, any_side=False):
             self.e.tap(A, 14)
@@ -225,30 +242,40 @@ class Player:
 
     def clear_map(self, frames=3000):
         """Fight whoever can be reached here. False if Goku falls."""
-        place, end = self.here(), self.e.frame + frames
-        while self.e.frame < end and self.here() == place:
-            near = [spot for who in self.enemies() for spot in self.find(who)]
-            if not near:
-                break
-            if self.health() <= 0:
-                return False
+        place, end, unreachable = self.here(), self.e.frame + frames, set()
+
+        def standing():  # Near the edge of the map, a blow could push Goku through an exit.
+            return [spot for who in self.enemies() for spot in self.find(who, standing=True)
+                    if spot not in unreachable and min(spot) > 48]
+
+        while (self.e.frame < end and self.here() == place and self.health() > 0
+               and (near := standing())):
             before = self.e.word(EXPERIENCE)
-            self.attack(near)
+            unreachable.add(self.attack(near))
             if self.e.word(EXPERIENCE) > before:
                 self.e.run(60)
                 self.free()
         self.e.run(150)
-        return True
+        return self.health() > 0
 
     def spend_points(self):
-        """Put every stat point into strength."""
+        """Raise strength as far as the level allows, then endurance, then power."""
         if points := self.e.read(POINTS, 1)[0]:
             self.e.tap(START)
             self.e.tap(A, 20)
-            for _ in range(points):
-                self.e.tap(RIGHT, 5)
+            for moves in ((), (DOWN, DOWN), (UP,)):
+                for key in (*moves, *(RIGHT,)*points):
+                    self.e.tap(key, 5)
             self.e.tap(A, 20)
             self.e.tap(START, 120)
+
+    def use_pad(self, x, y):
+        """Save on a pad, which also restores health."""
+        self.go(x, y)
+        self.e.tap(A, 30)
+        self.e.run(240)
+        self.e.tap(A)
+        self.e.run(40, UP)
 
 
 def play(core, raw):

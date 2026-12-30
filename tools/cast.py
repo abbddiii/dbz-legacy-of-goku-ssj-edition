@@ -23,6 +23,7 @@ class Look(NamedTuple):
 # Original art.
 GOKU, DEAD_GOKU = Look(115, 57), Look(117, 57)
 ROSHI, PICCOLO, YEMMA = Look(186, 97), Look(222, 112), Look(163, 88)
+YAJIROBE = Look(299, 157)
 BANDIT = Look(70, 0)
 KING_KAI, BUBBLES, GREGORY = Look(161, 87), Look(40, 0), Look(135, 0)
 # New art, numbered in the order add_cast makes it.
@@ -30,17 +31,24 @@ KRILLIN, BULMA, GOHAN = Look(307, 163), Look(308, 164), Look(309, 165)
 RADITZ, CHICHI, FALLEN_RADITZ = Look(310, 166), Look(311, 167), Look(312, 166)
 BEAM = Look(313, 0)  # Piccolo's Special Beam Cannon moves like a character.
 MEZ, GOZ, KAMI = Look(314, 168), Look(315, 169), Look(316, 170)
+NAPPA, FALLEN_NAPPA = Look(317, 171), Look(318, 171)
+VEGETA, FALLEN_VEGETA = Look(319, 172), Look(320, 172)
+GREAT_APE, SAIBAMAN, YOUNG_GOHAN = Look(321, 173), Look(322, 0), Look(323, 174)
 
-FIGHTER = 72  # The original sprite whose body size and animations Raditz follows.
+# Original sprites whose body size and animations new fighters follow.
+FIGHTER, GIANT, BRAWLER = 72, 78, 70
 # Legacy of Goku art and portrait numbers.
 LOG1_BULMA, LOG1_GOHAN, LOG1_RADITZ, LOG1_CHICHI = (6, 11), (29, 49), (65, 84), (10, 15)
 LOG1_MEZ, LOG1_GOZ, LOG1_KAMI = (20, 31), (19, 30), (42, 57)
+LOG1_NAPPA, LOG1_VEGETA, LOG1_APE, LOG1_YOUNG_GOHAN = (56, 73), (80, 103), (60, 103), (30, 50)
 # Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
 # Edited portraits contain game art, so they stay on the owner's computer. Each holds one shared
 # palette color per byte.
 REMADE = root / 'local/portraits'
+SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32x32 a cell.
+SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
 REMADE_HASHES = {
     'krillin': '425c1c331d612f662b512e3ae58c01f9d1827efe96305c83dcb1fdfc15119bcf',
     'bulma': 'eb6f75363e8e06434b767c38986fe2330614a062f0ab4eec3d197c239109c325',
@@ -49,7 +57,10 @@ REMADE_HASHES = {
     'chichi': 'b9b56ea656c27c2293e2f2463089c0db99c234fe57edf72cfdfc87edba27cf61',
     'mez': '7f377662bbc0f7eeb4c6c6c7f64e4e631cb079fc75b5a3da1494efb6a1ebb0af',
     'goz': '8b3f8c4635ea0d0036938800b59105081e896b292f8dc68ae3fb6f76a2b09919',
-    'kami': 'b78c594468b5aebb9ab8f40b431cf5c5c84ddfbc3f15cbf22afef7fcb623253d'}
+    'kami': 'b78c594468b5aebb9ab8f40b431cf5c5c84ddfbc3f15cbf22afef7fcb623253d',
+    'nappa': '76c3b2ab84fe78f30f24919ca53415fb4bcb2a00270c5da936fdf1c82bd16f2a',
+    'vegeta': 'c080b3870a55529121eff3a2f0755cc743606fcf7ed8c475c541c992098673ea',
+    'ape': 'b37dc1baa7d3b5e13935ecc01f6e2f9cfc43ed6ace15888cc8a2e32f28ae9f79'}
 
 
 def add_walker(art, alge, number, fixed=None):
@@ -66,16 +77,21 @@ def add_kami(art, alge):
     return Look(sprite, add_portrait(art, alge, portrait, 'kami'))
 
 
-def add_remade(art, name):
-    """Add a remade portrait. Return None if this computer does not have it."""
-    path = REMADE / f'{name}.raw'
+def read_new_art(path, digest):
+    """Read art made for this game. Return None if this computer does not have it."""
     if not path.exists():
-        print(f'No remade portrait for {name}, so using the original')
+        print(f'No {path.name}, so using the original art')
         return None
     pixels = path.read_bytes()
-    if sha256(pixels).hexdigest() != REMADE_HASHES[name]:
+    if sha256(pixels).hexdigest() != digest:
         raise SystemExit(f'Unexpected contents in {path}')
-    return art.add_portrait(pixels, bytes(range(256)))
+    return pixels
+
+
+def add_remade(art, name):
+    """Add a remade portrait. Return None if this computer does not have it."""
+    pixels = REMADE_HASHES.get(name) and read_new_art(REMADE / f'{name}.raw', REMADE_HASHES[name])
+    return pixels and art.add_portrait(pixels, bytes(range(256)))
 
 
 def add_portrait(art, alge, number, name):
@@ -90,8 +106,9 @@ def add_from_log1(art, alge, source, name, fixed=None):
     return Look(add_walker(art, alge, number, fixed), add_portrait(art, alge, portrait, name))
 
 
-def add_raditz(art, alge):
-    number, portrait = LOG1_RADITZ
+def add_fighter(art, alge, source, name, hurt=2):
+    """Add someone who fights, and how they look once beaten. `hurt` is the pose for pain."""
+    number, portrait = source
     table = art.match(log1.art_colors(alge, number))
 
     def pose(which, order):
@@ -99,15 +116,46 @@ def add_raditz(art, alge):
 
     fighter = art.add_sprite({
         STAND: pose(0, (0, 1)), WALK: pose(1, range(4)), PUNCH: pose(3, range(4)),
-        KICK: pose(4, range(4)), STRIKE: pose(3, range(4)), BLOCK: pose(12, (0,)),
-        HURT: pose(12, (0, 0, 0)), SHOOT: pose(5, (1, 2))}, table, FIGHTER)
-    return Look(fighter, add_portrait(art, alge, portrait, 'raditz'))
+        KICK: pose(4, range(4)), STRIKE: pose(3, range(4)), BLOCK: pose(hurt, (0,)),
+        HURT: pose(hurt, (0, 0, 0)), SHOOT: pose(5, (1, 2))}, table, FIGHTER)
+    return Look(fighter, add_portrait(art, alge, portrait, name))
 
 
-def add_fallen_raditz(art, alge):
-    number, _ = LOG1_RADITZ
+def add_fallen(art, alge, source, fighter):
+    number, _ = source
     return Look(art.add_sprite({STAND: log1.pose(alge, number, 2, (3, 3))},
-                               art.match(log1.art_colors(alge, number))), RADITZ.portrait)
+                               art.match(log1.art_colors(alge, number))), fighter.portrait)
+
+
+def add_great_ape(art, alge):
+    """The original only stands and walks, so a blow is a lunge and pain is a step back."""
+    number, portrait = LOG1_APE
+    stand, walk = (log1.pose(alge, number, *which) for which in ((0, (0, 1)), (1, range(4))))
+
+    def push(frame, distance):
+        ways = (0, 1), (0, -1), (-1, 0), (1, 0)
+        return [piece._replace(x=piece.x + distance*x, y=piece.y + distance*y)
+                for piece, (x, y) in zip(frame, ways)]
+
+    lunge = [push(walk[n], distance) for n, distance in enumerate((-4, 6, 12, 4))]
+    sprite = art.add_sprite({
+        STAND: stand, WALK: walk, PUNCH: lunge, HURT: [push(stand[0], -4)]*4,
+        SHOOT: [push(stand[1], n) for n in (-2, -4, 2, 0)]},
+        art.match(log1.art_colors(alge, number)), GIANT)
+    return Look(sprite, add_portrait(art, alge, portrait, 'ape'))
+
+
+def add_saibaman(art, alge):
+    """The original has no Saibamen. Without the new art, an ogre stands in."""
+    drawn = read_new_art(SAIBAMAN_FRAMES, SAIBAMAN_HASH)
+    if drawn is None:
+        return Look(add_walker(art, alge, LOG1_GOZ[0]), 0)
+    cells = [Piece(-8, -24, 32, 32, False, drawn[at:at+1024])
+             for at in range(0, len(drawn), 1024)]
+    frames = [cells[at:at+4] for at in range(0, len(cells), 4)]
+    return Look(art.add_sprite(
+        {STAND: frames[:2], WALK: frames[2:6], PUNCH: frames[6:10], HURT: frames[10:]},
+        bytes(range(256)), BRAWLER), 0)
 
 
 def add_beam(art):
@@ -165,13 +213,20 @@ def add_cast(art, games):
             # Nearest colors turn Bulma's three hair shades green and grey, so choose them.
             add_from_log1(art, alge, LOG1_BULMA, 'bulma', {7: 180, 8: 173, 9: 71}),
             add_from_log1(art, alge, LOG1_GOHAN, 'gohan'),
-            add_raditz(art, alge),
+            add_fighter(art, alge, LOG1_RADITZ, 'raditz', hurt=12),
             add_from_log1(art, alge, LOG1_CHICHI, 'chichi'),
-            add_fallen_raditz(art, alge),
+            add_fallen(art, alge, LOG1_RADITZ, RADITZ),
             add_beam(art),
             add_from_log1(art, alge, LOG1_MEZ, 'mez'),
             add_from_log1(art, alge, LOG1_GOZ, 'goz'),
-            add_kami(art, alge)]
-    if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ,
-                KAMI]:
+            add_kami(art, alge),
+            add_fighter(art, alge, LOG1_NAPPA, 'nappa'),
+            add_fallen(art, alge, LOG1_NAPPA, NAPPA),
+            add_fighter(art, alge, LOG1_VEGETA, 'vegeta'),
+            add_fallen(art, alge, LOG1_VEGETA, VEGETA),
+            add_great_ape(art, alge),
+            add_saibaman(art, alge),
+            add_from_log1(art, alge, LOG1_YOUNG_GOHAN, 'young-gohan')]
+    if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
+                NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN]:
         raise ValueError(f'Cast numbers changed: {made}')

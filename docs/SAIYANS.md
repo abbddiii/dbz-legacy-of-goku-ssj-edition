@@ -1,0 +1,40 @@
+# Saiyan chapter
+The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It follows The Legacy of Goku and is built in tools/saiyans.py. The original's beats come from the text in the owner's ZIP.
+
+## Scenes
+| # | Place | What happens | Goku can move on when |
+|---|---|---|---|
+| 1 | Kami's Lookout | Kami asks if Goku is ready, and Nimbus takes him to the wastelands. | He says yes |
+| 2 | Wastelands | Goku feels that Piccolo, Tien and Yamcha are gone. Twelve Saibamen are on the way north. | Any time |
+| 3 | Battlefield | Goku reaches Gohan and Krillin and fights Nappa. | Nappa is beaten |
+| 4 | Battlefield | Vegeta finishes Nappa off and waits. | Goku takes up the challenge |
+| 5 | Battlefield | Krillin throws Goku the last Senzu Bean. The fight with Vegeta. | Vegeta is beaten |
+| 6 | Battlefield | Vegeta turns into a Great Ape. King Kai fills Goku's strength, and the fight goes straight on. | The ape is beaten |
+| 7 | Battlefield | Yajirobe cuts off the tail. Krillin could end it, but Goku asks him to let Vegeta go. | The talk ends |
+| 8 | Battlefield | Krillin tells of Namek. | Start of the next chapter |
+
+## Maps and flags
+| Place | Map group and number |
+|---|---|
+| Wastelands | (20, 1) to (20, 6), native, without their retail people and scenes |
+| Battlefield, number 23 in the original | (20, 7) |
+
+Save pads are at the first and last wasteland maps, so there is one right before the battlefield.
+Story flags 218 to 222 and 224 to 228 are used, because the original scripts use 223. They are named in tools/saiyans.py. The next chapter starts when 228 is up.
+Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta. They fight like the retail bandit, cyborg, destroyer and cyborg.
+
+## Choices made for the owner to review
+- The battlefield is the original's own map. Its rocks and grass use the closest colors in Buu's Fury's palette.
+- The original has no Saibamen. These are drawn new for the walk to the battlefield, which is new too.
+- The original's Great Ape only stands and walks, so its blows are lunges.
+- Goku can leave for the save pad before the fight with Vegeta. After that he has to beat Vegeta and the ape in one go.
+- Kaio-ken and the Spirit Bomb are not in the game yet. King Kai's help before the last fight stands in for them.
+- Yajirobe's art has no walk, so he is already behind the ape when it falls.
+- Gohan does not turn into an ape, as he does in the original.
+- Dialogue is written fresh.
+
+## Evidence
+VERIFIED tools/check_saiyans.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all three chapters by the controls alone, with the health, stats and experience it earns. It never dodges or uses energy attacks. It beats all twelve Saibamen and reaches Nappa at level 6. Begun at six different moments, it wins 5 of 6 fights with Nappa, 5 of 6 with Vegeta and 6 of 6 with the Great Ape, and ends at level 8 with 3434 experience. The two songs play. Captures are local/saiyans-*.png.
+VERIFIED in one-off checks: the way back from the battlefield to the save pad and in again before Vegeta's fight, and the way back out of the last wasteland map.
+UNVERIFIED how much a player enjoys the fights, how the songs suit the fights, and the two sound effects.
+Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side, as in the first chapter.
