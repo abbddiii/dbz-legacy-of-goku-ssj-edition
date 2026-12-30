@@ -62,6 +62,8 @@ def play(core, raw):
     p.e.run(240, B)
     p.e.capture('frieza-super')
     check('Goku can turn into a Super Saiyan', is_super(p))
+    goals = p.goals()
+    check('the journal has nothing left to do', not goals[0], goals)
     p.talk(cast.YOUNG_GOHAN, lambda: p.here() == HOME)
     print('At the end:', report(p))
     print('Review local/frieza-*.png')

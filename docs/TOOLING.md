@@ -32,6 +32,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/kaioken.py makes the Kaio-ken from Super Saiyan 3.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
+- tools/journal.py lists the goals in the journal.
 - tools/start.py runs these and writes build/start.gba and build/start.bps.
 
 The build looks for remade portraits in the ignored local/portraits folder, as NAME.raw with one shared palette color per byte, and checks each one's hash. They contain game art, so they are not in Git. The Saibamen are in local/sprites/saibaman.raw in the same way, as 32x32 cells: two standing frames, four walking, four attacking and three hurt, each facing down, up, left and right. Without these files the original art is used and the hashes in STATUS.md will not match.
@@ -109,7 +110,7 @@ The skill level query at 0x13BCC halts the game for a skill the character lacks,
 The status screen allows a stat to grow only while it is below the level, at 0x15862. The build compares with the level plus STAT_ROOM instead.
 
 ## Journal goals
-The journal reads 16-byte rows at file 0x720564, named by the literal at 0x1441C. A row is a zero halfword, a text number and three script pointers. The last script answers whether to show the goal. The text number counts from the pointer table at file 0x6BCE8, where the first goal is 0x266. The build points the first row's last script at one that answers no.
+The journal reads 16-byte rows at file 0x720564, named by the literal at 0x1441C. A row is a halfword, a text number and three script pointers. The last script answers whether to show the goal. The text number counts from the pointer table at file 0x6BCE8, where the first goal is 0x266. The first script hides the goal and the second says whether it is complete. The halfword picks the mark, 0 for the story and 2 for a side quest. The menu always reads 40 rows, and has room for no more. tools/journal.py rewrites all of them. Add a goal to STORY_GOALS or QUESTS there. A goal should fit two lines of about 30 letters.
 
 ## Play checks and saving
 tools/emulator.py holds the headless player shared by check_start.py and check_trial.py: input, memory access, screenshots, walking to a map position and opening a save slot. Use it for new checks. The core keeps global state, so only the newest Emulator in a process works.

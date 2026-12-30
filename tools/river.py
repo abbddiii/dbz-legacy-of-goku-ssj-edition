@@ -12,6 +12,7 @@ RIVER, NESTING_BANK, LAIR, DEEPER = (15, 9), (15, 10), (15, 11), (15, 12)
 FAR_BANKS = (15, 18), (15, 17)  # Goku can't get there, but the retail forest goes on there.
 STONES = {354: ((15, 5), (256, 72)), 355: ((15, 6), (248, 88)), 356: ((15, 8), (96, 208))}
 STONES_LAID, CROSSED, THIEF_BEATEN, FOUND_EGG, EGG_HOME = range(357, 362)
+ASKED_FOR_STONES, ASKED_FOR_EGG = 369, 370  # For the journal.
 THIEF_TYPE = 74  # An enemy type that Buu's Fury never places.
 BRIDGE, BANK = (240, 186), (136, 208, 272, 280)
 
@@ -54,7 +55,8 @@ def add_old_man(river):
              say(WISE_MAN, 'You there, boy! The bridge broke behind me, and I hate water!'),
              say(GOKU, 'I can fly you over on my cloud!'),
              say(WISE_MAN, 'In the air? That is even worse! Something flat to step on would do. '
-                           'Three big stones, I would say.'))], BANK, until(STONES_LAID))
+                           'Three big stones, I would say.'),
+             raise_flag(ASKED_FOR_STONES))], BANK, until(STONES_LAID))
     for y in 192, 208, 224:
         river.person(STEPPING_STONE, (240, y), when=once(STONES_LAID))
     river.scene([
@@ -80,7 +82,8 @@ def add_mother(bank):
              raise_flag(EGG_HOME), *reward(2), reload(NESTING_BANK)),
         When(unset(FOUND_EGG),
              say(PTERODACTYL, '*sniff* My egg... A big brute took it from my nest and flew off to '
-                              'the east. My poor little baby! *sniff*'))])
+                              'the east. My poor little baby! *sniff*'),
+             raise_flag(ASKED_FOR_EGG))])
 
 
 def add_thief(lair):

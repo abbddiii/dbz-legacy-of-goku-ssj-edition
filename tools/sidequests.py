@@ -21,6 +21,8 @@ ATE_HERB = 336
 ROBBERS_BEATEN, SAVED_BANK = range(337, 340), 340
 FOUND_BOY, BOY_HOME = 341, 342
 CAPSULES = range(343, 346)
+# These put a quest in the journal.
+ASKED_FOR_MAGAZINES, ASKED_FOR_NEKO, HEARD_OF_ROBBERS, ASKED_FOR_BOY = range(362, 366)
 UPSTAIRS = (5, 3)
 TOWN = (3, 1)  # One street of Hercule City, with the bank.
 NORTH_WOODS = (2, 15)  # Cut off from the woods on the way to Raditz.
@@ -43,7 +45,8 @@ MAGAZINE_TALK = [
          raise_flag(RETURNED_MAGAZINES), *reward(2)),
     When(unset(RETURNED_MAGAZINES),
          say(ROSHI, 'Goku, I have lost three of my magazines. If you see one lying around, '
-                    'pick it up for me. And no peeking!'))]
+                    'pick it up for me. And no peeking!'),
+         raise_flag(ASKED_FOR_MAGAZINES))]
 
 
 def add_magazines(image, text):
@@ -101,7 +104,8 @@ def add_friends(image, text, woods):
              raise_flag(RETURNED_NEKO), *reward(2)),
         When(unset(FOUND_NEKO),
              say(WISE_MAN, 'Have you seen a small black cat? Neko wandered off to the ledges '
-                           'by the river, north of here. My legs are too old to follow.'))])
+                           'by the river, north of here. My legs are too old to follow.'),
+             raise_flag(ASKED_FOR_NEKO))])
     glade.person(NEKO, (84, 112), when=once(RETURNED_NEKO), steps=[say(NEKO, 'Meow!')])
     # Two clearings of fights come before this one, and the save pad only after the next.
     glade.person(HERB, (192, 104), when=until(ATE_HERB), steps=[
@@ -196,6 +200,7 @@ def add_lookout_friends(image, text, lookout):
                        '- Not now.'),
              When(first_choice(), travel(TOWN, 520, 48))),
         When(unset(SAVED_BANK),
+             raise_flag(HEARD_OF_ROBBERS),
              say(POPO, 'There is trouble in Pepper Town, on the way to the wastelands. Robbers. '
                        'Will you look?\n- I can spare a minute.\n- My friends need me first.'),
              When(first_choice(), travel(TOWN, 520, 48)))])
@@ -243,6 +248,7 @@ def add_town(image, text, kind, lookout):
              say(GOKU, 'Take care of him. I know how it feels to lose your son.'),
              raise_flag(BOY_HOME), *reward(2)),
         When(unset(FOUND_BOY),
+             raise_flag(ASKED_FOR_BOY),
              say(MOTHER, 'My son went to play in the North woods and never came home. The police '
                          'are busy, and there are wolves! Will you look for him?\n'
                          '- I will find him!\n- I am sorry, I cannot.'),

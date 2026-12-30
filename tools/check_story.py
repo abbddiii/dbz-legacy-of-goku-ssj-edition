@@ -10,6 +10,7 @@ import random
 import struct
 
 import cast
+import journal
 import story
 from art import FIRST_SPRITE, SPRITES
 from emulator import (A, B, DOWN, GOKU, L, LEFT, MAP, R, RIGHT, SAVE, START, UP, check,
@@ -29,6 +30,7 @@ FIGHTER, REMOVED = 0x0804C484, 0x0804E454
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
 LOADED = 0x03002A64  # How many regions and exits the map has loaded.
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
+JOURNAL, GOAL_LISTS = 0x080498C4, (0x12C, 0x1D0)  # The open journal, and its goals by text number.
 SKILLS, CHOSEN_SKILL = GOKU + 0x0C, GOKU + 0x15  # The list starts with its length.
 
 TRIES = 8  # Fights with someone strong. At least half should be won.
@@ -471,6 +473,22 @@ class Player:
             self.e.tap(A, 20)
             self.e.tap(START, 120)
 
+    def goals(self):
+        """Open the journal and read the goals it lists, first the open and then the done ones."""
+        self.e.run(90)  # Right after a move, the menu does not open.
+        self.e.tap(START, 60)
+        self.e.tap(L)
+        ram = self.e.read(WORK_RAM, WORK_RAM_SIZE)
+        at = ram.index(struct.pack('<I', JOURNAL))
+        names = [goal for goal, *_ in (*journal.STORY_GOALS, *journal.QUESTS)]
+        lists = []
+        for goals in GOAL_LISTS:
+            count, = struct.unpack_from('<I', ram, at + goals)
+            lists.append([names[number - journal.FIRST_NAME] for _, number in
+                          struct.iter_unpack('<2H', ram[at+goals+4:at+goals+4+4*count])])
+        self.e.tap(START, 120)
+        return lists
+
     def skills(self):
         return list(self.e.read(SKILLS + 1, self.e.read(SKILLS, 1)[0]))
 
@@ -493,6 +511,11 @@ class Player:
             if healed:
                 return
         raise SystemExit(f'No rest on the save pad at {x, y} on {self.here()}')
+
+
+def story_step(p):
+    """How many of the story's goals are done."""
+    return sum(p.flag(done) for _, done in journal.STORY_GOALS)
 
 
 def play(core, raw):
@@ -558,6 +581,8 @@ def play(core, raw):
     p.free()
     p.go(232, 372)
     e.capture('story-yemma')
+    steps, now = [goal for goal, _ in journal.STORY_GOALS], story_step(p)
+    check('the journal sends Goku on', p.goals() == [steps[now:now+1], steps[:now]], steps[now])
     print('Review local/story-*.png')
     return p
 

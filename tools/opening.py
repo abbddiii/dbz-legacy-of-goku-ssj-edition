@@ -17,9 +17,7 @@ LATER_SKILLS = 20, 14, KAMEHAMEHA
 CHAPTER, OLD_CHAPTER, NEW_CHAPTER = 0x5DE1C, 'Other World Saga', 'Saiyan Saga'
 # The conversation that every save pad opens, and its first step's script.
 SAVE_MENU, SAVE_STEP, SAVE_STEP_END = 0x77CE00, 0x77CD90, 0x77CDC4
-GOALS = 0x720564  # The journal's 16-byte rows.
 PAD = (0x08007387, 0x0800770D)  # The classes of a flight pad's region record.
-ALWAYS = bytes([0, 1, 17])  # A condition script that always agrees.
 
 
 def play_opening(image):
@@ -52,16 +50,6 @@ def rest_at_save_pads(image, also=b''):
     image.point(SAVE_MENU, image.put(header + heal() + also + rest))
 
 
-def hide_first_goal(image, never):
-    """Take King Yemma's castle out of a new game's journal.
-
-    A row is a text number and three scripts. The last one says whether to show the goal.
-    """
-    if image.data[image.follow(GOALS + 12):][:3] != ALWAYS:
-        raise ValueError('Unexpected journal row')
-    image.point(GOALS + 12, never)
-
-
 def close_flight_pad(image, never):
     """Stop the island's pad from flying Goku into the retail story's world map."""
     # A map's regions are pairs of a condition and a record. The pad is the first.
@@ -80,7 +68,5 @@ def add_opening(image):
     play_opening(image)
     refuse_retail_saves(image)
     rest_at_save_pads(image)
-    never = image.put(NO)
-    hide_first_goal(image, never)
-    close_flight_pad(image, never)
+    close_flight_pad(image, image.put(NO))
     rename_chapter(image)
