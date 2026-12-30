@@ -31,11 +31,13 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/story.py, tools/otherworld.py, tools/saiyans.py and tools/namek.py hold the story itself, one file per chapter: who stands where and what they say.
 - tools/moves.py gives a boss moves of his own.
 - tools/kaioken.py makes the Kaio-ken from Super Saiyan 3.
+- tools/flare.py makes the Solar Flare from the Burning Attack.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.
 - tools/journal.py lists the goals in the journal.
 - tools/lessons.py holds the lines that explain the controls. key() gives a button's name the game's own color.
 - tools/scouter.py lists everyone the Scouter knows, with a line about each.
+- tools/worldmap.py marks the story's places on the map of the Earth.
 - tools/start.py runs these and writes build/start.gba and build/start.bps.
 
 The build looks for remade portraits in the ignored local/portraits folder, as NAME.raw with one shared palette color per byte, and checks each one's hash. They contain game art, so they are not in Git. The Saibamen are in local/sprites/saibaman.raw in the same way, as 32x32 cells: two standing frames, four walking, four attacking and three hurt, each facing down, up, left and right. Without these files the original art is used and the hashes in STATUS.md will not match.
@@ -120,6 +122,12 @@ The journal reads 16-byte rows at file 0x720564, named by the literal at 0x1441C
 ## Scouter
 SELECT opens the map, and L there opens the Scouter. It only shows people it knows. It finds them in a table of 232 rows of 16 bytes at file 0x74D380: the text numbers of a name and a description, a sprite, a portrait and an enemy type. The function at 0x27948 looks for the first row with the same sprite, and for an enemy with the same type too. The type says whose numbers to show: -1 for question marks and -2 for Goku. Rows beside each other with one name are looks of one person. A save marks each scanned row with a bit from 0xC5, so moving a row changes who counts as scanned. tools/scouter.py rewrites the whole table. Every new look needs a row in ENTRIES there, or a place in THINGS, and new names belong at the end.
 The class 0x08007543 is a computer that lists everyone scanned. Place.database() puts one on a map, with no art of its own.
+
+## Solar Flare
+Skill 4 was the Burning Attack, which nobody in this story has. An attack is four routines, counted from file 0x4DF18 for this one: begin, one that nothing needs, each frame, and finish. The new ones fit in the space of the old at 0x1AA90. They brighten the screen through 0x04000054 and send every enemy the message of a blow, as the old ball did when it hit, but with the whole screen as its area and no damage. The kind of blow at 0x086B80D8 is what stuns: the enemy's plan goes to a step that waits 120 frames. A blow that lands on Goku in the first 12 frames ends the attack before the flash, and the energy is lost. It costs 20 energy at every skill level, at 0x71DAB0 and 0x71DABC.
+
+## Map of the Earth
+SELECT opens the map of the place Goku is in, and R there opens the map of the Earth. A script draws its marks, named by the pointer at file 0x77D0C0. Command 236 draws one from x, y and whether it blinks. Commands 18 and 19 give the group and number of Goku's map. The original's script asked for its flags 398 to 407 and others, so walking around on Namek could put a mark on the Earth. A new place needs a line in tools/worldmap.py with the flag for having been there. The engine numbers those in an order of its own, so find it by going there and reading the flags from 448 up.
 
 ## Play checks and saving
 tools/emulator.py holds the headless player shared by check_start.py and check_trial.py: input, memory access, screenshots, walking to a map position and opening a save slot. Use it for new checks. The core keeps global state, so only the newest Emulator in a process works.
