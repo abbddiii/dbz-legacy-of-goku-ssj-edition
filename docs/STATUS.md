@@ -1,4 +1,5 @@
 # Status
+Main control at commit 61ed345 is build/roster.gba. See the roster section below for hashes. Earlier entries are separate experiments. Read CLAUDE_TAKEOVER.md for the build chain and ROADMAP.md for current priorities.
 VERIFIED main, see local/handoff.txt for exact commit and status. No remote. Bootstrap commits fcefd60, 648a71e, a38c29d. Original synthetic run 387 passed, 12 skipped without ROM. ROM-backed follow-up 27 passed including those 12 (local/rom-retest.log). Initial sandbox failures in local/rom-tests.log.
 VERIFIED all three owner-selected ZIP game payloads match SDK USA revision 0 profiles. Only BG3E was staged, SHA256 940ad5f01db4465b8877dfe739510cbf34f4ea3d390f3df13519808bc36f059e before and after. Archives unchanged.
 VERIFIED two independent Postboy builds and BPS round trips produced identical SHA256 values
@@ -6,7 +7,7 @@ VERIFIED two independent Postboy builds and BPS round trips produced identical S
 - build/trial.bps bc5773b23da5efa9083c170decf9a8cec243823efa263e5dd8a712458bfcc867
 
 VERIFIED mGBA baseline and trial boot, movement, room entry, dialogue, enemy encounter and return. See local/base-9000.png, local/trial-9400.png (room), trial-9480.png and trial-9560.png (both lines), trial-9950.png (fade), trial-10000.png (back), trial-combat-10000.png (enemy) under local/. Repeated dialogue and return frame hashes matched.
-UNVERIFIED save persistence (8192 bytes exposed, no save written), isolated collision wall behavior, combat balance, full suite, GUI and clean clone setup. BLOCKED campaign gate pending those gameplay checks and owner feedback.
+UNVERIFIED save persistence (8192 bytes exposed, no save written), isolated collision wall behavior, combat balance, full suite, GUI and clean clone setup. UNVERIFIED campaign readiness pending those gameplay checks and owner feedback.
 
 ## Island proof
 VERIFIED build/island.gba SHA256 46f041b942e43bc393384d6d9cd3b8360f8d134028b5687fc0420fead289e1a4 and build/island.bps 69eec752c4c7a8d18e2f9380892f71ad0b07320f19120968593ccefc5f72b390 round-trip. Five visually reviewed mGBA frames matched on replay (local/island-9450.png, 9750, 9865, 10000, 10300). Copied BG3E maps 113 through 115. Original game opening remains. This proof has no path back to Snake Way. UNVERIFIED campaign start, saves and cross-game sprite insertion.

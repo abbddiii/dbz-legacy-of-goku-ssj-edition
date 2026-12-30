@@ -1,11 +1,35 @@
 # Claude takeover
-Read AGENTS.md and linked files. Check git status -sb, git log -4 --oneline and git remote -v against local/handoff.txt. Follow TOOLING.md and compare STATUS.md. Keep all binaries private.
-1. Test in-game save, exit and reload separately for base and trial in a save-capable frontend with separate new save directories. The headless test discards RAM.
-2. Verify the blocked cells at x=35, y=19..25 in isolation. The exit precedes the wall. Test enemy defeat, re-entry and repeat encounters. Keep local captures. The initial left exit at x=112..120 failed in the input trace. Right exit at x=256..276 worked.
-3. Owner playtest build/trial.gba. Start single player, advance the opening, walk right on the first controllable blue path to enter practice. Approach the blond NPC and press A facing up. Move above the enemy and right to return. The room inherits scenery and actors from map 33. No campaign content yet.
-Island proof is separate from practice. Reproduce with TOOLING island commands. After save checks, inspect the native start and island story triggers, then isolate a fresh opening with correct cast. Verify no late-game events leak into the scene. Keep the traversal proof as a regression test.
-Read docs/CHARACTERS.md. Reproduce cast checkpoints via TOOLING. Next test early Krillin from ALFE as a separate sprite, verify all directions and matching portrait. Compare Bulma to a Namek reference separately.
-Standing rule for every character update and handoff: follow AGENTS.md and update docs/CHARACTERS.md with period, source IDs, visual differences, approval state and evidence for each tested stage.
-Update superseding the Krillin import task: VERIFIED ALFE 0x082E94B4 to BG3E 297, early island candidate, bald orange gi, six remapped colors, 24 idle/walk cells matched. UNVERIFIED timing and portrait. Test dialogue next and source a period portrait. Keep --cast and --island controls intact.
-Supersedes missing portrait. VERIFIED first island candidate ALFE 0x6C018C to portrait 163 with three color approximations, bald orange gi, talk replay and 24 NPC cells. ID 308 controls use Bulma 31 or Piccolo 212 as diagnostic stand-ins with native art and unchanged Bulma dialogue. UNVERIFIED second independent import. Next generalize registry allocation and test a second independent sheet. See CHARACTERS.md and TOOLING.md. Playtest build/portrait.gba.
-Latest proof supersedes the second-import task. Play build/roster.gba by walking right on Snake Way. VERIFIED ALGE Bulma art 6 to 308 and red-hat child Gohan art 29 to 309 alongside ALFE bald Krillin 307 with portrait 163. All 72 idle/walk entries and three conversations passed. Candidates with approximated colors. See CHARACTERS.md. Next inspect early portraits for the text-only pair, verify living Goku startup and saves. Rebuild with roster.ps1 after the pinned parent.
+
+## Start here
+Read AGENTS.md and docs/CHARACTERS.md, then STATUS, ROADMAP, DECISIONS, TOOLING and rag/INDEX.md. Work from C:\dev\dbz-log-god in PowerShell 7. Run git status -sb, git log -10 --oneline and git remote -v. Compare with ignored local/handoff.txt. The working roster milestone is commit 61ed345 on main. No remote. Preserve any subsequent owner edits.
+
+The goal is a private conventional GBA patch telling the first Legacy of Goku story in the Buu’s Fury engine. Use sequel movement and combat, Legacy II difficulty as reference, original pixel art and owner-directed balance. Owner supplies local materials and makes creative calls. No publication, branding choice, license selection, browser port or native recompilation work. Never commit or upload ROMs, extracted data, saves, screenshots or patches. Read AGENTS.md for the standing era-specific character reporting rule.
+
+## What the owner can play
+Open build/roster.gba in a GBA emulator. Start single player and advance through the existing intro. On the first controllable blue path walk right into the test warp. On the island face each wandering NPC and press A. The island has a ground floor and upstairs. The separate build/trial.gba contains the combat experiment. No integrated campaign or intended return to Snake Way from the island. Keep trial, island, cast, krillin and portrait as controls. probe31 and probe212 are diagnostics only.
+
+## Resume without rebuilding the parent
+1. Check Get-FileHash build/portrait.gba,build/roster.gba against STATUS.md. The portrait parent must start fb537d0e. Review local/ALGE-5700.png and local/roster-12600.png. The latter shows the three imported actors together.
+2. Run pwsh -NoProfile -File roster.ps1 from the root. This rewrites only the derived roster outputs and test evidence. Expect three talk matches, then 24 cell matches per actor. Use the executable commands below if a dependency is missing.
+3. Resume the first unresolved item in ROADMAP. Keep scripts, tests and evidence notes current. Confirm a new build in mGBA before calling it playable. Make small local commits. Keep the existing demos available as regressions.
+
+## Recreate the parent only if necessary
+The ignored inputs are present on this machine. A Git clone alone does not contain them. The exact SDK and supporting checkouts are pinned in upstream.lock. The mGBA DLL digest and archive acquisition notes are in TOOLING.md. Do not overwrite an existing mismatched input. PowerShell commands from the root follow.
+
+    $ErrorActionPreference = 'Stop'
+    $PSNativeCommandUseErrorActionPreference = $true
+    pwsh -NoProfile -File setup.ps1
+    $py = 'vendor/postboy-advance/.venv/Scripts/python.exe'
+    & $py tools/prepare.py
+    & $py tools/trial.py --krillin
+    & $py tools/portrait.py
+    pwsh -NoProfile -File roster.ps1
+
+The three owner ZIPs are under roms/. BG3E is Buu’s Fury, ALGE is LOG1, ALFE is LOG2. The SDK Python is 3.12. The separate headless runner uses system python. Parent generation also creates local/krillin-0.png and -1.png needed for pose checks. If only these sheets are missing run the SDK Python on tools/krillin.py. The SDK publication step may hit Windows os.link error 5 under sandbox restrictions. Use the approved local build environment. Profiles, tool versions, dependency SHAs and failure details are in TOOLING.md and upstream.lock.
+
+## Critical boundaries
+- Postboy supports one new actor identity per build. It generates the Krillin parent. tools/portrait.py and tools/roster.py then extend tables in exact verified images. This is a working proof for those layouts only. Changes to cast.toml, map order, dialogue lengths or the SDK can shift offsets and invalidate the entire downstream chain. Never just change the hash to get past a refusal. Re-derive addresses and validate references first.
+- The regular roster script starts from build/portrait.gba but writes a BPS against clean local/base.gba. Never stack these BPS files. The SDK project is temporary and the tracked build scripts are authoritative.
+- BLEED THROUGH from retail story conditions was observed. The cloned NPCs use !departed to suppress inherited rules. Verify story flags, entry events, tutorial state, transformations, inventory and save behavior before integrating the campaign.
+- The headless core discards save RAM. Its 8192-byte report is not a save test. Use isolated new saves and a save-capable frontend for persistence. No global emulator was installed.
+- Character status for the first island visit is VERIFIED extraction, conversion, display, idle and walk for ALGE Bulma 6 to runtime 308, ALGE child Gohan 29 to 309 and ALFE Krillin 76 to 307. Candidates with palette approximations, original opening outfits, red hat for Gohan and bald Krillin. Only Krillin has an imported speaking portrait (163). See CHARACTERS.md for exact differences and outstanding review. Roshi and halo Goku remain native.
