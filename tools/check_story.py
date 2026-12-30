@@ -11,7 +11,7 @@ import cast
 import story
 from art import FIRST_SPRITE, SPRITES
 from emulator import A, DOWN, GOKU, LEFT, MAP, RIGHT, SAVE, START, UP, check, open_slot, read_build
-from places import ENEMY, GRAPHICS, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, Place, find_map
+from places import ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, Place, find_map
 from rom import BASE, Image
 from script import DANGER
 from tools.webfoot.formats import map_collision
@@ -23,6 +23,7 @@ SPRITE, PLACE, ENEMY_HEALTH = 0x58, 0x1A0, 0x28C
 REMOVED = 0x0804E454
 # The song now playing, as a pointer into the song table.
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
+LOADED = 0x03002A64  # How many regions and exits the map has loaded.
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
 
 TRIES = 8  # Fights with someone strong. At least half should be won.
@@ -244,6 +245,9 @@ class Player:
 
     def free(self):
         """Close any open conversation."""
+        loaded = self.e.word(LOADED)
+        if loaded > LOADED_LIMIT:
+            raise SystemExit(f'{loaded} regions and exits on {self.here()}')
         for _ in range(40):
             for key in (DOWN, UP):
                 before = self.e.position()

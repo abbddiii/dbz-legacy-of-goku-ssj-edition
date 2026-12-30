@@ -7,6 +7,7 @@ from script import hide_bars, put_conversation, put_script, show_bars, travel
 MAPS, MAP_COUNT, MAP_SIZE = 0x8A58, 452, 56
 REGION_COUNT, PEOPLE_COUNT, REGIONS, PEOPLE, GRAPHICS, SCRIPTS = 3, 4, 0x10, 0x14, 0x2C, 0x30
 EXIT_COUNT, EXITS = 0x40, 0x44  # In the map's graphics record.
+LOADED_LIMIT = 47  # Regions and exits on a map at once. One more freezes the game when Goku leaves.
 # Classes and behaviors of map objects and regions.
 PERSON, ENEMY, STILL, WANDER = 0x08017DA3, 0x0800FD55, 0x080716EC, 0x0800A7A1
 NO_EVENT, ON_DEFEAT = 0x080555A0, 0x0800421F
@@ -92,9 +93,9 @@ class Place:
         """Play steps without the bars, as soon as the map appears."""
         self.region([hide_bars(), *steps, show_bars()], when, start, area)
 
-    def desk(self, steps, area):
+    def desk(self, steps, area, when=ALWAYS):
         """Talk when Goku faces up inside an area and the player presses A."""
-        self.region(steps, ALWAYS, FACING_UP, area)
+        self.region(steps, when, FACING_UP, area)
 
     def warp(self, area, place, spot):
         """Take Goku elsewhere as soon as he steps into an area, whichever way he faces."""
@@ -146,6 +147,9 @@ class Place:
 
     def save(self):
         image = self.image
+        loaded = len(self.exits()) + sum(when == ALWAYS for when, _ in self.regions)
+        if loaded > LOADED_LIMIT:
+            raise ValueError(f'{loaded} regions and exits on one map')
         image.data[self.at + REGION_COUNT] = len(self.regions)
         image.data[self.at + PEOPLE_COUNT] = len(self.people)
         image.point(self.at + REGIONS, image.put(b''.join(pack('<2I', *r) for r in self.regions)))
