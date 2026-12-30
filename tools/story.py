@@ -11,6 +11,7 @@ from sidequests import MAGAZINE_TALK, add_friends, add_magazines
 from script import (BIG_BLAST, DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, both,
                     face, first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag,
                     say, stand_up, travel, unset, wait, walk, wear)
+from village import ENTRANCE, VILLAGE, add_village
 
 # Maps, by group and number.
 HOME, CRATER, OFFICE = (2, 8), (6, 16), (1, 3)
@@ -158,9 +159,11 @@ def fill_home(image, text):
     home.save()
 
 
-def join_woods(image, text):
+def join_woods(image, text, alge):
     """Keep every path through the woods on the way to the crash site."""
-    Place(image, text, WOODS[2]).merge_exits(CAVE, WOODS[3])
+    ledges = Place(image, text, WOODS[2])
+    ledges.reroute(CAVE, VILLAGE, ENTRANCE)
+    add_village(image, text, alge, WOODS[2], (264, 40), BANDITS)
     last = Place(image, text, WOODS[-1])
     for leaving in (CITY, DEEP_WOODS):
         last.reroute(leaving, CRATER, (88, 336))
@@ -243,12 +246,12 @@ def fill_other_world(image, text):
     office.save()
 
 
-def add_story(image, text):
+def add_story(image, text, alge):
     set_enemies(image)
     fill_island(image, text)
     add_magazines(image, text)
     fill_home(image, text)
-    join_woods(image, text)
+    join_woods(image, text, alge)
     add_friends(image, text, WOODS)
     fill_crater(image, text)
     fill_other_world(image, text)

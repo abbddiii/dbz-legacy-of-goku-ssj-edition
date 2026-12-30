@@ -10,6 +10,7 @@ EXIT_COUNT, EXITS = 0x40, 0x44  # In the map's graphics record.
 LOADED_LIMIT = 47  # Regions and exits on a map at once. One more freezes the game when Goku leaves.
 # Classes and behaviors of map objects and regions.
 PERSON, ENEMY, STILL, WANDER = 0x08017DA3, 0x0800FD55, 0x080716EC, 0x0800A7A1
+NAME_FIELD, PLACE_NAMES = 12, 0x6BCE8
 NO_EVENT, ON_DEFEAT = 0x080555A0, 0x0800421F
 TALK, SAVE_PAD = 0x0800742D, 0x08007499
 STEPPED_ON = 0x0800770D
@@ -38,6 +39,12 @@ def find_map(image, key):
         if tuple(image.data[at:at+2]) == key:
             return at
     raise ValueError(f'No map {key}')
+
+
+def name_place(image, key, name):
+    """Rename a place, and all other maps that share its name."""
+    image.point(PLACE_NAMES + 4*image.word(find_map(image, key) + NAME_FIELD),
+                image.put(name.encode('utf-16-le') + bytes(2)))
 
 
 class Place:

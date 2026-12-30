@@ -23,7 +23,7 @@ def build(games):
     add_cast(art, games)
     add_levels(image, games['ALFE'])
     add_opening(image)
-    add_story(image, text)
+    add_story(image, text, games['ALGE'])
     add_otherworld(image, text, games['ALGE'])
     add_saiyans(image, text, games['ALGE'])
     add_namek(image, text, games['ALGE'])
