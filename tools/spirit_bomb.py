@@ -23,6 +23,8 @@ POWER_FIELD, POWER = 12, 40  # The original's is a third.
 POSE_AT, POSE, HANDS_UP = 0x19DCE, '1221', '0c21'
 # Two frames of a pose took turns while the ball grew. Now the first one stays until he throws.
 TWITCH, STILL = 0x1A836, '0021 c046'
+# The ball's picture, by how long it has grown. It went back and forth between two sizes.
+FLICKERS, FLICKER, GROW = (0x37692, 0x376A8), '0818', '0800'
 # Where the ball starts for each way Goku faces, in pixels from his place.
 STARTS, FACINGS = 0x71DD9C, 4
 OVERHEAD, FALL = (8, -54), 16  # The fall in frames.
@@ -62,6 +64,8 @@ def add_spirit_bomb(image):
     image.data[COSTS:COSTS+LEVELS] = bytes([COST]*LEVELS)
     image.swap(POSE_AT, POSE, HANDS_UP)
     image.swap(TWITCH, '1107 c90f', STILL)
+    for at in FLICKERS:
+        image.swap(at, FLICKER, GROW)
     code = MOVE + THROW + pack('<2I', BASE + fall_in_front(image), BASE + LET_GO + 1)
     image.data[SPARE_CODE:SPARE_CODE+len(code)] = code
     image.call(MOVE_AT, '216a 626c', SPARE_CODE)

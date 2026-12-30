@@ -45,7 +45,7 @@ Health and wins of the scripted player, who only punches and never dodges. A per
 Vegeta, Ginyu and Frieza's last form are the hardest. Frieza's first three forms were easier than Ginyu, and now rise step by step. The third takes more health than Ginyu, and the last one takes the most. NAMEK.md has the numbers.
 
 ## Distance between places to save
-Save pads are on the island, at Goku's house, in the last clearing, at King Yemma's desk, where Goku lands in HFIL, on one side path there and in the grove, at Kami's Lookout, in the first and last wastelands, at the landing on Namek, outside the temple, in Ginyu's valley, on the east island and beside Frieza's ship.
+Save pads are on the island, at Goku's house, in the last clearing, at King Yemma's desk, where Goku lands in HFIL, on one side path there and in the grove, at Kami's Lookout, in the North woods, in the first and last wastelands, at the landing on Namek, outside the temple, in Ginyu's valley, on the east island and beside Frieza's ship.
 - The temple is the longest stretch: 21 soldiers and three artifacts. Beaten soldiers and placed artifacts stay that way, and every room leads back to the entrance, one step from the pad outside.
 - From HFIL to Kami's Lookout there is only the pad in the grove, which the story does not lead to. Nothing on the way after the shore can beat Goku.
 - Frieza's four forms are one stretch, as in the original. Each one beaten fills Goku's health.

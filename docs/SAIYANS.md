@@ -4,7 +4,9 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 ## Scenes
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
-| 1 | Kami's Lookout | Kami asks if Goku is ready, and Nimbus takes him to the wastelands. | He says yes |
+| 1 | Kami's Lookout | Kami asks if Goku is ready, and Nimbus takes him to the North woods. | He says yes |
+| | North woods | It snows too hard for Nimbus, so Goku walks. Nine wolves roam around a frozen lake. | Any time |
+| | Pepper Town | The road goes west. A TV shop shows the news about the Saiyans, and a nurse gives Goku a quick checkup, which fills his health. The bank robbers, the lost boy, the cafe and the workshop are beside the road, see SIDEQUESTS.md. | Any time |
 | 2 | Wastelands | Goku feels that Piccolo, Tien, Yamcha and Chiaotzu are gone. Twelve Saibamen are on the way north, and a healing herb grows halfway. On each map he says a word: about the Saibamen, where Yamcha fell, where Tien and Chiaotzu did, and that Gohan is close. | Any time |
 | | Army base | Three soldiers are left of the Northern army. Nobody fights here, and nothing has to be done. | Any time |
 | 3 | Battlefield | Goku reaches Gohan and Krillin and fights Nappa. | Nappa is beaten |
@@ -20,15 +22,20 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 ## Maps and flags
 | Place | Map group and number |
 |---|---|
+| North woods, number 16 in the original | (3, 10) |
+| Pepper Town | (3, 2) with the road, (3, 1) with the bank, (3, 20) for the cafe, native |
+| Bank and workshop, numbers 21 and 20 in the original | (3, 5) and (3, 6) |
 | Wastelands | (20, 1) to (20, 6), native, without their retail people and scenes |
 | Army base, number 22 in the original | (20, 10), between (20, 5) and (20, 6) |
 | Battlefield, number 23 in the original | (20, 7) |
 
-Save pads are at the first and last wasteland maps, so there is one right before the battlefield.
-Story flags 218 to 222, 224 to 229, 304, 305 and 307 are used, because the original scripts use 223. 229 and 304 are for Gohan's change, 305 is for the two beams, and 307 goes up once the Great Ape has spoken. Before that he only stands there, because he breathed fire at Goku while the others talked. Flag 270 is for the herb. They are named in tools/saiyans.py. Flag 380 is for the find at the army base, in tools/army.py, and 381 to 384 for what Goku says in the wastelands. The next chapter starts when 228 is up.
+Save pads are in the North woods, where Goku lands, and at the first and last wasteland maps, so there is one right before the battlefield.
+Story flags 218 to 222, 224 to 229, 304, 305 and 307 are used, because the original scripts use 223. 229 and 304 are for Gohan's change, 305 is for the two beams, and 307 goes up once the Great Ape has spoken. Before that he only stands there, because he breathed fire at Goku while the others talked. Flag 270 is for the herb. They are named in tools/saiyans.py. Flag 380 is for the find at the army base, in tools/army.py, and 381 to 384 for what Goku says in the wastelands. Flags 385 and 386 go up once Goku has landed in the woods and seen the town. The next chapter starts when 228 is up.
 Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta. They fight like the retail bandit, cyborg, destroyer and cyborg, except that Nappa and Vegeta fire energy blasts from afar instead of the cyborg's thin red laser. Nappa fires two slow ones and Vegeta three in quick succession, both after lining up with Goku and standing still for half a second. Guides to the original describe energy attacks for both. The destroyer stands still until Goku is near, and again after every blow, so a player could shoot the Great Ape from afar for nothing. It now comes after Goku from the start, and breathes fire and strikes as before. tools/moves.py makes these moves.
 
 ## Choices made for the owner to review
+- The road through the snow and the town is the original's, in tools/north_road.py. Goku has to walk it, but nothing on it has to be done. Fighting past the wolves is up to the player too. A save from the wastelands or later goes on from there. Goku can also walk back from the wastelands to the town.
+- The nurse and what people say about the news are after the original. There the nurse stands outside the bank.
 - The army base is the original's own map. There it lies between a city and the battlefield. Here Goku comes from the wastelands, so he walks through it the other way.
 - Behind the barracks lie training weights for 1 stat point. The original has an item there too, but which one was not found out.
 - The battlefield is the original's own map. Its rocks and grass use the closest colors in Buu's Fury's palette.
@@ -43,6 +50,7 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - Dialogue is written fresh.
 
 ## Evidence
+VERIFIED tools/check_north_road.py in headless mGBA 0.9.3 on Linux. The scripted player beats all nine wolves, crosses the town, reads the news and is healed, and walks on to the wastelands and back. It also does everything beside the road and then goes on as if it had not. 38 saves from two earlier builds load and go on, among them those from the wastelands and later. Those were loaded with the build before this one (start.gba c08f9e22), which differs only in other parts. The wolves give one more level before the Saiyans, and the fights with Nappa, Vegeta and the Great Ape are won as often as before.
 VERIFIED on Linux that Gohan's change plays through in tools/check_saiyans.py, and that everyone stands where they should, seen in captures of the whole scene.
 VERIFIED tools/check_saiyans.py sets the flags of a save from when the story ended with Vegeta's escape, and Goku goes on to Dr. Brief. A real save of that kind, from the last pad in the wastelands, goes on as soon as it loads. UNVERIFIED at the first pad there, which has the same scene.
 VERIFIED tools/check_saiyans.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all three chapters by the controls alone, with the health, stats and experience it earns. It never dodges or uses energy attacks. It beats all twelve Saibamen and reaches Nappa at level 6. Beginning a different way each time, it wins 6 of 6 fights with Nappa, 11 of 12 with Vegeta and 12 of 12 with the Great Ape, and ends at level 8 with 3494 experience. The two songs play and a Saibaman draws correctly. Captures are local/saiyans-*.png.
