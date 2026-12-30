@@ -1,0 +1,154 @@
+"""Who the Scouter knows. It lists everyone the player has scanned, with a line about them."""
+from struct import pack
+
+import cast
+import frieza
+import ginyu
+import namek
+import otherworld
+import river
+import saiyans
+import story
+from cast import Look
+from places import PLACE_NAMES as TEXTS
+
+ROWS, ROW_COUNT, ROW_SIZE = 0x74D380, 232, 16
+FIRST_TEXT, LAST_TEXT = 0x3DA, 0x4A1  # The original's names and descriptions of enemies.
+# Where the Scouter gets a person's numbers. A person who never fights shows question marks.
+UNKNOWN, GOKU = -1, -2
+YEMMAS_HELPERS = Look(304, 161), Look(305, 162)
+GUNMAN, MERCENARY, BOMBER = Look(137, 0), Look(190, 0), Look(34, 0)
+# What lies around is no person, and can't be scanned.
+THINGS = (cast.BEAM, cast.MAGAZINE, cast.HERB, *cast.ARTIFACTS, cast.CAPSULE, cast.FLOWERS,
+          cast.BOAT, cast.STEPPING_STONE, cast.EGG, cast.NEST)
+
+
+def looks(*people):
+    return [(look, UNKNOWN) for look in people]
+
+
+# A name, a description, and each look with the enemy type that has its numbers. Everyone is listed
+# in the order Goku meets them. Saves remember who was scanned by the place in this list, so new
+# chapters belong at the end.
+ENTRIES = [
+    ('Goku', 'Goku trained under Master Roshi and lives in the mountains with his wife Chi-Chi '
+             'and their son Gohan. He never turns down a good fight or a good meal.',
+     [(look, GOKU) for look in (cast.GOKU, cast.DEAD_GOKU, cast.SUPER_GOKU)]),
+    ('Master Roshi', 'Also known as the Turtle Hermit. He trained Goku and Krillin, and he '
+                     'invented the Kamehameha.', looks(cast.ROSHI)),
+    ('Krillin', "Goku's best friend. They trained together under Master Roshi.",
+     looks(cast.KRILLIN, cast.ARMORED_KRILLIN)),
+    ('Bulma', "A brilliant inventor. She built the Dragon Radar and was Goku's first friend.",
+     looks(cast.BULMA)),
+    ('Gohan', "Goku and Chi-Chi's son. He would rather read than fight, but there is a great "
+              'power hidden in him.',
+     looks(cast.GOHAN, cast.YOUNG_GOHAN, cast.ARMORED_GOHAN)),
+    ('Chi-Chi', "Goku's wife and Gohan's mother. She is the daughter of the Ox-King.",
+     looks(cast.CHICHI)),
+    ('Raditz', "A Saiyan warrior, and Goku's older brother.",
+     [(cast.RADITZ, story.RADITZ_TYPE), (cast.FALLEN_RADITZ, UNKNOWN)]),
+    ('Bandit', 'They live in the woods and rob travelers.', [(cast.BANDIT, story.BANDITS)]),
+    ('Gunman', 'He shoots from far away. Get close to him quickly.', [(GUNMAN, story.GUNMEN)]),
+    ('Bomber', 'He throws explosives. Keep moving!', [(BOMBER, story.BOMBERS)]),
+    ('Mercenary', 'A soldier for hire who carries a rocket launcher.',
+     [(MERCENARY, story.MERCENARIES)]),
+    ('Tien', 'He was once a rival of Goku and is now a loyal friend. He has a third eye.',
+     looks(cast.TIEN)),
+    ('Chiaotzu', 'A small fighter with psychic powers. He is always near Tien.',
+     looks(cast.CHIAOTZU)),
+    ('Yamcha', 'Once a desert bandit, and now a friend of Goku. He invented the Wolf Fang Fist.',
+     looks(cast.YAMCHA)),
+    ('Puar', "A cat who can change shape. Puar is Yamcha's best friend.", looks(cast.PUAR)),
+    ('Old Man', 'An old man who lives out in the woods.', looks(cast.WISE_MAN)),
+    ('Neko', "The old man's cat. Neko likes to wander off.", looks(cast.NEKO)),
+    ('Sue', 'A girl from the forest village. She likes to climb the cliffs.', looks(cast.SUE)),
+    ('Cory', 'A boy from the forest village. He is fond of Sue.', looks(cast.CORY)),
+    ("Sue's Father", 'He lives in the forest village and worries about his daughter.',
+     looks(cast.SUES_FATHER)),
+    ('Villager', 'She lives in the forest village.', looks(cast.APRON_MOTHER)),
+    ('Wolf', 'A wild wolf. It hunts in a pack.',
+     [(cast.WOLF, otherworld.WOLF_TYPE), (cast.WOLF, story.BANDITS)]),
+    ('Pterodactyl', 'A flying dinosaur that nests high up on the cliffs.',
+     [(cast.PTERODACTYL, river.THIEF_TYPE)]),
+    ('Piccolo', 'Once an enemy of Goku. He joined him to fight Raditz, and he trained Gohan.',
+     looks(cast.PICCOLO)),
+    ('King Yemma', 'A giant ogre who judges everyone who enters the Other World.',
+     looks(cast.YEMMA)),
+    ('Ogre', 'One of the ogres who keep the Other World in order for King Yemma.',
+     looks(*YEMMAS_HELPERS)),
+    ('Kami', 'The guardian of Earth. He lives on the Lookout and made the Dragon Balls.',
+     looks(cast.KAMI)),
+    ('Princess Snake', 'She lives in a castle on Snake Way, and she likes to eat her guests.',
+     [(cast.PRINCESS_SNAKE, otherworld.SNAKE_TYPE)]),
+    ('Attendant', 'She serves Princess Snake.', looks(cast.ATTENDANT)),
+    ('Mez', 'An ogre who guards HFIL with Goz.', looks(cast.MEZ)),
+    ('Goz', 'An ogre who guards HFIL with Mez. He is proud of how fast he runs.',
+     looks(cast.GOZ)),
+    ('Living Dead', 'When there is no more room in HFIL, the dead will walk.',
+     [(otherworld.ZOMBIE[1], otherworld.ZOMBIE[0])]),
+    ('Spirit', 'A soul who lives in the Other World.', looks(cast.SPIRIT)),
+    ('King Kai', 'The guardian of the North Galaxy. He is a great teacher of martial arts, and '
+                 'his jokes are terrible.', looks(cast.KING_KAI)),
+    ('Bubbles', 'An ape who lives with King Kai. He is hard to catch.', looks(cast.BUBBLES)),
+    ('Gregory', 'A talking cricket who lives with King Kai. He is faster than Bubbles.',
+     looks(cast.GREGORY)),
+    ('Mr. Popo', 'He has served the guardian of Earth for longer than anyone can remember.',
+     looks(cast.POPO)),
+    ('Korin', 'A wise cat who lives at the top of Korin Tower. He grows Senzu Beans.',
+     looks(cast.KORIN)),
+    ('Inventor', 'A man of science who lives in Pepper Town.', looks(cast.INVENTOR)),
+    ('Townsperson', 'One of the people of Pepper Town.', looks(*cast.TOWNSPEOPLE)),
+    ('Robber', 'He came to Pepper Town to rob the bank.', [(cast.ROBBER, otherworld.ROBBER_TYPE)]),
+    ('Police Officer', 'He keeps Pepper Town safe, as well as he can.', looks(cast.POLICE)),
+    ('Boy', 'He likes to play outside, and sometimes that gets him into trouble.',
+     looks(cast.LOST_BOY)),
+    ('Mother', 'She worries when her son stays out too long.', looks(cast.MOTHER)),
+    ('Saibaman', 'A green creature that the Saiyans grow from seeds.',
+     [(cast.SAIBAMAN, saiyans.SAIBAMAN_TYPE)]),
+    ('Yajirobe', 'He carries a sword and is always hungry. He would rather not fight.',
+     looks(cast.YAJIROBE)),
+    ('Nappa', 'A Saiyan warrior who came to Earth with Vegeta. He is huge, strong and cruel.',
+     [(cast.NAPPA, saiyans.NAPPA_TYPE), (cast.FALLEN_NAPPA, UNKNOWN)]),
+    ('Vegeta', 'The prince of the Saiyans. He wants the Dragon Balls so that he can live '
+               'forever.',
+     [(cast.VEGETA, saiyans.VEGETA_TYPE), (cast.FALLEN_VEGETA, UNKNOWN),
+      (cast.NAMEK_VEGETA, UNKNOWN)]),
+    ('Great Ape', 'A Saiyan with a tail turns into this under a full moon. It makes him ten times '
+                  'as strong.', [(cast.GREAT_APE, saiyans.APE_TYPE)]),
+    ('Dr. Brief', "Bulma's father, and the president of Capsule Corporation.",
+     looks(cast.BRIEF)),
+    ('Namekian', 'The people of Namek live in peace. They drink only water.',
+     looks(cast.NAMEKIAN, cast.GARDENER, cast.OLD_NAMEKIAN, cast.ELDER, cast.YOUNG_NAMEKIAN)),
+    ("Frieza's Soldier", 'He came to Namek with Frieza to find the Dragon Balls.',
+     list(namek.SOLDIERS.items())),
+    ('Recoome', 'The strongest arm of the Ginyu Squad. He likes to pose before he fights.',
+     [(cast.RECOOME, ginyu.RECOOME_TYPE), (cast.FALLEN_RECOOME, UNKNOWN)]),
+    ('Burter', 'He says that he is the fastest fighter in the universe.',
+     [(cast.BURTER, ginyu.BURTER_TYPE), (cast.FALLEN_BURTER, UNKNOWN)]),
+    ('Jeice', 'The red member of the Ginyu Squad. He fights side by side with Burter.',
+     [(cast.JEICE, ginyu.JEICE_TYPE), (cast.FALLEN_JEICE, UNKNOWN)]),
+    ('Captain Ginyu', "The leader of the Ginyu Squad, and Frieza's most trusted fighter.",
+     [(cast.GINYU, ginyu.GINYU_TYPE), (cast.FALLEN_GINYU, UNKNOWN)]),
+    ('Frieza', 'He rules much of the universe and sells the planets he conquers. He can change '
+               'his shape to become stronger.',
+     [*zip(cast.FRIEZA, frieza.FORMS), (cast.FALLEN_FRIEZA, UNKNOWN)]),
+]
+
+
+def add_scouter(image):
+    """Replace the original's list, which has room for ROW_COUNT looks.
+
+    A row is the text numbers of a name and a description, a sprite, a portrait and an enemy type.
+    """
+    rows, text = [], FIRST_TEXT
+    for name, about, people in ENTRIES:
+        for words in name, about:
+            image.point(TEXTS + 4*text, image.put(f'{words}\0'.encode('utf-16le')))
+            text += 1
+        rows += [pack('<2H3i', text - 2, text - 1, look.sprite, look.portrait, kind)
+                 for look, kind in people]
+    if len(rows) > ROW_COUNT or text > LAST_TEXT + 1:
+        raise ValueError('Too many people for the Scouter')
+    # The game reads every row, and finds the first of two that are the same.
+    rows += rows[-1:]*(ROW_COUNT - len(rows))
+    image.data[ROWS:ROWS + ROW_COUNT*ROW_SIZE] = b''.join(rows)

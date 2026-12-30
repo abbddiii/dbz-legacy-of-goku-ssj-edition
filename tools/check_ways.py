@@ -1,7 +1,8 @@
-"""Check that every way into a map of build/start.gba sets Goku down where he can stand.
+"""Check every map of build/start.gba that Goku can reach.
 
-It reads the build and needs no emulator. The scripted player only walks forward through the story,
-so a bad way back would go unseen without this.
+Every way in must set him down where he can stand, nobody may block his way for good, and the
+Scouter must know everyone there. This reads the build and needs no emulator. The scripted player
+only walks forward through the story, so a bad way back would go unseen without this.
 """
 import re
 import struct
@@ -9,12 +10,15 @@ import struct
 from check_story import map_collision
 from emulator import check, read_build
 from maps import STEP
-from places import DOOR, GRAPHICS, MAP_COUNT, MAP_SIZE, MAPS, Place, find_map
-from rom import SIZE, Image
+from places import (ALWAYS, DOOR, ENEMY, GRAPHICS, MAP_COUNT, MAP_SIZE, MAPS, PERSON, Place,
+                    find_map)
+from rom import BASE, SIZE, Image
+from scouter import ENTRIES, THINGS
 from script import NATIVE, PUSH_MANY
 from story import ISLAND
 
 TRAVEL = 118  # The script command.
+GUARD = (1, 3), (112, 240)  # An ogre keeps Goku from King Yemma's door on purpose.
 
 
 def numbers(data, at, count):
@@ -49,12 +53,62 @@ def doors(image, key):
         yield tuple(data[at+17:at+19]), (x + dx, y + dy) if image.word(at) == DOOR else None
 
 
-def can_stand(image, key, spot):
+def floor(image, key):
+    """The cells where Goku can stand. He takes up two, and this names the left one."""
     record = image.word(image.follow(find_map(image, key) + GRAPHICS))
     grid = map_collision.read_grid(bytes(image.data), record, map_collision.WALK).grid
-    # He takes up two cells, and a spot between cells counts for either.
-    return any(map_collision.walkable(grid, x, y) and map_collision.walkable(grid, x + 1, y)
-               for x in {spot[0]//8, round(spot[0]/8)} for y in {spot[1]//8, round(spot[1]/8)})
+    return {(x, y) for x in range(255) for y in range(256)
+            if map_collision.walkable(grid, x, y) and map_collision.walkable(grid, x + 1, y)}
+
+
+def cells(spot):
+    """A spot between cells counts for either."""
+    return {(x, y) for x in {spot[0]//8, round(spot[0]/8)} for y in {spot[1]//8, round(spot[1]/8)}}
+
+
+def reach(ground, start):
+    """The part of the ground that Goku can walk to."""
+    found = start & ground
+    todo = list(found)
+    while todo:
+        x, y = todo.pop()
+        for cell in (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1):
+            if cell in ground and cell not in found:
+                found.add(cell)
+                todo.append(cell)
+    return found
+
+
+def blockers(image, key, spot, ground):
+    """People who are always there and keep Goku from an exit, a region or someone else."""
+    place, data = Place(image, None, key), image.data
+    areas = [struct.unpack_from('<4H', data, at + 8)
+             for at in (*place.exits(), *(record - BASE for _, record in place.regions))]
+    people = [(image.word(at + 4), struct.unpack_from('<2H', data, at + 8))
+              for at in (address - BASE for address in place.people) if image.word(at) == PERSON]
+    areas += [(x - 16, y - 24, x + 17, y + 25) for _, (x, y) in people]
+    everywhere = reach(ground, cells(spot))
+    goals = [goal for left, top, right, bottom in areas if (goal := {
+        (x, y) for x, y in everywhere if left < 8*x + 8 and 8*x < right
+        and top < 8*y + 8 and 8*y < bottom})]
+    for when, (x, y) in people:
+        if when == ALWAYS and (key, (x, y)) != GUARD:
+            taken = {(a, b) for a, b in ground if abs(8*a - x) < 14 and abs(8*b - y) < 10}
+            around = {(a, b) for a, b in everywhere if abs(8*a - x) <= 16 and abs(8*b - y) <= 24}
+            left = reach(ground - taken, cells(spot))
+            if any(goal != around and not goal & left for goal in goals):
+                yield key, spot, (x, y)
+
+
+def strangers(image, key):
+    """The people and enemies on a map that the Scouter does not know, by sprite and enemy type."""
+    known = {(look.sprite, kind) for _, _, people in ENTRIES for look, kind in people}
+    faces = {sprite for sprite, _ in known} | {look.sprite for look in THINGS}
+    for at in (address - BASE for address in Place(image, None, key).people):
+        if image.word(at) == PERSON and image.word(at + 16) not in faces:
+            yield key, image.word(at + 16)
+        if image.word(at) == ENEMY and (image.word(at + 16), image.word(at + 8)) not in known:
+            yield key, image.word(at + 16), image.word(at + 8)
 
 
 def main():
@@ -71,9 +125,15 @@ def main():
                 todo.append(place)
                 if spot:
                     ways.add((place, spot, key))
-    bad = [way for way in sorted(ways, key=str) if not can_stand(image, *way[:2])]
+    floors = {key: floor(image, key) for key, _, _ in ways}
+    bad = [way for way in sorted(ways, key=str) if not cells(way[1]) & floors[way[0]]]
     print(f'{len(seen)} maps and {len(ways)} ways in')
     check('Goku can stand wherever he arrives', not bad, bad)
+    blocked = [who for key, spot, _ in sorted(ways, key=str)
+               for who in blockers(image, key, spot, floors[key])]
+    check('nobody stands in his way', not blocked, blocked)
+    unknown = [who for key in sorted(seen) for who in strangers(image, key)]
+    check('the Scouter knows everyone', not unknown, unknown)
 
 
 if __name__ == '__main__':

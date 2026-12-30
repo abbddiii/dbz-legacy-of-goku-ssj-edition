@@ -13,6 +13,7 @@ PERSON, ENEMY, STILL, WANDER = 0x08017DA3, 0x0800FD55, 0x080716EC, 0x0800A7A1
 NAME_FIELD, PLACE_NAMES = 12, 0x6BCE8
 NO_EVENT, ON_DEFEAT = 0x080555A0, 0x0800421F
 TALK, SAVE_PAD = 0x0800742D, 0x08007499
+DATABASE = 0x08007543  # A computer that lists everyone the Scouter has seen.
 STEPPED_ON = 0x0800770D
 ON_ARRIVAL, FACING_UP = 0x080077DF, 0x0800774F
 DOOR = 0x08007675  # The class of an exit that leads to one spot.
@@ -128,6 +129,11 @@ class Place:
         x, y = spot
         self.regions.append((ALWAYS, BASE + self.image.put(pack(
             '<2I4HI', SAVE_PAD, STEPPED_ON, x - 26, y - 25, x + 9, y + 18, 0))))
+
+    def database(self, area):
+        """A computer to use while facing up inside an area."""
+        self.regions.append((ALWAYS, BASE + self.image.put(
+            pack('<2I4HI', DATABASE, FACING_UP, *area, 0))))
 
     def region(self, steps, when, start, area):
         self.regions.append((self.rule(when), BASE + self.image.put(
