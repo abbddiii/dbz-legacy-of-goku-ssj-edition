@@ -19,8 +19,9 @@ from tools.webfoot.formats import map_collision
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 # Fields of a live character: its sprite, its position and, for an enemy, its health.
 SPRITE, PLACE, ENEMY_HEALTH = 0x58, 0x1A0, 0x28C
-# The first word of a character that the game has removed. The rest stays in memory for a while.
-REMOVED = 0x0804E454
+# The first word of an enemy, and of a character that the game has removed. The rest of that one
+# stays in memory for a while.
+FIGHTER, REMOVED = 0x0804C484, 0x0804E454
 # The song now playing, as a pointer into the song table.
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
 LOADED = 0x03002A64  # How many regions and exits the map has loaded.
@@ -60,7 +61,7 @@ class Player:
                 kind = struct.unpack_from('<I', memory, at - SPRITE)[0]
                 health = struct.unpack_from('<i', memory, at - SPRITE + ENEMY_HEALTH)[0]
                 if (kind != REMOVED and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048
-                        and (health > 0 or not standing)):
+                        and (not standing or kind == FIGHTER and health > 0)):
                     found.append((x >> 8, y >> 8))
             at = memory.find(wanted, at + 1)
         return found

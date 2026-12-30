@@ -1,14 +1,15 @@
-"""Play build/start.gba from the end of the Ginyu Squad to Frieza with a scripted player.
+"""Play build/start.gba from New Game to the end of Frieza's ship with a scripted player.
 
-Captures go to local/ship-*.png for visual review.
+It plays the earlier chapters first. Captures go to local/ship-*.png for visual review.
 """
 import math
 
 import cast
+import check_ginyu
 import ship as chapter
 from check_namek import attempt, walk_past
 from check_otherworld import leave, report
-from emulator import UP, check
+from emulator import UP, check, read_build
 
 
 def look_up(p, spot, done, what):
@@ -61,7 +62,12 @@ def explore_ship(p):
     print('Review local/ship-*.png')
 
 
-def play(p):
+def play(core, raw):
+    p = check_ginyu.play(core, raw)
     cross_islands(p)
     explore_ship(p)
     return p
+
+
+if __name__ == '__main__':
+    play(*read_build())

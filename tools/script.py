@@ -58,6 +58,11 @@ def first_choice():
     return call(24) + bytes([PUSH, 0, EQUAL])
 
 
+def when_true(check, script):
+    """Run a script only if a check passes. For scripts that belong to no conversation."""
+    return check + pack('>BH', SKIP_IF_ZERO, len(script) + 2) + script
+
+
 # Actions. A walk takes a speed, where 100 is normal, and ignores walls.
 def raise_flag(n):
     if n > 447:
