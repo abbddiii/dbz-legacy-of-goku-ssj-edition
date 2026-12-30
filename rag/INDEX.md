@@ -6,3 +6,4 @@ Resolve OWNER/REPO SHA in upstream.lock as https://github.com/OWNER/REPO/tree/SH
 - Search from root with git grep -in collision -- docs rag or git -C vendor/postboy-advance grep -in "Resize layer" -- docs
 ROM path from tools/prepare.py to tools/trial.py to tools/boot.py. SDK references in tests/integration/test_creator_maps_rom.py, test_events_rom.py and tests/unit/test_map_enemy_model.py. Evidence in docs/STATUS.md.
 Island connections in tools/island.py. See vendor/postboy-advance/tools/webfoot/map_transitions.py and config/sprite-imports/*.json. Run tools/sprite_inventory.py with SDK Python for read-only coverage.
+Character IDs and era choices in docs/CHARACTERS.md. Editable test cast in cast.toml. Generate local/catalog/actors.json via tools/catalog.py.

@@ -40,7 +40,7 @@ def video(data, w, h, pitch):
         rgb.append(0)
         for p in (c.c_uint16*w).from_address(data+y*pitch):
             rgb.extend(((p>>11)*255//31, ((p>>5)&63)*255//63, (p&31)*255//31))
-    if island and frame in checkpoints:
+    if (island or cast) and frame in checkpoints:
         observed[frame] = sha256(rgb).hexdigest()
     header = struct.pack('>2I5B', w,h,8,2,0,0,0)
     png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR',header) + chunk(b'IDAT',zlib.compress(rgb)) + chunk(b'IEND',b'')
@@ -51,9 +51,16 @@ register('audio_sample_batch',size,ptr,size)(lambda data,n: n)
 register('input_poll',None)(lambda: None)
 @register('input_state',c.c_short,uint,uint,uint,uint)
 def buttons(port, device, index, button):
+    if label == 'ALGE':
+        key = 3 if frame < 3600 else 8
+        return int(device == 1 and port == 0 and button == key and frame >= 1500 and frame % 45 < 4)
     if frame >= 9200:
         if device != 1 or port != 0:
             return 0
+        if cast:
+            return int((button == 7 and frame < 9340) or
+                       (button == 6 and 9450 <= frame < 9480) or
+                       (button == 8 and frame == 9482))
         if island:
             return int(any(key == button and start <= frame < stop
                            for key, start, stop in route))
@@ -77,12 +84,25 @@ route = [
 ]
 combat = '--combat' in sys.argv[2:]
 label = rom.stem + ('-combat' if combat else '')
-raw = rom.read_bytes()
+cast = '--cast' in sys.argv[2:]
+if rom.suffix.lower() == '.zip':
+    from zipfile import ZipFile
+    with ZipFile(rom) as archive:
+        entry, = [e for e in archive.infolist() if e.filename.lower().endswith('.gba')
+                  and e.file_size == 8388608]
+        raw = archive.read(entry)
+    if sha256(raw).hexdigest() != '3ba9919e26704b0f5fdc2bfabc7f7a0404c71413761d38abcd94224c3bd4b1b9':
+        raise SystemExit('Expected the verified ALGE zip')
+    label = 'ALGE'
+else:
+    raw = rom.read_bytes()
 buf = c.create_string_buffer(raw)
 game = Game(str(rom.resolve()).encode(),c.addressof(buf),len(raw),None)
 captures = {300,599,900,1500,2400,3600,4800,6000,7200,8400,9000,9250,9300,9370,9388,9400,9450,9480,9500,9560,9600,9700,9800,9850,9900,9950,10000,10100,10200,10300,11000,12000,13000}
 if island:
     captures = set(range(9400, 10501, 50)) | {9865, 9875}
+if label == 'ALGE':
+    captures = set(range(300, 9001, 150))
 observed = {}
 checkpoints = {
     9450: '7393e99f9baee5aecaf58d715084b3ad3ab5be8c0c35f2662418957690db7b6c',
@@ -91,6 +111,11 @@ checkpoints = {
     10000: '9ffcc826b34be27c004c7787867a6d83765f520cfb75c2fac3e80d81332c89e0',
     10300: '9afd1c4339fb93cc6fc3fc24db47f4cbd5fbc2f7d71322532ac85d2e11e467dc',
 }
+if cast:
+    checkpoints = {
+        9450: '294eb164aa754db9206de18ba4efd715c5f3403c83ef89db8d3bd84038756006',
+        9600: '4eaa282f790c4d0be5c2027364cc290d147096c992139a464989ce1e681ba0ce',
+    }
 frame = 0
 lib.retro_init()
 lib.retro_load_game.restype = c.c_bool
@@ -102,8 +127,8 @@ lib.retro_get_memory_size.restype = size
 print(rom,sha256(raw).hexdigest(),'save RAM bytes',lib.retro_get_memory_size(0))
 lib.retro_unload_game()
 lib.retro_deinit()
-if island:
+if island or cast:
     changed = [n for n in checkpoints if observed.get(n) != checkpoints[n]]
     if changed:
-        raise SystemExit(f'Island frames need visual review: {changed}')
-    print('Island round trip matched all five frames')
+        raise SystemExit(f'Reference frames need visual review: {changed}')
+    print(f'{label} matched {len(checkpoints)} checkpoints')

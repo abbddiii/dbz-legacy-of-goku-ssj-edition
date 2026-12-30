@@ -21,9 +21,14 @@ with TemporaryDirectory(dir=root / 'local') as temp:
     maps = MapStudio(project.directory, rom)
     origin = 'map:0033'
     scenario = 'island' if '--island' in sys.argv else 'trial'
-    if scenario == 'island':
+    if '--cast' in sys.argv:
+        scenario = 'cast'
+    if scenario in ('island', 'cast'):
         from island import connect_house
-        connect_house(maps, origin)
+        room = connect_house(maps, origin)
+        if scenario == 'cast':
+            from island import stage_cast
+            stage_cast(maps, room)
     else:
         room = maps.create('practice', origin)
         maps.remove_door(room, 'game:0')

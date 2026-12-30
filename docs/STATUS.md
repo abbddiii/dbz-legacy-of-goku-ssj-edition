@@ -10,3 +10,6 @@ UNVERIFIED save persistence (8192 bytes exposed, no save written), isolated coll
 
 ## Island proof
 VERIFIED build/island.gba SHA256 46f041b942e43bc393384d6d9cd3b8360f8d134028b5687fc0420fead289e1a4 and build/island.bps 69eec752c4c7a8d18e2f9380892f71ad0b07320f19120968593ccefc5f72b390 round-trip. Five visually reviewed mGBA frames matched on replay (local/island-9450.png, 9750, 9865, 10000, 10300). Copied BG3E maps 113 through 115. Original game opening remains. This proof has no path back to Snake Way. UNVERIFIED campaign start, saves and cross-game sprite insertion.
+
+## Cast test
+VERIFIED build/cast.gba SHA256 4a1c08a398d1da65182e375d233af16846aa03f88aa68bc3cc6029f179d6851d, build/cast.bps 2542ea6648c3ff00033d4afef35cfa85941f754f6dbc9da830602d801aaf785e. Three staged NPCs at local/cast-9450.png and Bulma portrait event at local/cast-9600.png. Two cast and five island checkpoints matched. 297 sprite records indexed, no missing linked previews. UNVERIFIED remaining conversations, period accuracy and ALFE import. Existing campaign start retained.

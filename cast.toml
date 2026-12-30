@@ -1,0 +1,24 @@
+# Native Buu's Fury placeholders. Coordinates are in island pixels.
+[[actor]]
+name = "Bulma"
+sprite = 31
+portrait = 17
+donor = [116, 7]
+position = [344, 368]
+line = "You made it! Everyone is here."
+
+[[actor]]
+name = "Krillin"
+sprite = 156
+portrait = 90
+donor = [113, 2]
+position = [448, 368]
+line = "Ready for a little sparring?"
+
+[[actor]]
+name = "Master Roshi"
+sprite = 176
+portrait = 97
+donor = [113, 0]
+position = [328, 408]
+line = "Save the training for the beach!"
