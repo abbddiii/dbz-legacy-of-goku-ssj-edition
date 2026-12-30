@@ -8,6 +8,7 @@ for visual review.
 import cast
 import check_story
 import otherworld as chapter
+import sidequests as quests
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
 from emulator import DOWN, GOKU, LEFT, UP, check, read_build
 
@@ -58,6 +59,58 @@ def rematch(p):
     leave(p, (4, 80), chapter.ORCHARD)
 
 
+def dance(p):
+    """Say yes to Princess Snake, and beat her."""
+    x, y = p.find(cast.PRINCESS_SNAKE)[0]
+    p.go(x, y + 28)
+    p.e.run(20, UP)
+    p.press_until(lambda: p.flag(quests.DANCED), 'the dance')
+    p.free()
+    p.win(cast.PRINCESS_SNAKE, 'Goku can beat Princess Snake', tries=4)
+    points = p.e.read(POINTS, 1)[0]
+    p.press_until(lambda: p.flag(quests.SNAKE_OVER), 'the talk after the dance')
+    p.e.run(200)
+    p.e.capture('otherworld-snake')
+    p.free()
+    check('Princess Snake gives a stat point', p.e.read(POINTS, 1)[0] == points + 1, report(p))
+
+
+def lost_spirits(p):
+    """Search the dead end above the landing, and come back to the attendant."""
+    ways, back = [(80, 4), (100, 4), (100, 4)], [(176, 316), (48, 316), (148, 236)]
+    paths = [chapter.LANDING, *chapter.SIDE_PATHS]
+    p.talk(cast.ATTENDANT, lambda: p.flag(quests.ASKED_FOR_SPIRITS))
+    p.free()
+
+    def fight_on(way, key):
+        """Whoever was beaten here is back each time the map loads."""
+        leave(p, way, key)
+        survive(p, 'the side path')
+        if key == paths[2]:
+            p.use_pad(128, 172)
+
+    for found, way, key in zip(quests.SPIRITS, ways, paths[1:]):
+        fight_on(way, key)
+        p.talk(cast.SPIRIT, lambda: p.flag(found))
+        p.e.run(200)
+        p.free()
+        check('the spirit goes back', not p.find(cast.SPIRIT))
+    for way, key in zip(back, paths[-2::-1]):
+        fight_on(way, key)
+    points = p.e.read(POINTS, 1)[0]
+    p.talk(cast.ATTENDANT, lambda: p.flag(quests.RETURNED_SPIRITS))
+    p.free()
+    check('the attendant gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
+
+
+def aside(p, quest):
+    """Play a side quest, then go on as if Goku had walked past it, so that the chapter is
+    checked without its rewards."""
+    start = p.e.state()
+    quest(p)
+    p.e.restore(start)
+
+
 def lunch(p):
     """Eat at King Kai's table. Goku comes in hungry, so his health is lowered first."""
     leave(p, (306, 192), chapter.ROOM)
@@ -86,6 +139,7 @@ def play(core, raw):
     leave(p, (232, 464), (1, 5))
     leave(p, (344, 308), (1, 2))
     leave(p, (4, 156), chapter.SNAKE_WAY)
+    aside(p, dance)
     step_into(p, (180, 172), LEFT, chapter.LONG_WALK, 'road')
     e.run(200)
     check('the road repeats', p.here() == chapter.SNAKE_WAY and e.position()[0] > 800)
@@ -93,6 +147,7 @@ def play(core, raw):
     p.free()
     check('Goku is in HFIL', p.here() == chapter.LANDING, p.here())
 
+    aside(p, lost_spirits)
     meet(cast.MEZ, chapter.MET_MEZ, 'mez')
     p.free()
     leave(p, (322, 8), chapter.BEND, around=p.find(cast.MEZ)[0])
@@ -139,6 +194,10 @@ def play(core, raw):
     check('Goku is on the Lookout', p.here() == chapter.LOOKOUT, p.here())
     check('he is alive again', e.read(LOOK, 1) == b'\0')
     e.capture('otherworld-home')
+    e.write(HEALTH, bytes([20, 0]))
+    p.talk(cast.KORIN, lambda: p.health() > 20)
+    p.free()
+    check("Korin's Senzu Bean fills his health", e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))
     print('Review local/otherworld-*.png')
     return p
 

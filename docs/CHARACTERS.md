@@ -81,9 +81,14 @@ VERIFIED extraction, conversion, rendering and animation in build/start.gba, rev
 - King Kai speaks without being seen, native portrait 87. Goku keeps the living look (sprite 115).
 
 ### Side quests
-VERIFIED rendering in build/start.gba, reviewed in captures of the four places. All are candidates pending owner review and apply to the Raditz chapter only. No transformations.
+VERIFIED rendering in build/start.gba, reviewed in captures of each place. All are candidates pending owner review. Korin, Mr. Popo, Princess Snake, the attendant and the spirits appear in the chapter after Raditz, the others in the Raditz chapter. No transformations.
 - Tien, native sprite 264 and portrait 135, and Chiaotzu, native sprite 65 and portrait 19. Not compared with period references.
 - Yamcha, native sprite 302 and portrait 159, and Puar, native sprite 233 and portrait 118. Buu's Fury draws Yamcha for a later saga, so his hair and clothes need checking against this one.
 - Neko the cat, sprite 325, portrait 175. Sprite from ALGE art 44. The portrait is ALGE portrait 60 doubled, so it is coarser than the others. Walking animation is converted but UNVERIFIED, because he sits still.
 - The old man of the forest, sprite 326, portrait 176. Sprite from ALGE art 81, which only stands. The portrait is ALGE portrait 75 doubled. Which art the original uses for him was judged by eye.
 - Roshi's magazine, sprite 324, new art drawn by tools/cast.py.
+- Healing herb, sprite 329, new art drawn by tools/cast.py.
+- Princess Snake, sprite 327, portrait 177. Sprite from ALGE art 64 with her standing, walking, hurt and punching poses, portrait from ALGE 91. She fights with blows alone.
+- The HFIL attendant, sprite 328, portrait 178. Sprite from ALGE art 77, which only stands, and portrait from ALGE 4.
+- Lost spirits, native sprite 249 and portrait 124.
+- Korin, native sprite 165 and portrait 89, and Mr. Popo, native sprite 193 and portrait 99.
