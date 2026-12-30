@@ -31,6 +31,8 @@ OVERHEAD, FALL = (8, -54), 16  # The fall in frames.
 # Routines that let the ball go and that move it, and room for new ones in Gohan's Masenkoha.
 LET_GO_AT, LET_GO, MOVE_AT = 0x1A866, 0x378A0, 0x376EC
 SPARE_CODE = 0x1A3EC
+# The routine that tells whether the ball is still on the screen. Without that the game removes it.
+SEEN_AT, SEEN = 0x377AA, 0x19B7C
 # In the original the ball rolled on through an enemy and exploded only against a wall.
 HIT, EXPLODE = 0x37854, 0x3756E
 # There the explosion was 240 times as strong as the ball. Now it is just as strong.
@@ -40,6 +42,10 @@ MOVE = bytes.fromhex('e36d 002b 0dd0 013b e365 217c c900 094a 8918 0a68 236a 9b1
                      '9b18 6362 216a 626c 7047')
 # The ball is in r0 and Goku in r5. Start the counter and show the throw.
 THROW = bytes.fromhex(f'{FALL:02x}22 c265 0123 6b74 014b 1847')
+
+# The ball is in r0. Until he throws it, say that it is on the screen. Goku still holds it, and the
+# game froze when it was gone, as at the top edge of a map, where it grows above the screen.
+KEEP = bytes.fromhex('4021 095c 0029 01d0 0149 0847 0120 7047')
 
 
 def fall_in_front(image):
@@ -67,9 +73,12 @@ def add_spirit_bomb(image):
     for at in FLICKERS:
         image.swap(at, FLICKER, GROW)
     code = MOVE + THROW + pack('<2I', BASE + fall_in_front(image), BASE + LET_GO + 1)
+    keep = SPARE_CODE + len(code)
+    code += KEEP + pack('<I', BASE + SEEN + 1)
     image.data[SPARE_CODE:SPARE_CODE+len(code)] = code
     image.call(MOVE_AT, '216a 626c', SPARE_CODE)
     image.call(LET_GO_AT, '1df0 1bf8', SPARE_CODE + len(MOVE))
+    image.call(SEEN_AT, 'e2f7 e7f9', keep)
     image.swap(HIT, '0220', '201c')  # The ball goes to r0.
     image.call(HIT + 2, '3c68 08f0', EXPLODE)
     image.swap(HIT + 6, '38f9', '10e7')  # Leave the routine.
