@@ -15,6 +15,7 @@ Put ZIPs of the three USA games in roms/ and run setup.ps1 once, then from the r
 
     python tools/start.py
     python tools/check_start.py
+    python tools/check_story.py
 
 The build needs only Python 3.10 or newer and takes a few seconds. It uses the SDK in vendor/ for its codecs, not its project builder.
 - tools/rom.py reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables. Everything after the build's own data stays erased.
@@ -45,6 +46,8 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - New characters go in tools/cast.py, in the order they are numbered.
 
 Add to a pointer table with Image.extend_table. It copies the table to new space and repoints every use in the code, so nothing depends on where an earlier step put its data. Offsets in the scripts are only for the original ROMs, whose hashes are checked. Image.swap checks the original bytes before it patches code.
+
+tools/check_story.py holds a scripted player that finds its way across maps, talks to people and fights. Import its Player class to check a new chapter.
 
 ## Practice fight and catalog
 These use the SDK's project builder, so run them with its Python 3.12:

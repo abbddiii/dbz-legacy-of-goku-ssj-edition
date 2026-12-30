@@ -7,7 +7,7 @@ from struct import unpack_from
 from typing import NamedTuple
 
 import log1
-from art import STAND, WALK, Piece
+from art import BLOCK, HURT, KICK, PUNCH, SHOOT, STAND, STRIKE, WALK, Piece
 from rom import BASE, GAMES, root
 from tools.webfoot import sprite_import
 from tools.webfoot.formats import webfoot_lz
@@ -20,12 +20,16 @@ class Look(NamedTuple):
 
 
 # Original art.
-ROSHI = Look(186, 97)
+GOKU, DEAD_GOKU = Look(115, 57), Look(117, 57)
+ROSHI, PICCOLO, YEMMA = Look(186, 97), Look(222, 112), Look(163, 88)
+BANDIT = Look(70, 0)
 # New art, numbered in the order add_cast makes it.
 KRILLIN, BULMA, GOHAN = Look(307, 163), Look(308, 164), Look(309, 165)
+RADITZ, CHICHI, FALLEN_RADITZ = Look(310, 166), Look(311, 167), Look(312, 166)
 
+FIGHTER = 72  # The original sprite whose body size and animations Raditz follows.
 # Legacy of Goku art and portrait numbers.
-LOG1_BULMA, LOG1_GOHAN = (6, 11), (29, 49)
+LOG1_BULMA, LOG1_GOHAN, LOG1_RADITZ, LOG1_CHICHI = (6, 11), (29, 49), (65, 84), (10, 15)
 # Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
@@ -35,7 +39,9 @@ REMADE = root / 'local/portraits'
 REMADE_HASHES = {
     'krillin': '425c1c331d612f662b512e3ae58c01f9d1827efe96305c83dcb1fdfc15119bcf',
     'bulma': 'eb6f75363e8e06434b767c38986fe2330614a062f0ab4eec3d197c239109c325',
-    'gohan': '2de1d7834f03bb4c261edd6d990a20ca4b01033a1733f94dee14d77021ebee5d'}
+    'gohan': '2de1d7834f03bb4c261edd6d990a20ca4b01033a1733f94dee14d77021ebee5d',
+    'raditz': '7757faadf8d6bdaf16c158365d20f34462c9865bf6c6c8586793e4a5319dcee4',
+    'chichi': 'b9b56ea656c27c2293e2f2463089c0db99c234fe57edf72cfdfc87edba27cf61'}
 
 
 def add_walker(art, alge, number, fixed=None):
@@ -68,6 +74,26 @@ def add_from_log1(art, alge, source, name, fixed=None):
     return Look(add_walker(art, alge, number, fixed), add_portrait(art, alge, portrait, name))
 
 
+def add_raditz(art, alge):
+    number, portrait = LOG1_RADITZ
+    table = art.match(log1.art_colors(alge, number))
+
+    def pose(which, order):
+        return log1.pose(alge, number, which, order)
+
+    fighter = art.add_sprite({
+        STAND: pose(0, (0, 1)), WALK: pose(1, range(4)), PUNCH: pose(3, range(4)),
+        KICK: pose(4, range(4)), STRIKE: pose(3, range(4)), BLOCK: pose(12, (0,)),
+        HURT: pose(12, (0, 0, 0)), SHOOT: pose(5, (1, 2))}, table, FIGHTER)
+    return Look(fighter, add_portrait(art, alge, portrait, 'raditz'))
+
+
+def add_fallen_raditz(art, alge):
+    number, _ = LOG1_RADITZ
+    return Look(art.add_sprite({STAND: log1.pose(alge, number, 2, (3, 3))},
+                               art.match(log1.art_colors(alge, number))), RADITZ.portrait)
+
+
 def add_krillin(art, alfe):
     source = sprite_import.RomImage(root, GAMES['ALFE'], alfe)
 
@@ -96,6 +122,9 @@ def add_cast(art, games):
     made = [add_krillin(art, games['ALFE']),
             # Nearest colors turn Bulma's three hair shades green and grey, so choose them.
             add_from_log1(art, alge, LOG1_BULMA, 'bulma', {7: 180, 8: 173, 9: 71}),
-            add_from_log1(art, alge, LOG1_GOHAN, 'gohan')]
-    if made != [KRILLIN, BULMA, GOHAN]:
+            add_from_log1(art, alge, LOG1_GOHAN, 'gohan'),
+            add_raditz(art, alge),
+            add_from_log1(art, alge, LOG1_CHICHI, 'chichi'),
+            add_fallen_raditz(art, alge)]
+    if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ]:
         raise ValueError(f'Cast numbers changed: {made}')

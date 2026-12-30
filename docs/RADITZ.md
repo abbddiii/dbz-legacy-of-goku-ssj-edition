@@ -1,0 +1,42 @@
+# Raditz chapter
+The first chapter, from Roshi's Island to King Yemma. It follows The Legacy of Goku's opening and is built in tools/story.py. OTHERWORLD.md is the chapter after it.
+
+## Scenes
+| # | Place | What happens | Goku can move on when |
+|---|---|---|---|
+| 1 | Roshi's Island | Goku greets his friends. Whoever he greets last among Bulma, Krillin and Gohan feels a strange power. | He has greeted all three |
+| 2 | Roshi's Island | Raditz lands, knocks Goku down and takes Gohan. Piccolo offers a truce. | He tells Piccolo he is ready |
+| 3 | Goku's house | Flying Nimbus drops him at home. Chi-Chi can be told what happened. | Any time |
+| 4 | The woods | Six clearings with weak enemies. The last one has a save pad. | Any time |
+| 5 | The crash site | Goku and Piccolo meet Raditz, and Goku fights him. | Raditz is beaten |
+| 6 | The crash site | Goku holds Raditz for Piccolo's Special Beam Cannon and dies with him. | The scene ends |
+| 7 | King Yemma's office | Goku wakes with a halo. Yemma sends him to Snake Way. | Start of the next chapter |
+
+## Maps and flags
+All maps are native. Retail people and scenes are removed, and save pads kept.
+| Place | Map group and number |
+|---|---|
+| Island and house | (5, 1) to (5, 3) |
+| Goku's house, inside and outside | (2, 1) to (2, 5), and (2, 8) |
+| Woods | (2, 9) to (2, 14). Retail enemies stay. |
+| Crash site | (6, 16) |
+| King Yemma's office | (1, 3) |
+
+Three woods exits led further into the retail game. The north one in the third clearing now leads to the fourth, and both in the last clearing lead to the crash site.
+Story flags 158 to 168 are used. They are named in tools/story.py. The next chapter starts at 169.
+
+## Enemies
+Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17. The numbers are in set_enemies. Beating every enemy in the woods once gives 355 experience, which is level 4.
+
+## Choices made for the owner to review
+- Dialogue is written fresh and follows the original's beats.
+- Goku visits home on the way, because the house already exists here and leads to the woods.
+- Piccolo stays out of the fight itself. He says he is charging his attack.
+- The Special Beam Cannon happens during the fade, without its own animation yet.
+- Raditz has 250 health. He should be hard at level 4 and close to hopeless at level 1.
+
+## Evidence
+VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux. A scripted player goes from New Game to King Yemma through every scene above. A level 1 Goku beats a bandit with 98 of 100 health left. With level 4 stats set in memory and only punches, he beats Raditz with 85 of 142 left. The player walks through the woods with his health held up. Captures are local/story-*.png.
+VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.
+UNVERIFIED a player's own way through the woods and the level they reach by the crash site, the feel of the fight, and sound in the new scenes.
+Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side. The retail walking code does this.

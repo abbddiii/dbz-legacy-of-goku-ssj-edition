@@ -98,18 +98,27 @@ class Place:
         self.regions.append((self.rule(when), BASE + self.image.put(
             pack('<2I4HI', TALK, start, *area, self.talk(steps)))))
 
-    def reroute(self, old, new, spot):
-        """Point the exits that lead to one map at another."""
+    def exits_to(self, key):
         graphics = self.image.follow(self.image.follow(self.at + GRAPHICS))
         exits = [self.image.follow(self.image.follow(graphics + EXITS) + 4*i)
                  for i in range(self.image.word(graphics + EXIT_COUNT))]
-        exits = [at for at in exits if tuple(self.image.data[at+17:at+19]) == old]
-        if not exits:
-            raise ValueError(f'No exit to {old}')
+        found = [at for at in exits if tuple(self.image.data[at+17:at+19]) == key]
+        if not found:
+            raise ValueError(f'No exit to {key}')
+        return found
+
+    def reroute(self, old, new, spot):
+        """Point the exits that lead to one map at another."""
         x, y = spot
-        for at in exits:
+        for at in self.exits_to(old):
             self.image.data[at+17:at+19] = bytes(new)
             pack_into('<H2B', self.image.data, at + 20, x, y & 255, y >> 8)
+
+    def merge_exits(self, old, new):
+        """Make the exits that lead to one map arrive just like the exit to another."""
+        model = self.exits_to(new)[0]
+        for at in self.exits_to(old):
+            self.image.data[at+16:at+24] = self.image.data[model+16:model+24]
 
     def save(self):
         image = self.image
