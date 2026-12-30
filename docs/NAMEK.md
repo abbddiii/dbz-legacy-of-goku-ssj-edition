@@ -37,7 +37,7 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza and the 
 | 22 | Goku's house | Chi-Chi scolds him and welcomes him home. THE END, and Buu's Fury's credits. A or B ends them. | The credits end |
 | 23 | Earth | Goku can now turn into a Super Saiyan, and the blue flight pads take him to his friends. See below. | Any time |
 
-After the end, the blue pads on Roshi's Island, by the bridge at Goku's house and on the Lookout ask where to fly: Kame House, home, Kami's Lookout or Capsule Corporation. Dr. Brief offers the same. Namekians are his guests, and Mr. Popo can still send Goku to Pepper Town, so its quests can be finished. Whoever spoke of looking for Gohan or of the fights ahead says something else now. This is built in tools/homecoming.py.
+After the end, the blue pads on Roshi's Island, by the bridge at Goku's house, on the Lookout and in the forest village ask where to fly: to any of these places or to Capsule Corporation. Dr. Brief offers the same. Namekians are his guests, and Mr. Popo can still send Goku to Pepper Town, so its quests can be finished. Whoever spoke of looking for Gohan or of the fights ahead says something else now. This is built in tools/homecoming.py.
 
 ## Maps and flags
 | Place | Map group and number |
