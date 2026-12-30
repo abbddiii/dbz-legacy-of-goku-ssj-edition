@@ -5,13 +5,13 @@ up and the map loads again, with the runner somewhere else or gone.
 """
 from struct import pack
 
-from cast import (BARRIER, BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ,
-                  Look)
+from art import Look
+from cast import (BARRIER, BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ)
 from cast import GOKU as LIVING_GOKU
 from flags import (BACK_ON_EARTH, BEAT_BROTHER, BUBBLES_RAN, CAUGHT_GOZ, FELL, FOUND_BROTHER,
-                   GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, GREGORY_RAN, GREGORY_STARTED, LANDED_IN_HFIL, LEFT_HFIL,
-                   LONG_WALK, MET_KAI, MET_MEZ, PICCOLO_DEAD, PICKED_FRUIT, REMATCH_OVER,
-                   RETURNED_SPIRITS, TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB, TRAINED)
+                   GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, GREGORY_RAN, GREGORY_STARTED, LANDED_IN_HFIL,
+                   LEFT_HFIL, LONG_WALK, MET_KAI, MET_MEZ, PICCOLO_DEAD, PICKED_FRUIT,
+                   REMATCH_OVER, RETURNED_SPIRITS, TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB, TRAINED)
 from log1 import read_map
 from maps import door, joined_exit, keep_in_reach, replace_map
 from music import BROTHERS

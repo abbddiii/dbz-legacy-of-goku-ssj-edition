@@ -4,9 +4,9 @@ Goku crosses the wastelands to his friends and fights on the original's own batt
 marks each step, and the battlefield loads again whenever its people have to change.
 """
 from art import BLAST
-from cast import (AT_GOKU, AT_VEGETA, CLASH, FALLEN_NAPPA, FALLEN_VEGETA, FIRED, GOHAN_APE, GOKU,
-                  GREAT_APE, HERB, KING_KAI, KRILLIN, MIDDLE, NAPPA, NEAR, SAIBAMAN, VEGETA,
-                  YAJIROBE, YOUNG_GOHAN)
+from cast import (CLASH, FALLEN_NAPPA, FALLEN_VEGETA, GOHAN_APE, GOKU, GREAT_APE, HERB, KING_KAI,
+                  KRILLIN, NAPPA, SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
+from drawings import AT_GOKU, AT_VEGETA, FIRED, MIDDLE, NEAR
 from flags import (APE_BEATEN, APE_TALKED, ATE_WASTES_HERB, BEAMS_MET, CHALLENGED, FELT_GOHAN,
                    FOUND_SAIYANS, GOHAN_BACK, GOHAN_CHANGED, MET_BRIEF, NAPPA_BEATEN, NAPPA_DEAD,
                    PICCOLO_DEAD, SAW_SAIBAMEN, SAW_TIEN, SAW_YAMCHA, SPARED, TAIL_CUT,

@@ -5,7 +5,8 @@ off the path, one of them where Goku has to fly, and some people give them as th
 """
 from struct import pack_into, unpack_from
 
-from cast import SMALL_HERB, SPRIG, SPRIG_COLORS
+from cast import SMALL_HERB
+from drawings import SPRIG, SPRIG_COLORS
 from flags import PICKED_HERBS
 from namek import LANDING, VALLEY
 from otherworld import LAKE

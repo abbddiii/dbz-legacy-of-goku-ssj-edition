@@ -16,11 +16,19 @@ SHADOW = slice(8, 12)  # The shadow's size and place in the header. All zero for
 MOST_FRAME_BYTES = 4096  # The engine unpacks a frame into a space this big.
 # Animations by number. An enemy asks for the ones its behavior needs.
 STAND, WALK, BLAST, PUNCH, KICK, STRIKE, BLOCK, HURT, SHOOT = 0, 1, 3, 4, 5, 6, 7, 9, 18
+# Original sprites whose body size and animations new fighters follow.
+FIGHTER, GIANT, BRAWLER = 72, 78, 70
 SHAPES = {(16, 16): (0x2000, 0x4000), (16, 32): (0xA000, 0x8000), (32, 32): (0x2000, 0x8000),
           (32, 64): (0xA000, 0xC000), (64, 32): (0x6000, 0xC000)}  # Hardware attributes.
 FLIPPED = 0x1000
 FRAME_TILES = 16  # Where a frame of one piece names its tiles.
 FRAME = 16  # A frame of an animation is four pointers, one for each direction.
+
+
+class Look(NamedTuple):
+    """How someone appears: the number of a sprite, and of a portrait or 0 for none."""
+    sprite: int
+    portrait: int
 
 
 class Piece(NamedTuple):
