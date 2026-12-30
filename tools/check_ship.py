@@ -1,0 +1,67 @@
+"""Play build/start.gba from the end of the Ginyu Squad to Frieza with a scripted player.
+
+Captures go to local/ship-*.png for visual review.
+"""
+import math
+
+import cast
+import ship as chapter
+from check_namek import attempt, walk_past
+from check_otherworld import leave, report
+from emulator import UP, check
+
+
+def look_up(p, spot, done, what):
+    """Stand somewhere, face up and press A until the story moves on."""
+    p.go(*spot)
+    p.e.run(4, UP)
+    p.press_until(done, what, 30)
+    p.free()
+
+
+def cross_islands(p):
+    p.avoid_doors = True
+    p.press_until(lambda: p.flag(chapter.SAW_ISLANDS), 'seeing the islands')
+    p.free()
+    p.e.capture('ship-islands')
+    # The first soldier stands near a door, where a blow could push Goku through.
+    for shore, landing, reach in (((368, 492), (320, 264), 40), ((584, 208), (728, 172), 110)):
+        attempt(p, lambda: p.go(*shore, frames=9000, reach=reach),
+                lambda: p.here() == chapter.ISLANDS
+                and math.dist(p.e.position(), landing) < 60)
+    p.use_pad(*chapter.ISLANDS_PAD)
+    p.e.capture('ship-mainland')
+    walk_past(p, (940, 256), chapter.CRATER, "Goku reaches Frieza's ship")
+
+
+def explore_ship(p):
+    p.press_until(lambda: p.flag(chapter.SAW_SHIP), 'seeing the ship')
+    p.free()
+    p.spend_points()
+    p.go(*chapter.CRATER_PAD, frames=9000, reach=110)
+    p.use_pad(*chapter.CRATER_PAD)
+    p.e.capture('ship-crater')
+    walk_past(p, (424, 320), chapter.CORRIDOR, 'Goku gets into the ship')
+    p.press_until(lambda: p.flag(chapter.REGROUPED), 'finding his friends')
+    p.free()
+    p.e.capture('ship-corridor')
+    leave(p, (8, 104), chapter.ARMORY)
+    look_up(p, (164, 120), lambda: p.flag(chapter.TOOK_ARMOR), 'finding armor')
+    p.e.capture('ship-armory')
+    leave(p, (116, 150), chapter.CORRIDOR)
+    leave(p, (240, 40), chapter.THRONE)
+    p.e.capture('ship-throne')
+    leave(p, (116, 150), chapter.CORRIDOR)
+    leave(p, (472, 104), chapter.CHAMBER, around=p.find(cast.NAMEK_VEGETA)[0])
+    p.e.capture('ship-chamber')
+    look_up(p, (116, 124), lambda: p.flag(chapter.RESTED), 'resting')
+    p.press_until(lambda: p.flag(chapter.SHIP_DONE), 'the news')
+    check('Vegeta is gone', not p.find(cast.NAMEK_VEGETA))
+    print('Goku goes to meet Frieza with', report(p))
+    print('Review local/ship-*.png')
+
+
+def play(p):
+    cross_islands(p)
+    explore_ship(p)
+    return p
