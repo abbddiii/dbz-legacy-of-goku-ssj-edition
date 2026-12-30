@@ -180,8 +180,11 @@ def play(core, raw):
     for n, place in enumerate(story.WOODS):
         check(f'Goku survives clearing {n + 1}', p.clear_map(),
               f'health {p.health()}, experience {e.word(EXPERIENCE)}')
-        if p.here() != place:  # A blow pushed him through an exit.
-            p.go_back(place)
+        for _ in range(3):
+            if p.here() == place:
+                break
+            p.go_back(place)  # A blow pushed him through an exit, and everyone is back.
+            p.clear_map()
         if n == 0:
             check('Tien gives a stat point', meet(p, cast.TIEN, quests.MET_TIEN, 'tien') == 1)
             meet(p, cast.CAPSULE, quests.CAPSULES[0], 'capsule')

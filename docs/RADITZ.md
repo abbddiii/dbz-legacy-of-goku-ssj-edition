@@ -44,6 +44,7 @@ Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energ
 - The two assistants in front of King Yemma's desk open the same menu as a save pad, because no pad was near.
 
 ## Evidence
+VERIFIED in one-off checks that the first chapter does not get harder without the Kamehameha. A player who only punches wins 23 of 24 fights against Raditz, one who also fires the Energy Blast whenever Goku is in line 24, and in a build where he has the Kamehameha from the start, one who fires that instead 12, because Raditz hits him while he gathers it. In four of the woods' six clearings, the Kamehameha left him no healthier than the Energy Blast either.
 VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux, and with the Windows core. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 424 experience. It never dodges or uses energy attacks, and wins 8 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
 VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.
 VERIFIED tools/check_story.py also saves with an assistant in King Yemma's office, and that save loads there with the same Goku.
