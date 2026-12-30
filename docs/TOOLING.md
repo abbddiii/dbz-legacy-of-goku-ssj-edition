@@ -26,3 +26,10 @@ Use setup.ps1 first. Owner ZIPs stay in roms/. Run in PowerShell.
 
 SDK publish_new_files uses os.link. Sandbox WinError 5 caused 6 failures and 21 passes. Approved retry outside sandbox passed 27 in 130.33s. Temporary project builds regenerate both outputs.
 Portable mGBA Libretro Windows x64 core in local/core. Downloaded via Invoke-WebRequest https://buildbot.libretro.com/nightly/windows/x86_64/latest/mgba_libretro.dll.zip -OutFile local/mgba.zip then Expand-Archive local/mgba.zip local/core. Rolling URL, archive SHA256 3b96b0f1c8873e15d7eb6507777b0d8a11eacc7cbf4cc0f750230c9a82ac443f. Keep existing local copy. boot.py pins DLL digest and refuses changed builds. Checks require visual review of PNGs, no audio output or persistent saves. No emulator installed globally.
+
+## Island commands from root after prepare
+    & vendor/postboy-advance/.venv/Scripts/python.exe tools/trial.py --island
+    python tools/boot.py build/island.gba --island
+    & vendor/postboy-advance/.venv/Scripts/python.exe tools/sprite_inventory.py
+
+Expect five matching frames on the pinned core. Input trace starts a new game and walks right to a test warp, then through the house and back. Recheck captures before updating pixel hashes. Inventory reads ZIPs in memory. The five SDK manifests reference 320 base Goku, 304 transformed Goku, 32 Roshi and 238 Krillin frames (two Krillin manifests overlap). These are references, not unique images. SDK manifests target LOG1. No cross-game write performed.

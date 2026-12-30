@@ -7,3 +7,6 @@ VERIFIED two independent Postboy builds and BPS round trips produced identical S
 
 VERIFIED mGBA baseline and trial boot, movement, room entry, dialogue, enemy encounter and return. See local/base-9000.png, local/trial-9400.png (room), trial-9480.png and trial-9560.png (both lines), trial-9950.png (fade), trial-10000.png (back), trial-combat-10000.png (enemy) under local/. Repeated dialogue and return frame hashes matched.
 UNVERIFIED save persistence (8192 bytes exposed, no save written), isolated collision wall behavior, combat balance, full suite, GUI and clean clone setup. BLOCKED campaign gate pending those gameplay checks and owner feedback.
+
+## Island proof
+VERIFIED build/island.gba SHA256 46f041b942e43bc393384d6d9cd3b8360f8d134028b5687fc0420fead289e1a4 and build/island.bps 69eec752c4c7a8d18e2f9380892f71ad0b07320f19120968593ccefc5f72b390 round-trip. Five visually reviewed mGBA frames matched on replay (local/island-9450.png, 9750, 9865, 10000, 10300). Copied BG3E maps 113 through 115. Original game opening remains. This proof has no path back to Snake Way. UNVERIFIED campaign start, saves and cross-game sprite insertion.

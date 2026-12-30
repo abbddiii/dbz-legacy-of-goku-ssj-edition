@@ -40,6 +40,8 @@ def video(data, w, h, pitch):
         rgb.append(0)
         for p in (c.c_uint16*w).from_address(data+y*pitch):
             rgb.extend(((p>>11)*255//31, ((p>>5)&63)*255//63, (p&31)*255//31))
+    if island and frame in checkpoints:
+        observed[frame] = sha256(rgb).hexdigest()
     header = struct.pack('>2I5B', w,h,8,2,0,0,0)
     png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR',header) + chunk(b'IDAT',zlib.compress(rgb)) + chunk(b'IEND',b'')
     (root / 'local' / f'{label}-{frame}.png').write_bytes(png)
@@ -52,6 +54,9 @@ def buttons(port, device, index, button):
     if frame >= 9200:
         if device != 1 or port != 0:
             return 0
+        if island:
+            return int(any(key == button and start <= frame < stop
+                           for key, start, stop in route))
         # Right, up, A to talk, then skirt the enemy on the way out.
         if combat and frame >= 9790:
             return int(button == 8 and frame % 20 < 3)
@@ -63,12 +68,29 @@ def buttons(port, device, index, button):
     return int(port == 0 and device == 1 and button == (3 if frame < 960 else 8) and frame >= 600 and frame%60 < 5)
 
 rom = Path(sys.argv[1])
+island = '--island' in sys.argv[2:]
+# Libretro directions, start frame, exclusive end. Walk around the couch both ways.
+route = [
+    (7, 9200, 9340), (6, 9450, 9463), (4, 9500, 9900),
+    (7, 9690, 9702), (5, 10010, 10250), (7, 10065, 10074),
+    (6, 10175, 10189),
+]
 combat = '--combat' in sys.argv[2:]
 label = rom.stem + ('-combat' if combat else '')
 raw = rom.read_bytes()
 buf = c.create_string_buffer(raw)
 game = Game(str(rom.resolve()).encode(),c.addressof(buf),len(raw),None)
 captures = {300,599,900,1500,2400,3600,4800,6000,7200,8400,9000,9250,9300,9370,9388,9400,9450,9480,9500,9560,9600,9700,9800,9850,9900,9950,10000,10100,10200,10300,11000,12000,13000}
+if island:
+    captures = set(range(9400, 10501, 50)) | {9865, 9875}
+observed = {}
+checkpoints = {
+    9450: '7393e99f9baee5aecaf58d715084b3ad3ab5be8c0c35f2662418957690db7b6c',
+    9750: 'a9b3fecb1d968596bceeec29bfdb77d4cc4cd9858852fae262c4065fe8099051',
+    9865: '2df4f416227592387b75275a42113f362eda989eb3db800ce19c372577504948',
+    10000: '9ffcc826b34be27c004c7787867a6d83765f520cfb75c2fac3e80d81332c89e0',
+    10300: '9afd1c4339fb93cc6fc3fc24db47f4cbd5fbc2f7d71322532ac85d2e11e467dc',
+}
 frame = 0
 lib.retro_init()
 lib.retro_load_game.restype = c.c_bool
@@ -80,3 +102,8 @@ lib.retro_get_memory_size.restype = size
 print(rom,sha256(raw).hexdigest(),'save RAM bytes',lib.retro_get_memory_size(0))
 lib.retro_unload_game()
 lib.retro_deinit()
+if island:
+    changed = [n for n in checkpoints if observed.get(n) != checkpoints[n]]
+    if changed:
+        raise SystemExit(f'Island frames need visual review: {changed}')
+    print('Island round trip matched all five frames')

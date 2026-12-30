@@ -1,2 +1,3 @@
 # Roadmap
 VERIFIED synthetic patch gate. VERIFIED baseline boot and room traversal. UNVERIFIED save persistence and wall behavior. UNVERIFIED campaign feasibility. Require repeatable clean builds, emulator saves and owner playtest before expanding scope. Keep conventional GBA patch as first target.
+VERIFIED native Kame House traversal. Next isolate opening state and identify which native actors can stand in before considering cross-game conversions.
