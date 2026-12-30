@@ -111,7 +111,7 @@ class Place:
     def talk_first(self, kind, who, spot, when, talked, words, start, song, defeated):
         """Let an enemy speak before he fights, and only then come after Goku.
 
-        Enemies go on fighting while others talk, and Goku can't defend himself then. So someone
+        Enemies come after Goku between two texts, and would already stand beside him. So someone
         harmless stands there until the flag `talked` is up. `start` is Goku's map and spot.
         """
         talking, fighting = both(when, unset(talked)), both(when, flag(talked))

@@ -88,7 +88,7 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - The original ends with a few lines of text. Here they lead into scenes at Kame House and at home, and the game goes on after them.
 - The credits are the ones of Buu's Fury, unchanged, because they name the people whose engine, art and music this is. There they can't be ended early after the story.
 - Flying from the blue pads is a choice from a list. In Buu's Fury they open a map to fly over, which leads into its own story.
-- Enemies go on fighting while others talk, and Frieza's last form could take most of Goku's health before the fight. Now he and the two forms before him only talk first, and the map loads again for the fight.
+- Enemies go on fighting between two texts, and Frieza's last form could take most of Goku's health before the fight. Now he and the two forms before him only talk first, and the map loads again for the fight.
 - On the dying plains nobody can walk behind the two columns of lava, where the picture hid both fighters.
 - Dialogue is written fresh.
 
