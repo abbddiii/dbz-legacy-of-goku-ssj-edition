@@ -52,6 +52,7 @@ VERIFIED conversion and in-game dialogue playback in build/start.gba. See local/
 VERIFIED extraction, conversion, rendering and animation in build/start.gba, reviewed in the captures of tools/check_story.py (local/story-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.
 - Raditz, sprites 310 (fighting) and 312 (fallen), portrait 166. Sprites from ALGE art 65: standing, walking, punching, kicking, energy attack, hurt and collapsed, with the hurt pose reused for blocking. The portrait's face starts from native portrait 147 (Vegeta) with a long black mane and a green scouter after ALGE portrait 84. Its shoulder armor and red background are additions, because the original shows bare shoulders on black.
 - Chi-Chi, sprite 311, portrait 167. Sprite from ALGE art 10. The portrait is native portrait 20 with long side locks after ALGE portrait 15 and her black, red and white top after art 10. Her mouth is calm, while the original's is open.
+- The Special Beam Cannon, sprite 313, is new art drawn by tools/cast.py: a bright yellow core with a purple ribbon spinning around it. VERIFIED rendering and animation.
 - Piccolo, native sprite 222 and portrait 112, with cape and turban. Not compared closely with the original's art 42, which only stands.
 - King Yemma, portrait 88, and his staff, as Buu's Fury places them in the office.
 - Goku with a halo, native appearance 2, sprite 117, from his death to the end of the chapter. This is the retail opening's look. Before that he keeps the living look above.

@@ -3,6 +3,7 @@
 docs/CHARACTERS.md records where each look comes from and how it differs.
 """
 from hashlib import sha256
+from math import cos, pi
 from struct import unpack_from
 from typing import NamedTuple
 
@@ -26,6 +27,7 @@ BANDIT = Look(70, 0)
 # New art, numbered in the order add_cast makes it.
 KRILLIN, BULMA, GOHAN = Look(307, 163), Look(308, 164), Look(309, 165)
 RADITZ, CHICHI, FALLEN_RADITZ = Look(310, 166), Look(311, 167), Look(312, 166)
+BEAM = Look(313, 0)  # Piccolo's Special Beam Cannon moves like a character.
 
 FIGHTER = 72  # The original sprite whose body size and animations Raditz follows.
 # Legacy of Goku art and portrait numbers.
@@ -94,6 +96,32 @@ def add_fallen_raditz(art, alge):
                                art.match(log1.art_colors(alge, number))), RADITZ.portrait)
 
 
+def add_beam(art):
+    """Draw a bright core with a ribbon spinning around it, 64 pixels long."""
+    colors = [(0, 0, 0), (255, 255, 255), (255, 240, 120), (255, 176, 32), (176, 96, 240),
+              (104, 40, 176)]
+    middle, wave = 15, 16
+
+    def frame(turn):
+        pixels = bytearray(64*32)
+        for x in range(64):
+            narrow = max(0, x - 58)//2
+            for y in range(32):
+                away = abs(2*y + 1 - 2*middle)//2
+                if away <= 2 - narrow:
+                    pixels[64*y + x] = 1 + away
+            swing = 2*pi*(x/wave - turn/4)
+            for thick in range(3):
+                y = round(middle - 1 + 7*cos(swing)) + thick
+                in_front = cos(swing + pi/2) > 0
+                if x < 60 and (in_front or not pixels[64*y + x]):
+                    pixels[64*y + x] = 4 if thick == 1 else 5
+        return [Piece(-24, -24, 64, 32, False, bytes(pixels))]*4
+
+    spin = [frame(turn) for turn in range(4)]
+    return Look(art.add_sprite({STAND: spin[:2], WALK: spin}, art.match(colors)), 0)
+
+
 def add_krillin(art, alfe):
     source = sprite_import.RomImage(root, GAMES['ALFE'], alfe)
 
@@ -125,6 +153,7 @@ def add_cast(art, games):
             add_from_log1(art, alge, LOG1_GOHAN, 'gohan'),
             add_raditz(art, alge),
             add_from_log1(art, alge, LOG1_CHICHI, 'chichi'),
-            add_fallen_raditz(art, alge)]
-    if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ]:
+            add_fallen_raditz(art, alge),
+            add_beam(art)]
+    if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM]:
         raise ValueError(f'Cast numbers changed: {made}')

@@ -3,7 +3,7 @@
 Each function fills one or more original maps. A flag marks each step of the story, and a map
 loads again whenever its people have to change.
 """
-from cast import (BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KRILLIN, PICCOLO,
+from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KRILLIN, PICCOLO,
                   RADITZ, ROSHI, YEMMA)
 from opening import ISLAND
 from places import Place, once, tune, until
@@ -168,6 +168,7 @@ def fill_crater(image, text):
     ending = both(flag(RADITZ_BEATEN), unset(RADITZ_DEAD))
     crater.person(RADITZ, (232, 352), when=ending)
     crater.person(PICCOLO, (128, 352), when=once(RADITZ_BEATEN))
+    crater.person(BEAM, (40, 356), when=ending)  # Waits out of view.
     crater.scene([
         face(PLAYER, RIGHT) + face(PICCOLO, RIGHT) + face(RADITZ, LEFT),
         say(RADITZ, 'Impossible... Beaten by a low-class warrior?'),
@@ -176,6 +177,7 @@ def fill_crater(image, text):
         say(RADITZ, 'Let go, Kakarot! It will hit you too!'),
         say(GOKU, 'I know. Do it, Piccolo!'),
         say(PICCOLO, 'Special Beam Cannon!'),
+        walk(BEAM, 480, 356, 600) + lie_down() + wait(50),
         raise_flag(RADITZ_DEAD) + travel(CRATER, 256, 352)], ending)
 
     crater.person(FALLEN_RADITZ, (216, 352), when=once(RADITZ_DEAD))
