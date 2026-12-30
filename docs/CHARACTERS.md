@@ -115,6 +115,7 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 ### Namek chapter
 VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in the captures of tools/check_namek.py (local/namek-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.
 - Dr. Brief, native sprite 80 and portrait 26. Not compared with the original.
+- The keeper of the temple looks like the villager, with the same sprite 332 and portrait 181.
 - Namekian villager and gardener, sprites 332 and 333, portraits 181 and 200. Sprites from ALGE art 52 and 53, which only stand. The villager's portrait is ALFE portrait 77 in Buu's Fury's frame and colors. The gardener's is ALFE portrait 38, Dende as a child, made the same way.
 - Old Namekian and elder, sprites 334 and 335. Sprites from ALGE art 54 and 55, which only stand. Both use native portrait 101, which has a purple scarf.
 - Young Namekians, sprite 336. Sprite from ALGE art 18. Both use portrait 200, like the gardener.
