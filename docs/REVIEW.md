@@ -31,10 +31,10 @@ Health and wins of the scripted player, who only punches and never dodges. A per
 | Recoome | 190 | 6 of 6 |
 | Burter and Jeice | 190 | 6 of 6 |
 | Ginyu | 200 | 6 of 6, and 4 of 6 in an earlier run |
-| Frieza, forms 1 to 3 | 225 | 6 of 6 each |
-| Frieza, last form | 225 | 6 of 6 |
+| Frieza, forms 1 to 3 | 209 | 6 of 6 each |
+| Frieza, last form | 209 | 12 of 12, and 41 of 48 in a longer run |
 
-Vegeta, Ginyu and Frieza's last form are the hardest. Frieza's first three forms were easier than Ginyu, and now rise step by step from below Ginyu to just under the last form. NAMEK.md has the numbers.
+Vegeta, Ginyu and Frieza's last form are the hardest. Frieza's first three forms were easier than Ginyu, and now rise step by step. The third takes more health than Ginyu, and the last one takes the most. NAMEK.md has the numbers.
 
 ## Distance between places to save
 Save pads are on the island, at Goku's house, in the last clearing, at King Yemma's desk, where Goku lands in HFIL, on one side path there and in the grove, at Kami's Lookout, in the first and last wastelands, at the landing on Namek, outside the temple, in Ginyu's valley, on the east island and beside Frieza's ship.

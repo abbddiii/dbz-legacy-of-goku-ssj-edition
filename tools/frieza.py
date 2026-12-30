@@ -37,9 +37,9 @@ FRIENDS = {ARMORED_KRILLIN: (176, 448), ARMORED_GOHAN: (168, 496)}
 
 def set_enemies(image):
     for kind, level, hp, experience, strength, power, endurance in (
-            (FORMS[0], 12, 280, 400, 15, 13, 11),
-            (FORMS[1], 13, 310, 500, 16, 13, 11),
-            (FORMS[2], 14, 340, 600, 16, 14, 12),
+            (FORMS[0], 12, 300, 400, 15, 13, 11),
+            (FORMS[1], 13, 360, 500, 17, 14, 12),
+            (FORMS[2], 14, 460, 600, 18, 16, 13),
             (FORMS[3], 17, 800, 2000, 18, 17, 13)):
         tune(image, kind, like=CYBORGS, level=level, hp=hp, experience=experience,
              strength=strength, power=power, endurance=endurance)
