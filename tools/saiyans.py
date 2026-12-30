@@ -3,17 +3,20 @@
 Goku crosses the wastelands to his friends and fights on the original's own battlefield. A flag
 marks each step, and the battlefield loads again whenever its people have to change.
 """
-from cast import (FALLEN_NAPPA, FALLEN_VEGETA, GOHAN_APE, GOKU, GREAT_APE, HERB, KING_KAI, KRILLIN,
-                  NAPPA, SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
+from art import BLAST
+from cast import (AT_GOKU, AT_VEGETA, CLASH, FALLEN_NAPPA, FALLEN_VEGETA, FIRED, GOHAN_APE, GOKU,
+                  GREAT_APE, HERB, KING_KAI, KRILLIN, MIDDLE, NAPPA, NEAR, SAIBAMAN, VEGETA,
+                  YAJIROBE, YOUNG_GOHAN)
 from log1 import read_map
 from maps import door, keep_in_reach, replace_map
 from moves import Plan
 from namek import ARRIVAL, LAB, MET_BRIEF
 from otherworld import WASTES
 from places import once, open_place, tune, until
-from script import (DANGER, DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, blast,
-                    both, face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
-                    travel, unset, vanish, wait, walk)
+from script import (DANGER, DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_END,
+                    UP, When, blast, both, face, first_choice, flag, heal, play_music,
+                    play_sound, pose, raise_flag, say, stop_sound, travel, unset, vanish, wait,
+                    walk)
 from story import BANDITS, CYBORGS
 
 # The original's battlefield takes the place of the arena behind the last save pad.
@@ -28,12 +31,15 @@ SAIBAMEN_AT = {PATH[0]: [(170, 330), (180, 220), (130, 110)],
 (LANDED, FOUND_SAIYANS, NAPPA_BEATEN, NAPPA_DEAD, CHALLENGED, VEGETA_BEATEN, APE_BEATEN,
  TAIL_CUT, SPARED, ENDED) = 218, 219, 220, 221, 222, 224, 225, 226, 227, 228
 GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
+BEAMS_MET = 305  # Before Vegeta changes.
 ATE_HERB = 270
 
 # Enemy types that nothing else in the story uses, and original ones they fight like.
 SAIBAMAN_TYPE, NAPPA_TYPE, APE_TYPE, VEGETA_TYPE = 47, 48, 62, 70
 DESTROYERS = 20
 # Where everyone stands for the fights, on open ground.
+GOKU_FIRES, VEGETA_FIRES = (232, 344), (340, 344)
+CLASH_AT = (260, 345), (324, 345)
 START, RIVAL, APE_START = (256, 312), (336, 296), (208, 352)
 FRIENDS = {KRILLIN: (72, 520), YOUNG_GOHAN: (96, 480)}
 
@@ -133,9 +139,43 @@ def fight_vegeta(field):
                 defeated=raise_flag(VEGETA_BEATEN) + wait(60) + travel(FIELD, *START))
 
 
+def show(beams):
+    return b''.join(pose(half, beams) for half in CLASH)
+
+
+def push(beams, times):
+    """Show the beams in one of their poses while Goku and Vegeta fire again and again."""
+    return show(beams) + times*(
+        pose(PLAYER, BLAST) + pose(VEGETA, BLAST) + wait(20))
+
+
+def meet_beams(field):
+    """Vegeta would rather blow up the planet than lose, and Goku pushes his attack back."""
+    firing = both(flag(VEGETA_BEATEN), unset(BEAMS_MET))
+    field.person(VEGETA, RIVAL, when=firing)
+    for half, spot in zip(CLASH, CLASH_AT):
+        field.person(half, spot, when=firing)
+    field.scene([
+        play_music(DANGER) + face(PLAYER, RIGHT) + face(VEGETA, LEFT),
+        say(VEGETA, "Fine then! If I can't have this world, nobody will!"),
+        walk(VEGETA, *VEGETA_FIRES) + face(VEGETA, LEFT),
+        say(GOKU, "You would destroy Earth just to avoid defeat? I won't let you!"),
+        walk(PLAYER, *GOKU_FIRES) + face(PLAYER, RIGHT),
+        say(VEGETA, 'Try to stop this! GALLICK GUN!'),
+        pose(VEGETA, BLAST) + play_sound(ROAR) + wait(10)
+        + show(FIRED) + wait(12)
+        + show(NEAR) + wait(10) + push(AT_GOKU, 3),
+        say(GOKU, 'KA... ME... HA... ME... HAAAA!'),
+        push(MIDDLE, 3) + push(AT_GOKU, 3),
+        say(VEGETA, 'You cannot win, Kakarot! Give up!'),
+        say(GOKU, 'Kaio-ken... TIMES FOUR!'),
+        push(MIDDLE, 2) + push(AT_VEGETA, 3) + stop_sound(ROAR) + play_sound(ROAR_END)
+        + raise_flag(BEAMS_MET) + travel(FIELD, *START)], firing)
+
+
 def fight_ape(field):
     """Vegeta changes the moment he is beaten, and the fight goes straight on."""
-    changed = both(flag(VEGETA_BEATEN), unset(APE_BEATEN))
+    changed = both(flag(BEAMS_MET), unset(APE_BEATEN))
     field.enemy(APE_TYPE, GREAT_APE, RIVAL, changed,
                 defeated=raise_flag(APE_BEATEN) + wait(60) + travel(FIELD, *START))
     field.scene([
@@ -239,6 +279,7 @@ def fill_field(image, text, alge):
     meet_nappa(field)
     lose_nappa(field)
     fight_vegeta(field)
+    meet_beams(field)
     fight_ape(field)
     cut_tail(field)
     change_gohan(field)

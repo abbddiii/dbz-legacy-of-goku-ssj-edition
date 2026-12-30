@@ -19,6 +19,7 @@ The whole game, read as a player would play it and compared with the original, f
 | Twelve Saibamen between two save pads, with nothing to heal Goku. The scripted player fell in 2 of 24 walks. One of them stood in a pocket behind a rock, where Goku was cornered. | Wastelands | That one stands in the open, and a healing herb grows halfway. |
 | Picking up the capsule in the North woods brought back every wolf Goku had beaten there. | Side quest of the lost boy | A beaten wolf stays gone. |
 | Gohan didn't turn into an ape, and Vegeta never spoke of Namek's Dragon Balls. | Battlefield | Both happen, as in the original. |
+| Vegeta never fired his Gallick Gun. | Battlefield | He does before he changes, and Goku's Kamehameha beats it. |
 | Goku could fire the Kamehameha from the first minute. In the original, King Kai teaches it. | King Kai's planet | He teaches it after the race with Bubbles and Gregory. |
 | Kami never spoke to Goku after his death, as he does in the original. | King Yemma's office | He stands beside Goku, and tells him about the Saiyans and the wish. |
 
@@ -48,7 +49,6 @@ Save pads are on the island, at Goku's house, in the last clearing, at King Yemm
 ## Still different from the original
 | In the original | Here |
 |---|---|
-| Vegeta's Gallick Gun is met with an attack of Goku's. | Not in the game. |
 | Korin gives Goku Senzu Beans on his way through. | Korin waits on the Lookout, and gives one bean at a time. |
 | The army camp next to the woods. | Not in the game. The forest village and the river are, see SIDEQUESTS.md. |
 

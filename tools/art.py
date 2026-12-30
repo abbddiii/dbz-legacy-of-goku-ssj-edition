@@ -12,6 +12,7 @@ SPRITE_COUNT, PORTRAIT_COUNT = 297, 163
 FIRST_SPRITE = 10  # The first registry entry is sprite 10.
 HEADER = 84  # A sprite's header. Its first byte counts the animations that follow.
 FRAME_BYTES = 2  # Where the header keeps the size of a frame.
+SHADOW = slice(8, 12)  # The shadow's size and place in the header. All zero for none.
 MOST_FRAME_BYTES = 4096  # The engine unpacks a frame into a space this big.
 # Animations by number. An enemy asks for the ones its behavior needs.
 STAND, WALK, BLAST, PUNCH, KICK, STRIKE, BLOCK, HURT, SHOOT = 0, 1, 3, 4, 5, 6, 7, 9, 18
@@ -65,7 +66,7 @@ class Art:
                 + pack('<HHI', shape, size | FLIPPED*piece.flipped, BASE + tiles)))
         return self.image.put(pack('<I', len(frames)) + pointers(records))
 
-    def add_sprite(self, animations, table, model=FIRST_SPRITE):
+    def add_sprite(self, animations, table, model=FIRST_SPRITE, shadow=True):
         """Add a character. Return its sprite number.
 
         Animations maps numbers to frames. The model is an original sprite to copy the body
@@ -79,6 +80,8 @@ class Art:
         if size > MOST_FRAME_BYTES:
             raise ValueError(f'A frame of {size} bytes is too big for the engine')
         pack_into('<H', header, FRAME_BYTES, size)
+        if not shadow:
+            header[SHADOW] = bytes(4)
         made = {number: self.put_animation(frames, table)
                 for number, frames in animations.items()}
         return self.put_sprite(header, [

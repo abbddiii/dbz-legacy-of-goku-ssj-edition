@@ -76,6 +76,7 @@ VERIFIED extraction, conversion, rendering and animation in build/start.gba, rev
 - Nappa, sprites 317 (fighting) and 318 (beaten), portrait 171. Sprites from ALGE art 56, used like Vegeta's. The portrait is native portrait 160 recolored, with brows, mustache and armor after ALGE portrait 73 and art 56.
 - Vegeta as a Great Ape, sprite 321, portrait 173. Sprite from ALGE art 60, which stands and walks. Its blows, pain and energy attacks move those frames forward or back. The portrait is new, drawn after art 60.
 - Gohan as an ape, sprite 376. Sprite from ALGE art 59, which stands and walks. It shares Vegeta's ape portrait, 173, for one roar.
+- The Kamehameha against the Gallick Gun, sprites 377 and 378, the left and right half. A new drawing by tools/cast.py. No portrait and no shadow.
 - Saibamen, sprite 322, no portrait. A new drawing without a source in the games.
 - Gohan at five in his gi, sprite 323, portrait 174. Sprite from ALGE art 30. The portrait is redrawn from a Legacy II portrait.
 - Krillin, sprite 307 and portrait 163, as on the island.
