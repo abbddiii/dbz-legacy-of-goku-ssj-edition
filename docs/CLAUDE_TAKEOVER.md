@@ -1,0 +1,5 @@
+# Claude takeover
+Read AGENTS.md and its linked files. Run git status -sb, git log -2 --oneline and git remote -v. Compare local/handoff.txt. Run both commands in TOOLING and compare STATUS. Resume in order and update evidence.
+1. BLOCKED until owner selects a lawful local base. Use Get-FileHash -Algorithm SHA256 -LiteralPath $path and (Get-Item -LiteralPath $path).Length. Require 8388608 bytes and 940ad5f01db4465b8877dfe739510cbf34f4ea3d390f3df13519808bc36f059e per pinned config (USA BG3E revision 0). Stop on mismatch. Log hash only.
+2. Locate mGBA with Get-Command mgba,mgba-qt or owner path. Record version and verify unmodified boot, save, exit and reload using isolated local saves. Keep evidence private.
+3. Follow upstream INSTALL.md for desktop setup. Test an original room with collision, one speaker with original dialogue, a placed enemy and return door. If cloning fails record exact error and try a minimal existing room edit. Compare repeated patches, reapply to clean input and test all interactions, reboot and saves before declaring playable. Keep original input unchanged.

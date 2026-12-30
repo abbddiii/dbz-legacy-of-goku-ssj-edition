@@ -1,0 +1,3 @@
+# Decisions
+Use the Postboy checkout directly for its bundled Webfoot SDK. Its locked dev environment supports synthetic tests without GUI dependencies. Keep upstream trees isolated and inspect notices before reuse. No source vendoring or public release.
+The fixture tests binary transport and HP storage width only. Positive HP is a local fixture rule, not a balance limit. No fake map API. Prefer an original isolated room using supported edits before hooks. Use sequel difficulty as a playtest reference. Defer campaign work, new engines, browser and native targets. Recompiled code may assume original addresses and behavior, so patch interoperability needs separate testing.
