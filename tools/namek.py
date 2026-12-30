@@ -7,6 +7,7 @@ from cast import (ARTIFACTS, BLUE_SOLDIER, BRIEF, ELDER, HORNED_SOLDIER, KING_KA
                   NAMEKIAN, OLD_NAMEKIAN, SOLDIER, YOUNG_NAMEKIAN)
 from log1 import read_exits, read_map
 from maps import door, replace_map
+from music import NAMEK, PYRAMID
 from otherworld import goku, name_place
 from places import ALWAYS, once, open_place, tune, until
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice,
@@ -24,7 +25,6 @@ ORIGINALS = {LANDING: 24, OLD_HOUSE: 25, ROOFLESS: 26, BROKEN: 27, TEMPLE_GATE: 
              TEMPLE: 29, VALLEY: 30}
 SEALED_DOORS = [(311, 264), (76, 464), (740, 560)]  # The ground below them.
 LANDING_PAD, GATE_PAD = (396, 588), (560, 520)
-MUSIC, WASTELAND = 0x24, (20, 2)  # Namek has the wasteland's song.
 # Story flags. The Saiyan chapter ends at 228.
 MET_BRIEF, HEARD_KAI, LANDED, MET_ELDER, SAW_TEMPLE = range(400, 405)
 FOUND, PLACED, TEMPLE_DONE = range(405, 408), range(408, 411), 419
@@ -86,7 +86,7 @@ def leave_earth(image, text):
     lab.scene([
         face(PLAYER, LEFT), face(BRIEF, RIGHT),
         say(BRIEF, 'Goku! Out of the hospital already? You looked like a mummy last week!'),
-        goku("Korin sent me Senzu beans. I'm all better! Did the others leave yet?"),
+        goku("Korin sent me Senzu Beans. I'm all better! Did the others leave yet?"),
         say(BRIEF, 'Days ago. The Dragon Balls of Namek are the only hope for your friends now.'),
         goku("Then I have to catch up. Is that my ship?"),
         say(BRIEF, 'It is! Built for one, with a very good coffee machine. Talk to me when you '
@@ -97,10 +97,10 @@ def leave_earth(image, text):
     ship = open_place(image, text, SHIP)
     ship.close_exits()
     ship.scene([
-        wait(60), say(KING_KAI, 'Goku! Goku, can you hear me?'),
+        wait(60), say(KING_KAI, 'Goku! Hello? Is this thing on?'),
         goku('King Kai? Loud and clear!'),
-        say(KING_KAI, 'Tien, Yamcha, Chiaotzu and Piccolo made it to my planet. I am training '
-                      'them now. They even laugh at my jokes!'),
+        say(KING_KAI, 'I have a full house! Piccolo, Tien, Yamcha and Chiaotzu walked the whole '
+                      "road, and I'm training all four. They even laugh at my jokes!"),
         goku('Ha ha! Tell them to train hard!'),
         say(KING_KAI, 'Listen. If your friends can wish Piccolo back on Namek, the Dragon Balls '
                       'on Earth come back with him.'),
@@ -111,12 +111,12 @@ def leave_earth(image, text):
     ship.save()
 
 
-def open_original(image, text, alge, key, exits, pads=(), walls=None, music=WASTELAND):
+def open_original(image, text, alge, key, exits, pads=(), walls=None, song=NAMEK):
     """Put one of the original's maps in place. `walls` is one more place whose walls count here,
-    and `music` the map whose song it plays."""
+    and `song` the one it plays."""
     place = open_place(image, text, key)
     place.regions = []  # Its save pads are not on the new map.
-    place.copy(MUSIC, music)
+    place.play(song)
     source = read_map(alge, ORIGINALS[key])
     if walls:
         other = read_map(alge, ORIGINALS[walls]).walk
@@ -159,7 +159,7 @@ def fill_landing(image, text, alge):
     landing.person(NAMEKIAN, (224, 272), [
         say(NAMEKIAN, "Men in white armor did this. They all answer to Frieza.")])
     for x, y in SEALED_DOORS:
-        landing.desk([goku('The door is fused shut. What did they do to this place?')],
+        landing.desk([goku('The door melted into the wall. What did they do to this place?')],
                      (x - 24, y - 4, x + 24, y + 24))
     add_soldiers(landing, LANDING_SOLDIERS)
     landing.save()
@@ -175,47 +175,48 @@ def fill_houses(image, text, alge):
              say(ELDER, 'I am too weak to save our treasures. His soldiers are stealing the three '
                         'artifacts of the temple in the north. Each one belongs on its '
                         'pedestal.'),
-             say(ELDER, 'Only then are they safe. For the love of Namek, will you do this?'),
+             say(ELDER, 'Only then are they safe. I have no right to ask a stranger. But will '
+                        'you do this for us?'),
              goku('Leave it to me. You get some rest.'),
              raise_flag(MET_ELDER)),
         When(flag(MET_ELDER),
-             say(ELDER, 'Three artifacts, in the temple in the north. Their pedestals are in its '
-                        'heart. I can rest now...'))])
+             say(ELDER, 'The temple lies north of here, and the pedestals are in its heart. '
+                        'Bring the artifacts home... and I will sleep in peace...'))])
     old.person(YOUNG_NAMEKIAN, (160, 116), when=once(TEMPLE_DONE), steps=[
         say(YOUNG_NAMEKIAN, 'The elder felt the artifacts come home. He smiled, and went to '
                             'sleep. He will not wake up.'),
-        goku('Rest well. I will look after the rest.')])
+        goku("Sleep well. I'll stop them, all of them.")])
     old.save()
 
     roofless = open_house(image, text, alge, ROOFLESS, (188, 284))
     roofless.person(YOUNG_NAMEKIAN, (160, 116), [
         say(YOUNG_NAMEKIAN, 'They took our Dragon Ball and left. Only my brother and I are here '
                             'now...'),
-        goku('I will stop them. I promise.')])
+        goku("I'll stop them. I promise.")])
     roofless.save()
 
     broken = open_house(image, text, alge, BROKEN, (740, 348))
     broken.person(YOUNG_NAMEKIAN, (72, 124), [
         say(YOUNG_NAMEKIAN, "D-don't come closer!"),
         goku("It's all right. I'm one of the good guys.")])
-    broken.desk([goku('Whoever came through here is ruthless.')], (128, 100, 216, 144))
+    broken.desk([goku("Who does this to somebody's home?")], (128, 100, 216, 144))
     broken.save()
 
 
 def fill_gate(image, text, alge):
     gate = open_original(image, text, alge, TEMPLE_GATE, [
         door((432, 594, 536, 632), DOWN, LANDING, (88, 48)),
-        door((456, 408, 496, 440), UP, TEMPLE, TEMPLE_START)], pads=[GATE_PAD])
+        door((456, 408, 496, 440), UP, TEMPLE, TEMPLE_START)], pads=[GATE_PAD], song=PYRAMID)
     gate.scene([
         goku("That's the temple. It must be older than Kami!"), raise_flag(SAW_TEMPLE)],
         until(SAW_TEMPLE))
     # A fighter's sprite keeps Goku too far away to be talked to, but not the ground before it.
     gate.person(SOLDIER, (428, 480), when=until(TEMPLE_DONE))
     gate.desk([
-        say(SOLDIER, 'A Saiyan without a tail? Ha! Very interesting.'),
-        goku('You are not going to fight me?'),
-        say(SOLDIER, "I'd rather not break a sweat. The Ginyu Squad will finish you, and they "
-                     'have a pose for it, too.')],
+        say(SOLDIER, 'Well, well, a Saiyan who lost his tail. How careless.'),
+        goku("You're not going to fight me?"),
+        say(SOLDIER, 'On my break? No, thanks. The Ginyu Squad will finish you, and they have a '
+                     'pose for it, too.')],
         (404, 488, 452, 520), until(TEMPLE_DONE))
     add_soldiers(gate, GATE_SOLDIERS)
     gate.save()
@@ -225,7 +226,7 @@ def fill_temple(image, text, alge):
     # Regions appear only while they are needed, to stay within places.LOADED_LIMIT.
     temple = open_original(image, text, alge, TEMPLE, [
         door((776, 1904, 920, 1920), DOWN, TEMPLE_GATE, (476, 470)),
-        door((1305, 0, 1479, 31), UP, VALLEY, (664, 584))])
+        door((1305, 0, 1479, 31), UP, VALLEY, (664, 584))], song=PYRAMID)
     for area, place, spot in read_exits(alge, ORIGINALS[TEMPLE]):
         if place == ORIGINALS[TEMPLE]:
             temple.warp(area, TEMPLE, spot)

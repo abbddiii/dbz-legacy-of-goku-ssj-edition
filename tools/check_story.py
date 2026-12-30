@@ -16,10 +16,10 @@ import story
 from art import BLAST, FIRST_SPRITE, HEADER, SPRITES
 from emulator import (A, B, DOWN, GOKU, L, LEFT, MAP, R, RIGHT, SAVE, START, UP, check,
                       open_slot, read_build)
+from music import DANGER
 from places import (ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, SAVE_PAD,
                     Place, find_map)
 from rom import BASE, Image
-from script import DANGER
 from tools.webfoot.formats import map_collision
 
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000

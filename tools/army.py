@@ -36,12 +36,12 @@ def add_army(image, text, alge):
         door((33, 0, 135, 24), UP, CAMP, (360, 164))])
     base.person(GUARD, (592, 104), [
         When(unset(NAPPA_DEAD),
-             say(GUARD, 'Halt! No civilians past this... Wait. You are walking TOWARD them?'),
+             say(GUARD, "Halt! No civilians past this... Wait. You're walking TOWARD them?"),
              say(GOKU, "My son is up there. I'm in a hurry!"),
              say(GUARD, 'Your SON? Sir, I never saw you. The way out is in the north-west corner. '
                         'Go!')),
         When(flag(NAPPA_DEAD),
-             say(GUARD, 'The big one is down?! I am keeping this gate open for you, sir!'))])
+             say(GUARD, "The big one is down?! I'm keeping this gate open for you, sir!"))])
     base.person(SCOUT, (336, 64), [
         say(SCOUT, 'Did you hear? Two men climbed out of a pair of steel balls, and the whole '
                    'Northern army is gone. Tanks, planes, everything!')])

@@ -14,7 +14,7 @@ def fill_house(image, text):
 
     kitchen = open_place(image, text, KITCHEN)
     kitchen.desk([
-        *until_home([say(GOKU, 'The table is set for three. Gohan, hang on. We will all eat here '
+        *until_home([say(GOKU, "The table is set for three. Gohan, hang on. We'll all eat here "
                                'again soon!')],
                     [say(GOKU, 'The table is set for three again. Chi-Chi cooked for ten, just to '
                                'be safe!')]),
@@ -27,7 +27,7 @@ def fill_house(image, text):
          'into.', 'Bulma called! She wants to know if I broke anything else on that ship.')
     look(living_room, (180, 280, 240, 308),
          'Grandpa Gohan. He found me in these woods and raised me. Watch over my boy, Grandpa.',
-         'Grandpa Gohan. You would have liked your namesake. He is braver than both of us!')
+         "Grandpa Gohan. You'd love the boy we named after you. He's braver than both of us!")
     living_room.save()
 
     hall = open_place(image, text, HALL)
@@ -40,8 +40,8 @@ def fill_house(image, text):
     look(gohans_room, (76, 104, 140, 132),
          "Gohan's bed. It looks so big without him.", "Gohan's bed. Shh, let him sleep in today!")
     look(gohans_room, (168, 180, 208, 204),
-         'Math, history, science... Chi-Chi wants Gohan to be a scholar. I can not even read the '
-         'titles!', 'More homework than ever. I think I would rather fight Frieza again.')
+         "Math, history, science... Chi-Chi wants Gohan to be a scholar. I can't even read "
+         'the titles!', "More homework than ever. I think I'd rather fight Frieza again.")
     gohans_room.save()
 
     bedroom = open_place(image, text, BEDROOM)

@@ -10,12 +10,13 @@ from cast import (BARRIER, BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI,
 from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import door, joined_exit, keep_in_reach, replace_map
+from music import BROTHERS
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
-from script import (BROTHERS, DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA, LEFT,
+from script import (DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA, LEFT,
                     PLAYER, RIGHT, SPIRIT_BOMB, UP, Say, When, both, face, first_choice, flag,
                     forget_skill, give_points, heal, learn_skill, lie_down, play_music, play_sound,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
-from sidequests import (HOME_AGAIN, NORTH_WOODS, RETURNED_SPIRITS, add_lookout_friends,
+from sidequests import (NORTH_WOODS, PICCOLO_DEAD, RETURNED_SPIRITS, add_lookout_friends,
                         add_princess_snake, add_spirits, leads_no_one)
 from story import BANDITS, RADITZ_TYPE
 
@@ -65,14 +66,14 @@ KAIOKEN_LESSON = [
     say(KING_KAI, 'And one more thing, my own secret: the Kaio-ken! It makes you faster and '
                   'stronger for a short time.'),
     learn_skill(KAIOKEN) + raise_flag(TAUGHT_KAIOKEN) + play_sound(FANFARE),
-    say(KING_KAI, 'Choose it the same way, hold B, then let go. You are an easy target while you '
+    say(KING_KAI, "Choose it the same way, hold B, then let go. You're an easy target while you "
                   'do. When it wears off, catch your breath before you try again!')]
 
 SPIRIT_BOMB_LESSON = [
     say(KING_KAI, 'And for the day when nothing else helps: the Spirit Bomb! Raise your hands, '
                   'and every living thing will lend you some of its strength.'),
     learn_skill(SPIRIT_BOMB) + raise_flag(TAUGHT_SPIRIT_BOMB) + play_sound(FANFARE),
-    say(KING_KAI, 'Hold B until it is big. It is slow, so keep away from your enemy while it '
+    say(KING_KAI, "Hold B until it's big. It's slow, so keep away from your enemy while it "
                   'grows, and let him walk right into it!')]
 
 
@@ -124,10 +125,10 @@ def fill_race(image, text):
     bend = open_place(image, text, BEND)
     bend.person(GOZ, (190, 110), when=until(GOZ_LEFT_BEND), steps=[
         When(unset(RETURNED_SPIRITS),
-             say(GOZ, 'Ergh! What do you want, funny guy?'),
-             goku("I'm just trying to see King Kai."),
-             say(GOZ, "I guard King Yemma's fruit, and it has a magical barrier just for people "
-                      'like you! Go and help our assistant. He has lost his spirits again.')),
+             say(GOZ, 'Huh? What do you want, halo head?'),
+             goku("I'm looking for the way to King Kai."),
+             say(GOZ, "Nobody sees anybody while I'm on duty! I guard King Yemma's fruit. Go "
+                      'and help our assistant, he lost his spirits again.')),
         When(flag(RETURNED_SPIRITS),
              goku("Hey, Goz! I bet I'm faster than you!"),
              say(GOZ, 'Faster than ME? Ha! Try to catch me, slowpoke!'),
@@ -172,8 +173,8 @@ def fill_orchard(image, text):
     orchard.reroute(MAZE, GROVE, (30, 80))
     for spot in FENCE:  # The assistant lifts it while Goz is away.
         orchard.person(BARRIER, spot, when=until(CAUGHT_GOZ), steps=[
-            goku('Man, check out that fruit! But I can\'t get through this light. Somebody who '
-                 'works here must know how.')])
+            goku("What a fruit! My stomach is growling. But I can't get through this light. "
+                 'Somebody who works here must know how.')])
     orchard.desk([
         When(both(flag(CAUGHT_GOZ), unset(PICKED_FRUIT)),
              goku("The barrier is gone! And the fruit came right off. I'm so hungry..."),
@@ -182,15 +183,16 @@ def fill_orchard(image, text):
     orchard.person(GOZ, (400, 268), when=chased)
     orchard.scene([
         face(PLAYER, LEFT),
-        say(GOZ, "WHAT?! Is that King Yemma's fruit? Give me that! It's only for King Yemma!"),
-        goku('Sure! If you show me the way to King Kai.'),
-        say(GOZ, 'Hey, wait a second! That race... You tricked me!'),
+        say(GOZ, 'HEY! Put that down! Do you know what King Yemma does to people who touch his '
+                 'fruit? Do you know what he does to ME?'),
+        goku('You can have it back! If you show me the way to King Kai.'),
+        say(GOZ, 'Hold on... The race. The rest by the lake. That was all a TRICK!'),
         goku('It was a good race, though!'),
-        say(GOZ, 'Well, all right. Now, how do I get that crack to open...'),
+        say(GOZ, "It was. Fine, a deal is a deal. There's a crack here that needs a good kick..."),
         play_sound(HEAVY_BLOW) + wait(40),
-        say(GOZ, 'Ah ha! Go through there. It takes you right to King Kai.'),
-        goku('Hey, thanks a lot, Goz!'),
-        say(GOZ, 'Hahaha... He has a surprise coming to him.'),
+        say(GOZ, "There! It drops you off right at King Kai's door."),
+        goku("Thanks, Goz! You're all right!"),
+        say(GOZ, "Heh heh... I didn't tell him how heavy everything is up there."),
         raise_flag(LEFT_HFIL), travel(PLANET, 152, 400)], chased)
     orchard.save()
 
@@ -245,16 +247,17 @@ def fill_planet(image, text, alge):
         joined_exit((112, 0, 192, 40), UP, PLANET, (112, 416)),
         joined_exit((112, 448, 192, 480), DOWN, PLANET, (112, 32)),
         door((288, 176, 324, 200), UP, ROOM, (120, 132))])
-    planet.desk([goku('King Kai has a pretty sweet looking car!')], (112, 144, 184, 176))
+    planet.desk([goku('Wow, King Kai drives a car! On a planet this small?')], (112, 144, 184, 176))
     planet.desk([
-        goku("An empty garage? Why doesn't King Kai park his car in here?"),
-        say(KING_KAI, 'I do, on rainy days! Come to think of it, it has never rained here.')],
+        goku('The garage is empty. Then why is the car out there?'),
+        say(KING_KAI, 'So that I can look at it! It moves in here as soon as it rains. Any '
+                      'century now.')],
         (400, 152, 496, 184))
     caught, bopped = BUBBLES_RAN[-1], GREGORY_RAN[-1]
     # Later steps come first, so that none runs right after the one that unlocks it.
     planet.person(KING_KAI, (300, 290), [
         When(both(flag(bopped), unset(TRAINED)),
-             say(KING_KAI, 'Remarkable! It took King Yemma far longer than that!'),
+             say(KING_KAI, 'Remarkable! King Yemma needed a whole month for that!'),
              give_points(TRAINING),
              say(KING_KAI, 'All that running made you much stronger. Look at your status screen, '
                            'you have 10 points to spend!'),
@@ -274,7 +277,7 @@ def fill_planet(image, text, alge):
              say(KING_KAI, 'Bop Gregory on the head! He is small, green and very rude.')),
         When(both(flag(caught), unset(GREGORY_STARTED)),
              say(KING_KAI, 'You caught him! Next, bop Gregory on the head with this mallet.'),
-             say(KING_KAI, "Don't go easy on him. He's a cricket, and he can take it!"),
+             say(KING_KAI, "Swing hard! He's tougher than he looks."),
              raise_flag(GREGORY_STARTED), reload(PLANET)),
         When(both(flag(MET_KAI), unset(caught)),
              say(KING_KAI, 'Go on, catch Bubbles! He never holds still for long.')),
@@ -312,7 +315,7 @@ def fill_room(image, text, alge):
 def fill_lookout(image, text):
     lookout = open_place(image, text, LOOKOUT)
     lookout.reroute(PALACE, LOOKOUT, (312, 262))
-    lookout.person(KAMI, (300, 376), when=until(HOME_AGAIN), steps=[
+    lookout.person(KAMI, (300, 376), when=until(PICCOLO_DEAD), steps=[
         say(KAMI, 'The wastelands lie past Pepper Town. Hurry, your friends cannot hold out for '
                   'long.\n'
                   "- I'm on my way!\n- Give me a moment."),
@@ -329,6 +332,7 @@ def fill_lookout(image, text):
 def add_otherworld(image, text, alge):
     add_give_points(image)
     name_place(image, PLANET, "King Kai's Planet")
+    name_place(image, SNAKE_WAY, 'Snake Way')
     tune(image, ZOMBIE[0], experience=30, hp=45, level=5, strength=12, power=0, endurance=6)
     tune(image, SNAKE_TYPE, like=BANDITS, level=6, hp=110, experience=90, strength=12, power=0,
          endurance=5)

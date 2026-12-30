@@ -52,10 +52,10 @@ def meet_friends(image, text):
     island.person(YOUNG_GOHAN, (424, 416), when=both(flag(HOME_AGAIN), unset(ENDED)))
     island.scene([
         Say(0, 'The wish brought back everyone Frieza had killed. The Namekians came to Earth '
-               'without a world of their own, and wondered what the future would hold.'),
+               'without a world of their own, and Dr. Brief gave them rooms.'),
         Say(0, 'Of Goku there was no sign. Until one quiet morning, a year later...'),
         walk(YOUNG_GOHAN, 422, 386, 200) + face(YOUNG_GOHAN, LEFT) + face(PLAYER, RIGHT),
-        say(YOUNG_GOHAN, 'DADDY! You came back!'),
+        say(YOUNG_GOHAN, 'DAD! You came back!'),
         goku("Hey, Gohan! Look how big you've gotten!"),
         face(KRILLIN, LEFT) + face(BULMA, RIGHT) + walk(ROSHI, 316, 384, 150) + face(ROSHI, RIGHT)
         + walk(PICCOLO, 476, 386, 200) + face(PICCOLO, LEFT),
@@ -83,7 +83,7 @@ def come_home(image, text):
         say(CHICHI, 'GOKU! A whole year without one word! Do you know how many dinners went '
                     'cold?'),
         goku('Sorry, Chi-Chi. I got lost. Space is really, really big.'),
-        say(CHICHI, 'You are impossible! ...Welcome home.'),
+        say(CHICHI, "You're impossible! ...Welcome home."),
         say(YOUNG_GOHAN, 'Is it over now, Dad? Nobody else is coming?'),
         goku("Nobody I know of. And if they do, we'll be ready. But first, dinner!"),
         play_sound(FANFARE) + learn_skill(SUPER_SAIYAN) + raise_flag(ENDED),
