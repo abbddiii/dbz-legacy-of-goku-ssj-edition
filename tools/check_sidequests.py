@@ -8,6 +8,7 @@ visual review.
 import math
 
 import cast
+import journal
 import river
 import sidequests as quests
 import story
@@ -105,6 +106,8 @@ def cross_river(p, go, back):
     return_egg(p, back)
     call_over(lambda: not p.can_walk())
     check('three stones are needed', not p.flag(river.STONES_LAID))
+    goal = 'Find three flat stones for the old man by the river'
+    check('the journal remembers them', goal in p.goals()[0])
     back((15, 6))
     find_stone()
     back((15, 5))
@@ -205,6 +208,9 @@ def play(core, raw):
         if n == 5:
             points = meet(p, cast.YAMCHA, quests.MET_YAMCHA, 'yamcha')
             check('Yamcha gives a stat point', points == 1, points)
+            done = [goal for goal, _, flag, _ in journal.QUESTS if p.flag(flag)]
+            check('the journal lists every finished quest',
+                  len(done) == 7 and p.goals()[1][-7:] == done, done)
         p.spend_points()
         go((*story.WOODS, story.CRATER)[n + 1], *ways[n])
     p.press_until(lambda: p.flag(story.FOUND_RADITZ), 'meeting Raditz')

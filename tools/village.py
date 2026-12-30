@@ -18,6 +18,7 @@ HOME_FROM_CLIFFS, HOME_FROM_HOLLOW = (160, 264), (272, 356)
 
 WOLVES_BEATEN = range(346, 349)
 FOUND_SUE, SUE_HOME, PICKED_FLOWERS, GAVE_FLOWERS, RETURNED_BOAT = range(349, 354)
+ASKED_FOR_SUE, ASKED_FOR_FLOWERS, ASKED_FOR_BOAT = range(366, 369)  # For the journal.
 
 
 def add_village(image, text, clearing, way_back, wolf):
@@ -75,7 +76,8 @@ def add_sue(village):
              say(GOKU, 'I have a son. He is as much as I can handle right now!')),
         When(unset(SUE_HOME),
              say(SUES_FATHER, 'Have you seen my daughter Sue? She went to pick flowers up on the '
-                              'cliffs, north of here. That was hours ago, and I heard wolves!'))])
+                              'cliffs, north of here. That was hours ago, and I heard wolves!'),
+             raise_flag(ASKED_FOR_SUE))])
     village.person(SUE, (192, 248), when=once(FOUND_SUE), steps=[
         When(flag(GAVE_FLOWERS), say(SUE, 'Cory gave me flowers! They smell wonderful!')),
         When(unset(GAVE_FLOWERS),
@@ -105,6 +107,7 @@ def add_cory(village):
              say(GOKU, 'You can do it!'),
              raise_flag(GAVE_FLOWERS), *reward(1)),
         When(both(flag(SUE_HOME), unset(PICKED_FLOWERS)),
+             raise_flag(ASKED_FOR_FLOWERS),
              say(CORY, 'I want to give Sue something. Girls like flowers, right? The best ones '
                        'grow in a hollow far from here. Can you get there?\n'
                        '- On my cloud, easy!\n- Maybe later.'),
@@ -120,6 +123,7 @@ def add_boat(pond):
         When(flag(RETURNED_BOAT),
              say(LOST_BOY, 'My brother only talks about girls. Boats are much better.')),
         When(unset(RETURNED_BOAT),
+             raise_flag(ASKED_FOR_BOAT),
              say(LOST_BOY, 'It is not fair! My brother Cory threw my boat into the pond, and I '
                            'cannot swim that far. Can you get it?\n- Sure!\n- Not right now.'),
              When(first_choice(),
