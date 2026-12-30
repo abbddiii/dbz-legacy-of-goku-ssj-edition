@@ -249,15 +249,31 @@ class Player:
         loaded = self.e.word(LOADED)
         if loaded > LOADED_LIMIT:
             raise SystemExit(f'{loaded} regions and exits on {self.here()}')
-        for _ in range(40):
-            for key in (DOWN, UP):
+        for n in range(40):
+            # Something may stand above and below him.
+            for key in (DOWN, UP) if n < 20 else (LEFT, RIGHT):
                 before = self.e.position()
                 self.e.run(12, key)
                 self.e.run(2)
                 if self.e.position() != before:
                     return
             self.e.tap(A, 30)
-        raise SystemExit('A conversation never ended')
+        before = self.e.read(WORK_RAM, WORK_RAM_SIZE)
+        self.e.run(30)
+        frozen = self.e.read(WORK_RAM, WORK_RAM_SIZE) == before
+        raise SystemExit('The game froze' if frozen else 'Goku is stuck, or still talking')
+
+    def can_walk(self):
+        """Whether Goku can leave the spot he stands on."""
+        start, here = self.e.state(), self.e.position()
+        for way in (DOWN, UP, LEFT, RIGHT):
+            self.e.restore(start)
+            self.e.run(16, way)
+            if math.dist(here, self.e.position()) > 12:
+                break
+        moved = math.dist(here, self.e.position()) > 12
+        self.e.restore(start)
+        return moved
 
     def attack(self, enemies):
         """Take one step in a fight with the nearest of these enemies.

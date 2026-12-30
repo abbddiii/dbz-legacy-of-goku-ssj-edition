@@ -69,7 +69,8 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - Dialogue is written fresh.
 
 ## Evidence
-VERIFIED tools/check_ginyu.py in headless mGBA 0.9.3 on Linux. Goku goes on from the temple in the same playthrough. He wins 6 of 6 fights against Recoome, 6 of 6 against Burter and Jeice together, and 6 of 6 against Ginyu, resting at the save pad in between, and leaves the valley at level 11 with 7026 experience. Captures are local/ginyu-*.png.
+VERIFIED tools/check_ginyu.py in headless mGBA 0.9.3 on Linux. Goku goes on from the temple in the same playthrough, rests at the save pad before each fight, can walk on after it, and leaves the valley at level 11 with 7026 experience. Captures are local/ginyu-*.png.
+VERIFIED the squad's fights from many starting moments, none of which froze. Goku won 19 of 24 fights against Recoome and 15 of 24 against Ginyu, and 51 of 56 against Burter and Jeice together.
 VERIFIED tools/check_namek.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all chapters by the controls alone, to the end of the temple. Goku leaves Earth at 180 health, reaches the temple in 4 of 4 walks past the soldiers with 104 to 135 left, and ends the temple with 109 of 193. In each walk he takes the soldiers on at a different distance, because they stand still until he comes near. Captures are local/namek-*.png.
 VERIFIED in one-off checks: all three houses both ways, the way between the landing and the temple both ways, and the save pad, which fills Goku's health.
 VERIFIED by tracing the temple's walls and its 34 warp pads: every looter, tablet and pedestal can be reached, and every room a pad leads to has a way back out.
