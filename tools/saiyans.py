@@ -187,7 +187,8 @@ def fight_ape(field):
         say(VEGETA, 'Beaten by a low-class clown? NO! Look at the light I made, Kakarot!'),
         say(GREAT_APE, 'NOW YOU SEE WHAT A SAIYAN PRINCE REALLY IS!'),
         say(GOKU, "He's as big as a house... So that's what killed Grandpa."),
-        say(KING_KAI, "Goku! It's King Kai. The whole planet is lending you its strength!"),
+        say(KING_KAI, "Goku! It's King Kai. The whole planet is lending you its strength! "
+                       'Use the Spirit Bomb!'),
         heal()], changed)
 
 

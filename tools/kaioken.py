@@ -9,9 +9,9 @@ from struct import pack, pack_into
 from art import FRAME, STAND
 from frieza import APPEARANCE_SIZE, APPEARANCES, SUPER_SAIYAN
 from opening import rest_at_save_pads
-from otherworld import TAUGHT_KAIOKEN, TRAINED
+from otherworld import TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB, TRAINED
 from rom import BASE, pointers
-from script import KAIOKEN, both, flag, learn_skill, raise_flag, unset, when_true
+from script import KAIOKEN, SPIRIT_BOMB, both, flag, learn_skill, raise_flag, unset, when_true
 
 FORM, SPRITE, NEXT_LOOK, LAST_LOOK, NO_LOOK = 0, 14, 22, 23, 255  # Fields of a look's row.
 CONTROLLER = slice(8, 12)
@@ -83,11 +83,6 @@ def add_red_aura(image, art):
 def tell_apart(image, red_aura):
     """Let the chosen skill decide which look and which aura a transformation brings."""
 
-    def call(at, old, target):
-        offset = (target - at - 4) >> 1
-        image.swap(at, old, pack('<2H', 0xF000 | offset >> 11 & 0x7FF,
-                                 0xF800 | offset & 0x7FF).hex())
-
     # Goku's record is in r4 and his look's row in r7. Take the next look from the row, or a
     # Super Saiyan's if that skill is chosen.
     look = bytes.fromhex('607d 0019 407b 1428 b87d 00d1 0320 2075 7047')
@@ -95,14 +90,15 @@ def tell_apart(image, red_aura):
     aura = bytes.fromhex('0197 0449 4a7d 5218 527b 034f 142a 00d0 034f 7047 0000')
     code = look + aura + pack('<3I', GOKU_RECORD, BASE + AURA_LIST, BASE + red_aura)
     image.data[SPARE_CODE:SPARE_CODE+len(code)] = code
-    call(0x1C35C, 'b87d' '2075', SPARE_CODE)
-    call(0x1C4C8, '0197' '7b4f', SPARE_CODE + len(look))
+    image.call(0x1C35C, 'b87d' '2075', SPARE_CODE)
+    image.call(0x1C4C8, '0197' '7b4f', SPARE_CODE + len(look))
 
 
 def catch_up(image):
-    """Teach it at any save pad to a Goku who trained in a build that did not have it yet."""
-    rest_at_save_pads(image, when_true(both(flag(TRAINED), unset(TAUGHT_KAIOKEN)),
-                                       learn_skill(KAIOKEN) + raise_flag(TAUGHT_KAIOKEN)))
+    """Teach at any save pad what Goku's own training did not have yet, in an older build."""
+    rest_at_save_pads(image, b''.join(
+        when_true(both(flag(TRAINED), unset(taught)), learn_skill(skill) + raise_flag(taught))
+        for skill, taught in ((KAIOKEN, TAUGHT_KAIOKEN), (SPIRIT_BOMB, TAUGHT_SPIRIT_BOMB))))
 
 
 def add_kaioken(image, art):

@@ -85,3 +85,9 @@ class Image:
         if self.data[at:at+len(old)] != old or len(old) != len(new):
             raise ValueError(f'Unexpected bytes at {at:#x}')
         self.data[at:at+len(new)] = new
+
+    def call(self, at, old, target):
+        """Replace two instructions, given as hex, with a call to a routine of the game."""
+        offset = (target - at - 4) >> 1
+        self.swap(at, old, pack('<2H', 0xF000 | offset >> 11 & 0x7FF,
+                                0xF800 | offset & 0x7FF).hex())

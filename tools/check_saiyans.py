@@ -13,12 +13,14 @@ import namek
 import otherworld
 import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
-from check_story import MANY_TRIES, POINTS, SKILLS
-from emulator import A, check, read_build
-from script import DANGER, DUEL, KAIOKEN
+from check_story import HEALTH, MANY_TRIES, POINTS, SKILLS
+from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
+from script import DANGER, DUEL, KAIOKEN, SPIRIT_BOMB
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
 TRIES = 6  # Fights with Nappa. At least half should be won.
+BOMB = 100  # The least health that a full Spirit Bomb should take from Vegeta.
+HEALTH_UNIT = 1024  # An enemy's health is kept in these fractions.
 
 
 def meet(p, who):
@@ -32,14 +34,16 @@ def meet(p, who):
 
 
 def older_save(p):
-    """Use a save pad with a Goku who trained before King Kai taught the Kaio-ken."""
-    p.set_flag(otherworld.TAUGHT_KAIOKEN, False)
-    skills = [skill for skill in p.skills() if skill != KAIOKEN]
+    """Use a save pad with a Goku who trained when King Kai taught the Kamehameha alone."""
+    new = [KAIOKEN, SPIRIT_BOMB]
+    for taught in otherworld.TAUGHT_KAIOKEN, otherworld.TAUGHT_SPIRIT_BOMB:
+        p.set_flag(taught, False)
+    skills = [skill for skill in p.skills() if skill not in new]
     p.e.write(SKILLS, bytes([len(skills), *skills]))
     for _ in range(2):
         p.use_pad(*PADS[otherworld.WASTES])
         p.free()
-    check('a save pad teaches the Kaio-ken once', p.skills() == [*skills, KAIOKEN], p.skills())
+    check('a save pad teaches the newer attacks once', p.skills() == [*skills, *new], p.skills())
 
 
 def older_ending(p):
@@ -66,6 +70,21 @@ def visit_base(p):
     p.talk(cast.CAPSULE, lambda: p.flag(army.FOUND_WEIGHTS))
     p.free()
     check('the training weights give a point', p.e.read(POINTS, 1)[0] == points + 1)
+
+
+def throw_bomb(p, who):
+    """Gather a full Spirit Bomb, with health to stand the blows, and throw it at an enemy."""
+    e = p.e
+    p.choose(SPIRIT_BOMB)
+    e.write(HEALTH, e.read(HEALTH + 2, 2))
+    (x, y), (there_x, there_y) = e.position(), p.find(who)[0]
+    dx, dy = there_x - x, there_y - y
+    e.run(2, (RIGHT if dx > 0 else LEFT) if abs(dx) > abs(dy) else DOWN if dy > 0 else UP)
+    before = p.characters(who)[0][2]
+    e.run(140, B)
+    e.capture('saiyans-bomb')
+    e.run(240)
+    return before - p.characters(who)[0][2] >= BOMB*HEALTH_UNIT
 
 
 def play(core, raw):
@@ -109,6 +128,8 @@ def play(core, raw):
     p.look_on('saiyans-vegeta', DUEL)
     print('Before Vegeta:', report(p))
     p.look_for_shots(cast.VEGETA)
+    aside(p, lambda p: p.repeat('the Spirit Bomb hits Vegeta hard', TRIES,
+                                lambda n: throw_bomb(p, cast.VEGETA), 'throws'))
     p.win(cast.VEGETA, 'Goku can beat Vegeta', MANY_TRIES)
     p.press_until(lambda: p.flag(chapter.VEGETA_BEATEN), 'the last attack')
     p.press_until(lambda: p.find(cast.CLASH[0]), 'the two beams')

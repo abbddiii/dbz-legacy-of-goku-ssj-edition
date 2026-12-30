@@ -30,6 +30,7 @@ SENZU_BEAN, DYNA_CAP = 21, 22
 KAMEHAMEHA = 15  # A skill.
 SOLAR_FLARE = 4  # A skill. It is the Burning Attack in the original, see flare.py.
 KAIOKEN = 22  # A skill. It is Super Saiyan 3 in the original, see kaioken.py.
+SPIRIT_BOMB = 2  # A skill. It is Vegeta's Big Bang in the original, see spirit_bomb.py.
 GIVE_POINTS = 153  # A command the original has no use for here. add_give_points replaces it.
 
 
