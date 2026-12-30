@@ -1,7 +1,7 @@
 # Side quests
 Optional content of The Legacy of Goku, compared with this build. The list comes from the text in the owner's ZIP and from published walkthroughs. Dialogue here is written fresh. Built in tools/sidequests.py, which the chapters call for their own places.
 
-Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village and the river 7, the Other World and Pepper Town 7, and the army base 1. Save flags 320 to 399 are for side quests. The saplings use 372 to 377. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flag 371 is for the lesson in fighting, see tools/lessons.py, and 378 goes up when Goku learns the Solar Flare. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
+Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village and the river 7, the Other World and Pepper Town 7, and the army base 1. Save flags 320 to 399 are for side quests. The saplings use 372 to 377. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flag 371 is for the lesson in fighting, see tools/lessons.py, and 378 goes up when Goku learns the Solar Flare. Flags 390 to 394 are for the herbs, see tools/herbs.py. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
 
 ## In the build
 | Quest | Where | What happens | Reward |
@@ -23,6 +23,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 | The bank robbers | Pepper Town, from Mr. Popo on the Lookout | Three robbers keep the police away from the bank. Four townspeople and a second officer have something to say before and after. The street leads back to the Lookout. | 2 points |
 | The boy on the ledge | Pepper Town and the North woods | His mother asks Goku to look for him. Three wolves chased him up a rock. Goku can also leave without him and come back. | 2 points |
 | The saplings | Namek, around the ruined village and outside the temple | The gardener asks for baby trees that Frieza's soldiers tore out. There are four, two on each map. Goku plants each one where it lies, before or after meeting him. Works until the fight with Frieza. | 2 points |
+| Herbs to carry | Behind Goku's house, by the lake in HFIL, and on Namek by the ruined village, in the valley and on the islands | Each herb goes in the bag and gives back a quarter of Goku's health when he eats it, as in the original. Roshi gives one for his magazines, and the old man with the cat gives two. The bigger herbs in the woods and the wastelands are still eaten on the spot and heal him fully. | Up to eight herbs |
 | Capsules to trade | First clearing of the woods, Pepper Town and the North woods | Three Dyna-Caps lie on the ground. An inventor in Pepper Town trades a Senzu Bean for each. | One bean each |
 | Training weights | Army base, behind the barracks | They lie in the grass between the last hut and the fence. | 1 point |
 | Goz's race and King Yemma's fruit | HFIL | Part of the story, see OTHERWORLD.md. | None |
@@ -31,7 +32,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 ## Still missing
 | In the original | Where | Notes |
 |---|---|---|
-| Herbs to carry, and flight charges | Everywhere | The bag can hold Buu's Fury's own food. Its flight pads were not looked into yet. |
+| Flight charges | Everywhere | Goku can't fly on his own yet, so there is nothing to charge. |
 
 ## Choices made for the owner to review
 - The original counts four saplings too. Where they lie there is not known, so the places are this build's. The torn-out tree and the planted one are new drawings after the round trees on Namek's maps.
@@ -57,6 +58,7 @@ VERIFIED by eye that the magazines, Neko, the herb and the new people draw corre
 VERIFIED the bank robbers in one-off fights begun at four moments. Goku came from the Lookout with 140 health, won all four and kept 42 to 55.
 VERIFIED the herb helps a weak Goku, in one-off runs of the last clearing begun at six moments. Coming from the fifth clearing with 25 health he won every time, but fell to 13 to 25. With the herb he never fell below 105.
 VERIFIED a bean can be eaten in the middle of a fight.
+VERIFIED herbs in tools/check_sidequests.py: Goku picks the one behind his house, gets the others from Roshi and the old man, and eating one with 20 health gives a quarter of his most. In one-off checks it never took him above his most, and he could take each of the five where it grows.
 VERIFIED how much four beans help the scripted player, who ate one whenever he fell below 50 health and punched only from the side. Up to 120 different tries each, all from one saved moment per fight, won without and with beans: Nappa 106 and 120 of 120, Vegeta 98 and 120 of 120, the Great Ape 87 and 104 of 120, Recoome 118 and 120 of 120, Burter with Jeice 118 of 120 and 117 of 119, Ginyu 72 of 72 and 120 of 120. Another moment can give other numbers.
 UNVERIFIED how much beans help against Frieza.
 UNVERIFIED how the points change the balance for a player who spends them on endurance or fights with energy attacks, the last fights of the Saiyan chapter with all 13 points.

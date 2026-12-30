@@ -13,7 +13,8 @@ from tools.webfoot.handles import DialogueHandle
 TEXTS, TEXT_COUNT = 0x123CC, 7  # The code's pointer to the text table, and its size.
 TEXT_SIZE = 65536
 # Bytecode, and the two kinds of conversation record used here.
-PUSH, NATIVE, AND, EQUAL, END, SKIP_IF_ZERO, PUSH_MANY = 0, 2, 4, 11, 17, 19, 29
+PUSH, NATIVE, SET, AND, ADD, DIVIDE, EQUAL, END = 0, 2, 3, 4, 7, 10, 11, 17
+SKIP_IF_ZERO, PUSH_MANY = 19, 29
 SCRIPT, SPEECH = 0, 5
 PLAYER = 0  # The player's character. Anyone else is named by sprite.
 DOWN, UP, LEFT, RIGHT = range(4)
@@ -26,7 +27,7 @@ BROTHERS = 42  # The song of the clearing where Goku first fights Raditz.
 HEAVY_BLOW, FANFARE = 51, 42
 ROAR, ROAR_END = 32, 33  # Of the Kamehameha. The first repeats until it is stopped.
 # Items, numbered as in the game's own table.
-SENZU_BEAN, DYNA_CAP = 21, 22
+HERBS, SENZU_BEAN, DYNA_CAP = 0, 21, 22  # The first is Miso Soup in the original, see herbs.py.
 KAMEHAMEHA = 15  # A skill.
 SOLAR_FLARE = 4  # A skill. It is the Burning Attack in the original, see flare.py.
 KAIOKEN = 22  # A skill. It is Super Saiyan 3 in the original, see kaioken.py.
