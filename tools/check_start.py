@@ -5,14 +5,17 @@ visual review.
 """
 import argparse
 import struct
+import zlib
 from hashlib import sha256
 from pathlib import Path
 
 from emulator import (A, B, CORE, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, START, UP,
                       check, open_slot, root)
 
+DOORSTEP = (396, 368)
 PAD = (533, 450)  # The island's save pad.
 CLOCK = range(0x4D0, 0x4D4)  # Save bytes that keep changing during play.
+SLOT_1 = 0x10  # Battery offset. Its checksum follows the save.
 
 
 def play(core, raw, slot):
@@ -64,6 +67,32 @@ def save_and_reload(core, raw, e, slot):
     again.run(40, UP)
     check('Goku walks after loading', again.position() != before)
 
+    return battery
+
+
+def as_retail(battery):
+    """Give slot 1 the checksum Buu's Fury would. The battery holds 8-byte units reversed."""
+    plain = bytearray(b''.join(battery[i:i+8][::-1] for i in range(0, len(battery), 8)))
+    save = plain[SLOT_1:SLOT_1+SAVE_SIZE]
+    stored, = struct.unpack_from('<I', plain, SLOT_1 + SAVE_SIZE)
+    check('saves carry the checksum of this build', stored == zlib.adler32(save, 2))
+    struct.pack_into('<I', plain, SLOT_1 + SAVE_SIZE, zlib.adler32(save))
+    return b''.join(plain[i:i+8][::-1] for i in range(0, len(plain), 8))
+
+
+def spend_points(e, points, strength, power):
+    """Add to STR and POW on the status screen, and return the stats and points left."""
+    e.write(GOKU + 0x2C, bytes([points]))
+    e.tap(START)
+    e.tap(A, 20)
+    for _ in range(strength):
+        e.tap(RIGHT, 5)
+    e.tap(DOWN, 20)
+    for _ in range(power):
+        e.tap(RIGHT, 5)
+    e.tap(A, 20)
+    return list(e.read(GOKU + 0x28, 5))
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
@@ -90,6 +119,18 @@ if __name__ == '__main__':
         e.write(GOKU + 0x24, struct.pack('<I', experience))
         e.tap(START)
         e.capture(f'start-level{level}')
+
+    e.restore(begin)
+    stats = spend_points(e, 6, 3, 1)
+    check('stat points can be spent at level 1', stats == [8, 8, 6, 50, 2], stats)
+    e.restore(begin)
+    stats = spend_points(e, 40, 12, 12)
+    check('stats stop at the level plus 10', stats == [11, 11, 6, 50, 30], stats)
+
+    e.restore(begin)
+    e.tap(START)
+    e.tap(L)
+    e.capture('start-journal')
 
     e.restore(begin)
     e.write(GOKU + 0x1A, struct.pack('<h', 2))
@@ -130,5 +171,8 @@ if __name__ == '__main__':
         e.capture(f'start-door-{wanted}')
     check('Goku is still living after the house', e.read(GOKU + 0x14, 1) == b'\0')
     e.restore(begin)
-    save_and_reload(args.core, raw, e, 1)
+    battery = save_and_reload(args.core, raw, e, 1)
+    e = open_slot(args.core, raw, 1, as_retail(battery))
+    check("a Buu's Fury save opens as a new game", e.read(GOKU + 0x24, 4) == bytes(4)
+          and e.position() == DOORSTEP, e.position())
     print('Review local/start-*.png')
