@@ -3,25 +3,22 @@
 They are optional, so nothing in the story waits for them. Each chapter calls the functions here
 for its own places.
 """
-from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO,
-                  PRINCESS_SNAKE, PUAR, ROSHI, SPIRIT, TIEN, WISE_MAN, YAMCHA)
+from cast import (CAPSULE, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO, PRINCESS_SNAKE, PUAR,
+                  ROSHI, TIEN, WISE_MAN, YAMCHA)
 from enemies import SNAKE_TYPE
-from flags import (ASKED_FOR_MAGAZINES, ASKED_FOR_NEKO, ASKED_FOR_SPIRITS, ATE_WOODS_HERB,
-                   BEAT_SNAKE, DANCED, FOUND_CAPSULES, FOUND_MAGAZINES, FOUND_NEKO,
-                   HEARD_OF_ROBBERS, HOME_AGAIN, MET_TIEN, MET_YAMCHA, PICCOLO_DEAD,
-                   RETURNED_MAGAZINES, RETURNED_NEKO, RETURNED_SPIRITS, SAVED_BANK, SNAKE_OVER,
-                   SPIRITS_BACK, SPIRITS_LED)
-from follow import follow
+from flags import (ASKED_FOR_MAGAZINES, ASKED_FOR_NEKO, ATE_WOODS_HERB, BEAT_SNAKE, DANCED,
+                   FOUND_CAPSULES, FOUND_MAGAZINES, FOUND_NEKO, HEARD_OF_ROBBERS, HOME_AGAIN,
+                   MET_TIEN, MET_YAMCHA, PICCOLO_DEAD, RETURNED_MAGAZINES, RETURNED_NEKO,
+                   SAVED_BANK, SNAKE_OVER)
 from lessons import BAG
 from music import DANCE
 from opening import ISLAND
 from places import Place, once, until
-from script import (ADD, DYNA_CAP, EQUAL, FANFARE, HERBS, PUSH, SENZU_BEAN, Say, When, both,
-                    carries, first_choice, flag, give_item, heal, lacks, play_music, play_sound,
-                    raise_flag, reload, say, travel, unset, vanish, wait)
+from script import (DYNA_CAP, FANFARE, HERBS, SENZU_BEAN, Say, When, both, carries, first_choice,
+                    flag, give_item, heal, lacks, play_music, play_sound, raise_flag, reload, say,
+                    travel, unset, vanish, wait)
 from steps import reward, until_home
 
-IN_LINE = (120, 88), (104, 104), (120, 120)  # Where the spirits stand, once they are back.
 UPSTAIRS = (5, 3)
 TOWN = (3, 1)  # One street of Hercule City, with the bank.
 NORTH_WOODS = (3, 10)  # A map of a school in Buu's Fury. See north_road.py.
@@ -63,7 +60,14 @@ def add_capsule(image, text, n, key, spot):
 
 def add_friends(image, text, woods):
     """People in the clearings on the way to Raditz."""
-    first = Place(image, text, woods[0])
+    meet_tien(Place(image, text, woods[0]))
+    lose_neko(Place(image, text, woods[2]))
+    add_capsule(image, text, 0, woods[0], (344, 56))
+    meet_wise_man(Place(image, text, woods[4]))
+    meet_yamcha(Place(image, text, woods[5]))
+
+
+def meet_tien(first):
     first.person(CHIAOTZU, (96, 152), until_home(
         [say(CHIAOTZU, 'We believe in you, Goku!')],
         [say(CHIAOTZU, 'You did it, Goku! We knew you would!')]))
@@ -82,7 +86,8 @@ def add_friends(image, text, woods):
             [say(TIEN, "So you beat Frieza. Give me a year, and I'll ask you for a match.")])])
     first.save()
 
-    ledges = Place(image, text, woods[2])
+
+def lose_neko(ledges):
     ledges.person(NEKO, (216, 344), when=until(FOUND_NEKO), steps=[
         say(NEKO, 'Meow...'),
         say(GOKU, "Hey, little guy. The tag says 'Neko'. Are you lost? Come on, I'll take you "
@@ -90,9 +95,8 @@ def add_friends(image, text, woods):
         raise_flag(FOUND_NEKO) + vanish(NEKO)])
     ledges.save()
 
-    add_capsule(image, text, 0, woods[0], (344, 56))
 
-    glade = Place(image, text, woods[4])
+def meet_wise_man(glade):
     glade.person(WISE_MAN, (56, 104), [
         When(flag(RETURNED_NEKO),
              *until_home(
@@ -123,7 +127,8 @@ def add_friends(image, text, woods):
         heal(), raise_flag(ATE_WOODS_HERB) + vanish(HERB)])
     glade.save()
 
-    camp = Place(image, text, woods[5])
+
+def meet_yamcha(camp):
     camp.person(PUAR, (200, 104), [say(PUAR, 'Yamcha has a baseball game tonight. He never '
                                              'stops training!')])
     camp.person(YAMCHA, (176, 104), [
@@ -165,92 +170,6 @@ def add_princess_snake(image, text, road):
         say(GOKU, 'Sorry! You move really well, though. I learned something.'),
         raise_flag(SNAKE_OVER), *reward(1)], both(flag(BEAT_SNAKE), unset(SNAKE_OVER)))
     place.save()
-
-
-def following(n):
-    """Whether Goku is leading this spirit back."""
-    return both(flag(SPIRITS_LED[n]), unset(SPIRITS_BACK[n]))
-
-
-def leading(spirits=range(3)):
-    """How many of these spirits Goku is leading, which is never more than one."""
-    first, *more = map(following, spirits)
-    return first + b''.join(check + bytes([ADD]) for check in more)
-
-
-def leads_no_one(spirits=range(3)):
-    return leading(spirits) + bytes([PUSH, 0, EQUAL])
-
-
-def add_spirits(image, text, landing, side_paths, caught):
-    """Three spirits hide on the side paths. Goku leads them back one at a time, as in the original.
-
-    Their attendant waits where Goku lands. He helps Goku get King Yemma's fruit, until the flag
-    `caught` says that Goku has won his race with its guard.
-    """
-    behind = follow(image, *SPIRITS_LED)
-    place = Place(image, text, landing)
-    thanks = [
-        say(ATTENDANT, 'One, two, three! I can cross out my letter to King Yemma. It started '
-                       "with 'Please don't be angry.'"),
-        raise_flag(RETURNED_SPIRITS) + raise_flag(ASKED_FOR_SPIRITS), *reward(2),
-        When(unset(caught),
-             say(GOKU, "You're welcome! All that walking made me hungry. What's for lunch around "
-                       'here?'),
-             say(ATTENDANT, "Lunch? Nobody here has had lunch in a thousand years! There's only "
-                            "King Yemma's tree. Goz guards it, and there's a barrier of light "
-                            'around it.'),
-             say(ATTENDANT, "But I work the switch for that barrier. Keep Goz busy, and I'll "
-                            'forget to turn it on. He never says no to a race. The orchard is '
-                            'past the lake.'))]
-    back = both(*map(flag, SPIRITS_BACK))
-    place.person(ATTENDANT, (160, 88), [
-        When(both(flag(RETURNED_SPIRITS), unset(caught)),
-             say(ATTENDANT, "Go and race Goz, down the path on the right. Once he's out of "
-                            "breath, I'll lift the barrier around King Yemma's fruit.")),
-        When(both(flag(RETURNED_SPIRITS), flag(caught)),
-             say(ATTENDANT, "All spirits present. I'm never taking my eyes off them again.")),
-        When(both(back, unset(RETURNED_SPIRITS)), *thanks),  # In saves from before they followed.
-        When(both(flag(ASKED_FOR_SPIRITS), unset(RETURNED_SPIRITS), leads_no_one()),
-             say(ATTENDANT, 'Still missing some. Three spirits, up the path behind me.')),
-        When(both(unset(ASKED_FOR_SPIRITS), leads_no_one()),
-             say(ATTENDANT, "Three spirits slipped away while I did my filing. I'm so fired!"),
-             say(GOKU, 'Where did they go?'),
-             say(ATTENDANT, 'Up the path behind me, where the zombies are. Lead them back to me, '
-                            "one at a time. They don't get along. Please!"),
-             raise_flag(ASKED_FOR_SPIRITS)),
-        When(leading(),
-             say(ATTENDANT, 'You found one! Back in line, you, and no more walks.'),
-             *(When(following(n), raise_flag(found)) for n, found in enumerate(SPIRITS_BACK)),
-             When(back, *thanks),
-             raise_flag(ASKED_FOR_SPIRITS) + reload(landing))])
-    waiting = ([say(SPIRIT, "Good or evil, that's all I want to know! He keeps saying 'next "
-                            "week.'"),
-                say(ATTENDANT, 'Next week! Your file is under all the other files.')],
-               [say(SPIRIT, "They wrote 'evil' on my form. I only stole one town! Who do I talk "
-                            'to about this?')],
-               [say(SPIRIT, 'I lost a few times, sure. But infinitely? Did anybody count?')])
-    for spot, found, words in zip(IN_LINE, SPIRITS_BACK, waiting):
-        place.person(SPIRIT, spot, when=once(found), steps=words)
-    for n, behavior in enumerate(behind):
-        place.follower(SPIRIT, behavior, following(n))
-    place.save()
-    spots = (200, 104), (128, 112), (160, 128)
-    lines = (("Is it filing time already? Fine. You go ahead, I'm right behind you.",
-              'With him along? I would only get lost again. Come back when you are alone.'),
-             ('I was here first! ...Oh, you mean back there. All right, lead the way.',
-              "I don't walk with other spirits. Take that one home first."),
-             ("They called me evil! And I only bite on Mondays. I'll come if you ask nicely.",
-              'Two of us at once? I might bite. Come back alone.'))
-    for here, (key, spot, (yes, no)) in enumerate(zip(side_paths, spots, lines)):
-        path = Place(image, text, key)
-        others = [n for n in range(3) if n != here]
-        path.person(SPIRIT, spot, when=until(SPIRITS_BACK[here]), behavior=behind[here], steps=[
-            When(leading(others), say(SPIRIT, no)),
-            When(leads_no_one(others), say(SPIRIT, yes), raise_flag(SPIRITS_LED[here]))])
-        for n in others:
-            path.follower(SPIRIT, behind[n], following(n))
-        path.save()
 
 
 def add_lookout_friends(image, text, lookout):

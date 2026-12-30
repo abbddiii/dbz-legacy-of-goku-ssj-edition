@@ -11,9 +11,9 @@ import journal
 from check_story import Player
 from emulator import (A, B, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT, START, UP, check,
                       open_slot, read_build)
+from opening import DOORSTEP
 from script import SENZU_BEAN
 
-DOORSTEP = (396, 368)
 ISLAND, HOUSE = '0501', '0502'
 # Among the save's story flags and visited marks, the first lines' bit and the island's.
 MARKS = {0x76: 32, 0xB6: 4}

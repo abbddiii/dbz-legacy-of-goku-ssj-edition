@@ -49,14 +49,6 @@ def set_enemies(image):
 
 
 def fill_island(image, text):
-    # Whoever Goku greets last is interrupted.
-    landing = When(
-        both(flag(MET_BULMA), flag(MET_KRILLIN), flag(MET_GOHAN), unset(RADITZ_LANDED)),
-        say(KRILLIN, 'Whoa... Goku, do you feel that? Something huge is coming!'),
-        say(GOKU, "It's heading right for us. Everybody, stay back!"),
-        raise_flag(RADITZ_LANDED) + travel(ISLAND, *BEACH))
-    before, after = unset(GOHAN_TAKEN), both(flag(GOHAN_TAKEN), unset(HOME_AGAIN))
-    at_last = flag(HOME_AGAIN)
     island = Place(image, text, ISLAND)
     island.people = []
     island.scene([
@@ -64,40 +56,61 @@ def fill_island(image, text):
                'son Gohan to meet them, at the house of his old teacher, Master Roshi.'),
         *FIRST_STEPS,
         raise_flag(PROLOGUE)], both(unset(PROLOGUE), unset(RADITZ_LANDED)))  # Older saves lack it.
+    place_friends(island)
+    take_gohan(island)
+    offer_truce(island)
+    island.save()
+
+
+# When people on the island say something: before Raditz comes, after that and once it is all over.
+BEFORE, AFTER = unset(GOHAN_TAKEN), both(flag(GOHAN_TAKEN), unset(HOME_AGAIN))
+AT_LAST = flag(HOME_AGAIN)
+
+
+def place_friends(island):
+    # Whoever Goku greets last is interrupted.
+    landing = When(
+        both(flag(MET_BULMA), flag(MET_KRILLIN), flag(MET_GOHAN), unset(RADITZ_LANDED)),
+        say(KRILLIN, 'Whoa... Goku, do you feel that? Something huge is coming!'),
+        say(GOKU, "It's heading right for us. Everybody, stay back!"),
+        raise_flag(RADITZ_LANDED) + travel(ISLAND, *BEACH))
     island.person(KRILLIN, (448, 368), wander=(416, 344, 480, 408), steps=[
-        When(before,
+        When(BEFORE,
              say(KRILLIN, "Hey, Goku! Married life hasn't slowed you down, has it?"),
              say(GOKU, 'Nope! Chi-Chi still chases me with a frying pan.'),
              say(KRILLIN, SAVING),
              raise_flag(MET_KRILLIN), landing),
-        When(after,
+        When(AFTER,
              say(KRILLIN, 'He knocked me flat with his tail. Get Gohan back, Goku.')),
-        When(at_last,
+        When(AT_LAST,
              say(KRILLIN, "Blown up and wished back. I'm never leaving this island again!"))])
     island.person(ROSHI, (328, 408), wander=(224, 392, 376, 480), steps=[
         *MAGAZINE_TALK,
-        When(before,
+        When(BEFORE,
              say(ROSHI, 'You named the boy after your grandpa. He would be proud.')),
-        When(after,
+        When(AFTER,
              say(ROSHI, "Even all of us together couldn't match him. Use your head.")),
-        When(at_last,
+        When(AT_LAST,
              say(ROSHI, 'A Super Saiyan! And to think I taught you how to carry milk.'))])
     island.person(BULMA, (344, 368), wander=(312, 344, 368, 392), steps=[
-        When(before,
+        When(BEFORE,
              say(BULMA, "Goku! It's been five years! And who's the little guy?"),
              say(GOKU, 'This is my son, Gohan.'),
              say(BULMA, 'Your SON? You sure know how to keep a secret.'),
              raise_flag(MET_BULMA), landing),
-        When(after,
+        When(AFTER,
              say(BULMA, "That thing on his face was reading everyone's strength. "
                         'Be careful, Goku.')),
-        When(at_last,
+        When(AT_LAST,
              say(BULMA, 'The Namekians are staying at my house. All of them. Dad is thrilled.'))])
     island.person(GOHAN, (392, 416), when=until(GOHAN_TAKEN), wander=(368, 392, 424, 440), steps=[
         say(GOHAN, "Daddy, there's a turtle! He talked to me!"),
         say(GOKU, 'Ha ha! Stay close to the house, okay?'),
         raise_flag(MET_GOHAN), landing])
 
+
+def take_gohan(island):
+    """Raditz lands, says who he is and leaves with Gohan."""
     landed = both(flag(RADITZ_LANDED), unset(GOHAN_TAKEN))
     island.person(RADITZ, (396, 456), when=landed)
     island.scene([
@@ -119,9 +132,12 @@ def fill_island(image, text):
                     'again.'),
         raise_flag(GOHAN_TAKEN) + travel(ISLAND, *BEACH)], landed)
 
+
+def offer_truce(island):
+    """Piccolo wants to fight Raditz too. He waits until Goku is ready to go."""
     island.person(PICCOLO, (396, 440), when=once(GOHAN_TAKEN), steps=[
-        When(at_last, say(PICCOLO, 'Enjoy the quiet, Goku. It never lasts.')),
-        When(after,
+        When(AT_LAST, say(PICCOLO, 'Enjoy the quiet, Goku. It never lasts.')),
+        When(AFTER,
              say(PICCOLO, 'He flew off to the east. I can still feel his power.'),
              say(PICCOLO, "Are you ready to go?\n- Let's go!\n- Not yet."),
              When(first_choice(),
@@ -140,7 +156,6 @@ def fill_island(image, text):
         say(KRILLIN, "Goku and Piccolo on the same side... Here, take my last Senzu Bean. You'll "
                      'need it.')],
         both(flag(GOHAN_TAKEN), unset(TRUCE)))
-    island.save()
 
 
 def fill_home(image, text):
