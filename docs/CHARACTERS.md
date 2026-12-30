@@ -47,3 +47,12 @@ VERIFIED conversion and in-game dialogue playback in build/start.gba. See local/
 - Bulma, portrait 164, owner-approved for this scene. Her native Buu's Fury head from portrait 17, unchanged, with the yellow top of ALGE portrait 11 instead of the scarf. The shoulders and collar are invented, because the original shows only a sliver. Her hair stays Buu's Fury teal.
 - Child Gohan, portrait 165, candidate pending owner review. The face starts from native portrait 63 (Goten) with new eyes, mouth and side hair. The hat, trim, ball and collar are redrawn after ALGE portrait 49. The background is Buu's Fury green instead of white.
 - Krillin, portrait 163, candidate pending owner review. The same ALFE portrait 65 with Buu's Fury's gold frame and blue glow in place of the gray frame.
+
+### Raditz chapter
+VERIFIED extraction, conversion, rendering and animation in build/start.gba, reviewed in the captures of tools/check_story.py (local/story-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.
+- Raditz, sprites 310 (fighting) and 312 (fallen), portrait 166. Sprites from ALGE art 65: standing, walking, punching, kicking, energy attack, hurt and collapsed, with the hurt pose reused for blocking. The portrait's face starts from native portrait 147 (Vegeta) with a long black mane and a green scouter after ALGE portrait 84. Its shoulder armor and red background are additions, because the original shows bare shoulders on black.
+- Chi-Chi, sprite 311, portrait 167. Sprite from ALGE art 10. The portrait is native portrait 20 with long side locks after ALGE portrait 15 and her black, red and white top after art 10. Her mouth is calm, while the original's is open.
+- Piccolo, native sprite 222 and portrait 112, with cape and turban. Not compared closely with the original's art 42, which only stands.
+- King Yemma, portrait 88, and his staff, as Buu's Fury places them in the office.
+- Goku with a halo, native appearance 2, sprite 117, from his death to the end of the chapter. This is the retail opening's look. Before that he keeps the living look above.
+- Woods enemies keep their Buu's Fury art.

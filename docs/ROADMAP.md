@@ -8,7 +8,8 @@ UNVERIFIED visual approval of the mixed portrait styles.
 VERIFIED living Goku start in build/start.gba. A new game opens outside Kame House at level 1, without the halo or later story state. See STATUS.md.
 VERIFIED saving, loading, defeat and the practice room wall. See STATUS.md.
 VERIFIED one direct build from the original ROMs, without offsets that depend on earlier builds. See TOOLING.md.
-1. Design original opening interactions, then progress toward the Raditz encounter.
+VERIFIED the story from the island to King Yemma. See RADITZ.md.
+1. Polish the Raditz chapter after the owner has played it, starting with an animation for the Special Beam Cannon.
 2. Build the chapter after Raditz: Snake Way, HFIL, King Kai's training and the return to Earth. See OTHERWORLD.md for the plan and build order.
 3. Tune the level 1 stats and balance the first enemies around them, with owner playtests. Smooth the experience curve after level 50 before the story reaches it. Keep timing parity, palette review and campaign compatibility UNVERIFIED until measured.
 
