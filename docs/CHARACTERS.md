@@ -80,6 +80,7 @@ VERIFIED extraction, conversion, rendering and animation in build/start.gba, rev
 - Saibamen, sprite 322, no portrait. A new drawing without a source in the games.
 - Gohan at five in his gi, sprite 323, portrait 174. Sprite from ALGE art 30. The portrait is redrawn from a Legacy II portrait.
 - Krillin, sprite 307 and portrait 163, as on the island.
+- Three soldiers of the Northern army, sprites 373 to 375, from ALGE art 0 to 2: in a helmet, bald and in a cap. They only stand. No portraits, because none of the original's shows them. Which of them says what was judged by the order of the original's lists.
 - Yajirobe, native sprite 299 and portrait 157. The native sprite only stands. Not compared with ALGE art 83.
 - King Kai speaks without being seen, native portrait 87. Goku keeps the living look (sprite 115).
 

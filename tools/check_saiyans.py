@@ -6,14 +6,15 @@ review.
 """
 import math
 
+import army
 import cast
 import check_otherworld
 import namek
 import otherworld
 import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
-from check_story import MANY_TRIES, SKILLS
-from emulator import check, read_build
+from check_story import MANY_TRIES, POINTS, SKILLS
+from emulator import A, check, read_build
 from script import DANGER, DUEL, KAIOKEN
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
@@ -51,6 +52,22 @@ def older_ending(p):
     check('an older save goes on to Namek', True)
 
 
+def visit_base(p):
+    """Hear out the three soldiers and find what lies behind the barracks."""
+    for soldier in cast.ARMY:
+        while not p.close_in(*p.nearest(soldier)):
+            pass
+        p.e.tap(A, 90)
+        p.e.capture(f'saiyans-soldier-{soldier.sprite}')
+        p.free()
+    points = p.e.read(POINTS, 1)[0]
+    x, y = p.find(cast.CAPSULE)[0]
+    p.go(x, y + 24)
+    p.talk(cast.CAPSULE, lambda: p.flag(army.FOUND_WEIGHTS))
+    p.free()
+    check('the training weights give a point', p.e.read(POINTS, 1)[0] == points + 1)
+
+
 def play(core, raw):
     p = check_otherworld.play(core, raw)
     e = p.e
@@ -62,14 +79,16 @@ def play(core, raw):
     p.free()
     e.capture('saiyans-landing')
 
-    ways = (60, 8), (140, 8), (620, 140), (380, 8), (4, 228), (104, 8)
-    places = [otherworld.WASTES, *chapter.PATH, chapter.CAMP, chapter.FIELD]
+    ways = (60, 8), (140, 8), (620, 140), (380, 8), (4, 228), (80, 8), (104, 8)
+    places = [otherworld.WASTES, *chapter.PATH, army.BASE, chapter.CAMP, chapter.FIELD]
     for n, way in enumerate(ways):
         if places[n] == chapter.PATH[0]:
             meet(p, cast.SAIBAMAN)
             e.capture('saiyans-saibaman')
         survive(p, f'place {n + 1}')
         e.capture(f'saiyans-path-{n + 1}')
+        if places[n] == army.BASE:
+            aside(p, visit_base)
         if places[n] in PADS:
             p.use_pad(*PADS[places[n]])
         if n == 0:

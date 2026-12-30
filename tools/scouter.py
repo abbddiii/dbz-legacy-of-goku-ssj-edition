@@ -133,6 +133,7 @@ ENTRIES = [
     ('Frieza', 'He rules much of the universe and sells the planets he conquers. He can change '
                'his shape to become stronger.',
      [*zip(cast.FRIEZA, frieza.FORMS), (cast.FALLEN_FRIEZA, UNKNOWN)]),
+    ('Soldier', 'One of the few left of the Northern army.', looks(*cast.ARMY)),
 ]
 
 

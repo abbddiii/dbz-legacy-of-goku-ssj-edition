@@ -2,6 +2,7 @@
 from hashlib import sha256
 
 from rom import Image, read_games, root
+from army import add_army
 from art import Art
 from cast import add_cast
 from flare import add_solar_flare
@@ -32,6 +33,7 @@ def build(games):
     add_story(image, text)
     add_otherworld(image, text, games['ALGE'])
     add_saiyans(image, text, games['ALGE'])
+    add_army(image, text, games['ALGE'])
     add_namek(image, text, games['ALGE'])
     add_saplings(image, text)
     add_squad(image, text, games['ALGE'])
