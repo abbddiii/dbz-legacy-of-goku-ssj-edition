@@ -53,11 +53,12 @@ def pick_herb(p):
 
 
 def eat_herb(p):
-    """Eat one herb. The wise man just gave Goku two more."""
+    """Eat one herb. The wise man just gave Goku two more, and enemies may have dropped some."""
     before, most = p.health(), int.from_bytes(p.e.read(HEALTH + 2, 2), 'little')
+    held = p.holds(HERBS)
     p.use_item(HERBS)
     check('a herb gives a quarter of his health', p.health() == before + most//4, p.health())
-    check('and three are left', p.holds(HERBS) == 3, p.holds(HERBS))
+    check('and is gone after that', p.holds(HERBS) == held - 1 >= 3, p.holds(HERBS))
 
 
 def visit_village(p):
