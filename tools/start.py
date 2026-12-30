@@ -57,7 +57,8 @@ def opening():
     script = bytes([1, 0, 0]) + call(JOIN, 0)
     for skill in LATER_SKILLS:
         script += call(REMOVE_SKILL, 0, skill)
-    script += bytes([2, SHOW_HUD]) + call(WARP, *ISLAND, 0, *DOORSTEP) + bytes([17])
+    # The bars come after the warp. Shown before it, they appear over the slot menu.
+    script += call(WARP, *ISLAND, 0, *DOORSTEP) + bytes([2, SHOW_HUD, 17])
     return pack('<II', BASE + SPACE + 8, 0) + script + bytes(-len(script) % 4)
 
 
