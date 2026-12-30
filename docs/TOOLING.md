@@ -1,5 +1,5 @@
 # Tooling
-VERIFIED Windows 10.0.26300.0 via [Environment]::OSVersion, PowerShell 7.7.0 via $PSVersionTable.PSVersion.ToString(). Run each with --version: git 2.56.1.windows.1, python 3.10.11, node v26.13.1, npm.cmd 11.20.0, uv 0.13.14. py has no default, dotnet no SDK. Get-Command gcc,clang,cl,arm-none-eabi-gcc,mgba,mgba-qt,cargo,cmake,make found none on PATH.
+VERIFIED on Windows 11 with PowerShell 7.7.0. Run each with --version: git 2.56.1.windows.1, python 3.10.11, node v26.13.1, npm.cmd 11.20.0, uv 0.13.14. No C compiler, build tools or emulator are needed on PATH.
 From repo root run pwsh -NoProfile -File setup.ps1 then pwsh -NoProfile -File smoke.ps1. See scripts for exact commands. Initial clones used git clone -q --depth 1 https://github.com/OWNER/REPO.git vendor/REPO for each upstream.lock line. Setup checks SHAs and clean trees. uv selected existing CPython 3.12.16 and built webfoot-toolchain 0.1.0 with PyYAML 6.0.3 and pytest 8.4.2. See pyproject.toml and uv.lock. Recreate environment if interpreter moves. INSTALL.md describes additional desktop extras excluded here.
 Sandbox denied git init -b main and git add .gitignore, GitHub DNS and default uv cache writes. Approved elevated retries and local cache worked. Missing Git email handled with per-commit -c user.name=Codex -c user.email=codex@localhost.
  

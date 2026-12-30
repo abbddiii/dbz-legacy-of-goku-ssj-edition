@@ -1,7 +1,7 @@
 # Claude takeover
 
 ## Start here
-Read AGENTS.md and docs/CHARACTERS.md, then STATUS, ROADMAP, DECISIONS, TOOLING and rag/INDEX.md. Work from C:\dev\dbz-log-god in PowerShell 7. Run git status -sb, git log -10 --oneline and git remote -v. Compare with ignored local/handoff.txt. The working roster milestone is commit 61ed345 on main. Remote rules are in AGENTS.md. Preserve any subsequent owner edits.
+Read AGENTS.md and docs/CHARACTERS.md, then STATUS, ROADMAP, DECISIONS, TOOLING and rag/INDEX.md. Work from the repository root in PowerShell 7. Run git status -sb, git log -10 --oneline and git remote -v. Compare with ignored local/handoff.txt. The working roster milestone is commit 61ed345 on main. Remote rules are in AGENTS.md. Preserve any subsequent owner edits.
 
 The goal is a private conventional GBA patch telling the first Legacy of Goku story in the Buu’s Fury engine. Use sequel movement and combat, Legacy II difficulty as reference, original pixel art and owner-directed balance. Owner supplies local materials and makes creative calls. No public release, branding change, license selection without the owner, and no browser port or native recompilation work. Never commit or upload ROMs, extracted data, saves, screenshots or patches. Read AGENTS.md for the standing era-specific character reporting rule.
 
