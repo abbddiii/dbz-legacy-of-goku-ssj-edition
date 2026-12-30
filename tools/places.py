@@ -131,6 +131,13 @@ class Place:
         image.point(self.at + PEOPLE, image.put(pointers(at - BASE for at in self.people)))
 
 
+def open_place(image, text, key):
+    """A map with its retail story taken out."""
+    place = Place(image, text, key)
+    place.clear()
+    return place
+
+
 def tune(image, kind, like=None, **numbers):
     """Set an enemy type's numbers, optionally copying another type first."""
     at = ENEMY_TYPES + ENEMY_SIZE*kind

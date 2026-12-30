@@ -28,13 +28,13 @@ Story flags 158 to 168 are used. They are named in tools/story.py. The next chap
 
 ## Enemies
 Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17. The numbers are in set_enemies. A level 1 Goku loses about 3 health a blow in the woods and about 10 to Raditz. Beating every enemy in the woods once gives 484 experience.
-Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energy.
+Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energy. So does his death, because he used to reach HFIL with only what the fight had left him.
 
 ## Choices made for the owner to review
 - Dialogue is written fresh and follows the original's beats.
 - Goku visits home on the way, because the house already exists here and leads to the woods.
 - Piccolo stays out of the fight itself. He says he is charging his attack.
-- The Special Beam Cannon crosses the screen from the left, where Piccolo stands out of view. It is drawn by tools/cast.py and has no sound yet.
+- The Special Beam Cannon crosses the screen from the left, where Piccolo stands out of view. It is drawn by tools/cast.py and sounds like the Kamehameha.
 - Raditz has 260 health. The aim is a hard fight for a player who fought most of the woods, with no extra grinding.
 - Goku eats a Senzu Bean before the fight, so nobody arrives too hurt to win.
 - Save pads restore health and energy too.
@@ -42,5 +42,5 @@ Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energ
 ## Evidence
 VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux, and with the Windows core. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 316 experience. It never dodges or uses energy attacks, and wins 7 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
 VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.
-UNVERIFIED the feel of the fight, and sound in the new scenes.
+UNVERIFIED the feel of the fight, and how its music and sounds seem to a listener.
 Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side. The retail walking code does this.

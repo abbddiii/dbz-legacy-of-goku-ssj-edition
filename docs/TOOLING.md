@@ -33,10 +33,9 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 The build looks for remade portraits in the ignored local/portraits folder, as NAME.raw with one shared palette color per byte, and checks each one's hash. They contain game art, so they are not in Git. Without them the original portraits are used and the hashes in STATUS.md will not match.
 
 ## Add to the story
-Write a chapter as one file with a function per map, called from tools/start.py. Open a map with Place, clear() its retail people and scenes if it is new to the story, add people, enemies and scenes, then save() it.
+Write a chapter as one file with a function per map, called from tools/start.py. Open a map with open_place(), which takes out its retail people and scenes, or with Place to keep them. Add people, enemies and scenes, then save() it.
 
-    place = Place(image, text, (2, 8))
-    place.clear()
+    place = open_place(image, text, (2, 8))
     place.person(ROSHI, (288, 256), [
         When(unset(MET), say(ROSHI, 'Hello!'), raise_flag(MET)),
         say(ROSHI, 'Hello again.')])
@@ -49,6 +48,8 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - Some engine calls leave a number behind, which the game takes as the next step of the conversation. End those with DROP, as heal() does.
 - replace_map() gives a map of this game new graphics, walls and exits from log1.read_map(). It keeps its group and number. The most a map can hold is 896 different tiles, as in Buu's Fury's own maps. Numbers 2, 17 and 29 of the original have more. door() is an exit to one spot, and joined_exit() keeps Goku's place along the edge.
 - scene() plays steps when the map appears and hides the health bars meanwhile. Characters walk through walls in scenes.
+- play_music() changes the song until a map loads, and each map then starts its own, the number at 0x24 of its record. Songs are 20-byte rows from file 0x3BB78C, and 0x030038B0 points at the one playing. In the original, 32 plays as Majin Buu arrives, 44 between Goku's and Vegeta's lines before their fight, and 39 as bandits attack. 8 is for losing.
+- play_sound() plays one sound, a 12-byte row from file 0x3192A8. 48 and 49 are swings, 50 and 51 blows that land, 20 the energy blast, and 3, 32 and 33 the Kamehameha charging, firing and ending.
 - New characters go in tools/cast.py, in the order they are numbered.
 
 Add to a pointer table with Image.extend_table. It copies the table to new space and repoints every use in the code, so nothing depends on where an earlier step put its data. Offsets in the scripts are only for the original ROMs, whose hashes are checked. Image.swap checks the original bytes before it patches code.

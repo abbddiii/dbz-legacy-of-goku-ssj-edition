@@ -17,10 +17,13 @@ from emulator import (A, CORE, DOWN, GOKU, LEFT, MAP, RIGHT, SAVE, START, UP, ch
                       root)
 from places import ENEMY, GRAPHICS, PEOPLE, PEOPLE_COUNT, find_map
 from rom import Image
+from script import DANGER
 from tools.webfoot.formats import map_collision
 
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 SPRITE, PLACE = 0x58, 0x1A0  # Fields of a live character: its sprite and its position.
+# The song now playing, as a pointer into the song table.
+SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
 HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
 
 TRIES = 8  # Fights with someone strong. At least half should be won.
@@ -41,6 +44,9 @@ class Player:
 
     def health(self):
         return struct.unpack('<h', self.e.read(HEALTH, 2))[0]
+
+    def song(self):
+        return (self.e.word(SONG) - SONGS)//SONG_SIZE
 
     def find(self, who):
         """Positions of every live character with this look."""
@@ -255,8 +261,12 @@ def play(core, raw):
     p.free()
     check('nothing lands early', not p.flag(story.RADITZ_LANDED))
     p.talk(cast.KRILLIN, lambda: p.flag(story.RADITZ_LANDED))
-    p.press_until(lambda: p.flag(story.GOHAN_TAKEN), 'Raditz takes Gohan')
+    island_song, scene_songs = p.song(), set()
+    p.press_until(lambda: scene_songs.add(p.song()) or p.flag(story.GOHAN_TAKEN),
+                  'Raditz takes Gohan')
     e.run(200)
+    check('Raditz brings his own song, and it ends when he leaves',
+          DANGER in scene_songs and p.song() == island_song != DANGER, scene_songs)
     check('Gohan and Raditz are gone', not p.find(cast.GOHAN) and not p.find(cast.RADITZ))
     check('Piccolo is here', len(p.find(cast.PICCOLO)) == 1)
     p.press_until(lambda: p.flag(story.TRUCE), 'the truce')

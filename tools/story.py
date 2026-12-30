@@ -6,9 +6,10 @@ loads again whenever its people have to change.
 from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KRILLIN, PICCOLO,
                   RADITZ, ROSHI, YEMMA)
 from opening import ISLAND
-from places import Place, once, tune, until
-from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice, flag, heal,
-                    lie_down, raise_flag, say, stand_up, travel, unset, wait, walk, wear)
+from places import Place, once, open_place, tune, until
+from script import (BIG_BLAST, DANGER, DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both,
+                    face, first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag,
+                    say, stand_up, travel, unset, wait, walk, wear)
 
 # Maps, by group and number.
 HOME, CRATER, OFFICE = (2, 8), (6, 16), (1, 3)
@@ -78,7 +79,8 @@ def fill_island(image, text):
     landed = both(flag(RADITZ_LANDED), unset(GOHAN_TAKEN))
     island.person(RADITZ, (396, 456), when=landed)
     island.scene([
-        face(PLAYER, DOWN) + wait(30) + walk(RADITZ, 396, 420, 60) + face(RADITZ, UP),
+        play_music(DANGER) + face(PLAYER, DOWN) + wait(30) + walk(RADITZ, 396, 420, 60)
+        + face(RADITZ, UP),
         say(RADITZ, "There you are, Kakarot. You've grown to look just like our father."),
         say(GOKU, 'Kaka-what? Who are you?'),
         say(RADITZ, 'I am Raditz, your big brother. We are Saiyans, the strongest fighters in '
@@ -87,7 +89,7 @@ def fill_island(image, text):
                     'alive?'),
         say(GOKU, "I'd never do that! My name is Goku, and this is my home!"),
         say(RADITZ, "Then I'll take your son until you see sense."),
-        walk(RADITZ, 396, 396, 200) + lie_down() + wait(40),
+        walk(RADITZ, 396, 396, 200) + play_sound(HEAVY_BLOW) + lie_down() + wait(40),
         say(GOKU, "Ugh... I can't... breathe..."),
         walk(RADITZ, 392, 412, 200),
         say(GOHAN, 'DADDY!'),
@@ -118,11 +120,8 @@ def fill_island(image, text):
 
 def fill_home(image, text):
     for key in HOUSE:
-        room = Place(image, text, key)
-        room.clear()
-        room.save()
-    home = Place(image, text, HOME)
-    home.clear()
+        open_place(image, text, key).save()
+    home = open_place(image, text, HOME)
     home.person(CHICHI, (288, 256), [
         When(unset(LEFT_HOME),
              say(CHICHI, "Goku, you're back! Where is Gohan? He has reading to do."),
@@ -145,8 +144,7 @@ def join_woods(image, text):
 
 
 def fill_crater(image, text):
-    crater = Place(image, text, CRATER)
-    crater.clear()
+    crater = open_place(image, text, CRATER)
 
     arriving = unset(FOUND_RADITZ)
     crater.person(RADITZ, (200, 224), when=until(FOUND_RADITZ))
@@ -179,7 +177,7 @@ def fill_crater(image, text):
         say(RADITZ, 'Let go, Kakarot! It will hit you too!'),
         say(GOKU, 'I know. Do it, Piccolo!'),
         say(PICCOLO, 'Special Beam Cannon!'),
-        walk(BEAM, 480, 356, 600) + lie_down() + wait(50),
+        play_sound(BIG_BLAST) + walk(BEAM, 480, 356, 600) + lie_down() + wait(50),
         raise_flag(RADITZ_DEAD) + travel(CRATER, 256, 352)], ending)
 
     crater.person(FALLEN_RADITZ, (216, 352), when=once(RADITZ_DEAD))
@@ -190,15 +188,13 @@ def fill_crater(image, text):
         say(GOHAN, 'Daddy...? Daddy, wake up!'),
         say(GOKU, 'Gohan... be good... for your mom...'),
         say(PICCOLO, 'Two stronger Saiyans are coming in a year. The boy trains with me.'),
-        stand_up() + wear(DEAD_GOKU) + travel(OFFICE, 232, 416)], flag(RADITZ_DEAD))
+        stand_up() + heal() + wear(DEAD_GOKU) + travel(OFFICE, 232, 416)], flag(RADITZ_DEAD))
     crater.save()
 
 
 def fill_other_world(image, text):
     for key in SNAKE_WAY:
-        road = Place(image, text, key)
-        road.clear()
-        road.save()
+        open_place(image, text, key).save()
     office = Place(image, text, OFFICE)
     furniture = office.people[:4]  # King Yemma, two assistants and the doorman.
     office.clear()
