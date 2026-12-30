@@ -19,7 +19,7 @@ def build(games):
     add_levels(image, games['ALFE'])
     add_opening(image)
     add_story(image, text)
-    add_otherworld(image, text)
+    add_otherworld(image, text, games['ALGE'])
     art.save()
     text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')

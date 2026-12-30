@@ -1,5 +1,7 @@
-"""Decode characters and portraits from The Legacy of Goku."""
+"""Decode characters, portraits and maps from The Legacy of Goku."""
+from itertools import accumulate
 from struct import unpack_from
+from typing import NamedTuple
 
 from art import Piece
 from rom import BASE
@@ -7,7 +9,12 @@ from tools.webfoot.formats.sprite_graphics import expand_bgr555, unswizzle_tiles
 
 ART, PORTRAITS = 0x5C0C80, 0x15A4E8
 ART_COLORS, ART_POSES = 36, 40
-HUFFMAN, LZ77, RUNS = 16, 8, 4  # The console's own compression formats.
+HUFFMAN, LZ77, RUNS, DIFFERENCES = 16, 8, 4, 1  # The console's own compression formats.
+MAPS, MAP_COUNT, MAP_SIZE = 0x1C7C48, 42, 52
+SCREEN = 30, 20  # Maps are made of screens this many tiles wide and high.
+# Where a map's shared tiles and its screens' own tiles go in video memory.
+SHARED_TILES, OWN_TILES = 146, 346
+FLIP_X, FLIP_Y = 0x400, 0x800
 
 
 def unpack_lz77(data):
@@ -43,35 +50,49 @@ def unpack_runs(data):
 
 
 def unpack_huffman(data):
+    """Codes stand for whole bytes, or for halves with the low one first."""
+    halves = data[0] & 15 == 4
     size, root, out = unpack_from('<I', data)[0] >> 8, 5, []
+    count = 2*size if halves else size
     at, node = 4 + (data[4] + 1)*2, root
-    while len(out) < 2*size:
+    while len(out) < count:
         word, at = unpack_from('<I', data, at)[0], at + 4
         for bit in range(31, -1, -1):
             right = word >> bit & 1
             is_leaf = data[node] & (64 if right else 128)
             node = (node & ~1) + (data[node] & 63)*2 + 2 + right
             if is_leaf:
-                out.append(data[node] & 15)
+                out.append(data[node])
                 node = root
+    if not halves:
+        return bytes(out[:size])
     return bytes(out[i] | out[i+1] << 4 for i in range(0, 2*size, 2))
+
+
+def unpack_differences(data):
+    return bytes(n & 255 for n in accumulate(data[4:]))
+
+
+def unpack(raw, layers):
+    for layer, step in ((HUFFMAN, unpack_huffman), (LZ77, unpack_lz77), (RUNS, unpack_runs),
+                        (DIFFERENCES, unpack_differences)):
+        if layers & layer:
+            raw = step(raw)
+    return raw
 
 
 def pointer(data, at):
     return unpack_from('<I', data, at)[0] - BASE
 
 
-def colors(data, at):
-    return [expand_bgr555(n & 0x7FFF) for n in unpack_from('<16H', data, at)]
+def colors(data, at, count=16):
+    return [expand_bgr555(n & 0x7FFF) for n in unpack_from(f'<{count}H', data, at)]
 
 
 def portrait(data, index):
     """The pixels and colors of a 32x32 portrait."""
     palette, tiles, layers = unpack_from('<3I', data, pointer(data, PORTRAITS + 4*index))
-    raw = data[tiles-BASE:tiles-BASE+1024]
-    for layer, unpack in ((HUFFMAN, unpack_huffman), (LZ77, unpack_lz77), (RUNS, unpack_runs)):
-        if layers & layer:
-            raw = unpack(raw)
+    raw = unpack(data[tiles-BASE:tiles-BASE+1024], layers)
     if len(raw) != 512:
         raise ValueError(f'Portrait {index} is not 32x32')
     return unswizzle_tiles(raw, 32, 32, colour_256=False), colors(data, palette - BASE)
@@ -96,3 +117,64 @@ def pose(data, art, number, order):
             pieces.append(Piece(x, y, width, height, bool(data[record+9] & 8), pixels))
         frames.append(pieces)
     return frames
+
+
+class Map(NamedTuple):
+    """A map in tiles. A layer is a list of 8x8 tiles, row by row, one color per byte."""
+    width: int
+    height: int
+    layers: list  # In front of characters, behind them, and the ground.
+    walk: list  # Whether someone can stand on each tile.
+    shots: list  # Whether an energy attack can cross it.
+    colors: list
+
+
+def flip(tile, across, down):
+    rows = [tile[i:i+8] for i in range(0, 64, 8)]
+    if across:
+        rows = [row[::-1] for row in rows]
+    return b''.join(rows[::-1] if down else rows)
+
+
+def tile_set(data, record):
+    address, layers = unpack_from('<2I', data, record)
+    raw = unpack(data[address-BASE:address-BASE+0x10000], layers)
+    return [raw[i:i+64] for i in range(0, len(raw) - 63, 64)]
+
+
+def read_map(data, number):
+    row = MAPS + MAP_SIZE*number
+    across, down, width, height = unpack_from('<4H', data, row)
+    walk, _, shots, _, own, own_sets, *layers, palette, shared = (
+        n - BASE for n in unpack_from('<11I', data, row + 8))
+    blank = bytes(64)
+    common = [blank]*SHARED_TILES + tile_set(data, shared)
+    sets, cache = {0: common}, {}
+
+    def tile(which, entry):
+        if (which, entry) not in cache:
+            if which not in sets:
+                own_set = pointer(data, own_sets + 4*(which - 1))
+                sets[which] = common[:OWN_TILES] + tile_set(data, own_set)
+            pixels = sets[which][entry & 0x3FF] if entry & 0x3FF < len(sets[which]) else blank
+            cache[which, entry] = flip(pixels, entry & FLIP_X, entry & FLIP_Y)
+        return cache[which, entry]
+
+    def layer(screens):
+        tiles = [blank]*(width*height)
+        for n in range(across*down):
+            at = pointer(data, screens + 4*n)
+            if at < 0:  # Nothing on this screen.
+                continue
+            entries = unpack_from(f'<{SCREEN[0]*SCREEN[1]}H', data, at)
+            left, top = n % across * SCREEN[0], n // across * SCREEN[1]
+            for i, entry in enumerate(entries):
+                x, y = left + i % SCREEN[0], top + i // SCREEN[0]
+                tiles[y*width + x] = tile(data[own + n], entry)
+        return tiles
+
+    def grid(at):
+        return [bool(data[at + (i >> 3)] >> (i & 7) & 1) for i in range(width*height)]
+
+    return Map(width, height, [layer(at) for at in layers], grid(walk), grid(shots),
+               colors(data, palette, 256))

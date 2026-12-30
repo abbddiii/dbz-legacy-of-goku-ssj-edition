@@ -103,9 +103,11 @@ class Player:
 
     def go(self, x, y, frames=4000, around=None):
         """Walk to a point, or until an exit leads elsewhere."""
-        start, stuck = self.here(), 0
+        start, stuck, route = self.here(), 0, []
         while self.here() == start and frames > 0:
-            route = self.route(x, y, around)
+            cell = tuple(n//8 for n in self.e.position())
+            if route[:1] != [cell]:
+                route = self.route(x, y, around)
             if len(route) < 2:
                 break
             before = self.e.position()

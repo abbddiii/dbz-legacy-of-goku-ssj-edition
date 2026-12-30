@@ -40,7 +40,7 @@ Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energ
 - Save pads restore health and energy too.
 
 ## Evidence
-VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 316 experience. It never dodges or uses energy attacks, and wins 7 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
+VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux, and with the Windows core. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 316 experience. It never dodges or uses energy attacks, and wins 7 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
 VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.
 UNVERIFIED the feel of the fight, and sound in the new scenes.
 Known flaw: an enemy that is knocked into a notch in a wall can stay there until Goku moves to another side. The retail walking code does this.
