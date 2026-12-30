@@ -226,7 +226,11 @@ class Player:
         """Leave through the exit that leads to a map, fighting on the way."""
         at, = Place(self.image, None, self.here()).exits_to(key)
         left, top, right, bottom = struct.unpack_from('<4H', self.image.data, at + 8)
-        self.go((left + right)//2, (top + bottom)//2, frames=9000, reach=110)
+        # Walls can cover part of an exit.
+        spots = [(x, y) for x in range(left, right, 8) for y in range(top, bottom, 8)
+                 if self.fits(x//8, y//8) and self.route(x, y)]
+        self.go(*min(spots, key=lambda spot: math.dist(spot, self.e.position())), frames=9000,
+                reach=110)
 
     def close_in(self, x, y, reach=20, any_side=True):
         """Take one step toward a point. True once beside it and facing it."""
@@ -318,8 +322,9 @@ class Player:
             if not route:
                 return x, y
             self.follow(route, 3, self.stuck)
-        # Blows land best from the side.
-        elif self.close_in(x, y, any_side=any_side and self.waiting > 10):
+        # Blows land best from the side. Someone wide can keep Goku a little further off.
+        elif self.close_in(x, y, reach=26 if self.waiting > 20 else 20,
+                           any_side=any_side and self.waiting > 10):
             self.e.tap(A, 14)
             self.stuck = self.waiting = 0
         else:
