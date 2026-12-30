@@ -39,7 +39,8 @@ THINGS, TEXT_BOX = 0x03001C50, 0x08049F60  # What is on the map, count first, an
 CHANNELS, CHANNEL_COUNT, CHANNEL_SIZE, STATE, SOUND = 0x03003E5C, 16, 0x40, 0x10, 0x28
 SOUND_TABLE, SOUND_SIZE, REPEATING = 0x083192A8, 12, 0x101
 AURA = 54  # The hum around Goku while he is transformed. The game ends it with that.
-HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
+HEALTH, ENERGY, EXPERIENCE = GOKU + 0x16, GOKU + 0x1A, GOKU + 0x24
+STATS, POINTS = GOKU + 0x28, GOKU + 0x2C
 JOURNAL, GOAL_LISTS = 0x080498C4, (0x12C, 0x1D0)  # The open journal, and its goals by text number.
 SKILLS, CHOSEN_SKILL = GOKU + 0x0C, GOKU + 0x15  # The list starts with its length.
 

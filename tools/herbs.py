@@ -10,6 +10,7 @@ from namek import LANDING, VALLEY
 from otherworld import LAKE
 from places import PLACE_NAMES as TEXTS
 from places import Place, until
+from river import RIVER
 from rom import BASE
 from script import (ADD, DIVIDE, HERBS, NATIVE, PUSH, SET, give_item, play_sound, put_script,
                     raise_flag, take_item, vanish)
@@ -17,9 +18,9 @@ from ship import ISLANDS
 from story import HOME
 
 # Where they grow, with save flags from those for side quests.
-PICKED = range(390, 395)
+PICKED = range(390, 396)
 SPOTS = {HOME: (280, 64), LAKE: (248, 32), LANDING: (840, 576), VALLEY: (864, 216),
-         ISLANDS: (768, 112)}
+         ISLANDS: (768, 112), RIVER: (208, 56)}
 
 # An item's row in the game's table: its kind, four texts, two icons, a price and what it does.
 ITEMS, ITEM_SIZE = 0x3BD2F8, 52
