@@ -14,6 +14,7 @@ from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, blast, both, face, firs
 ISLANDS, CRATER = (21, 12), (21, 13)  # The ship stands in the crater.
 OUTPOST, BARRACKS, EMPTY_HOUSE = (21, 19), (21, 21), (20, 8)
 CORRIDOR, CHAMBER, THRONE, ARMORY = ((21, n) for n in (15, 16, 17, 18))
+SPACESHIP = (8, 18)  # Inside Babidi's ship, whose song plays in Frieza's.
 ORIGINALS.update({ISLANDS: 31, BARRACKS: 32, OUTPOST: 33, CRATER: 34, EMPTY_HOUSE: 35,
                   CORRIDOR: 36, CHAMBER: 37, THRONE: 38, ARMORY: 39})
 # Story flags. The Ginyu Squad ends at 260.
@@ -88,7 +89,7 @@ def fill_corridor(image, text, alge):
     corridor = open_original(image, text, alge, CORRIDOR, [
         door((224, 16, 256, 56), UP, THRONE, (112, 136)),
         door((0, 48, 16, 152), LEFT, ARMORY, (112, 136)),
-        door((464, 48, 480, 152), RIGHT, CHAMBER, (112, 136))])
+        door((464, 48, 480, 152), RIGHT, CHAMBER, (112, 136))], music=SPACESHIP)
     corridor.person(ARMORED_GOHAN, (192, 80), [
         say(ARMORED_GOHAN, 'Hey, do you like my new armor?')])
     corridor.person(ARMORED_KRILLIN, (264, 96), [
@@ -121,7 +122,7 @@ def fill_corridor(image, text, alge):
 def fill_rooms(image, text, alge):
     way_out = 96, 144, 136, 160
     armory = open_original(image, text, alge, ARMORY, [
-        door(way_out, DOWN, CORRIDOR, (32, 96))])
+        door(way_out, DOWN, CORRIDOR, (32, 96))], music=SPACESHIP)
     armory.desk([
         When(unset(TOOK_ARMOR),
              goku('I guess this is where Frieza outfits his troops.'),
@@ -131,15 +132,16 @@ def fill_rooms(image, text, alge):
     armory.save()
 
     throne = open_original(image, text, alge, THRONE, [
-        door(way_out, DOWN, CORRIDOR, (240, 72))])
+        door(way_out, DOWN, CORRIDOR, (240, 72))], music=SPACESHIP)
     throne.desk([
-        goku('That chair is still warm. And somebody blew a hole in the window.\n'
+        goku('Somebody blew a hole in the window.\n'
              '- Fly out.\n- Stay.'),
-        When(first_choice(), travel(CRATER, 280, 272))], (0, 80, 240, 136))
+        When(first_choice(), travel(CRATER, 280, 272))], (108, 80, 240, 136))
+    throne.desk([goku('What is this, some kind of chair vehicle?')], (40, 80, 108, 136))
     throne.save()
 
     chamber = open_original(image, text, alge, CHAMBER, [
-        door(way_out, DOWN, CORRIDOR, (440, 96))])
+        door(way_out, DOWN, CORRIDOR, (440, 96))], music=SPACESHIP)
     chamber.desk([
         When(flag(RESTED), goku('It is out of power for good.')),
         When(both(flag(REGROUPED), unset(RESTED)),

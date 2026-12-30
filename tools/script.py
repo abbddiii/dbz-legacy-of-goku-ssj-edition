@@ -21,6 +21,8 @@ DROP = bytes([SKIP_IF_ZERO, 0, 2])  # Forget the last number, by skipping nothin
 NO = bytes([PUSH, 0, END])  # A condition script that always refuses.
 # Songs and sounds, numbered as in the game's own tables.
 DANGER = 32  # Plays when Majin Buu arrives in the original.
+DUEL = 44  # The song of a retail fight between Goku and Vegeta.
+BROTHERS = 42  # The song of the clearing where Goku first fights Raditz.
 HEAVY_BLOW, FANFARE = 51, 42
 ROAR, ROAR_END = 32, 33  # Of the Kamehameha. The first repeats until it is stopped.
 # Items, numbered as in the game's own table.

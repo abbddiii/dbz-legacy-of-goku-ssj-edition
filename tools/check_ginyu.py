@@ -8,7 +8,7 @@ import check_namek
 import ginyu as chapter
 from check_otherworld import leave, report
 from emulator import LEFT, check, read_build
-from saiyans import DUEL
+from script import DUEL
 from ship import ISLANDS
 
 TRIES = 6  # Fights with each of the squad. At least half should be won.

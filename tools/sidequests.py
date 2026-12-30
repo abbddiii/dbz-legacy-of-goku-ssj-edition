@@ -9,9 +9,9 @@ from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, INVENTOR, KORIN, LOS
 from lessons import BAG
 from opening import ISLAND
 from places import Place, once, open_place, until
-from script import (DYNA_CAP, FANFARE, SENZU_BEAN, Say, When, both, carries, first_choice, flag,
-                    give_item, give_points, heal, lacks, play_sound, raise_flag, reload, say,
-                    take_item, travel, unset, vanish, wait, walk)
+from script import (DUEL, DYNA_CAP, FANFARE, SENZU_BEAN, Say, When, both, carries, first_choice,
+                    flag, give_item, give_points, heal, lacks, play_music, play_sound, raise_flag,
+                    reload, say, take_item, travel, unset, vanish, wait, walk)
 
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
@@ -140,7 +140,9 @@ def add_princess_snake(image, text, road, kind):
              say(GOKU, 'Okay! Is there food at this dance?'),
              say(PRINCESS_SNAKE, 'Oh, yes. You are the food!'),
              raise_flag(DANCED), reload(road))])
-    place.enemy(kind, PRINCESS_SNAKE, spot, both(flag(DANCED), unset(BEAT_SNAKE)),
+    dancing = both(flag(DANCED), unset(BEAT_SNAKE))
+    place.scene([play_music(DUEL)], dancing)
+    place.enemy(kind, PRINCESS_SNAKE, spot, dancing,
                 defeated=raise_flag(BEAT_SNAKE) + wait(60) + reload(road))
     place.person(PRINCESS_SNAKE, spot, when=once(BEAT_SNAKE), steps=[
         say(PRINCESS_SNAKE, 'Hmph! Go and find your King Kai. See if he dances.')])

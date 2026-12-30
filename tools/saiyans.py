@@ -10,8 +10,8 @@ from maps import door, keep_in_reach, replace_map
 from namek import ARRIVAL, LAB, MET_BRIEF
 from otherworld import WASTES
 from places import once, open_place, tune, until
-from script import (DANGER, DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, blast, both,
-                    face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
+from script import (DANGER, DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, blast,
+                    both, face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
                     travel, unset, vanish, wait, walk)
 from story import BANDITS, CYBORGS
 
@@ -31,7 +31,6 @@ ATE_HERB = 270
 # Enemy types that nothing else in the story uses, and original ones they fight like.
 SAIBAMAN_TYPE, NAPPA_TYPE, APE_TYPE, VEGETA_TYPE = 47, 48, 62, 70
 DESTROYERS = 20
-DUEL = 44  # The song of a retail fight between Goku and Vegeta.
 # Where everyone stands for the fights, on open ground.
 START, RIVAL = (256, 312), (336, 296)
 FRIENDS = {KRILLIN: (72, 520), YOUNG_GOHAN: (96, 480)}

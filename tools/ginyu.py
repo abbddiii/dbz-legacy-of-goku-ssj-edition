@@ -9,8 +9,7 @@ from maps import door, keep_in_reach
 from namek import TEMPLE, VALLEY, open_original
 from otherworld import goku
 from places import once, tune, until
-from saiyans import DUEL
-from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face,
+from script import (DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face,
                     first_choice, flag, play_music, play_sound, raise_flag, reload, say, travel,
                     unset, wait, walk, when_true)
 from ship import ISLANDS, ISLANDS_START

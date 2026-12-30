@@ -20,6 +20,7 @@ LANDING, OLD_HOUSE, ROOFLESS, BROKEN, TEMPLE_GATE, TEMPLE = (
 VALLEY = 21, 10  # Where the Ginyu Squad waits, in tools/ginyu.py.
 ORIGINALS = {LANDING: 24, OLD_HOUSE: 25, ROOFLESS: 26, BROKEN: 27, TEMPLE_GATE: 28,
              TEMPLE: 29, VALLEY: 30}
+SEALED_DOORS = [(311, 264), (76, 464), (740, 560)]  # The ground below them.
 LANDING_PAD, GATE_PAD = (396, 588), (560, 520)
 MUSIC, WASTELAND = 0x24, (20, 2)  # Namek has the wasteland's song.
 # Story flags. The Saiyan chapter ends at 228.
@@ -98,11 +99,12 @@ def leave_earth(image, text):
     ship.save()
 
 
-def open_original(image, text, alge, key, exits, pads=(), walls=None):
-    """Put one of the original's maps in place. `walls` is one more place whose walls count here."""
+def open_original(image, text, alge, key, exits, pads=(), walls=None, music=WASTELAND):
+    """Put one of the original's maps in place. `walls` is one more place whose walls count here,
+    and `music` the map whose song it plays."""
     place = open_place(image, text, key)
     place.regions = []  # Its save pads are not on the new map.
-    place.copy(MUSIC, WASTELAND)
+    place.copy(MUSIC, music)
     source = read_map(alge, ORIGINALS[key])
     if walls:
         other = read_map(alge, ORIGINALS[walls]).walk
@@ -141,6 +143,9 @@ def fill_landing(image, text, alge):
         goku('I will keep my eyes open. Stay hidden, all right?')])
     landing.person(NAMEKIAN, (224, 272), [
         say(NAMEKIAN, "Men in white armor did this. They all answer to Frieza.")])
+    for x, y in SEALED_DOORS:
+        landing.desk([goku('The door is fused shut. What did they do to this place?')],
+                     (x - 24, y - 4, x + 24, y + 24))
     add_soldiers(landing, LANDING_SOLDIERS)
     landing.save()
 
@@ -177,6 +182,7 @@ def fill_houses(image, text, alge):
     broken.person(YOUNG_NAMEKIAN, (72, 124), [
         say(YOUNG_NAMEKIAN, "D-don't come closer!"),
         goku("It's all right. I'm one of the good guys.")])
+    broken.desk([goku('Whoever came through here is ruthless.')], (128, 100, 216, 144))
     broken.save()
 
 
@@ -187,6 +193,14 @@ def fill_gate(image, text, alge):
     gate.scene([
         goku("That's the temple. It must be older than Kami!"), raise_flag(SAW_TEMPLE)],
         until(SAW_TEMPLE))
+    # A fighter's sprite keeps Goku too far away to be talked to, but not the ground before it.
+    gate.person(SOLDIER, (428, 480), when=until(TEMPLE_DONE))
+    gate.desk([
+        say(SOLDIER, 'A Saiyan without a tail? Ha! Very interesting.'),
+        goku('You are not going to fight me?'),
+        say(SOLDIER, "I'd rather not break a sweat. The Ginyu Squad will finish you, and they "
+                     'have a pose for it, too.')],
+        (404, 488, 452, 520), until(TEMPLE_DONE))
     add_soldiers(gate, GATE_SOLDIERS)
     gate.save()
 

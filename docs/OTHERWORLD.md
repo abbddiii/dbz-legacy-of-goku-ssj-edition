@@ -34,7 +34,8 @@ Story flags 169 to 186, 216 and 217 are used. The rematch uses 300 to 302 and th
 
 ## Choices made for the owner to review
 - King Kai's planet is the original's map, with its road, car and house. Buu's Fury has none. Colors are the closest ones in Buu's Fury's palette. Walking off one side comes back on the other.
-- King Kai's house is the original's room. Lunch on the table fills Goku's health and energy, as often as he likes. The original's garage has no room, so it stays locked.
+- The rematch with Raditz plays the song of their first fight, and Princess Snake the one of the other bosses. Loading the map after the fight brings back its own song.
+- King Kai's house is the original's room. Lunch on the table fills Goku's health and energy, as often as he likes. The original's garage has no room, so Goku only looks inside. He also remarks on the car, as in the original.
 - King Kai teaches the Kamehameha, as in the original. Until then Goku has the Energy Blast. A save from an older build, where he had both from the start, keeps them. The 10 stat points come on top and are not in the original.
 - The Kaio-ken is new, and the owner decided to keep it. No text of the original names it. It works like Buu's Fury's Super Saiyan in red, made in tools/kaioken.py. Holding B gathers power, and it costs no energy. A full bar takes 1.3 seconds and not 2.9 as in Buu's Fury, for the Super Saiyan too, because the bosses here come at Goku at once. It wears off by itself, or when B is pressed again, and then Goku needs 15 seconds of rest, as in Buu's Fury. It takes the place of Super Saiyan 3, with that skill's icon. After the ending Goku has the Super Saiyan as well, and L switches between them. The Kaio-ken can't be used in the last fight, where he already is a Super Saiyan.
 - A save made after King Kai's training in an earlier build gets the Kaio-ken at the next save pad Goku uses, without a word about it.

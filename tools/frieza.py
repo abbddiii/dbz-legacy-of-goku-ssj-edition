@@ -12,10 +12,9 @@ from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BULMA, FALLEN_FRIEZA, FRIEZA, 
 from namek import ORIGINALS, open_original
 from otherworld import goku
 from places import Place, once, tune, until
-from saiyans import DUEL
-from script import (DANGER, DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, blast,
-                    both, face, first_choice, flag, heal, learn_skill, play_music, play_sound,
-                    raise_flag, say, travel, unset, wait, walk, wear)
+from script import (DANGER, DOWN, DUEL, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When,
+                    blast, both, face, first_choice, flag, heal, learn_skill, play_music,
+                    play_sound, raise_flag, say, travel, unset, wait, walk, wear)
 from ship import CRATER, SHIP_DONE
 from story import BEACH, CYBORGS, HOME, HOME_AGAIN, ISLAND
 

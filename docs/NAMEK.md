@@ -66,6 +66,8 @@ Enemy types 92 to 94 are the three looks of Frieza's soldiers. They fight like t
 - In the original, Goku flies between the islands by himself. Here he flies as soon as he reaches a shore that has another one close by.
 - Four soldiers guard Frieza's ship instead of ten, because they all come running at once. They are gone when Goku leaves to face Frieza, because they kept pushing him off the spot he flies from.
 - Goku flies forward over the water as soon as he reaches a shore. To fly back, face up at the shore and press A. When that was automatic too, fights beside the shore kept sending him back.
+- Frieza's ship plays the song of Babidi's ship. The rest of Namek has the wasteland's.
+- From the original, Goku remarks on three sealed houses in the village, the hole in another one, and Frieza's chair. A soldier outside the temple is too lazy to fight, and talks about the Ginyu Squad. He is gone after the temple.
 - The vest from the armory only fills Goku's health for now.
 - The gardener asks about saplings, as in the original. That side quest is not built.
 - In the original the squad can be fought in any order. Here Recoome blocks the bridge to the cliffs, and Ginyu waits for the other three.
