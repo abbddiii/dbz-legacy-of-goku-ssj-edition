@@ -13,7 +13,7 @@ import sidequests as quests
 import worldmap
 from check_otherworld import aside, leave, report, survive
 from check_story import HEALTH, POINTS
-from emulator import UP, check, read_build
+from emulator import A, DOWN, UP, check, read_build
 from otherworld import LOOKOUT, WASTES
 from script import DYNA_CAP, SENZU_BEAN
 
@@ -93,6 +93,44 @@ def trade_capsules(p):
     check('he has a Senzu Bean for each', p.holds(SENZU_BEAN) == beans + capsules)
 
 
+def answer(p, second):
+    """Talk to the announcer. `second` numbers the questions where Goku takes the second answer."""
+    visit(p, cast.ANNOUNCER)
+    question = 0
+    for line in range(20):
+        if not p.reading():
+            return
+        p.e.run(110)
+        if line >= 2 and not line % 2:  # Two greetings, then a hint before each question.
+            question += 1
+            if question - 1 in second:
+                p.e.tap(DOWN, 20)
+            p.e.capture('road-quiz')
+        p.e.tap(A, 40)
+    raise SystemExit('The announcer never stopped')
+
+
+def visit_homes(p):
+    """See the boy at home and answer the announcer's questions."""
+    leave(p, (436, 64), road.CAFE)
+    leave(p, (10, 196), road.MOTHERS_HOME)
+    p.e.run(100)
+    p.e.capture('road-home')
+    check('the boy is at home', p.find(cast.LOST_BOY))
+    p.e.write(HEALTH, bytes([20, 0]))
+    visit(p, cast.MOTHER, lambda: p.health() > 20)
+    p.free()
+    check('his mother feeds Goku', p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2))
+    leave(p, (120, 156), road.CAFE)
+    leave(p, (294, 196), road.ANNOUNCERS_HOME)
+    p.e.run(100)
+    earns(p, 'a wrong answer gives nothing', 0, lambda: answer(p, ()))
+    check('and he may try again', not p.flag(flags.PASSED_QUIZ))
+    earns(p, 'three right answers give a stat point', 1, lambda: answer(p, (2,)))
+    leave(p, (120, 156), road.CAFE)
+    leave(p, (152, 312), road.STREET)
+
+
 def side_street(p):
     """Do all there is to do beside the road."""
     leave(p, (436, 64), road.CAFE)
@@ -117,6 +155,7 @@ def side_street(p):
     p.e.capture('road-workshop')
     trade_capsules(p)
     leave(p, (120, 156), road.STREET)
+    visit_homes(p)
     leave(p, TO_WASTES, WASTES)
 
 

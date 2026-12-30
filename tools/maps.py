@@ -17,7 +17,7 @@ PALETTE = 0x701B0  # 256 colors shared by every map, three bytes each.
 # Fields of a map's graphics record.
 RECORD_SIZE = 0x50
 SCROLL, MOVING_TILES, FRONT_LAYER, LAYERS = 8, 0xC, 0x14, 0x18
-WALLS, EXITS, TILES = 0x34, 0x40, 0x48
+FURNITURE, WALLS, EXITS, TILES = 0x24, 0x34, 0x40, 0x48
 NO_LAYER = 0x080707FC
 # How the layers blend, then their order: only the second layer is in front of characters.
 DRAWING = bytes.fromhex('42100c00 03020303')
@@ -226,6 +226,7 @@ def replace_map(image, place, source, exits, pads=()):
     pack_into('<2H', record, SCROLL, max(1, 8*source.width - VIEW[0]),
               max(1, 8*source.height - VIEW[1]))
     pack_into('<2I', record, MOVING_TILES, 0, 0)
+    pack_into('<3I', record, FURNITURE, 0, 0, 0)  # Signs, chairs and the like of the old map.
     pack_into('<I', record, FRONT_LAYER, NO_LAYER)
     pack_into('<2I', record, WALLS, *(BASE + put_grid(image, cells, source.width)
                                       for cells in (source.walk, source.shots)))

@@ -6,7 +6,7 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 |---|---|---|---|
 | 1 | Kami's Lookout | Kami asks if Goku is ready, and Nimbus takes him to the North woods. | He says yes |
 | | North woods | It snows too hard for Nimbus, so Goku walks. Nine wolves roam around a frozen lake. | Any time |
-| | Pepper Town | The road goes west. A TV shop shows the news about the Saiyans, and a nurse gives Goku a quick checkup, which fills his health. The bank robbers, the lost boy, the cafe and the workshop are beside the road, see SIDEQUESTS.md. | Any time |
+| | Pepper Town | The road goes west. A TV shop shows the news about the Saiyans, and a nurse gives Goku a quick checkup, which fills his health. The bank robbers, the lost boy, the cafe, the homes and the workshop are beside the road, see SIDEQUESTS.md. | Any time |
 | 2 | Wastelands | Goku feels that Piccolo, Tien, Yamcha and Chiaotzu are gone. Twelve Saibamen are on the way north, and a healing herb grows halfway. On each map he says a word: about the Saibamen, where Yamcha fell, where Tien and Chiaotzu did, and that Gohan is close. | Any time |
 | | Army base | Three soldiers are left of the Northern army. Nobody fights here, and nothing has to be done. | Any time |
 | 3 | Battlefield | Goku reaches Gohan and Krillin and fights Nappa. | Nappa is beaten |
@@ -25,6 +25,7 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | North woods, number 16 in the original | (3, 10) |
 | Pepper Town | (3, 2) with the road, (3, 1) with the bank, (3, 20) for the cafe, native |
 | Bank and workshop, numbers 21 and 20 in the original | (3, 5) and (3, 6) |
+| Homes west and east of the cafe, numbers 18 and 19 in the original | (3, 21) and (3, 22) |
 | Wastelands | (20, 1) to (20, 6), native, without their retail people and scenes |
 | Army base, number 22 in the original | (20, 10), between (20, 5) and (20, 6) |
 | Battlefield, number 23 in the original | (20, 7) |
