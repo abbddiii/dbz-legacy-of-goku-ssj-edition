@@ -29,7 +29,7 @@ def walk_past(p, spot, wanted, name):
     for n in range(TRIES):
         p.e.restore(start)
         for _ in range(3):  # A scene can carry him off his way.
-            if p.here() == here and p.health() > 0:
+            if p.here() == here and p.health() > 0 and p.route(*spot):
                 p.go(*spot, frames=9000, reach=70 + 30*n)
         if p.here() == wanted and p.health() > 0:
             done.append(p.e.state())
@@ -66,24 +66,24 @@ def village(p):
     p.e.capture('namek-gate')
 
 
-def attempt(p, act, spot):
-    """Act at different moments until it leaves a way to a spot. A blow can push Goku onto a pad."""
+def attempt(p, act, worked):
+    """Act at different moments until it works. A blow can push Goku through a door."""
     start = p.e.state()
     for n in range(TRIES):
         p.e.restore(start)
         p.e.run(1 + 37*n)
         act()
-        check('Goku survives the temple', p.health() > 0, report(p))
+        check('Goku survives', p.health() > 0, report(p))
         p.free()
-        if p.route(*spot):
+        if worked():
             return
-    raise SystemExit(f'No way to {spot}')
+    raise SystemExit('Soldiers pushed Goku off his way every time')
 
 
 def ride(p, *stops):
     """Step on one warp pad after another, fighting looters on the way. The last stop is no pad."""
     for pad, after in zip(stops, stops[1:]):
-        attempt(p, lambda: p.go(*pad, frames=9000, reach=110), after)
+        attempt(p, lambda: p.go(*pad, frames=9000, reach=110), lambda: p.route(*after))
 
 
 def take_artifact(p, n, way_out):
@@ -97,7 +97,7 @@ def take_artifact(p, n, way_out):
             p.go(*spot, frames=9000, reach=200)
             p.e.run(20, (LEFT, UP, RIGHT, DOWN)[p.e.frame % 4])
 
-    attempt(p, beat, way_out)
+    attempt(p, beat, lambda: p.route(*way_out))
     p.press_until(lambda: p.flag(chapter.FOUND[n]), 'finding an artifact')
     print(f'Goku has artifact {n + 1} with', report(p))
     p.free()

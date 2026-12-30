@@ -48,6 +48,8 @@ SOLDIER, HORNED_SOLDIER, BLUE_SOLDIER = Look(337, 0), Look(338, 0), Look(339, 0)
 ARTIFACTS = Look(340, 0), Look(341, 0), Look(342, 0)  # Red, green and blue.
 # In Pepper Town and the North woods.
 LOST_BOY, MOTHER, WOLF = Look(343, 182), Look(344, 183), Look(345, 0)
+NAMEK_VEGETA = Look(346, 184)
+ARMORED_KRILLIN, ARMORED_GOHAN = Look(347, 163), Look(348, 174)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -62,6 +64,7 @@ LOG1_LOST_BOY, LOG1_MOTHER, LOG1_WOLF = (3, 7), (49, 64), (82, None)
 LOG1_NAMEKIAN = 52, 68
 LOG1_GARDENER, LOG1_OLD_NAMEKIAN, LOG1_ELDER, LOG1_YOUNG_NAMEKIAN = 53, 54, 55, 18
 LOG1_SOLDIERS = 35, 36, 37
+LOG1_NAMEK_VEGETA, LOG1_ARMORED_KRILLIN, LOG1_ARMORED_GOHAN = (79, 104), 47, 31
 # Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
@@ -71,6 +74,7 @@ REMADE = root / 'local/portraits'
 SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32x32 a cell.
 SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
 REMADE_HASHES = {
+    'vegeta2': '2629aceae10f45c074f28951d0c7cb7362bf73a83b0a09b12ca3f2d9d028494f',
     'namekian': '504bc0eab56c9911e141b62cabe3d186312eda9d6b4200419bc24e8033de2464',
     'krillin': '425c1c331d612f662b512e3ae58c01f9d1827efe96305c83dcb1fdfc15119bcf',
     'bulma': 'eb6f75363e8e06434b767c38986fe2330614a062f0ab4eec3d197c239109c325',
@@ -325,10 +329,14 @@ def add_cast(art, games):
             *(add_artifact(art, color) for color in ((224, 40, 32), (40, 184, 56), (56, 88, 232))),
             add_stander(art, alge, LOG1_LOST_BOY, 'lost-boy'),
             add_stander(art, alge, LOG1_MOTHER, 'mother'),
-            add_brawler(art, alge, LOG1_WOLF)]
+            add_brawler(art, alge, LOG1_WOLF),
+            add_from_log1(art, alge, LOG1_NAMEK_VEGETA, 'vegeta2'),
+            Look(add_walker(art, alge, LOG1_ARMORED_KRILLIN), KRILLIN.portrait),
+            Look(add_walker(art, alge, LOG1_ARMORED_GOHAN), YOUNG_GOHAN.portrait)]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
                 MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT, HERB, ROBBER, POLICE,
                 NAMEKIAN, GARDENER, OLD_NAMEKIAN, ELDER, YOUNG_NAMEKIAN, SOLDIER, HORNED_SOLDIER,
-                BLUE_SOLDIER, *ARTIFACTS, LOST_BOY, MOTHER, WOLF]:
+                BLUE_SOLDIER, *ARTIFACTS, LOST_BOY, MOTHER, WOLF, NAMEK_VEGETA, ARMORED_KRILLIN,
+                ARMORED_GOHAN]:
         raise ValueError(f'Cast numbers changed: {made}')

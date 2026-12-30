@@ -8,6 +8,7 @@ from levels import add_levels
 from namek import add_namek
 from opening import add_opening
 from otherworld import add_otherworld
+from ship import add_ship
 from saiyans import add_saiyans
 from script import Text
 from story import add_story
@@ -24,6 +25,7 @@ def build(games):
     add_otherworld(image, text, games['ALGE'])
     add_saiyans(image, text, games['ALGE'])
     add_namek(image, text, games['ALGE'])
+    add_ship(image, text, games['ALGE'])
     art.save()
     text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')
