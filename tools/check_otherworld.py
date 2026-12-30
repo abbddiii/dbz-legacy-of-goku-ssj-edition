@@ -33,9 +33,10 @@ def step_into(p, spot, key, flag, name):
 def survive(p, name):
     place, alive = p.here(), p.clear_map()
     for _ in range(3):
-        if not alive or p.here() == place:
+        if not alive or p.here() == place and not p.standing():
             break
-        p.go_back(place)  # A blow pushed him through an exit.
+        if p.here() != place:  # A blow pushed him through an exit.
+            p.go_back(place)
         alive = p.clear_map()
     check(f'Goku survives {name}', alive and p.here() == place, report(p))
     p.spend_points()

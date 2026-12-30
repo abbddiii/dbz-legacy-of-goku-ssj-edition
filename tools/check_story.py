@@ -237,7 +237,7 @@ class Player:
         here = self.e.position()
         dx, dy = x - here[0], y - here[1]
         sideways, along = (RIGHT if dx > 0 else LEFT), (DOWN if dy > 0 else UP)
-        if abs(dy) <= 8 and abs(dx) <= reach:
+        if abs(dy) <= reach - 12 and abs(dx) <= reach:
             self.e.run(2, sideways)
             return True
         if any_side and abs(dx) <= 8 and abs(dy) <= reach + 12:
