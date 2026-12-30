@@ -1,7 +1,9 @@
 """Play a build in a headless libretro mGBA core, with scripted input and memory access."""
+import argparse
 import ctypes as c
 import struct
 import zlib
+from hashlib import sha256
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -164,6 +166,17 @@ def check(label, passed, detail=''):
     print('PASS' if passed else 'FAIL', label, detail)
     if not passed:
         raise SystemExit(1)
+
+
+def read_build(name='start'):
+    """The core and the build to play, from the command line or in their usual places."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument('rom', nargs='?', default=root / f'build/{name}.gba')
+    parser.add_argument('--core', default=CORE)
+    args = parser.parse_args()
+    raw = Path(args.rom).read_bytes()
+    print(args.rom, sha256(raw).hexdigest())
+    return args.core, raw
 
 
 def open_slot(core, raw, slot=1, battery=None):

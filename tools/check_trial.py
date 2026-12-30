@@ -2,11 +2,9 @@
 
 Pass a libretro mGBA core to override the default. Captures go to local/trial-*.png.
 """
-import argparse
 import struct
-from pathlib import Path
 
-from emulator import A, CORE, GOKU, LEFT, RIGHT, START, Emulator, check, root
+from emulator import A, GOKU, LEFT, RIGHT, START, Emulator, check, read_build
 
 SNAKE_WAY, ROOM = '0101', '2001'
 WALL = 288  # The room blocks the cells left of this. Snake Way itself does not.
@@ -22,11 +20,8 @@ def walk_until(e, key, wanted, limit=400):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('rom', nargs='?', default=root / 'build/trial.gba')
-    parser.add_argument('--core', default=CORE)
-    args = parser.parse_args()
-    e = Emulator(args.core, Path(args.rom).read_bytes())
+    core, raw = read_build('trial')
+    e = Emulator(core, raw)
     for frame in range(9200):  # Skip through the retail opening.
         e.run(1, *([START if frame < 960 else A] if frame >= 600 and frame % 60 < 5 else []))
     outside = e.state()

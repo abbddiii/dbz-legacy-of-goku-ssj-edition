@@ -12,7 +12,7 @@ VERIFIED the practice room in build/trial.gba, with tools/check_trial.py in mGBA
 The island, cast, krillin, portrait, roster and faces builds were steps toward the start build. Each was made from the last, and their scripts and hashes are in Git history up to commit b4ef973. VERIFIED that the direct build kept their art: all 72 sprite frames and the three portraits match the faces build pixel for pixel.
 
 ## Start build (latest playable)
-VERIFIED build/start.gba 80e8c506feaa78d634414e299d6914b2150185a06822d58b835caddf0b2cbdeb and build/start.bps 018674e5bafc17e727cdfb5155ec84cfbc8a42289ba01a202f5402f765360108. Two builds on Linux matched, and tools/check_start.py and tools/check_saiyans.py pass there. The builds of Windows and Linux have matched so far. These hashes include the remade portraits and the Saibamen described in TOOLING.md.
+VERIFIED build/start.gba 80e8c506feaa78d634414e299d6914b2150185a06822d58b835caddf0b2cbdeb and build/start.bps 018674e5bafc17e727cdfb5155ec84cfbc8a42289ba01a202f5402f765360108. Two builds on Linux matched, and tools/check_start.py and tools/check_saiyans.py pass there. The builds of Windows and Linux have matched so far, last checked at commit 5cf02e2, where tools/check_start.py, tools/check_story.py and tools/check_otherworld.py also passed on Windows. These hashes include the remade portraits and the Saibamen described in TOOLING.md.
 VERIFIED the story plays from New Game to King Yemma. See RADITZ.md for its scenes, evidence and open points.
 VERIFIED the story plays from King Yemma to Kami's Lookout. See OTHERWORLD.md.
 VERIFIED the story plays from the Lookout to Vegeta's escape. See SAIYANS.md.

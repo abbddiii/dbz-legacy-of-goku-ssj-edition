@@ -4,16 +4,13 @@ It plays the earlier chapters first, so Goku has the health, stats and experienc
 Pass a libretro mGBA core to override the default. Captures go to local/saiyans-*.png for visual
 review.
 """
-import argparse
-from hashlib import sha256
-from pathlib import Path
 
 import cast
 import check_otherworld
 import otherworld
 import saiyans as chapter
 from check_otherworld import leave, report, survive
-from emulator import CORE, check, root
+from emulator import check, read_build
 from script import DANGER
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
@@ -74,10 +71,4 @@ def play(core, raw):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('rom', nargs='?', default=root / 'build/start.gba')
-    parser.add_argument('--core', default=CORE)
-    args = parser.parse_args()
-    raw = Path(args.rom).read_bytes()
-    print(args.rom, sha256(raw).hexdigest())
-    play(args.core, raw)
+    play(*read_build())

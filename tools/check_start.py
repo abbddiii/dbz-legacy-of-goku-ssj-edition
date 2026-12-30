@@ -3,14 +3,11 @@
 Pass a libretro mGBA core to override the default. Captures go to local/start-*.png for
 visual review.
 """
-import argparse
 import struct
 import zlib
-from hashlib import sha256
-from pathlib import Path
 
-from emulator import (A, B, CORE, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT,
-                      START, UP, check, open_slot, root)
+from emulator import (A, B, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT, START, UP, check,
+                      open_slot, read_build)
 
 DOORSTEP = (396, 368)
 ISLAND, HOUSE = '0501', '0502'
@@ -103,14 +100,9 @@ def spend_points(e, points, strength, power):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('rom', nargs='?', default=root / 'build/start.gba')
-    parser.add_argument('--core', default=CORE)
-    args = parser.parse_args()
-    raw = Path(args.rom).read_bytes()
-    print(args.rom, sha256(raw).hexdigest())
-    save_and_reload(args.core, raw, play(args.core, raw, 2), 2)
-    e = play(args.core, raw, 1)
+    core, raw = read_build()
+    save_and_reload(core, raw, play(core, raw, 2), 2)
+    e = play(core, raw, 1)
     begin = e.state()
 
     before = e.position()
@@ -189,8 +181,8 @@ if __name__ == '__main__':
         e.capture(f'start-door-{wanted}')
     check('Goku is still living after the house', e.read(GOKU + 0x14, 1) == b'\0')
     e.restore(begin)
-    battery = save_and_reload(args.core, raw, e, 1)
-    e = open_slot(args.core, raw, 1, as_retail(battery))
+    battery = save_and_reload(core, raw, e, 1)
+    e = open_slot(core, raw, 1, as_retail(battery))
     check("a Buu's Fury save opens as a new game", e.read(GOKU + 0x24, 4) == bytes(4)
           and e.position() == DOORSTEP, e.position())
     print('Review local/start-*.png')
