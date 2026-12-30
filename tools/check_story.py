@@ -694,6 +694,9 @@ def play(core, raw):
     p.free()
     e.capture('story-home')
 
+    p.go(248, 436)
+    p.press_until(lambda: p.flag(lessons.LEARNED_TO_FLY), 'the lesson in flying')
+    p.free()
     p.go(248, 460)
     check('the bridge leads to the woods', p.here() == story.WOODS[0], p.here())
     paths = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)

@@ -23,7 +23,7 @@ GUNMAN, MERCENARY, BOMBER = Look(137, 0), Look(190, 0), Look(34, 0)
 THINGS = (cast.BEAM, cast.MAGAZINE, cast.HERB, *cast.ARTIFACTS, cast.CAPSULE, cast.FLOWERS,
           cast.BOAT, cast.STEPPING_STONE, cast.EGG, cast.NEST, *cast.SAPLINGS,
           cast.NAMEK_TREE, *cast.CLASH, cast.SMALL_HERB,
-          cast.BARRIER)
+          cast.BARRIER, cast.BIG_FISH)
 
 
 def looks(*people):

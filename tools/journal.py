@@ -61,6 +61,7 @@ QUESTS = [
      sidequests.RETURNED_MAGAZINES, ON_ISLAND),
     ("Find the old man's cat Neko", sidequests.ASKED_FOR_NEKO, sidequests.RETURNED_NEKO,
      IN_WOODS),
+    ('Bring Chi-Chi the big fish from the lake', story.CAUGHT_FISH, story.ATE_FISH, IN_WOODS),
     ('Look for Sue on the cliffs north of the village', village.ASKED_FOR_SUE,
      village.SUE_HOME, IN_WOODS),
     ('Bring Cory flowers for Sue', village.ASKED_FOR_FLOWERS, village.GAVE_FLOWERS, IN_WOODS),

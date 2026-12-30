@@ -3,7 +3,7 @@
 Everything here is optional, and docs/SIDEQUESTS.md lists its quests.
 """
 from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN, WOLF
-from lessons import key
+from lessons import LEARNED_TO_FLY, flying_lesson, key
 from maps import fly_inland, keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
 from script import (FANFARE, SOLAR_FLARE, UP, Say, When, both, face, flag, learn_skill, play_sound,
@@ -17,7 +17,7 @@ STONES = {354: ((15, 5), (256, 72)), 355: ((15, 6), (248, 88)), 356: ((15, 8), (
 STONES_LAID, CROSSED, THIEF_BEATEN, FOUND_EGG, EGG_HOME = range(357, 362)
 ASKED_FOR_STONES, ASKED_FOR_EGG = 369, 370  # For the journal.
 TAUGHT_FLARE = 378
-LEARNED_TO_FLY, PUSHED_ROCK = 396, 397
+PUSHED_ROCK = 397
 THIEF_TYPE, STRAY_TYPE = 74, 81  # Enemy types that Buu's Fury never places.
 # Two wolves prowl around each stone. They come back, so they give little experience.
 STRAYS = {(15, 5): ((160, 72), (48, 200)), (15, 6): ((192, 96), (224, 208)),
@@ -32,11 +32,6 @@ FLARE_LESSON = [
 TOO_FAR = until_home(
     [say(GOKU, 'That only leads deeper into the forest. Gohan is the other way!')],
     [say(GOKU, "That only leads deeper into the forest. I'd be late for dinner!")])
-FLYING_LESSON = [
-    say(GOKU, "The bridge is out. Good thing I can fly!"),
-    Say(0, f'Tap {key("R")} twice to take off, and once to land on open ground. Moving through '
-           'the air uses energy. If it runs out over water, Goku turns back.'),
-    raise_flag(LEARNED_TO_FLY)]
 
 
 def add_river(image, text, wolf):
@@ -52,7 +47,7 @@ def add_river(image, text, wolf):
 
     river = open_place(image, text, RIVER)
     add_old_man(river)
-    river.scene(FLYING_LESSON, unset(LEARNED_TO_FLY))
+    river.scene(flying_lesson('The bridge is out. Good thing I can fly!'), unset(LEARNED_TO_FLY))
     river.close_exits_to(FAR_BANKS[0])
     river.region(TOO_FAR, ALWAYS, ON_ARRIVAL, (120, 0, 232, 16))
     river.save()
