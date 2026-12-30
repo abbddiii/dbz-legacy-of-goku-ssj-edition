@@ -16,6 +16,7 @@ from script import (DOWN, DYNA_CAP, PLAYER, SENZU_BEAN, UP, When, both, carries,
                     first_choice, flag, give_item, heal, lacks, raise_flag, say, take_item, travel,
                     unset)
 from sidequests import NORTH_WOODS, TOWN, add_capsule
+from signs import paint_signs
 from steps import reward, until_home
 
 STREET, CAFE = (3, 2), (3, 20)  # Another street of Hercule City. TOWN is the one with the bank.
@@ -230,3 +231,4 @@ def add_north_road(image, text, alge):
     fill_town(image, text)
     fill_bank(image, text, alge)
     lead_back(image, text)
+    paint_signs(image, STREET, CAFE)

@@ -42,7 +42,7 @@ The North woods and Pepper Town are in tools/north_road.py, see SAIYANS.md for t
 
 ## Choices made for the owner to review
 - The original counts four saplings too. Where they lie there is not known, so the places are this build's. The torn-out tree and the planted one are new drawings after the round trees on Namek's maps.
-- Pepper Town is two streets of Buu's Fury's Hercule City, renamed. The signs still say Hercule Cafe and Hercule City Bank. The original's own town map is not used, but its bank and its workshop are, because Buu's Fury has neither.
+- Pepper Town is two streets of Buu's Fury's Hercule City, renamed. tools/signs.py paints new signs, and takes down the poster and the statues of Hercule. The original's own town map is not used, but its bank and its workshop are, because Buu's Fury has neither.
 - The robbers' art fires a gun, but they fight up close like the bandits of the woods. With the gunmen's behavior they kept away from Goku in the open street and the fight dragged on.
 - The Z-Mart stays shut.
 - The forest village is Buu's Fury's own village with the forest around it, cleared of its retail people and enemies. The original's village looks different: its pond, Sue and both houses are on one map. The forest goes on in Buu's Fury, but here Goku turns back past the egg thief and beyond the river. The blue flight pad in the village does nothing.
