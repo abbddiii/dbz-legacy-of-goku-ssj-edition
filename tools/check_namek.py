@@ -176,6 +176,14 @@ def take_artifact(p, n, way_out):
     p.spend_points()
 
 
+def rest(p):
+    """Walk out of the temple's first room, save outside, which heals, and come back."""
+    p.go(840, 1880)
+    p.go(840, 1911)
+    p.use_pad(*chapter.GATE_PAD)
+    p.go(476, 424)
+
+
 def temple(p):
     p.avoid_doors = True
     p.go(476, 424)
@@ -189,13 +197,12 @@ def temple(p):
     take_artifact(p, 0, (576, 720))
     ride(p, (576, 720), (352, 1840), second)
     take_artifact(p, 1, (1056, 1040))
-    ride(p, (1056, 1040), (64, 1872), (672, 1040), third)
+    ride(p, (1056, 1040), (840, 1904))
+    rest(p)
+    ride(p, (64, 1872), (672, 1040), third)
     take_artifact(p, 2, (1760, 48))
     ride(p, (1760, 48), (840, 1904))
-    p.go(840, 1880)
-    p.go(840, 1911)
-    p.use_pad(*chapter.GATE_PAD)
-    p.go(476, 424)
+    rest(p)
     ride(p, (64, 1872), (960, 1008), (1184, 1392), (1616, 144), (1400, 1880))
     p.e.capture('namek-throne')
     for n, (_, (x, y), _) in enumerate(chapter.PEDESTALS):

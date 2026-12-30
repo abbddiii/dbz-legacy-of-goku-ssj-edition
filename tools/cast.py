@@ -76,6 +76,7 @@ NURSE = Look(383, 201)
 # Officers of Frieza's army, around his ship.
 SQUAD_LEADER, GENERAL, COMMANDER = Look(384, 199), Look(385, 202), Look(386, 203)
 FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER = Look(387, 199), Look(388, 202), Look(389, 203)
+BARRIER = Look(390, 0)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -356,6 +357,28 @@ def add_drawing(art, colors, rows):
     return Look(art.add_sprite({STAND: animation}, table), 0)
 
 
+def add_barrier(art):
+    """A post of light. Several side by side make a fence, and sparks run up along them."""
+    colors = [(0, 0, 0), (255, 255, 255), (152, 224, 255), (72, 144, 248)]
+
+    def frame(turn):
+        """A net of light, 16 pixels wide, on a bright foot that covers the shadow.
+
+        Nobody could bump into someone without a shadow.
+        """
+        rows = [bytearray(32) for _ in range(32)]
+        for y in range(32):
+            for x in range(16):
+                if (x + y) % 8 == 0 or (x - y) % 8 == 0:
+                    rows[y][x+8] = 1 if (y + 2*turn) % 16 < 3 else 2 if y % 8 < 4 else 3
+                if y >= 25:
+                    rows[y][x+8] = 3 if y in (25, 31) else 1 if (x + 2*turn) % 16 < 4 else 2
+        return [Piece(-8, -24, 32, 32, False, b''.join(map(bytes, rows)))]*4
+
+    return Look(art.add_sprite({STAND: [frame(turn) for turn in range(8)]}, art.match(colors)),
+                0)
+
+
 def add_magazine(art):
     return add_drawing(
         art, [(40, 32, 48), (248, 248, 240), (240, 120, 160), (72, 144, 224), (176, 176, 184)],
@@ -549,6 +572,7 @@ def add_cast(art, games):
     made += [Look(fighter_sprite(art, alge, source[0], paint=paint), who.portrait)
              for source, who, paint in officers]
     made += [add_fallen(art, alge, *officer) for officer in officers]
+    made += [add_barrier(art)]
     # Added last, so that no other portrait's number changes.
     late = [add_portrait(art, alge, LOG1_ARMORED_GOHAN[1], 'gohan-armor'),
             add_portrait(art, alge, LOG1_SOLDIER_PORTRAIT, 'soldier'),
@@ -566,7 +590,8 @@ def add_cast(art, games):
                 FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE, SUE, CORY,
                 SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST,
                 *SAPLINGS, NAMEK_TREE, GOHAN_APE, *CLASH, *ARMY, SMALL_HERB, NURSE, SQUAD_LEADER,
-                GENERAL, COMMANDER, FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER]:
+                GENERAL, COMMANDER, FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER,
+                BARRIER]:
         raise ValueError(f'Cast numbers changed: {made}')
     if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait, NURSE.portrait,
                 GENERAL.portrait, COMMANDER.portrait, ARMORED_KRILLIN.portrait]:
