@@ -38,4 +38,5 @@ Story flags 169 to 186, 216 and 217 are used. They are named in tools/otherworld
 ## Evidence
 VERIFIED tools/check_otherworld.py in headless mGBA 0.9.3 on Linux. A new game that begins in King Yemma's office with level 4 stats is played by a scripted player through every scene above. It walks the whole way with its health held up, and beats one zombie with 136 of 142 health left. The stat points arrive and the halo goes. Captures are local/otherworld-*.png.
 VERIFIED in one-off checks: the side path both ways, every way back from the orchard to the landing, both edges of King Kai's planet, and that the fruit can't be taken before Goz is caught. A save made on the pads at the landing and at the Lookout loads back in the same place.
-UNVERIFIED the planet's name on screen, the walk with real health, how much a player enjoys the chases, and sound.
+VERIFIED with real health in one-off fights: a level 4 Goku beats three zombies on the side path and has 98 of 142 left.
+UNVERIFIED the planet's name on screen, how much a player enjoys the chases, and sound.

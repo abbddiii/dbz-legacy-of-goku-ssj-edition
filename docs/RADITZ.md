@@ -37,6 +37,7 @@ Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energ
 - The Special Beam Cannon crosses the screen from the left, where Piccolo stands out of view. It is drawn by tools/cast.py and has no sound yet.
 - Raditz has 340 health. The aim is a hard fight for a player who fought most of the woods, with no extra grinding.
 - Goku eats a Senzu Bean before the fight, so nobody arrives too hurt to win.
+- Save pads restore health and energy too.
 
 ## Evidence
 VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 316 experience. It never dodges or uses energy attacks, and wins 4 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
