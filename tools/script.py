@@ -19,6 +19,9 @@ PLAYER = 0  # The player's character. Anyone else is named by sprite.
 DOWN, UP, LEFT, RIGHT = range(4)
 DROP = bytes([SKIP_IF_ZERO, 0, 2])  # Forget the last number, by skipping nothing.
 NO = bytes([PUSH, 0, END])  # A condition script that always refuses.
+# Songs and sounds, numbered as in the game's own tables.
+DANGER = 32  # Plays when Majin Buu arrives in the original.
+HEAVY_BLOW, BIG_BLAST = 51, 32
 
 
 def number(value):
@@ -78,6 +81,15 @@ def show_bars():
 
 def hide_bars():
     return call(48)
+
+
+def play_music(song):
+    """Change the song until a map loads, which starts that map's own."""
+    return call(35, song)
+
+
+def play_sound(sound):
+    return call(31, sound)
 
 
 def wait(frames):

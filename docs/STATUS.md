@@ -12,7 +12,7 @@ VERIFIED the practice room in build/trial.gba, with tools/check_trial.py in mGBA
 The island, cast, krillin, portrait, roster and faces builds were steps toward the start build. Each was made from the last, and their scripts and hashes are in Git history up to commit b4ef973. VERIFIED that the direct build kept their art: all 72 sprite frames and the three portraits match the faces build pixel for pixel.
 
 ## Start build (latest playable)
-VERIFIED build/start.gba 88ec753c09855604f51d7b09ca09f2782401b92aeb1f7edd03f67b5fab15ab2f and build/start.bps 4898fb82be06d7c4b6ecae60719975eab7fc353ad4cd1fcf3a693e6119282740. Two builds on Windows matched, and the clean-base BPS round trip passed. This version was not built on Linux, but the builds of both systems have matched so far, last checked at commit 0dbf3aa. tools/check_start.py, tools/check_story.py and tools/check_otherworld.py pass on Windows. These hashes include the remade portraits described in TOOLING.md.
+VERIFIED build/start.gba 2404ec63abc6bf8f5164d805a5e56df41705c52d164278b504660d5f5a3ed80a and build/start.bps e92ab848aee4b898102287deedc0009c25b69410c0c0fa14d8e9a9ba48f83aa4. Built on Linux, where tools/check_start.py, tools/check_story.py and tools/check_otherworld.py pass. The builds of Windows and Linux have matched so far. These hashes include the remade portraits described in TOOLING.md.
 VERIFIED the story plays from New Game to King Yemma. See RADITZ.md for its scenes, evidence and open points.
 VERIFIED the story plays from King Yemma to Kami's Lookout. See OTHERWORLD.md.
 VERIFIED in a one-off check that tools/log1.py reads all 42 maps of the original, and none has more tiles than one map can hold here. Only King Kai's planet is in the game.
@@ -27,7 +27,7 @@ VERIFIED both chapters against dead ends, in one-off checks. Goku was walked thr
 VERIFIED spending stat points, also in tools/check_start.py. The retail status screen stops each stat at the character's level, so Goku could not spend points before level 6. The limit is now the level plus 10.
 VERIFIED a save made by Buu's Fury opens as an empty slot, also in tools/check_start.py, where the save has the checksum the retail game would give it. Saves from start builds before this one are refused too.
 VERIFIED a new game's journal is empty. It used to name King Yemma's castle. See local/start-journal.png.
-VERIFIED sound in a one-off check, not in the committed checker. Music plays on the island and in the house and is still playing after two minutes. The energy blast, punch and status screen each add a sound.
+VERIFIED music, by reading the song number and the sound level in one-off checks. Every map visited in both chapters played its own song, with no silent half second in 23 minutes of play. Each song kept playing for over three minutes and through the status screen. Losing plays its own song, then the title's, then the island's. tools/check_story.py checks that Raditz brings his own song and that it ends when he leaves. UNVERIFIED how the loops sound to a listener.
 VERIFIED walls in a one-off check, not in the committed checker. Random walking through the island and both rooms never put Goku on a blocked cell of the maps' own walking grids.
 VERIFIED the area map on SELECT shows the island. See local/start-map.png.
 VERIFIED the round pad at the island's top left stays closed, also in tools/check_start.py. It used to fly Goku to the Buu's Fury world map, where he could land in the retail story.

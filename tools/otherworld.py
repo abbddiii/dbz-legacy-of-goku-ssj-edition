@@ -9,7 +9,7 @@ from cast import BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADI
 from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import joined_exit, replace_map
-from places import ALWAYS, ON_ARRIVAL, Place, find_map, once, tune, until
+from places import ALWAYS, ON_ARRIVAL, find_map, once, open_place, tune, until
 from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, both, call, face, flag, lie_down,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk,
                     wear)
@@ -57,12 +57,6 @@ def name_planet(image):
 
 def goku(text):
     return Say(GOKU, text)
-
-
-def open_place(image, text, key):
-    place = Place(image, text, key)
-    place.clear()
-    return place
 
 
 def fill_snake_way(image, text):

@@ -43,4 +43,4 @@ VERIFIED tools/check_otherworld.py in headless mGBA 0.9.3 on Linux, and with the
 VERIFIED in one-off checks: the side path both ways, every way back from the orchard to the landing, all four edges of King Kai's planet, and that the fruit can't be taken before Goz is caught. A save made on the pads at the landing and at the Lookout loads back in the same place.
 VERIFIED in one-off runs with different timing, from the landing with that same Goku: four of four cleared the ledge and the shore and had 85 of 124 left, and four of four cleared the side path, where health fell as low as 68 before the last zombie brought level 5.
 VERIFIED in one-off fights: a Goku who comes to Raditz with 43 of 124 health, without using the pad, wins five of eight.
-UNVERIFIED the planet's name on screen, how much a player enjoys the chases, and sound.
+UNVERIFIED the planet's name on screen, how much a player enjoys the chases, and how its music seems to a listener.
