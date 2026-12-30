@@ -40,8 +40,9 @@ def flying_lesson(words):
     """Explain flying after something Goku says about it."""
     return [
         say(GOKU, words),
-        Say(0, f'Tap {key("R")} twice to take off, and once to land on open ground. Moving '
-               'through the air uses energy. If it runs out over water, Goku turns back.'),
+        Say(0, f'Tap {key("R")} twice to take off, and once to land on open ground. Each '
+               'flight starts with full energy, and moving uses it up. If it runs out over water, '
+               'Goku turns back.'),
         raise_flag(LEARNED_TO_FLY)]
 
 

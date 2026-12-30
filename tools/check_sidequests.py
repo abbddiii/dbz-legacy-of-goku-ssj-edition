@@ -256,7 +256,8 @@ def fly_over_river(p, go, back):
     e.run(60)
     check('without energy he goes back', e.position() == start and not p.flying(),
           e.position())
-    e.write(ENERGY, before)
+    check('and has what he had before the flight', e.read(ENERGY, 2) >= before)
+    e.write(ENERGY, bytes(2))  # He can still fly with none.
     hop(UP, 90)
     check('he is over the river', e.position()[1] < 100, e.position())
     e.capture('sidequests-far-bank')

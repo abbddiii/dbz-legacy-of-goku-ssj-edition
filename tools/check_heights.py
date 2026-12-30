@@ -15,11 +15,10 @@ BELOW = 20  # How far below something Goku stands when he takes it.
 
 
 def fly(p, *spots):
-    """Goku has all his energy first, as after a rest at a save pad."""
-    p.e.write(ENERGY, p.e.read(ENERGY + 2, 2))
-    before = p.e.read(ENERGY, 1)[0]
+    """Goku has no energy left, but a flight gives him what he needs and takes it back."""
+    p.e.write(ENERGY, bytes(2))
     landed = p.fly(*spots)
-    print('  flew with', before - p.e.read(ENERGY, 1)[0], 'of', before, 'energy')
+    check('a flight gives no energy', p.e.read(ENERGY, 1)[0] < 5)
     check(f'Goku flies to {spots[-1]}', landed and math.dist(p.e.position(), spots[-1]) < 8,
           p.e.position())
 
