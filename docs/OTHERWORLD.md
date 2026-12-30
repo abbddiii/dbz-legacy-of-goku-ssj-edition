@@ -16,7 +16,7 @@ A path from the landing leads up through three clearings with zombies, for playe
 Below the orchard is a grove with a save pad, where Raditz waits for a rematch. Beating him alone gives 5 stat points. Goku can leave HFIL without meeting him. Goz mentions him after the race.
 
 ## Maps and flags
-Princess Snake, the lost spirits, Korin and Mr. Popo are optional, see SIDEQUESTS.md.
+Princess Snake, the lost spirits, Korin, Mr. Popo and Pepper Town are optional, see SIDEQUESTS.md.
 
 All maps are native, without their retail people and scenes. Save pads stay, at the landing and the Lookout among others.
 | Place | Map group and number |

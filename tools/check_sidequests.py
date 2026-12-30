@@ -73,6 +73,7 @@ def play(core, raw):
         if n == 4:
             points = meet(p, cast.WISE_MAN, quests.RETURNED_NEKO, 'wise man')
             check('the wise man gives stat points', points == 2, points)
+            e.write(HEALTH, bytes([20, 0]))  # As weak as a player may get here.
             p.talk(cast.HERB, lambda: p.flag(quests.ATE_HERB))
             e.run(200)
             check('the herb fills his health', e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))

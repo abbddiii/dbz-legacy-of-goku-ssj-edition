@@ -3,12 +3,12 @@
 They are optional, so nothing in the story waits for them. Each chapter calls the functions here
 for its own places.
 """
-from cast import (ATTENDANT, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO, PRINCESS_SNAKE,
-                  PUAR, ROSHI, SPIRIT, TIEN, WISE_MAN, YAMCHA)
+from cast import (ATTENDANT, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POLICE, POPO,
+                  PRINCESS_SNAKE, PUAR, ROBBER, ROSHI, SPIRIT, TIEN, TOWNSPEOPLE, WISE_MAN, YAMCHA)
 from opening import ISLAND
-from places import Place, once, until
+from places import Place, once, open_place, until
 from script import (FANFARE, Say, When, both, first_choice, flag, give_points, heal, play_sound,
-                    raise_flag, reload, say, unset, wait)
+                    raise_flag, reload, say, travel, unset, wait)
 
 # Save flags 320 to 399 are for side quests.
 MAGAZINES = range(320, 323)
@@ -16,7 +16,9 @@ RETURNED_MAGAZINES, MET_TIEN, MET_YAMCHA, FOUND_NEKO, RETURNED_NEKO = range(323,
 DANCED, BEAT_SNAKE, SNAKE_OVER, ASKED_FOR_SPIRITS = range(328, 332)
 SPIRITS, RETURNED_SPIRITS = range(332, 335), 335
 ATE_HERB = 336
+ROBBERS_BEATEN, SAVED_BANK = range(337, 340), 340
 UPSTAIRS = (5, 3)
+TOWN = (3, 1)  # One street of Hercule City, with the bank.
 MAGAZINE_AT = (ISLAND, (600, 330)), (ISLAND, (250, 200)), (UPSTAIRS, (60, 190))
 
 
@@ -168,5 +170,43 @@ def add_lookout_friends(image, text, lookout):
         say(KORIN, 'The rest went to your friends. They will need every one.')])
     place.person(POPO, (430, 300), [
         say(POPO, 'Mr. Popo watered the flowers while you were dead. Welcome back.'),
-        say(GOKU, 'Thanks, Mr. Popo! They look nice.')])
+        say(GOKU, 'Thanks, Mr. Popo! They look nice.'),
+        When(unset(SAVED_BANK),
+             say(POPO, 'There is trouble in Pepper Town, on the way to the wastelands. Robbers. '
+                       'Will you look?\n- I can spare a minute.\n- My friends need me first.'),
+             When(first_choice(), travel(TOWN, 520, 48)))])
     place.save()
+
+
+def add_town(image, text, kind, lookout):
+    """Three robbers have the police pinned down outside the bank."""
+    street = open_place(image, text, TOWN)
+    street.reroute((3, 2), lookout, (300, 420))
+    street.reroute((0, 91), TOWN, (140, 96))  # The shop stays shut.
+    for beaten, spot in zip(ROBBERS_BEATEN, ((344, 104), (384, 184), (304, 152))):
+        street.enemy(kind, ROBBER, spot, until(beaten), defeated=raise_flag(beaten))
+    safe = both(*map(flag, ROBBERS_BEATEN))
+    street.person(POLICE, (464, 104), [
+        When(both(safe, unset(SAVED_BANK)),
+             say(POLICE, 'You beat all three with your bare hands? Citizen, that was amazing!'),
+             say(GOKU, 'No problem! They were pretty slow.'),
+             say(POLICE, 'The bank would like to thank you. And if you ever need a job, call us!'),
+             raise_flag(SAVED_BANK), *reward(2)),
+        When(flag(SAVED_BANK), say(POLICE, 'All quiet, sir! Thanks to you.')),
+        When(unset(SAVED_BANK),
+             say(POLICE, 'Get back, sir! Three armed men came out of that bank, and they will '
+                         'not let us near it!'))])
+    street.person(POLICE, (464, 184), [
+        When(safe, say(POLICE, 'Between us, I was hiding.')),
+        When(flag(SAVED_BANK), say(POLICE, 'Please tell nobody.'))])
+    lines = [('Is it over? I only came to buy bread!', 'What a day! I am going home.'),
+             ('Aliens on the news, robbers in the street. I want to live in South City!',
+              'Did you see that? One man, no gun, three robbers!'),
+             ('I only guard the shop. That bank is not my problem.',
+              'I would have done it myself, you know. My knee hurts today.'),
+             ('Shh! Keep your head down!', 'You were so cool, mister! Do it again!')]
+    spots = (80, 112), (56, 184), (184, 104), (528, 136)
+    for who, spot, (before, after) in zip(TOWNSPEOPLE, spots, lines):
+        street.person(who, spot, [When(flag(SAVED_BANK), say(who, after)),
+                                  When(unset(SAVED_BANK), say(who, before))])
+    street.save()

@@ -13,7 +13,7 @@ from places import ALWAYS, ON_ARRIVAL, find_map, once, open_place, tune, until
 from script import (DOWN, GIVE_POINTS, LEFT, PLAYER, RIGHT, UP, Say, When, both, face,
                     first_choice, flag, give_points, heal, lie_down, raise_flag, reload, say,
                     stand_up, travel, unset, wait, walk, wear)
-from sidequests import add_lookout_friends, add_princess_snake, add_spirits
+from sidequests import TOWN, add_lookout_friends, add_princess_snake, add_spirits, add_town
 from story import BANDITS, RADITZ_TYPE
 
 SNAKE_WAY = (1, 1)
@@ -37,7 +37,7 @@ TRAINED, HOME = 216, 217  # The original scripts use 187 to 215.
 # Optional scenes take flags from 300 up, clear of the story's.
 FOUND_BROTHER, BEAT_BROTHER, REMATCH_OVER = 300, 301, 302
 ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this chapter uses it.
-SNAKE_TYPE = 71  # Nothing else in the story uses it either.
+SNAKE_TYPE, ROBBER_TYPE = 71, 72  # Nothing else in the story uses these either.
 GOKU = LIVING_GOKU.portrait
 # King Kai's planet borrows a map whose name is text the rest of the story does not show.
 PLACE_NAMES, NAME_FIELD = 0x6BCE8, 12
@@ -53,9 +53,10 @@ def add_give_points(image):
     image.point(COMMANDS + 4*GIVE_POINTS, routine + 1)  # The low bit marks Thumb code.
 
 
-def name_planet(image):
-    name = image.put("King Kai's Planet".encode('utf-16-le') + bytes(2))
-    image.point(PLACE_NAMES + 4*image.word(find_map(image, PLANET) + NAME_FIELD), name)
+def name_place(image, key, name):
+    """Rename a place, and all other maps that share its name."""
+    image.point(PLACE_NAMES + 4*image.word(find_map(image, key) + NAME_FIELD),
+                image.put(name.encode('utf-16-le') + bytes(2)))
 
 
 def goku(text):
@@ -285,10 +286,13 @@ def fill_lookout(image, text):
 
 def add_otherworld(image, text, alge):
     add_give_points(image)
-    name_planet(image)
+    name_place(image, PLANET, "King Kai's Planet")
+    name_place(image, TOWN, 'Pepper Town')
     tune(image, ZOMBIE[0], experience=30, hp=45, level=5, strength=12, power=0, endurance=6)
     tune(image, SNAKE_TYPE, like=BANDITS, level=6, hp=110, experience=90, strength=12, power=0,
          endurance=5)
+    tune(image, ROBBER_TYPE, like=BANDITS, level=5, hp=45, experience=60, strength=11, power=0,
+         endurance=6)
     fill_snake_way(image, text)
     fill_landing(image, text)
     fill_race(image, text)
@@ -300,3 +304,4 @@ def add_otherworld(image, text, alge):
     add_princess_snake(image, text, SNAKE_WAY, SNAKE_TYPE)
     add_spirits(image, text, LANDING, SIDE_PATHS)
     add_lookout_friends(image, text, LOOKOUT)
+    add_town(image, text, ROBBER_TYPE, LOOKOUT)
