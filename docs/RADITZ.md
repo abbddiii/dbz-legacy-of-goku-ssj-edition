@@ -20,7 +20,7 @@ All maps are native. Retail people and scenes are removed, and save pads kept.
 | Goku's house, inside and outside | (2, 1) to (2, 5), and (2, 8) |
 | Woods | (2, 9) to (2, 14). Retail enemies stay. |
 | Forest village and one of its huts, optional | (15, 1) and (15, 33) |
-| Forest north of the village, optional | (15, 2) to (15, 4), and (15, 7) |
+| Forest north of the village, optional | (15, 2) to (15, 9) |
 | Flower hollow, optional | (1, 13) |
 | Crash site | (6, 16) |
 | King Yemma's office | (1, 3) |

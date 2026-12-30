@@ -104,7 +104,8 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - Cory's little brother has the look of the boy on the ledge, sprite 343 and portrait 182. The original's text also gives both portrait 7.
 - Sue's father, sprite 365, portrait 195, from ALGE art 22 and portrait 33. Her mother has the look of the boy's mother in Pepper Town, sprite 344 and portrait 183.
 - The brothers' mother, sprite 366, portrait 196, from ALGE art 50 and portrait 65. She only stands.
-- The flowers, sprite 367, and the toy boat, sprite 368, are new drawings by tools/cast.py. No portrait.
+- The flowers, sprite 367, the toy boat, sprite 368, and the stepping stones, sprite 369, are new drawings by tools/cast.py. No portrait.
+- The old man across the river has the look of Neko's owner, sprite 326 and portrait 176. The original gives both the same portrait. Here they are brothers, because both can be met in the same game.
 
 ### Namek chapter
 VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in the captures of tools/check_namek.py (local/namek-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.

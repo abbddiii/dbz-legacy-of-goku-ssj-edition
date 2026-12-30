@@ -60,7 +60,7 @@ FALLEN_FRIEZA = Look(361, 192)
 CAPSULE = Look(362, 0)
 # In the forest village.
 SUE, CORY, SUES_FATHER, APRON_MOTHER = (Look(363 + n, 193 + n) for n in range(4))
-FLOWERS, BOAT = Look(367, 0), Look(368, 0)
+FLOWERS, BOAT, STEPPING_STONE = Look(367, 0), Look(368, 0), Look(369, 0)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -302,6 +302,15 @@ def add_boat(art):
          '......1222221.', '......1.......', '13333333333331', '.144444444441.', '..1111111111..'])
 
 
+def add_stepping_stone(art):
+    return add_drawing(
+        art, [(56, 48, 48), (184, 176, 168), (144, 136, 128), (104, 96, 96)],
+        ['.....11111111111.....', '...112222222222211...', '.1122222222232222211.',
+         '122222322222222222221', '122222222222222322221', '132222222232222222231',
+         '143332222222222333341', '.1443333333333333441.', '...114444444444411...',
+         '.....11111111111.....'])
+
+
 def add_artifact(art, color):
     """Draw a round jewel in a gold ring."""
     dark = tuple(n//2 for n in color)
@@ -392,7 +401,7 @@ def add_cast(art, games):
     made += [add_stander(art, alge, source, name) for source, name in (
         (LOG1_SUE, 'sue'), (LOG1_CORY, 'cory'), (LOG1_SUES_FATHER, 'sues-father'),
         (LOG1_APRON_MOTHER, 'apron-mother'))]
-    made += [add_flowers(art), add_boat(art)]
+    made += [add_flowers(art), add_boat(art), add_stepping_stone(art)]
     if made != [KRILLIN, BULMA, GOHAN, RADITZ, CHICHI, FALLEN_RADITZ, BEAM, MEZ, GOZ, KAMI,
                 NAPPA, FALLEN_NAPPA, VEGETA, FALLEN_VEGETA, GREAT_APE, SAIBAMAN, YOUNG_GOHAN,
                 MAGAZINE, NEKO, WISE_MAN, PRINCESS_SNAKE, ATTENDANT, HERB, ROBBER, POLICE,
@@ -400,5 +409,5 @@ def add_cast(art, games):
                 BLUE_SOLDIER, *ARTIFACTS, LOST_BOY, MOTHER, WOLF, NAMEK_VEGETA, ARMORED_KRILLIN,
                 ARMORED_GOHAN, RECOOME, BURTER, JEICE, GINYU, FALLEN_RECOOME, FALLEN_BURTER,
                 FALLEN_JEICE, FALLEN_GINYU, *FRIEZA, FALLEN_FRIEZA, CAPSULE, SUE, CORY,
-                SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT]:
+                SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE]:
         raise ValueError(f'Cast numbers changed: {made}')

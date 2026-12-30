@@ -5,14 +5,14 @@ docs/SIDEQUESTS.md lists its quests.
 """
 from cast import (APRON_MOTHER, BOAT, CORY, FLOWERS, GOKU, LOST_BOY, MOTHER, SUE, SUES_FATHER,
                   WOLF)
-from places import ALWAYS, NAME_FIELD, ON_ARRIVAL, name_place, once, open_place, until
+from places import NAME_FIELD, name_place, once, open_place, until
+from river import add_river
 from script import (FANFARE, PLAYER, UP, When, both, face, first_choice, flag, heal, play_sound,
                     raise_flag, say, travel, unset, vanish, walk)
 from sidequests import reward
 
 VILLAGE, HUT, HOLLOW = (15, 1), (15, 33), (1, 13)
 FOREST, FORK, CLIFFS, POND = (15, 2), (15, 3), (15, 4), (15, 7)
-DEEPER = {CLIFFS: ((15, 5), (176, 0, 305, 24)), POND: ((15, 8), (104, 0, 161, 24))}
 ENTRANCE, WAY_OUT = (400, 660), (288, 696, 512, 712)
 HOME_FROM_CLIFFS, HOME_FROM_HOLLOW = (160, 264), (272, 356)
 
@@ -44,12 +44,13 @@ def add_village(image, text, clearing, way_back, wolf):
     hut.save()
     for key in FOREST, FORK:
         open_place(image, text, key).save()
-    cliffs = open_forest_end(image, text, CLIFFS)
+    cliffs = open_place(image, text, CLIFFS)
     add_wolves(cliffs, wolf)
     cliffs.save()
-    pond = open_forest_end(image, text, POND)
+    pond = open_place(image, text, POND)
     add_boat(pond)
     pond.save()
+    add_river(image, text)
     hollow = open_place(image, text, HOLLOW)
     hollow.copy(NAME_FIELD, FOREST)  # It shares King Kai's name in Buu's Fury.
     for way_out in (1, 12), (1, 14):
@@ -58,18 +59,6 @@ def add_village(image, text, clearing, way_back, wolf):
         play_sound(FANFARE), say(GOKU, "They're pretty! Cory will like these."),
         raise_flag(PICKED_FLOWERS), travel(VILLAGE, *HOME_FROM_HOLLOW)])
     hollow.save()
-
-
-def open_forest_end(image, text, key):
-    """A clearing where Goku turns back, because the retail forest goes on from there."""
-    place = open_place(image, text, key)
-    further, area = DEEPER[key]
-    place.close_exits_to(further)
-    left, _, right, bottom = area
-    place.region([
-        say(GOKU, 'That only leads deeper into the forest. Gohan is the other way!'),
-        travel(key, (left + right)//2, bottom + 40)], ALWAYS, ON_ARRIVAL, area)
-    return place
 
 
 def add_sue(village):
@@ -95,7 +84,7 @@ def add_sue(village):
 
 def add_wolves(cliffs, wolf):
     """Wolves keep Sue on the cliffs."""
-    for beaten, spot in zip(WOLVES_BEATEN, ((120, 104), (176, 144), (232, 72))):
+    for beaten, spot in zip(WOLVES_BEATEN, ((120, 104), (176, 144), (184, 72))):
         cliffs.enemy(wolf, WOLF, spot, until(beaten), defeated=raise_flag(beaten))
     cliffs.person(SUE, (56, 72), when=until(FOUND_SUE), steps=[
         When(both(*map(flag, WOLVES_BEATEN)),

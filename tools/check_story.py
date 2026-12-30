@@ -233,7 +233,8 @@ class Player:
         """Leave through the exit that leads to a map, fighting on the way."""
         at, = Place(self.image, None, self.here()).exits_to(key)
         left, top, right, bottom = struct.unpack_from('<4H', self.image.data, at + 8)
-        # Walls can cover part of an exit.
+        # Walls can cover part of an exit, and at its very edge he may walk past it.
+        left, top = (low + 8*(high - low > 16) for low, high in ((left, right), (top, bottom)))
         spots = [(x, y) for x in range(left, right, 8) for y in range(top, bottom, 8)
                  if self.fits(x//8, y//8) and self.route(x, y)]
         self.go(*min(spots, key=lambda spot: math.dist(spot, self.e.position())), frames=9000,

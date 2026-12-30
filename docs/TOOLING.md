@@ -26,7 +26,7 @@ The build needs only Python 3.10 or newer and takes a few seconds. It uses the S
 - tools/cast.py names everyone's sprite and portrait and adds the new ones.
 - tools/script.py writes the game's bytecode, conversations and text.
 - tools/places.py edits a map's people, enemies, scenes and exits.
-- tools/sidequests.py and tools/village.py hold optional content.
+- tools/sidequests.py, tools/village.py and tools/river.py hold optional content.
 - tools/story.py, tools/otherworld.py, tools/saiyans.py and tools/namek.py hold the story itself, one file per chapter: who stands where and what they say.
 - tools/levels.py starts the engine at level 1 and sets Goku's stats.
 - tools/opening.py starts a new game on the island and closes off the retail story.

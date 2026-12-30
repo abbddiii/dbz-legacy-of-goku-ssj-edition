@@ -8,12 +8,13 @@ visual review.
 import math
 
 import cast
+import river
 import sidequests as quests
 import story
 import village
 from check_otherworld import survive
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS, Player
-from emulator import LEFT, UP, check, read_build
+from emulator import LEFT, RIGHT, UP, check, read_build
 from script import DYNA_CAP
 
 
@@ -44,16 +45,6 @@ def visit_village(p):
         p.go_back(place)
         arrive(place)
 
-    def turn_back(*spot):
-        """The deeper forest is closed. Goku says so and stays on the map."""
-        place = p.here()
-        p.go(*spot)
-        p.e.run(100, UP)
-        p.free()
-        p.e.run(100)
-        check('Goku turns back where the forest goes deeper',
-              p.here() == place and p.e.position()[1] > 40, p.e.position())
-
     go(village.VILLAGE, 264, 8)
     p.avoid_doors = True
     p.e.capture('sidequests-village')
@@ -66,13 +57,10 @@ def visit_village(p):
     go(village.FOREST, 268, 8)
     go(village.FORK, 240, 8)
     go(village.POND, 40, 8)
-    turn_back(132, 48)
     points = meet(p, cast.LOST_BOY, village.RETURNED_BOAT, 'boat')
     check('the boat brings a stat point', points == 1, points)
-    back(village.FORK)
-    go(village.CLIFFS, 324, 8)
+    cross_river(p, go, back)
     survive(p, 'the wolves on the cliffs')
-    turn_back(240, 48)
     before = p.e.read(POINTS, 1)[0]
     x, y = p.nearest(cast.SUE)
     p.go(x, y + 28, around=(x, y))
@@ -95,6 +83,49 @@ def visit_village(p):
     p.go(400, 704)
     arrive(story.WOODS[2])
     p.avoid_doors = False
+
+
+def cross_river(p, go, back):
+    """Go around from the pond to the cliffs, and on the way help the old man over the river."""
+    stones = {place: flag for flag, (place, _) in river.STONES.items()}
+
+    def find_stone():
+        meet(p, cast.STEPPING_STONE, stones[p.here()], f'stone {p.here()}')
+        check('Goku finds a flat stone', p.flag(stones[p.here()]))
+
+    def call_over(done):
+        p.go(240, 264)
+        p.e.run(20, UP)
+        p.press_until(done, 'the old man')
+        p.free()
+
+    go((15, 8), 132, 8)
+    find_stone()
+    go(river.RIVER, 250, 8)
+    p.go(300, 320)
+    p.e.run(100, RIGHT)
+    p.free()
+    p.e.run(100)
+    check('Goku turns back where the forest goes deeper',
+          p.here() == river.RIVER and p.e.position()[0] < 350, p.e.position())
+    call_over(lambda: not p.can_walk())
+    check('three stones are needed', not p.flag(river.STONES_LAID))
+    back((15, 6))
+    find_stone()
+    back((15, 5))
+    find_stone()
+    go((15, 6), 60, 8)
+    go(river.RIVER, 72, 8)
+    before = p.e.read(POINTS, 1)[0]
+    call_over(lambda: p.flag(river.CROSSED))
+    p.e.run(200)
+    p.free()
+    p.e.capture('sidequests-crossed')
+    points = p.e.read(POINTS, 1)[0] - before
+    check('the old man crosses and gives a stat point', points == 1, points)
+    back((15, 6))
+    back((15, 5))
+    back(village.CLIFFS)
 
 
 def play(core, raw):
