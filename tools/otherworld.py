@@ -10,9 +10,10 @@ from cast import GOKU as LIVING_GOKU
 from log1 import read_map
 from maps import door, joined_exit, replace_map
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
-from script import (DOWN, FANFARE, GIVE_POINTS, KAIOKEN, LEFT, PLAYER, RIGHT, UP, Say, When, both,
-                    face, first_choice, flag, give_points, heal, learn_skill, lie_down, play_sound,
-                    raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
+from script import (DOWN, FANFARE, GIVE_POINTS, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER, RIGHT, UP, Say,
+                    When, both, face, first_choice, flag, forget_skill, give_points, heal,
+                    learn_skill, lie_down, play_sound, raise_flag, reload, say, stand_up,
+                    travel, unset, wait, walk, wear)
 from sidequests import (TOWN, add_lookout_friends, add_lost_boy, add_princess_snake, add_spirits,
                         add_town)
 from story import BANDITS, RADITZ_TYPE
@@ -55,6 +56,14 @@ def add_give_points(image):
 
 def goku(text):
     return Say(GOKU, text)
+
+
+KAIOKEN_LESSON = [
+    say(KING_KAI, 'And one more thing, my own secret: the Kaio-ken! It makes you faster and '
+                  'stronger for a short time.'),
+    learn_skill(KAIOKEN) + raise_flag(TAUGHT_KAIOKEN) + play_sound(FANFARE),
+    say(KING_KAI, 'Choose it the same way, hold B, then let go. You are an easy target while you '
+                  'do. When it wears off, catch your breath before you try again!')]
 
 
 def fill_snake_way(image, text):
@@ -218,12 +227,13 @@ def fill_planet(image, text, alge):
              give_points(TRAINING),
              say(KING_KAI, 'All that running made you much stronger. Look at your status screen, '
                            'you have 10 points to spend!'),
-             say(KING_KAI, 'You are ready for my secret attack, the Kaio-ken! It makes you '
-                           'faster and stronger for a short time.'),
-             learn_skill(KAIOKEN), raise_flag(TAUGHT_KAIOKEN), play_sound(FANFARE),
-             say(KING_KAI, 'Choose it like any other attack, hold B to gather power, then let '
-                           'go. You are an easy target while you do. When it wears off, '
-                           'catch your breath before you try again!'),
+             say(KING_KAI, 'You have earned a real attack, too. This is the Kamehameha! It beats '
+                           'anything you have fired so far.'),
+             # A save from an older build may have it already.
+             forget_skill(KAMEHAMEHA) + learn_skill(KAMEHAMEHA) + play_sound(FANFARE),
+             say(KING_KAI, 'Press L to choose it. Then hold B to gather energy, and let go to '
+                           'fire.'),
+             *KAIOKEN_LESSON,
              say(KING_KAI, 'Wait... My antennae are buzzing. Your friends have all seven Dragon '
                            'Balls, and they have made their wish!'),
              goku('Then I can go home! Thank you, King Kai. I hope I never have to come back!'),
