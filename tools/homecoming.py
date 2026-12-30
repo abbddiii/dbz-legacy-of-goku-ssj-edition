@@ -8,11 +8,12 @@ from cast import (BRIEF, BULMA, CHICHI, KAMI, KRILLIN, OLD_NAMEKIAN, PICCOLO, RO
 from flags import FREE, HOME_AGAIN, MET_FRIENDS, STORY_OVER
 from frieza import SUPER_SAIYAN
 from namek import ARRIVAL, LAB
-from otherworld import LOOKOUT, goku
+from otherworld import LOOKOUT
 from places import STEPPED_ON, Place, once
 from script import (DOWN, FANFARE, LEFT, PLAYER, RIGHT, UP, Say, When, both, face, first_choice,
                     flag, learn_skill, play_sound, raise_flag, roll_credits, say, second_choice,
                     travel, unset, wait, walk)
+from steps import goku
 from story import BEACH, HOME, ISLAND
 
 CREDITS_SKIP = 0x3726  # Where the code that rolls them says whether a button may end them.

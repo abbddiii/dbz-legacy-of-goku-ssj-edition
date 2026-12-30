@@ -5,22 +5,20 @@ the way up to Burter and Jeice, and Captain Ginyu only fights once they are beat
 """
 from cast import (BURTER, FALLEN_BURTER, FALLEN_GINYU, FALLEN_JEICE, FALLEN_RECOOME, GINYU, JEICE,
                   KRILLIN, NAMEK_VEGETA, RECOOME, YOUNG_GOHAN)
+from enemies import BURTER_TYPE, CYBORGS, GINYU_TYPE, GUNMEN, JEICE_TYPE, RECOOME_TYPE
 from flags import (BURTER_BEATEN, CALLED_GINYU, CALLED_PAIR, CALLED_RECOOME, GINYU_BEATEN,
                    JEICE_BEATEN, RECOOME_BEATEN, SAW_SQUAD, SQUAD_DONE)
 from maps import door, keep_in_reach
 from moves import GUNMAN, Plan
 from music import CANYON, CHAMPION, TOURNAMENT
 from namek import TEMPLE, VALLEY, open_original
-from otherworld import goku
 from places import once, tune, until
 from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face,
                     first_choice, flag, play_music, play_sound, raise_flag, reload, say, travel,
                     unset, wait, walk, when_true)
 from ship import ISLANDS, ISLANDS_START
-from story import CYBORGS, GUNMEN
+from steps import goku
 
-# Enemy types that nothing else in the story uses.
-RECOOME_TYPE, BURTER_TYPE, JEICE_TYPE, GINYU_TYPE = 97, 98, 99, 101
 START, PAD = (664, 584), (740, 408)
 FRIENDS = {KRILLIN: (640, 536), YOUNG_GOHAN: (712, 536), NAMEK_VEGETA: (704, 488)}
 AFTER = {KRILLIN: (456, 472), YOUNG_GOHAN: (456, 504), NAMEK_VEGETA: (552, 456)}

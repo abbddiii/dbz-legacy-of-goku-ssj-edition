@@ -10,13 +10,11 @@ from lessons import flying_lesson
 from log1 import read_map
 from maps import open_air
 from namek import ORIGINALS, TEMPLE_GATE, VALLEY
-from otherworld import goku
 from places import Place, once
-from script import (FANFARE, HERBS, LEFT, PLAYER, RIGHT, SENZU_BEAN, both, face, flag,
-                    give_item, heal, play_sound, raise_flag, reload, say, travel, unset, vanish,
-                    wait)
+from script import (FANFARE, HERBS, LEFT, PLAYER, RIGHT, SENZU_BEAN, both, face, flag, give_item,
+                    heal, play_sound, raise_flag, reload, say, travel, unset, vanish, wait)
 from ship import CROSSINGS, EMPTY_HOUSE, ISLANDS, WAYS_BACK
-from sidequests import reward
+from steps import goku, reward
 
 # The original has Senzu Beans at the same spots, and herbs at the others.
 BEAN_SPOTS = {TEMPLE_GATE: (920, 64), VALLEY: (232, 280)}

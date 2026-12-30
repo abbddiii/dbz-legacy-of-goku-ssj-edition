@@ -3,18 +3,20 @@
 It is the road of The Legacy of Goku. Only the woods and one street are on Goku's way. The bank,
 its robbers and the lost boy are beside it, for whoever has the time.
 """
-from cast import (GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE, ROBBER, TOWNSPEOPLE, WOLF)
+from cast import GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE, ROBBER, TOWNSPEOPLE, WOLF
+from enemies import ROBBER_TYPE, WOLF_TYPE
 from flags import (ASKED_FOR_BOY, BOY_HOME, FOUND_BOY, IN_TOWN, ON_ROAD, PICCOLO_DEAD,
                    ROBBERS_BEATEN, SAVED_BANK)
 from log1 import read_map
 from maps import door, replace_map
 from music import INDOORS, WOODS
-from otherworld import LOOKOUT, ROBBER_TYPE, WASTES, WASTES_START, WOLF_TYPE
+from otherworld import LOOKOUT, WASTES, WASTES_START
 from places import NAME_FIELD, Place, name_place, once, open_place, until
 from script import (DOWN, DYNA_CAP, PLAYER, SENZU_BEAN, UP, When, both, carries, face,
                     first_choice, flag, give_item, heal, lacks, raise_flag, say, take_item, travel,
                     unset)
-from sidequests import NORTH_WOODS, TOWN, add_capsule, reward, until_home
+from sidequests import NORTH_WOODS, TOWN, add_capsule
+from steps import reward, until_home
 
 STREET, CAFE = (3, 2), (3, 20)  # Another street of Hercule City. TOWN is the one with the bank.
 # Maps of Buu's Fury that this story has no use for, and those of the original that replace them.

@@ -7,25 +7,23 @@ breaking apart. The story ends in homecoming.py.
 from struct import unpack_from
 
 from art import FIRST_SPRITE, SPRITES
-from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, FALLEN_FRIEZA, FRIEZA, GOKU, KING_KAI,
-                  SUPER_GOKU)
+from cast import ARMORED_GOHAN, ARMORED_KRILLIN, FALLEN_FRIEZA, FRIEZA, GOKU, KING_KAI, SUPER_GOKU
+from enemies import CYBORGS, FRIEZA_TYPES
 from flags import (FACED_FRIEZA, FORMS_BEATEN, FORMS_TALKED, FRIEZA_BEATEN, HOME_AGAIN,
                    KRILLIN_LOST, SHIP_DONE)
 from maps import wall_off
 from music import DANGER, DOOM, LAST_FIGHT, TYRANT
 from namek import LANDING, ORIGINALS, open_original
-from otherworld import goku
 from places import NAME_FIELD, Place, tune, until
-from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, When, blast, both,
-                    face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
-                    travel, unset, wait, walk, wear)
+from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, When, blast, both, face, first_choice,
+                    flag, heal, play_music, play_sound, raise_flag, say, travel, unset, wait, walk,
+                    wear)
 from ship import CRATER
-from story import BEACH, CYBORGS, ISLAND
+from steps import goku
+from story import BEACH, ISLAND
 
 PLAINS, DYING_PLAINS = (21, 23), (21, 25)
 ORIGINALS.update({PLAINS: 40, DYING_PLAINS: 41})
-# Enemy types that nothing else in the story uses.
-FORMS = 102, 103, 104, 105
 SUPER_SAIYAN = 20  # The skill to transform.
 # Rows of 24 bytes, one for each way a player's character can look.
 APPEARANCES, APPEARANCE_SIZE = 0x6B82EC, 24
@@ -38,10 +36,10 @@ FRIENDS = {ARMORED_KRILLIN: (176, 448), ARMORED_GOHAN: (168, 496)}
 
 def set_enemies(image):
     for kind, level, hp, experience, strength, power, endurance in (
-            (FORMS[0], 12, 300, 400, 15, 13, 11),
-            (FORMS[1], 13, 360, 500, 17, 14, 12),
-            (FORMS[2], 14, 460, 600, 18, 16, 13),
-            (FORMS[3], 17, 800, 2000, 18, 17, 13)):
+            (FRIEZA_TYPES[0], 12, 300, 400, 15, 13, 11),
+            (FRIEZA_TYPES[1], 13, 360, 500, 17, 14, 12),
+            (FRIEZA_TYPES[2], 14, 460, 600, 18, 16, 13),
+            (FRIEZA_TYPES[3], 17, 800, 2000, 18, 17, 13)):
         tune(image, kind, like=CYBORGS, level=level, hp=hp, experience=experience,
              strength=strength, power=power, endurance=endurance)
 
@@ -99,7 +97,7 @@ def face_frieza(plains):
 def first_form(plains):
     fighting = both(flag(FACED_FRIEZA), unset(FORMS_BEATEN[0]))
     plains.scene([play_music(TYRANT)], fighting)
-    plains.enemy(FORMS[0], FRIEZA[0], RIVAL, fighting, change(0))
+    plains.enemy(FRIEZA_TYPES[0], FRIEZA[0], RIVAL, fighting, change(0))
 
 
 def change(n):
@@ -110,7 +108,7 @@ def change(n):
 def next_form(plains, n, words):
     """Frieza has changed. He talks about it and fights on."""
     here = both(flag(FORMS_BEATEN[n-1]), unset(FORMS_BEATEN[n]))
-    plains.talk_first(FORMS[n], FRIEZA[n], RIVAL, here, FORMS_TALKED[n-1],
+    plains.talk_first(FRIEZA_TYPES[n], FRIEZA[n], RIVAL, here, FORMS_TALKED[n-1],
                       [play_music(TYRANT), *words], (PLAINS, *START), TYRANT, change(n))
 
 
@@ -133,7 +131,7 @@ def turn_super(plains):
     """Goku transforms, sends Gohan away and fights on while the planet breaks up."""
     angry = both(flag(KRILLIN_LOST), unset(FRIEZA_BEATEN))
     plains.person(ARMORED_GOHAN, FRIENDS[ARMORED_GOHAN], when=both(angry, unset(FORMS_TALKED[2])))
-    plains.talk_first(FORMS[3], FRIEZA[3], RIVAL, angry, FORMS_TALKED[2], [
+    plains.talk_first(FRIEZA_TYPES[3], FRIEZA[3], RIVAL, angry, FORMS_TALKED[2], [
         play_music(DANGER) + face(PLAYER, RIGHT) + wait(40),
         goku('Krillin... He never hurt anybody. He was my best friend.'),
         say(FRIEZA[3], 'Was he? Then the boy is next.'),

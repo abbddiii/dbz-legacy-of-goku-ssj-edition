@@ -3,8 +3,8 @@
 It stands on Buu's Fury's own village and forest maps. Everything here is optional, and
 docs/SIDEQUESTS.md lists its quests.
 """
-from cast import (APRON_MOTHER, BOAT, CORY, FLOWERS, GOKU, LOST_BOY, MOTHER, SUE, SUES_FATHER,
-                  WOLF)
+from cast import APRON_MOTHER, BOAT, CORY, FLOWERS, GOKU, LOST_BOY, MOTHER, SUE, SUES_FATHER, WOLF
+from enemies import BANDITS
 from flags import (ASKED_FOR_BOAT, ASKED_FOR_FLOWERS, ASKED_FOR_SUE, FOUND_SUE, GAVE_FLOWERS,
                    PICKED_FLOWERS, RETURNED_BOAT, SUE_HOME, WOLVES_BEATEN)
 from follow import follow
@@ -12,7 +12,7 @@ from places import ALWAYS, NAME_FIELD, ON_ARRIVAL, Place, name_place, once, open
 from river import add_river
 from script import (EQUAL, FANFARE, PLAYER, When, both, first_choice, flag, heal, play_sound,
                     raise_flag, reload, say, travel, unset, vanish, walk)
-from sidequests import reward, until_home
+from steps import reward, until_home
 
 VILLAGE, HUT, HOLLOW = (15, 1), (15, 33), (1, 13)
 FOREST, FORK, CLIFFS, POND = (15, 2), (15, 3), (15, 4), (15, 7)
@@ -25,7 +25,7 @@ NOT_LEADING_SUE = flag(FOUND_SUE) + flag(SUE_HOME) + bytes([EQUAL])
 WITH_SUE = [VILLAGE, HUT, FOREST, FORK, *((15, n) for n in range(5, 12))]
 
 
-def add_village(image, text, clearing, way_back, wolf):
+def add_village(image, text, clearing, way_back):
     """Fill the village. It leads back to a clearing of the woods, at the spot `way_back`."""
     name_place(image, VILLAGE, 'Forest Village')
     village = open_place(image, text, VILLAGE)
@@ -62,12 +62,12 @@ def add_village(image, text, clearing, way_back, wolf):
         open_place(image, text, key).save()
     cliffs = open_place(image, text, CLIFFS)
     behind, = follow(image, FOUND_SUE)
-    add_wolves(cliffs, wolf, behind)
+    add_wolves(cliffs, behind)
     cliffs.save()
     pond = open_place(image, text, POND)
     add_boat(pond)
     pond.save()
-    add_river(image, text, wolf)
+    add_river(image, text)
     for key in WITH_SUE:
         place = Place(image, text, key)
         place.follower(SUE, behind, LEADING_SUE)
@@ -104,10 +104,10 @@ def add_sue(village):
              say(SUE, "Hi, Goku! I'm not allowed up the cliffs anymore."))])
 
 
-def add_wolves(cliffs, wolf, behind):
+def add_wolves(cliffs, behind):
     """Wolves keep Sue on the cliffs. Then she follows Goku home, as in the original."""
     for beaten, spot in zip(WOLVES_BEATEN, ((120, 104), (176, 144), (184, 72))):
-        cliffs.enemy(wolf, WOLF, spot, until(beaten), defeated=raise_flag(beaten))
+        cliffs.enemy(BANDITS, WOLF, spot, until(beaten), defeated=raise_flag(beaten))
     cliffs.person(SUE, (56, 72), when=until(SUE_HOME), behavior=behind, steps=[
         When(both(*map(flag, WOLVES_BEATEN)),
              say(SUE, 'You beat them all! Can you take me home, mister?'),

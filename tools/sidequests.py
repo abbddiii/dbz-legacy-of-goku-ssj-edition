@@ -5,6 +5,7 @@ for its own places.
 """
 from cast import (ATTENDANT, CAPSULE, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO,
                   PRINCESS_SNAKE, PUAR, ROSHI, SPIRIT, TIEN, WISE_MAN, YAMCHA)
+from enemies import SNAKE_TYPE
 from flags import (ASKED_FOR_MAGAZINES, ASKED_FOR_NEKO, ASKED_FOR_SPIRITS, ATE_WOODS_HERB,
                    BEAT_SNAKE, DANCED, FOUND_CAPSULES, FOUND_MAGAZINES, FOUND_NEKO,
                    HEARD_OF_ROBBERS, HOME_AGAIN, MET_TIEN, MET_YAMCHA, PICCOLO_DEAD,
@@ -16,25 +17,15 @@ from music import DANCE
 from opening import ISLAND
 from places import Place, once, until
 from script import (ADD, DYNA_CAP, EQUAL, FANFARE, HERBS, PUSH, SENZU_BEAN, Say, When, both,
-                    carries, first_choice, flag, give_item, give_points, heal, lacks, play_music,
-                    play_sound, raise_flag, reload, say, travel, unset, vanish, wait)
+                    carries, first_choice, flag, give_item, heal, lacks, play_music, play_sound,
+                    raise_flag, reload, say, travel, unset, vanish, wait)
+from steps import reward, until_home
 
 IN_LINE = (120, 88), (104, 104), (120, 120)  # Where the spirits stand, once they are back.
 UPSTAIRS = (5, 3)
 TOWN = (3, 1)  # One street of Hercule City, with the bank.
 NORTH_WOODS = (3, 10)  # A map of a school in Buu's Fury. See north_road.py.
 MAGAZINE_AT = (ISLAND, (600, 330)), (ISLAND, (250, 200)), (UPSTAIRS, (60, 190))
-
-
-def reward(points):
-    """Give stat points, and say so."""
-    return [give_points(points) + play_sound(FANFARE),
-            Say(0, f'You gained {points} stat point{"s" if points > 1 else ""}!')]
-
-
-def until_home(before, after):
-    """Steps for the time before Goku comes home from Namek, and others for afterwards."""
-    return [When(unset(HOME_AGAIN), *before), When(flag(HOME_AGAIN), *after)]
 
 
 # What Roshi says first when Goku talks to him. Later steps come first, so that none runs right
@@ -151,7 +142,7 @@ def add_friends(image, text, woods):
     camp.save()
 
 
-def add_princess_snake(image, text, road, kind):
+def add_princess_snake(image, text, road):
     """She waits on Snake Way, and Goku can walk right past her."""
     spot = 560, 144
     place = Place(image, text, road)
@@ -165,7 +156,7 @@ def add_princess_snake(image, text, road, kind):
              raise_flag(DANCED), reload(road))])
     dancing = both(flag(DANCED), unset(BEAT_SNAKE))
     place.scene([play_music(DANCE)], dancing)
-    place.enemy(kind, PRINCESS_SNAKE, spot, dancing,
+    place.enemy(SNAKE_TYPE, PRINCESS_SNAKE, spot, dancing,
                 defeated=raise_flag(BEAT_SNAKE) + wait(60) + reload(road))
     place.person(PRINCESS_SNAKE, spot, when=once(BEAT_SNAKE), steps=[
         say(PRINCESS_SNAKE, 'Hmph! Go and find your King Kai. See if he dances.')])

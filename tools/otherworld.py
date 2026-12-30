@@ -5,9 +5,9 @@ up and the map loads again, with the runner somewhere else or gone.
 """
 from struct import pack
 
-from art import Look
-from cast import (BARRIER, BUBBLES, FALLEN_RADITZ, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ)
-from cast import GOKU as LIVING_GOKU
+from cast import (BARRIER, BUBBLES, FALLEN_RADITZ, GOKU, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ,
+                  ZOMBIE)
+from enemies import BANDITS, RADITZ_TYPE, ROBBER_TYPE, SNAKE_TYPE, WOLF_TYPE, ZOMBIE_TYPE
 from flags import (BACK_ON_EARTH, BEAT_BROTHER, BUBBLES_RAN, CAUGHT_GOZ, FELL, FOUND_BROTHER,
                    GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, GREGORY_RAN, GREGORY_STARTED, LANDED_IN_HFIL,
                    LEFT_HFIL, LONG_WALK, MET_KAI, MET_MEZ, PICCOLO_DEAD, PICKED_FRUIT,
@@ -16,13 +16,13 @@ from log1 import read_map
 from maps import door, joined_exit, keep_in_reach, replace_map
 from music import BROTHERS
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
-from script import (DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA, LEFT,
-                    PLAYER, RIGHT, SPIRIT_BOMB, UP, Say, When, both, face, first_choice, flag,
-                    forget_skill, give_points, heal, learn_skill, lie_down, play_music, play_sound,
-                    raise_flag, reload, say, stand_up, travel, unset, wait, walk, wear)
+from script import (DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER,
+                    RIGHT, SPIRIT_BOMB, UP, When, both, face, first_choice, flag, forget_skill,
+                    give_points, heal, learn_skill, lie_down, play_music, play_sound, raise_flag,
+                    reload, say, stand_up, travel, unset, wait, walk, wear)
 from sidequests import (NORTH_WOODS, add_lookout_friends, add_princess_snake, add_spirits,
                         leads_no_one)
-from story import BANDITS, RADITZ_TYPE
+from steps import goku
 
 SNAKE_WAY = (1, 1)
 LANDING, BEND, LEDGE, LAKE, SHORE = (18, 1), (18, 2), (18, 3), (18, 5), (18, 6)
@@ -37,9 +37,6 @@ PLANET, LOG1_PLANET = (1, 14), 13  # The original's map takes the place of a gra
 ROOM, LOG1_ROOM = (1, 15), 14  # Inside King Kai's house. Another clearing gives way to it.
 LOOKOUT, PALACE = (6, 1), (6, 2)
 WASTES, WASTES_START = (20, 1), (150, 250)  # Where the next chapter begins.
-ZOMBIE = 66, Look(170, 0)  # An enemy type and how it looks. Nothing before this chapter uses it.
-SNAKE_TYPE, ROBBER_TYPE, WOLF_TYPE = 71, 72, 73  # Nothing else in the story uses these either.
-GOKU = LIVING_GOKU.portrait
 COMMANDS = 0x55098  # The table of script commands.
 TRAINING, REMATCH = 10, 5
 
@@ -50,10 +47,6 @@ def add_give_points(image):
                          '024a 1378 5b18 1370 7047 c046')  # Add it to the byte named below.
     routine = image.put(code + pack('<I', 0x0300158C))
     image.point(COMMANDS + 4*GIVE_POINTS, routine + 1)  # The low bit marks Thumb code.
-
-
-def goku(text):
-    return Say(GOKU, text)
 
 
 KAIOKEN_LESSON = [
@@ -110,7 +103,7 @@ def fill_landing(image, text):
     for key, spots in SIDE_PATHS.items():
         side = open_place(image, text, key)
         for spot in spots:
-            side.enemy(*ZOMBIE, spot, when=leads_no_one())  # They let a spirit pass.
+            side.enemy(ZOMBIE_TYPE, ZOMBIE, spot, when=leads_no_one())  # They let a spirit pass.
         side.save()
 
 
@@ -134,7 +127,7 @@ def fill_race(image, text):
         say(GOZ, 'Still behind me? I even stopped for a nap!'),
         raise_flag(GOZ_LEFT_LEDGE), reload(LEDGE)])
     for spot in (110, 120), (60, 100):
-        ledge.enemy(*ZOMBIE, spot)
+        ledge.enemy(ZOMBIE_TYPE, ZOMBIE, spot)
     ledge.reroute(LEDGES, LAKE, (170, 224))
     ledge.save()
 
@@ -157,7 +150,7 @@ def fill_race(image, text):
 def fill_orchard(image, text):
     shore = open_place(image, text, SHORE)
     for spot in (150, 180), (200, 80):
-        shore.enemy(*ZOMBIE, spot)
+        shore.enemy(ZOMBIE_TYPE, ZOMBIE, spot)
     shore.reroute(LEDGES, LAKE, (30, 200))
     shore.reroute(BRIDGE, ORCHARD, (24, 236))
     shore.save()
@@ -266,7 +259,7 @@ def fill_planet(image, text, alge):
                            'Balls, and they have made their wish!'),
              goku('Then I can go home! Thank you, King Kai. I hope I never have to come back!'),
              say(KING_KAI, 'Hey! ...Oh, a joke. Good one! Now hurry, the Saiyans are close!'),
-             raise_flag(TRAINED), wear(LIVING_GOKU), travel(LOOKOUT, 300, 420)),
+             raise_flag(TRAINED), wear(GOKU), travel(LOOKOUT, 300, 420)),
         When(both(flag(GREGORY_STARTED), unset(bopped)),
              say(KING_KAI, 'Bop Gregory on the head! He is small, green and very rude.')),
         When(both(flag(caught), unset(GREGORY_STARTED)),
@@ -327,7 +320,7 @@ def add_otherworld(image, text, alge):
     add_give_points(image)
     name_place(image, PLANET, "King Kai's Planet")
     name_place(image, SNAKE_WAY, 'Snake Way')
-    tune(image, ZOMBIE[0], experience=30, hp=45, level=5, strength=12, power=0, endurance=6)
+    tune(image, ZOMBIE_TYPE, experience=30, hp=45, level=5, strength=12, power=0, endurance=6)
     tune(image, SNAKE_TYPE, like=BANDITS, level=6, hp=110, experience=90, strength=12, power=0,
          endurance=5)
     tune(image, ROBBER_TYPE, like=BANDITS, level=5, hp=45, experience=60, strength=11, power=0,
@@ -342,6 +335,6 @@ def add_otherworld(image, text, alge):
     fill_planet(image, text, alge)
     fill_room(image, text, alge)
     fill_lookout(image, text)
-    add_princess_snake(image, text, SNAKE_WAY, SNAKE_TYPE)
+    add_princess_snake(image, text, SNAKE_WAY)
     add_spirits(image, text, LANDING, SIDE_PATHS, CAUGHT_GOZ)
     add_lookout_friends(image, text, LOOKOUT)

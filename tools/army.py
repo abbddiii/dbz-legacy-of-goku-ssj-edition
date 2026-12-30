@@ -8,8 +8,8 @@ from log1 import read_map
 from maps import door, replace_map
 from places import NAME_FIELD, Place, name_place, open_place, until
 from saiyans import CAMP, PATH
-from script import (FANFARE, RIGHT, UP, When, flag, play_sound, raise_flag, say, unset, vanish)
-from sidequests import reward
+from script import FANFARE, RIGHT, UP, When, flag, play_sound, raise_flag, say, unset, vanish
+from steps import reward
 
 BASE, LOG1_BASE = (20, 10), 22
 SPARE_NAME = (0, 55)  # A place that Goku never sees.
