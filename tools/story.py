@@ -7,7 +7,7 @@ from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KR
                   RADITZ, ROSHI, YEMMA)
 from opening import ISLAND
 from places import Place, once, tune, until
-from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice, flag,
+from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice, flag, heal,
                     lie_down, raise_flag, say, stand_up, travel, unset, wait, walk, wear)
 
 # Maps, by group and number.
@@ -29,14 +29,14 @@ BOMBERS, BANDITS, GUNMEN, MERCENARIES, CYBORGS, RADITZ_TYPE = 8, 15, 44, 75, 17,
 
 
 def set_enemies(image):
-    # At level 1 a blow from Goku takes 1 or 2. Fighting through the woods once should bring
-    # him to level 4, where Raditz is hard but fair.
-    tune(image, BANDITS, level=1, hp=14, experience=22, strength=3, power=0, endurance=1)
-    tune(image, BOMBERS, level=1, hp=12, experience=22, strength=3, power=3, endurance=1)
-    tune(image, GUNMEN, level=2, hp=18, experience=28, strength=4, power=3, endurance=2)
-    tune(image, MERCENARIES, level=3, hp=24, experience=35, strength=0, power=4, endurance=2)
-    tune(image, RADITZ_TYPE, like=CYBORGS, level=7, hp=250, experience=150, strength=9,
-         power=6, endurance=5)
+    # At level 1 a blow from Goku takes 1 or 2. Fighting most of the woods should bring him to
+    # level 3 or 4, where Raditz can be beaten but wins against a careless player.
+    tune(image, BANDITS, level=1, hp=14, experience=30, strength=7, power=0, endurance=1)
+    tune(image, BOMBERS, level=1, hp=12, experience=30, strength=6, power=6, endurance=1)
+    tune(image, GUNMEN, level=2, hp=18, experience=38, strength=8, power=6, endurance=2)
+    tune(image, MERCENARIES, level=3, hp=24, experience=48, strength=9, power=7, endurance=2)
+    tune(image, RADITZ_TYPE, like=CYBORGS, level=7, hp=340, experience=150, strength=13,
+         power=9, endurance=5)
 
 
 def fill_island(image, text):
@@ -130,8 +130,9 @@ def fill_home(image, text):
              say(CHICHI, 'He WHAT?! Then why are you standing here? Go and get my baby!'),
              say(GOKU, 'I will. I promise.'),
              raise_flag(LEFT_HOME)),
-        say(CHICHI, 'Cross the bridge to the south and follow the path through the woods. '
-                    'Watch out for bandits!')])
+        say(CHICHI, 'Eat something first! Then cross the bridge to the south and follow the path '
+                    'through the woods. Watch out for bandits!'),
+        heal()])
     home.save()
 
 
@@ -154,7 +155,8 @@ def fill_crater(image, text):
     crater.scene([
         face(PICCOLO, DOWN),
         say(PICCOLO, "Took you long enough. He's down in the crater."),
-        say(GOKU, "Gohan's power... He's here!"),
+        say(GOKU, "Gohan's power... He's here! Good thing Krillin gave me a Senzu Bean."),
+        heal(),
         walk(PICCOLO, 152, 272) + walk(PLAYER, 152, 232) + face(PLAYER, RIGHT)
         + face(PICCOLO, RIGHT) + face(RADITZ, LEFT),
         say(RADITZ, "Kakarot. I don't see one hundred bodies."),

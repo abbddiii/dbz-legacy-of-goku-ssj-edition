@@ -17,6 +17,7 @@ PUSH, NATIVE, AND, EQUAL, END, SKIP_IF_ZERO, PUSH_MANY = 0, 2, 4, 11, 17, 19, 29
 SCRIPT, SPEECH = 0, 5
 PLAYER = 0  # The player's character. Anyone else is named by sprite.
 DOWN, UP, LEFT, RIGHT = range(4)
+DROP = bytes([SKIP_IF_ZERO, 0, 2])  # Forget the last number, by skipping nothing.
 NO = bytes([PUSH, 0, END])  # A condition script that always refuses.
 
 
@@ -64,6 +65,11 @@ def join_party():
 
 def forget_skill(skill):
     return call(165, PLAYER, skill)
+
+
+def heal():
+    """Fill the player's health and energy."""
+    return call(202, PLAYER) + DROP
 
 
 def show_bars():

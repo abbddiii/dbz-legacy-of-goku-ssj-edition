@@ -13,22 +13,27 @@ from pathlib import Path
 import cast
 import story
 from art import FIRST_SPRITE, SPRITES
-from emulator import A, CORE, DOWN, GOKU, LEFT, MAP, RIGHT, SAVE, UP, check, open_slot, root
-from places import GRAPHICS, find_map
+from emulator import (A, CORE, DOWN, GOKU, LEFT, MAP, RIGHT, SAVE, START, UP, check, open_slot,
+                      root)
+from places import ENEMY, GRAPHICS, PEOPLE, PEOPLE_COUNT, find_map
 from rom import Image
 from tools.webfoot.formats import map_collision
 
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 SPRITE, PLACE = 0x58, 0x1A0  # Fields of a live character: its sprite and its position.
-HEALTH, STRENGTH = GOKU + 0x16, GOKU + 0x28
-EFFECTIVE, EXPERIENCE = GOKU + 0x4C, GOKU + 0x24
+HEALTH, EXPERIENCE, STATS, POINTS = GOKU + 0x16, GOKU + 0x24, GOKU + 0x28, GOKU + 0x2C
+EFFECTIVE = GOKU + 0x4C
 
-# Health, strength, power, endurance and experience after fighting through the woods once.
+# Health, strength, power, endurance and experience for a check that starts after Raditz.
 LEVEL_4 = 142, 10, 9, 8, 330
+TRIES = 8  # Fights with Raditz. At least half should be won.
 
 
 class Player:
-    def __init__(self, core, raw):
+    """Plays by the controls alone, except that walking keeps Goku healthy if heals is set."""
+
+    def __init__(self, core, raw, heals=True):
+        self.heals, self.stuck = heals, 0
         self.image, self.e, self.grids = Image(raw), open_slot(core, raw), {}
 
     def flag(self, n):
@@ -91,23 +96,27 @@ class Player:
                     heapq.heappush(queue, (cost[near], near))
         raise SystemExit(f'No way from {self.e.position()} to {x, y} on {self.here()}')
 
+    def toward(self, column, row):
+        """The key that leads to the middle of a map cell."""
+        dx, dy = (n*8 + 4 - at for n, at in zip((column, row), self.e.position()))
+        return (RIGHT if dx > 0 else LEFT) if abs(dx) > 2 else DOWN if dy > 0 else UP
+
     def go(self, x, y, frames=4000, around=None):
-        """Walk to a point, or until an exit leads elsewhere. Enemies can't stop this player."""
+        """Walk to a point, or until an exit leads elsewhere."""
         start, stuck = self.here(), 0
         while self.here() == start and frames > 0:
             route = self.route(x, y, around)
             if len(route) < 2:
                 break
             before = self.e.position()
-            dx, dy = (n*8 + 4 - at for n, at in zip(route[1], before))
-            key = (RIGHT if dx > 0 else LEFT) if abs(dx) > 2 else DOWN if dy > 0 else UP
-            self.e.run(2, key)
+            self.e.run(2, self.toward(*route[1]))
             frames -= 2
             stuck = 0 if self.e.position() != before else stuck + 1
             if stuck > 8:
                 self.e.run(8, (LEFT, RIGHT, UP, DOWN)[frames//2 % 4])
                 frames, stuck = frames - 8, 0
-            self.heal()
+            if self.heals:
+                self.heal()
         if frames <= 0:
             raise SystemExit(f'Stuck at {self.e.position()} on {start}')
         self.e.run(120)
@@ -160,37 +169,84 @@ class Player:
             self.e.tap(A, 30)
         raise SystemExit('A conversation never ended')
 
+    def attack(self, enemies):
+        """Take one step in a fight with the nearest of these enemies."""
+        here = self.e.position()
+        x, y = min(enemies, key=lambda p: abs(p[0]-here[0]) + abs(p[1]-here[1]))
+        dx, dy = abs(x - here[0]), abs(y - here[1])
+        if dx < 10 and dy < 14:
+            self.step_back(here)
+        elif dx + dy > 40 and self.open(x//8, y//8):
+            self.e.run(3, self.toward(*self.route(x, y)[1]))
+        # Blows land best from the side.
+        elif self.close_in(x, y, any_side=False):
+            self.e.tap(A, 14)
+            self.stuck = 0
+        self.stuck = self.stuck + 1 if self.e.position() == here else 0
+        if self.stuck > 8:  # A wall is in the way, so come from somewhere else.
+            self.e.run(30, (LEFT, DOWN, RIGHT, UP)[self.e.frame % 4])
+            self.stuck = 0
+
     def fight(self, who, frames=12000):
         """Punch the nearest enemy of this kind until one falls or Goku does."""
-        start, count = self.e.frame, len(self.find(who))
-        experience = self.e.word(EXPERIENCE)
-        while self.e.frame < start + frames:
+        end, count, before = self.e.frame + frames, len(self.find(who)), self.e.word(EXPERIENCE)
+        while self.e.frame < end:
             enemies = self.find(who)
             # A beaten enemy can stay in memory for a while.
-            if len(enemies) < count or self.e.word(EXPERIENCE) > experience:
+            if len(enemies) < count or self.e.word(EXPERIENCE) > before:
                 return True
             if self.health() <= 0:
                 return False
-            here = self.e.position()
-            nearest = min(enemies, key=lambda p: abs(p[0]-here[0]) + abs(p[1]-here[1]))
-            if abs(nearest[0] - here[0]) < 10 and abs(nearest[1] - here[1]) < 14:
-                self.step_back(here)
-            # Blows land best from the side.
-            if self.close_in(*nearest, any_side=False):
-                self.e.tap(A, 14)
+            self.attack(enemies)
         raise SystemExit(f'No end to the fight with {who}')
+
+    def enemies(self):
+        """The looks of the enemies this map starts with."""
+        at, found = find_map(self.image, self.here()), set()
+        for i in range(self.image.data[at + PEOPLE_COUNT]):
+            record = self.image.follow(self.image.follow(at + PEOPLE) + 4*i)
+            if self.image.word(record) == ENEMY:
+                found.add(cast.Look(self.image.word(record + 16), 0))
+        return found
+
+    def clear_map(self, frames=3000):
+        """Fight whoever can be reached here. False if Goku falls."""
+        place, end = self.here(), self.e.frame + frames
+        while self.e.frame < end and self.here() == place:
+            near = [spot for who in self.enemies() for spot in self.find(who)]
+            if not near:
+                break
+            if self.health() <= 0:
+                return False
+            before = self.e.word(EXPERIENCE)
+            self.attack(near)
+            if self.e.word(EXPERIENCE) > before:
+                self.e.run(60)
+                self.free()
+        self.e.run(150)
+        return True
+
+    def spend_points(self):
+        """Put every stat point into strength."""
+        if points := self.e.read(POINTS, 1)[0]:
+            self.e.tap(START)
+            self.e.tap(A, 20)
+            for _ in range(points):
+                self.e.tap(RIGHT, 5)
+            self.e.tap(A, 20)
+            self.e.tap(START, 120)
 
 
 def set_stats(player, health, strength, power, endurance, experience):
     e = player.e
-    e.write(STRENGTH, bytes([strength, power, endurance]))
+    e.write(STATS, bytes([strength, power, endurance]))
     e.write(EFFECTIVE, struct.pack('<4H', strength, power, endurance, endurance))
     e.write(HEALTH, struct.pack('<HH', health, health))
     e.write(EXPERIENCE, struct.pack('<I', experience))
 
 
 def play(core, raw):
-    p = Player(core, raw)
+    p = Player(core, raw, heals=False)
     e = p.e
     check('new game starts on the island', p.here() == story.ISLAND)
     p.talk(cast.BULMA, lambda: p.flag(story.MET_BULMA))
@@ -216,24 +272,31 @@ def play(core, raw):
 
     p.go(248, 460)
     check('the bridge leads to the woods', p.here() == story.WOODS[0], p.here())
-    woods = e.state()
-    before = e.word(EXPERIENCE)
-    check('a level 1 Goku can beat a bandit', p.fight(cast.BANDIT), f'health {p.health()}')
-    e.run(120)
-    check('it gives experience', e.word(EXPERIENCE) == before + 22, e.word(EXPERIENCE) - before)
-    e.restore(woods)
+    paths = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
+    after = story.WOODS[1:] + [story.CRATER]
+    while p.here() != story.CRATER:
+        n = story.WOODS.index(p.here())
+        check(f'Goku survives clearing {n + 1}', p.clear_map(),
+              f'health {p.health()}, experience {e.word(EXPERIENCE)}')
+        if p.here() == story.WOODS[n]:  # A blow can push him back through an exit.
+            p.spend_points()
+            p.go(*paths[n])
+            check(f'clearing {n + 1} leads on', p.here() == after[n], p.here())
 
-    for n, exit in enumerate(((460, 220), (204, 8), (300, 56), (176, 148), (220, 120)), 1):
-        p.go(*exit)
-        check(f'clearing {n + 1}', p.here() == story.WOODS[n], p.here())
-    p.go(220, 376)
-    check('the woods lead to the crash site', p.here() == story.CRATER, p.here())
-
-    set_stats(p, *LEVEL_4)
     p.press_until(lambda: p.flag(story.FOUND_RADITZ), 'meeting Raditz')
-    e.run(200)
     e.capture('story-raditz')
-    check('a level 4 Goku can beat Raditz', p.fight(cast.RADITZ), f'health {p.health()}')
+    arrival, stats = e.state(), list(e.read(STATS, 3))
+    print('Goku meets Raditz with health', p.health(), 'stats', stats, 'experience',
+          e.word(EXPERIENCE))
+    wins = 0
+    for start in range(TRIES):  # Moving at different times makes for different fights.
+        e.restore(arrival)
+        e.run(200 + 37*start, *((), (LEFT,), (DOWN,), (UP,))[start % 4])
+        if p.fight(cast.RADITZ):
+            wins, won = wins + 1, e.state()
+    check('a player who fought through the woods can beat Raditz', 2*wins >= TRIES,
+          f'{wins} of {TRIES} fights')
+    e.restore(won)
     beam = set()
     p.press_until(lambda: beam.update(p.find(cast.BEAM)) or p.flag(story.RADITZ_DEAD),
                   'the last blow')

@@ -45,6 +45,7 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - Story progress is kept in save flags. until(flag) and once(flag) decide whether a person is there. This is settled when the map loads, so travel to the same map after raising the flag, or reload() it to keep Goku where he stands.
 - reroute() points an exit at another place. It also turns the exit into a door (class 0x08007675), because an exit between joined maps (class 0x080072CD) adds Goku's own position to the arrival spot.
 - Script commands are Thumb routines named at file 0x55098. tools/otherworld.py replaces number 153, which our scripts don't use, with one that gives stat points.
+- Some engine calls leave a number behind, which the game takes as the next step of the conversation. End those with DROP, as heal() does.
 - scene() plays steps when the map appears and hides the health bars meanwhile. Characters walk through walls in scenes.
 - New characters go in tools/cast.py, in the order they are numbered.
 
