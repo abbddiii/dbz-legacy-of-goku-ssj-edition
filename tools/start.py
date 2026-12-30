@@ -4,6 +4,7 @@ from hashlib import sha256
 from rom import Image, read_games, root
 from art import Art
 from cast import add_cast
+from frieza import add_frieza
 from ginyu import add_squad
 from levels import add_levels
 from namek import add_namek
@@ -28,6 +29,7 @@ def build(games):
     add_namek(image, text, games['ALGE'])
     add_squad(image, text, games['ALGE'])
     add_ship(image, text, games['ALGE'])
+    add_frieza(image, text, games['ALGE'])
     art.save()
     text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')

@@ -37,7 +37,7 @@ The first three chapters and the start of the fourth are playable as a draft. Th
 | Story from the opening through the Raditz fight | Working, first draft |
 | Snake Way, HFIL and King Kai | Working, first draft |
 | Nappa and Vegeta | Working, first draft |
-| Namek | Working up to the fight with Frieza, first draft |
+| Namek | Working, first draft |
 
 [docs/STATUS.md](docs/STATUS.md) has the evidence behind each result, and [docs/ROADMAP.md](docs/ROADMAP.md) has the order of work.
 

@@ -292,8 +292,7 @@ class Player:
         """Take one step in a fight with the nearest of these enemies.
 
         Return where it is if there is no way to it. With `any_side`, punch from above or below
-        too when no blow has landed for a while. That is safer against zombies, but loses more
-        duels.
+        too when no blow has landed for a while, which is safer in a crowd.
         """
         here = self.e.position()
         x, y = min(enemies, key=lambda p: abs(p[0]-here[0]) + abs(p[1]-here[1]))

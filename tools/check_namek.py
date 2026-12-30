@@ -29,8 +29,11 @@ def walk_past(p, spot, wanted, name):
     for n in range(TRIES):
         p.e.restore(start)
         for _ in range(3):  # A scene can carry him off his way.
-            if p.here() == here and p.health() > 0 and p.route(*spot):
-                p.go(*spot, frames=9000, reach=70 + 30*n)
+            if p.here() == here and p.health() > 0:
+                if p.route(*spot):
+                    p.go(*spot, frames=9000, reach=70 + 30*n)
+                else:  # Such as flying in at a door.
+                    p.e.run(360)
         if p.here() == wanted and p.health() > 0:
             done.append(p.e.state())
         print('  came to', p.here(), 'with', report(p))
