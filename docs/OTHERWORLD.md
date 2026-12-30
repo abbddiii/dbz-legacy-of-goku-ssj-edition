@@ -22,14 +22,15 @@ All maps are native, without their retail people and scenes. Save pads stay, at 
 | HFIL landing and wilds | (18, 1), (18, 2), (18, 3), (18, 5), (18, 6) |
 | HFIL orchard, and an empty arena and grove behind it | (18, 9), (18, 10), (18, 11) |
 | HFIL side path | (18, 12) to (18, 14) |
-| King Kai's planet | (1, 14) |
+| King Kai's planet, number 13 in the original | (1, 14) |
 | Kami's Lookout | (6, 1) |
 
 Goku can't cross the ledges and walls on (18, 4), (18, 7) and (18, 8), so the exits go around those maps.
 Story flags 169 to 186, 216 and 217 are used. They are named in tools/otherworld.py. The next chapter starts at 218.
 
 ## Choices made for the owner to review
-- King Kai's planet is a round grass clearing, because Buu's Fury has no such map. Walking off one side comes back on the other. It needs its own map, with the house and car.
+- King Kai's planet is the original's map, with its road, car and house. Buu's Fury has none. Colors are the closest ones in Buu's Fury's palette. Walking off one side comes back on the other.
+- The house and garage have no way in yet.
 - Goku already knows the Kamehameha, which the original teaches here, so King Kai gives stat points instead.
 - One enemy type, the zombie (66), weakened for level 4. The retail ghost was tried and hit from too far away.
 - The fruit has no picture. Goku eats it from the big tree.
@@ -37,6 +38,6 @@ Story flags 169 to 186, 216 and 217 are used. They are named in tools/otherworld
 
 ## Evidence
 VERIFIED tools/check_otherworld.py in headless mGBA 0.9.3 on Linux. A new game that begins in King Yemma's office with level 4 stats is played by a scripted player through every scene above. It walks the whole way with its health held up, and beats one zombie with 136 of 142 health left. The stat points arrive and the halo goes. Captures are local/otherworld-*.png.
-VERIFIED in one-off checks: the side path both ways, every way back from the orchard to the landing, both edges of King Kai's planet, and that the fruit can't be taken before Goz is caught. A save made on the pads at the landing and at the Lookout loads back in the same place.
+VERIFIED in one-off checks: the side path both ways, every way back from the orchard to the landing, all four edges of King Kai's planet, and that the fruit can't be taken before Goz is caught. A save made on the pads at the landing and at the Lookout loads back in the same place.
 VERIFIED with real health in one-off fights: a level 4 Goku beats three zombies on the side path and has 98 of 142 left.
 UNVERIFIED the planet's name on screen, how much a player enjoys the chases, and sound.

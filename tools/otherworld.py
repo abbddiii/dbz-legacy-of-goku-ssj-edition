@@ -7,6 +7,8 @@ from struct import pack
 
 from cast import BUBBLES, GOZ, GREGORY, KAMI, KING_KAI, MEZ, Look
 from cast import GOKU as LIVING_GOKU
+from log1 import read_map
+from maps import joined_exit, replace_map
 from places import ALWAYS, ON_ARRIVAL, Place, find_map, tune, until
 from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, both, call, face, flag, lie_down,
                     raise_flag, reload, say, stand_up, travel, unset, wait, walk,
@@ -19,7 +21,7 @@ SIDE_PATHS = {(18, 12): [(130, 120)], (18, 13): [(150, 170)],
               (18, 14): [(120, 200), (220, 200), (170, 260)]}
 # Ledges and walls cannot be crossed on these, so the paths go around them.
 LEDGES, BRIDGE, FALLS = (18, 4), (18, 7), (18, 8)
-PLANET = (1, 14)  # A grass clearing stands in for King Kai's planet.
+PLANET, LOG1_PLANET = (1, 14), 13  # The original's map takes the place of a grass clearing.
 LOOKOUT, PALACE = (6, 1), (6, 2)
 # Story flags. The Raditz chapter ends at 168.
 (LONG_WALK, FELL, LANDED, MET_MEZ, GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, CAUGHT_GOZ, ATE_FRUIT,
@@ -158,7 +160,7 @@ def fill_orchard(image, text):
         say(GOZ, 'All right, a deal. I never saw you, and you never saw that fruit. '
                  'The crack behind you leads up to King Kai.'),
         goku('Thanks, Goz! You two are all right!'),
-        raise_flag(LEFT_HFIL), travel(PLANET, 190, 220)], chased)
+        raise_flag(LEFT_HFIL), travel(PLANET, 152, 400)], chased)
     orchard.save()
 
 
@@ -171,14 +173,18 @@ def add_chase(place, key, who, flags, start, spots, lines):
         start = flag(run)
 
 
-def fill_planet(image, text):
+def fill_planet(image, text, alge):
     planet = open_place(image, text, PLANET)
-    # Walking off one side comes back on the other, because the planet is tiny.
-    planet.reroute((1, 13), PLANET, (290, 215))
-    planet.reroute((1, 15), PLANET, (40, 30))
+    # Walking off one side comes back on the other, because the planet is tiny. The way up and
+    # down is along the road.
+    replace_map(image, planet, read_map(alge, LOG1_PLANET), [
+        joined_exit((0, 0, 32, 480), LEFT, PLANET, (656, 0)),
+        joined_exit((688, 0, 720, 480), RIGHT, PLANET, (64, 0)),
+        joined_exit((112, 0, 192, 40), UP, PLANET, (112, 416)),
+        joined_exit((112, 448, 192, 480), DOWN, PLANET, (112, 32))])
     caught, bopped = BUBBLES_RAN[-1], GREGORY_RAN[-1]
     # Later steps come first, so that none runs right after the one that unlocks it.
-    planet.person(KING_KAI, (170, 105), [
+    planet.person(KING_KAI, (300, 290), [
         When(both(flag(bopped), unset(TRAINED)),
              say(KING_KAI, 'Remarkable! It took King Yemma far longer than that!'),
              call(GIVE_POINTS, TRAINING),
@@ -205,11 +211,11 @@ def fill_planet(image, text):
              say(KING_KAI, 'First, catch my monkey. Go, Bubbles!'),
              raise_flag(MET_KAI), reload(PLANET))])
     add_chase(planet, PLANET, BUBBLES, BUBBLES_RAN, flag(MET_KAI),
-              [(250, 200), (100, 100), (110, 220)],
+              [(470, 350), (250, 400), (560, 200)],
               [[say(BUBBLES, 'Ook! Ook ook!')], [say(BUBBLES, 'Eek! Ook!')],
                [say(BUBBLES, 'Ook... *pant* ...ook.'), goku('Got you!')]])
     add_chase(planet, PLANET, GREGORY, GREGORY_RAN, flag(GREGORY_STARTED),
-              [(110, 90), (260, 210), (240, 100)],
+              [(480, 220), (64, 220), (640, 130)],
               [[say(GREGORY, 'Missed me by a mile!')], [say(GREGORY, 'Too slow, big hair!')],
                [say(GREGORY, 'OW! All right, all right! He passes!')]])
     planet.save()
@@ -229,7 +235,7 @@ def fill_lookout(image, text):
     lookout.save()
 
 
-def add_otherworld(image, text):
+def add_otherworld(image, text, alge):
     add_give_points(image)
     name_planet(image)
     tune(image, ZOMBIE[0], experience=20, hp=45, level=5, strength=8, power=0, endurance=6)
@@ -237,5 +243,5 @@ def add_otherworld(image, text):
     fill_landing(image, text)
     fill_race(image, text)
     fill_orchard(image, text)
-    fill_planet(image, text)
+    fill_planet(image, text, alge)
     fill_lookout(image, text)
