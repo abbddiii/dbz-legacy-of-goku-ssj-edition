@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Status: early development">
   <img src="https://img.shields.io/badge/platform-Game%20Boy%20Advance-6f42c1" alt="Platform: Game Boy Advance">
   <img src="https://img.shields.io/badge/ROMs-not%20included-lightgrey" alt="ROMs not included">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/pull%20requests-welcome-brightgreen" alt="Pull requests welcome"></a>
 </p>
 
@@ -81,7 +82,9 @@ These projects are downloaded separately and keep their own licenses.
 
 ## License
 
-No license has been chosen yet, so all rights are reserved for now.
+The original code and docs in this repository are under the [MIT License](LICENSE). You can use, change and share them as long as you keep the copyright notice.
+
+The license does not cover Dragon Ball, its characters or the original games. The tools that `setup.ps1` downloads are not part of this repository and keep their own licenses. Postboy Advance, for example, is under MPL-2.0.
 
 ## Legal
 
