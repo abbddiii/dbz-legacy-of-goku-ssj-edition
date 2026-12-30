@@ -13,33 +13,36 @@ Rewards are stat points, because experience on the original's scale would skip l
 | Healing herb | Fifth clearing, by the way out | One herb fills health and energy. The scripted player arrives here with as little as a fifth of his health. | Health |
 | Princess Snake | Snake Way, halfway along | She asks Goku to dance. If he says yes, she tries to eat him and he fights her. He can also walk past. | 1 point |
 | The lost spirits | HFIL, the dead end above the landing | An attendant lost three spirits, one on each side path. In the original Goku leads them back one by one. Here they float back by themselves. Zombies return each time Goku comes to a path, and the middle path has a save pad. | 2 points |
-| Korin and Mr. Popo | Kami's Lookout | Korin gives Goku a Senzu Bean, as often as he asks. Mr. Popo tells of trouble in Pepper Town and can send him there. | Health |
+| Korin and Mr. Popo | Kami's Lookout | Korin feeds Goku a Senzu Bean as often as he asks, and gives him one to carry if he has none. Mr. Popo tells of trouble in Pepper Town and can send him there. | Health, one bean |
 | The bank robbers | Pepper Town, from Mr. Popo on the Lookout | Three robbers keep the police away from the bank. Four townspeople and a second officer have something to say before and after. The street leads back to the Lookout. | 2 points |
 | The boy on the ledge | Pepper Town and the North woods | His mother asks Goku to look for him. Three wolves chased him up a rock. Goku can also leave without him and come back. | 2 points |
+| Capsules to trade | First clearing of the woods, Pepper Town and the North woods | Three Dyna-Caps lie on the ground. An inventor in Pepper Town trades a Senzu Bean for each. | One bean each |
 | Goz's race and King Yemma's fruit | HFIL | Part of the story, see OTHERWORLD.md. | None |
 | Bubbles and Gregory | King Kai's planet | Part of the story, see OTHERWORLD.md. | 10 points |
 
 ## Still missing
 | In the original | Where | Notes |
 |---|---|---|
-| Capsules to find and trade | Town | A townsman wants Capsule Corporation technology. Needs things Goku can carry. |
 | Sue who is lost, Cory's flowers, the toy boat | Forest village | Needs a village next to the woods. |
 | The stolen egg and the mother pterodactyl | Forest | Needs new art. |
-| Stepping stones for the stranded old man | Forest | Needs things Goku can carry. |
-| More herbs, Senzu Beans to carry, and flight charges | Everywhere | Buu's Fury has its own items and flight pads. Not looked into yet. |
+| Stepping stones for the stranded old man | Forest | Goku would carry the stones in the bag, see TOOLING.md. |
+| Herbs to carry, and flight charges | Everywhere | The bag can hold Buu's Fury's own food. Its flight pads were not looked into yet. |
 | Solar Flare from the old man, Kamehameha from King Kai | Forest, King Kai's planet | Goku knows the Kamehameha from the start here. Solar Flare is not in the build. |
 
 ## Choices made for the owner to review
 - Pepper Town is one street of Buu's Fury's Hercule City, renamed. The bank's sign still says Hercule City Bank. The original's own town map is not used.
 - The robbers' art fires a gun, but they fight up close like the bandits of the woods. With the gunmen's behavior they kept away from Goku in the open street and the fight dragged on.
 - The Z-Mart stays shut.
+- Senzu Beans are used from the Inventory page, as in Buu's Fury. The original's townsman wants capsules too, but what he gave for them is not known here, so the bean is this build's choice.
 - The North woods are a clearing Buu's Fury has beside the road to Raditz, closed off from it here. The name shown on arrival is East District 439, like the rest of those woods.
 
 ## Evidence
 VERIFIED tools/check_sidequests.py in headless mGBA 0.9.3 on Linux. A scripted player finishes every quest on the island and in the woods in one new game, with no help to his stats, and beats Raditz in 8 of 8 fights, on Windows too. Captures are local/sidequests-*.png.
-VERIFIED tools/check_otherworld.py, same emulator. Princess Snake falls in 4 of 4 fights, the bank robbers are beaten, the boy gets home, the spirits are found and reported, and Korin fills Goku's health. Each quest there is played and then undone, so the chapter itself is still checked without its rewards.
+VERIFIED tools/check_otherworld.py, same emulator. Korin gives one bean at a time, a bean eaten from the bag fills Goku's health, and the inventor trades two capsules for two beans. tools/check_sidequests.py picks up the third capsule, and tools/check_start.py saves and loads a bag with beans in it. Princess Snake falls in 4 of 4 fights, the bank robbers are beaten, the boy gets home, the spirits are found and reported, and Korin fills Goku's health. Each quest there is played and then undone, so the chapter itself is still checked without its rewards.
 VERIFIED the 6 early points do not make Raditz easy. With them Goku came to him with 129 health and stats 14, 7, 12, and won 7 of 8 fights. In a playthrough without them he had 119 health and stats 11, 7, 6, and won 8 of 8. The level caps strength, so most of the points went to power, which blows do not use. In the fights he won, his lowest health was 71 to 100 with them and 30 to 99 without.
 VERIFIED by eye that the magazines, Neko, the herb and the new people draw correctly before Goku reaches them.
 VERIFIED the bank robbers in one-off fights begun at four moments. Goku came from the Lookout with 140 health, won all four and kept 42 to 55.
 VERIFIED the herb helps a weak Goku, in one-off runs of the last clearing begun at six moments. Coming from the fifth clearing with 25 health he won every time, but fell to 13 to 25. With the herb he never fell below 105.
-UNVERIFIED how the points change the balance for a player who spends them on endurance or fights with energy attacks, and the last fights of the Saiyan chapter with all 13 points.
+VERIFIED a bean can be eaten in the middle of a fight.
+UNVERIFIED how much easier beans make the fights.
+UNVERIFIED how the points change the balance for a player who spends them on endurance or fights with energy attacks, the last fights of the Saiyan chapter with all 13 points.

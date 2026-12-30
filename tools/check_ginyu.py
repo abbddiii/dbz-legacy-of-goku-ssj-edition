@@ -36,15 +36,12 @@ def fight_pair(p):
     p.talk(cast.BURTER, lambda: p.flag(chapter.CALLED_PAIR))
     p.e.run(200)
     p.e.capture('ginyu-pair')
-    start, won = p.e.state(), []
-    for n in range(TRIES):
-        p.e.restore(start)
-        p.e.run(1 + 37*n)
-        p.clear_map(9000)
-        if p.flag(chapter.BURTER_BEATEN) and p.flag(chapter.JEICE_BEATEN) and p.health() > 0:
-            won.append(p.e.state())
-    check('Goku can beat Burter and Jeice', 2*len(won) >= TRIES, f'{len(won)} of {TRIES} fights')
-    p.e.restore(won[-1])
+
+    def fight(n):
+        return (p.clear_map(9000) and p.flag(chapter.BURTER_BEATEN)
+                and p.flag(chapter.JEICE_BEATEN))
+
+    p.repeat('Goku can beat Burter and Jeice', TRIES, fight)
     p.e.run(300)
     p.free()
     check('he can walk on', p.can_walk())

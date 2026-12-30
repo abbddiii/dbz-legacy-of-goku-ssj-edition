@@ -22,6 +22,8 @@ NO = bytes([PUSH, 0, END])  # A condition script that always refuses.
 # Songs and sounds, numbered as in the game's own tables.
 DANGER = 32  # Plays when Majin Buu arrives in the original.
 HEAVY_BLOW, BIG_BLAST, FANFARE = 51, 32, 42
+# Items, numbered as in the game's own table.
+SENZU_BEAN, DYNA_CAP = 21, 22
 GIVE_POINTS = 153  # A command the original has no use for here. add_give_points replaces it.
 
 
@@ -56,6 +58,15 @@ def both(first, second, *more):
 def first_choice():
     """True after speech with two choices when the player took the first."""
     return call(24) + bytes([PUSH, 0, EQUAL])
+
+
+def carries(item):
+    """True if the bag holds at least one."""
+    return call(127, item)
+
+
+def lacks(item):
+    return carries(item) + bytes([PUSH, 0, EQUAL])
 
 
 def when_true(check, script):
@@ -98,6 +109,15 @@ def hide_bars():
 def give_points(points):
     """Add to Goku's unspent stat points."""
     return call(GIVE_POINTS, points)
+
+
+def give_item(item):
+    """Put an item in the bag, where the game says so and the player can use it."""
+    return call(128, item)
+
+
+def take_item(item):
+    return call(130, item)
 
 
 def play_music(song):
