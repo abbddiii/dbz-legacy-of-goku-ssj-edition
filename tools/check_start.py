@@ -10,6 +10,7 @@ import cast
 from check_story import Player
 from emulator import (A, B, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT, START, UP, check,
                       open_slot, read_build)
+from script import SENZU_BEAN
 
 DOORSTEP = (396, 368)
 ISLAND, HOUSE = '0501', '0502'
@@ -47,6 +48,7 @@ def save_and_reload(core, raw, e, slot):
     # Change values a new game would not have, so a restart cannot pass for a load.
     e.write(GOKU + 0x16, struct.pack('<h', 57))
     e.write(GOKU + 0x24, struct.pack('<I', 60))
+    e.write(SAVE + 2 + SENZU_BEAN, b'\2')
     e.walk(e.position()[0], PAD[1] - 50)
     e.walk(*PAD)
     e.tap(A, 30)

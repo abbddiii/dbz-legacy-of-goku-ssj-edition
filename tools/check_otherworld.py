@@ -11,6 +11,7 @@ import otherworld as chapter
 import sidequests as quests
 from check_story import EXPERIENCE, HEALTH, POINTS, STATS
 from emulator import DOWN, GOKU, LEFT, UP, check, read_build
+from script import DYNA_CAP, SENZU_BEAN
 
 LOOK = GOKU + 0x14
 
@@ -30,8 +31,13 @@ def step_into(p, spot, key, flag, name):
 
 
 def survive(p, name):
-    alive = p.clear_map()
-    check(f'Goku survives {name}', alive, report(p))
+    place, alive = p.here(), p.clear_map()
+    for _ in range(3):
+        if not alive or p.here() == place:
+            break
+        p.go_back(place)  # A blow pushed him through an exit.
+        alive = p.clear_map()
+    check(f'Goku survives {name}', alive and p.here() == place, report(p))
     p.spend_points()
 
 
@@ -125,6 +131,7 @@ def bank_robbery(p):
     check('the police give stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
     leave(p, (140, 60), quests.TOWN)
     lost_boy(p)
+    trade_capsules(p)
     leave(p, (520, 8), chapter.LOOKOUT)
 
 
@@ -140,6 +147,7 @@ def lost_boy(p):
     p.e.run(200)
     p.e.capture('otherworld-wolves')
     survive(p, 'the wolves')
+    take_capsule(p, 2)
     x, y = p.find(cast.LOST_BOY)[0]
     p.go(x + 24, y)
     p.e.capture('otherworld-boy')
@@ -153,6 +161,43 @@ def lost_boy(p):
     p.free()
     p.e.capture('otherworld-mother')
     check('the mother gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
+
+
+def take_capsule(p, n):
+    x, y = p.find(cast.CAPSULE)[0]
+    p.go(x, y + 20)
+    p.talk(cast.CAPSULE, lambda: p.flag(quests.CAPSULES[n]))
+    p.e.run(200)
+    p.free()
+
+
+def trade_capsules(p):
+    """Give the inventor in Pepper Town every capsule Goku has found."""
+    take_capsule(p, 1)
+    beans, capsules = p.holds(SENZU_BEAN), p.holds(DYNA_CAP)
+    check('Goku carries his capsules', capsules == 2, capsules)
+    while left := p.holds(DYNA_CAP):
+        x, y = p.find(cast.INVENTOR)[0]
+        p.go(x, y + 28)
+        p.talk(cast.INVENTOR, lambda: p.holds(DYNA_CAP) < left)
+        p.press_until(lambda: p.holds(SENZU_BEAN) + p.holds(DYNA_CAP) == beans + capsules,
+                      'the trade')
+        p.e.capture('otherworld-trade')
+        p.free()
+    check('he has a Senzu Bean for each', p.holds(SENZU_BEAN) == beans + capsules)
+
+
+def eat_bean(p):
+    """Eat a Senzu Bean from the bag, and have Korin give Goku another."""
+    p.talk(cast.KORIN, lambda: True)
+    p.free()
+    check('Korin gives one bean at a time', p.holds(SENZU_BEAN) == 1, p.holds(SENZU_BEAN))
+    p.e.write(HEALTH, bytes([20, 0]))
+    p.use_first_item()
+    check('a bean from the bag fills his health',
+          p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2) and not p.holds(SENZU_BEAN), report(p))
+    p.talk(cast.KORIN, lambda: p.holds(SENZU_BEAN))
+    p.free()
 
 
 def aside(p, quest):
@@ -250,6 +295,7 @@ def play(core, raw):
     p.talk(cast.KORIN, lambda: p.health() > 20)
     p.free()
     check("Korin's Senzu Bean fills his health", e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))
+    aside(p, eat_bean)
     aside(p, bank_robbery)
     print('Review local/otherworld-*.png')
     return p

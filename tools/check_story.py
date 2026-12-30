@@ -4,13 +4,16 @@ Pass a libretro mGBA core to override the default. Captures go to local/story-*.
 visual review.
 """
 import heapq
+import itertools
 import math
+import random
 import struct
 
 import cast
 import story
 from art import FIRST_SPRITE, SPRITES
-from emulator import A, DOWN, GOKU, LEFT, MAP, RIGHT, SAVE, START, UP, check, open_slot, read_build
+from emulator import (A, B, DOWN, GOKU, LEFT, MAP, R, RIGHT, SAVE, START, UP, check, open_slot,
+                      read_build)
 from places import ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, Place, find_map
 from rom import BASE, Image
 from script import DANGER
@@ -35,6 +38,7 @@ class Player:
 
     def __init__(self, core, raw):
         self.image, self.e, self.stuck = Image(raw), open_slot(core, raw), 0
+        self.waiting = 0  # Steps beside an enemy without a blow.
         self.grids, self.exits, self.crowding = {}, {}, {}  # What is known of each map.
         self.avoid_doors = False  # Whether routes keep away from exits that lead elsewhere.
 
@@ -43,6 +47,17 @@ class Player:
 
     def here(self):
         return tuple(self.e.read(MAP, 2))
+
+    def holds(self, item):
+        """How many of an item are in the bag."""
+        return self.e.read(SAVE + 2 + item, 1)[0]
+
+    def use_first_item(self):
+        """Use the first thing on the inventory page."""
+        for key in (START, R, A, A):
+            self.e.tap(key, 60)
+        for _ in range(3):
+            self.e.tap(B, 60)
 
     def health(self):
         return struct.unpack('<h', self.e.read(HEALTH, 2))[0]
@@ -60,7 +75,7 @@ class Player:
                 x, y = struct.unpack_from('<II', memory, at - SPRITE + PLACE)
                 kind = struct.unpack_from('<I', memory, at - SPRITE)[0]
                 health = struct.unpack_from('<i', memory, at - SPRITE + ENEMY_HEALTH)[0]
-                if (kind != REMOVED and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048
+                if (kind >> 24 == 8 and kind != REMOVED and 0 < x >> 8 < 2048 and 0 < y >> 8 < 2048
                         and (not standing or kind == FIGHTER and health > 0)):
                     found.append((x >> 8, y >> 8))
             at = memory.find(wanted, at + 1)
@@ -207,6 +222,12 @@ class Player:
             raise SystemExit(f'Stuck at {self.e.position()} on {start}')
         self.settle()
 
+    def go_back(self, key):
+        """Leave through the exit that leads to a map, fighting on the way."""
+        at, = Place(self.image, None, self.here()).exits_to(key)
+        left, top, right, bottom = struct.unpack_from('<4H', self.image.data, at + 8)
+        self.go((left + right)//2, (top + bottom)//2, frames=9000, reach=110)
+
     def close_in(self, x, y, reach=20, any_side=True):
         """Take one step toward a point. True once beside it and facing it."""
         here = self.e.position()
@@ -281,10 +302,11 @@ class Player:
         self.e.restore(start)
         return moved
 
-    def attack(self, enemies):
+    def attack(self, enemies, any_side=False):
         """Take one step in a fight with the nearest of these enemies.
 
-        Return where it is if there is no way to it.
+        Return where it is if there is no way to it. With `any_side`, punch from above or below
+        too when no blow has landed for a while.
         """
         here = self.e.position()
         x, y = min(enemies, key=lambda p: abs(p[0]-here[0]) + abs(p[1]-here[1]))
@@ -297,9 +319,11 @@ class Player:
                 return x, y
             self.follow(route, 3, self.stuck)
         # Blows land best from the side.
-        elif self.close_in(x, y, any_side=False):
+        elif self.close_in(x, y, any_side=any_side and self.waiting > 10):
             self.e.tap(A, 14)
-            self.stuck = 0
+            self.stuck = self.waiting = 0
+        else:
+            self.waiting += 1
         self.stuck = self.stuck + 1 if self.e.position() == here else 0
         if self.stuck > 8:  # A wall is in the way, so come from somewhere else.
             self.e.run(30, (LEFT, DOWN, RIGHT, UP)[self.e.frame % 4])
@@ -318,16 +342,39 @@ class Player:
             self.attack(enemies)
         raise SystemExit(f'No end to the fight with {who}')
 
+    def start_over(self, moment, n):
+        """Go back to a saved moment and wander off a little, another way for each n.
+
+        Waiting is not enough. An enemy can stand still until Goku comes near, and the same
+        fight would follow.
+        """
+        for seed in itertools.count(n, 1000):
+            self.e.restore(moment)
+            self.stuck = self.waiting = 0
+            place, dice = self.here(), random.Random(seed)
+            self.e.run(200)  # A scene may still be placing the enemy.
+            for _ in range(dice.randint(2, 5)):
+                self.e.run(dice.randint(10, 45), dice.choice((LEFT, RIGHT, UP, DOWN)))
+            self.e.run(20)
+            if self.here() == place and self.health() > 0:
+                return
+
+    def repeat(self, name, tries, act, what='fights'):
+        """Do something several times, starting differently, and go on from a success."""
+        moment, wins, ends = self.e.state(), [], set()
+        for n in range(tries):
+            self.start_over(moment, n)
+            start = self.e.frame
+            if act(n):
+                wins.append(self.e.state())
+            ends.add((self.e.frame - start, self.here(), self.e.position(), self.health()))
+        check(name, 2*len(wins) >= tries,
+              f'{len(wins)} of {tries} {what}, {len(ends)} of them different')
+        self.e.restore(wins[-1])
+
     def win(self, who, name, tries=TRIES):
         """Fight the same enemy several times, and go on from a fight Goku won."""
-        start, wins = self.e.state(), []
-        for n in range(tries):  # Moving at different times makes for different fights.
-            self.e.restore(start)
-            self.e.run(200 + 37*n, *((), (LEFT,), (DOWN,), (UP,))[n % 4])
-            if self.fight(who):
-                wins.append(self.e.state())
-        check(name, 2*len(wins) >= tries, f'{len(wins)} of {tries} fights')
-        self.e.restore(wins[-1])
+        self.repeat(name, tries, lambda n: self.fight(who))
 
     def enemies(self):
         """The looks of the enemies this map starts with."""
@@ -352,13 +399,14 @@ class Player:
         while (self.e.frame < end and self.here() == place and self.health() > 0
                and (near := standing())):
             before = self.e.word(EXPERIENCE)
-            unreachable.add(self.attack(near))
+            unreachable.add(self.attack(near, any_side=True))
             if self.e.word(EXPERIENCE) > before:
                 self.e.run(60)
                 self.free()
         self.e.run(150)
         if self.here() == place and self.health() > 0:
             self.free()  # A blow struck on a save pad opens its menu.
+            self.settle()  # That can take him into an exit.
         return self.health() > 0
 
     def spend_points(self):
@@ -450,5 +498,21 @@ def play(core, raw):
     return p
 
 
+def save_in_office(p, core, raw):
+    """Save with one of King Yemma's assistants, then load that save in a fresh emulator."""
+    p.go(188, 424)
+    p.e.run(20, UP)
+    p.e.tap(A, 30)
+    p.e.run(240)
+    p.e.tap(A)
+    place, goku, battery = p.e.position(), p.e.read(GOKU, 0x30), p.e.battery()
+    again = open_slot(core, raw, battery=battery)
+    again.capture('story-loaded')
+    check("King Yemma's assistant saves the game",
+          tuple(again.read(MAP, 2)) == story.OFFICE and again.position() == place
+          and again.read(GOKU, 0x30) == goku, again.position())
+
+
 if __name__ == '__main__':
-    play(*read_build())
+    core, raw = read_build()
+    save_in_office(play(core, raw), core, raw)

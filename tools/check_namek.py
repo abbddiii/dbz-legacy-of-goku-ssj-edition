@@ -25,17 +25,20 @@ def visit(p, door, house, who):
 
 def walk_past(p, spot, wanted, name):
     """Fight through to an exit, taking on soldiers at different distances. Go on from a success."""
-    start, here, done = p.e.state(), p.here(), []
-    for n in range(TRIES):
-        p.e.restore(start)
-        for _ in range(3):  # A scene can carry him off his way.
-            if p.here() == here and p.health() > 0 and p.route(*spot):
+    here = p.here()
+
+    def walk(n):
+        for _ in range(6):  # A scene can carry him off his way, or a fight into a house.
+            if p.here() == wanted or p.health() <= 0:
+                break
+            if p.here() != here:
+                p.go_back(here)
+            elif p.route(*spot):
                 p.go(*spot, frames=9000, reach=70 + 30*n)
-        if p.here() == wanted and p.health() > 0:
-            done.append(p.e.state())
         print('  came to', p.here(), 'with', report(p))
-    check(name, 2*len(done) >= TRIES, f'{len(done)} of {TRIES} walks')
-    p.e.restore(done[-1])
+        return p.here() == wanted and p.health() > 0
+
+    p.repeat(name, TRIES, walk, 'walks')
 
 
 def trip(p):
@@ -70,8 +73,7 @@ def attempt(p, act, worked):
     """Act at different moments until it works. A blow can push Goku through a door."""
     start = p.e.state()
     for n in range(TRIES):
-        p.e.restore(start)
-        p.e.run(1 + 37*n)
+        p.start_over(start, n)
         act()
         check('Goku survives', p.health() > 0, report(p))
         p.free()

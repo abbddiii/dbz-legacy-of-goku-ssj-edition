@@ -21,7 +21,7 @@ SNAKE_WAY = (1, 1)
 LANDING, BEND, LEDGE, LAKE, SHORE = (18, 1), (18, 2), (18, 3), (18, 5), (18, 6)
 ORCHARD, MAZE, GROVE = (18, 9), (18, 10), (18, 11)  # Spikes block the maze.
 SIDE_PATHS = {(18, 12): [(130, 120)], (18, 13): [(120, 264)],
-              (18, 14): [(120, 200), (220, 200), (170, 260)]}
+              (18, 14): [(120, 200), (220, 200), (170, 210)]}
 # Ledges and walls cannot be crossed on these, so the paths go around them.
 LEDGES, BRIDGE, FALLS = (18, 4), (18, 7), (18, 8)
 PLANET, LOG1_PLANET = (1, 14), 13  # The original's map takes the place of a grass clearing.

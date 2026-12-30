@@ -36,7 +36,7 @@ Story flags 169 to 186, 216 and 217 are used. The rematch uses 300 to 302, away 
 - King Kai's planet is the original's map, with its road, car and house. Buu's Fury has none. Colors are the closest ones in Buu's Fury's palette. Walking off one side comes back on the other.
 - King Kai's house is the original's room. Lunch on the table fills Goku's health and energy, as often as he likes. The original's garage has no room, so it stays locked.
 - Goku already knows the Kamehameha, which the original teaches here, so King Kai gives stat points instead.
-- One enemy type, the zombie (66), tuned for the level 4 Goku who beat Raditz. There are two on the ledge and two on the shore. Three on the shore killed Goku in three of four test runs. The retail ghost was tried and hit from too far away.
+- One enemy type, the zombie (66), tuned for the level 4 Goku who beat Raditz. There are two on the ledge and two on the shore. Three on the shore killed Goku in three of four test runs. On the last side path one stood so close to the way in that it could knock Goku back out, so it was moved up. The retail ghost was tried and hit from too far away.
 - The rematch is new. The original has no Raditz in HFIL. He fights exactly as he did on Earth.
 - The fruit has no picture. Goku eats it from the big tree.
 - Dialogue is written fresh.
