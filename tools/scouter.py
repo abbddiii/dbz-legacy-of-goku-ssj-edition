@@ -70,7 +70,7 @@ ENTRIES = [
     ('Pterodactyl', 'A flying dinosaur that nests high up on the cliffs.',
      [(cast.PTERODACTYL, enemies.THIEF_TYPE)]),
     ('Piccolo', 'Once an enemy of Goku. He joined him to fight Raditz, and he trained Gohan.',
-     looks(cast.PICCOLO)),
+     [(cast.PICCOLO, UNKNOWN), (cast.PICCOLO, enemies.FINALIST_TYPE)]),
     ('King Yemma', 'A giant ogre who judges everyone who enters the Other World.',
      looks(cast.YEMMA)),
     ('Ogre', 'One of the ogres who keep the Other World in order for King Yemma.',
@@ -139,6 +139,10 @@ ENTRIES = [
       *((officer.fallen, UNKNOWN) for officer in ship.OFFICERS)]),
     ('Announcer', 'He has announced the World Tournament since Goku was a kid.',
      looks(cast.ANNOUNCER)),
+    ('Contestant', 'He came a long way to fight at the World Tournament.',
+     [(cast.CONTESTANT, enemies.CONTESTANT_TYPE), (cast.CONTESTANT, UNKNOWN)]),
+    ('Ninja', 'Nobody at the World Tournament knows his name, or has heard him speak.',
+     [(cast.NINJA, enemies.NINJA_TYPE), (cast.NINJA, UNKNOWN)]),
 ]
 
 

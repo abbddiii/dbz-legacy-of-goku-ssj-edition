@@ -44,6 +44,7 @@ All are in tools/.
 | homecoming.py | The ending, and what Goku can do after it |
 | **Beside the story** | |
 | sidequests.py, village.py, river.py, spirits.py, army.py, saplings.py | Side quests and old friends |
+| tournament.py | The World Tournament after the ending, see TOURNAMENT.md |
 | house.py, herbs.py, fishing.py, heights.py | Small things to find, some of them only by flying |
 | lessons.py | The lines that explain the controls. key() gives a button's name the game's own color |
 | **Tools for chapters** | |
@@ -67,6 +68,7 @@ All are in tools/.
 | **Checks** | |
 | check_ways.py | Reads the build. No emulator needed |
 | check_start.py, check_story.py and the rest up to check_frieza.py | A scripted player goes through the game |
+| check_tournament.py | The World Tournament, from saves made after the ending |
 | check_saves.py, check_random.py | Saves of earlier builds, and a player who presses anything |
 | player.py | The scripted player, who finds his way, talks and fights |
 | emulator.py | The headless emulator they share |

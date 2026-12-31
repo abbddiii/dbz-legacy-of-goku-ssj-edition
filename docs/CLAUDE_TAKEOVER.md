@@ -6,7 +6,7 @@ Read AGENTS.md, then STATUS, ROADMAP, DECISIONS and TOOLING. Read CHARACTERS.md 
 The goal is the first Legacy of Goku story in the Buu's Fury engine, as a normal GBA patch: the sequels' movement and combat, Legacy II as the guide for difficulty, original pixel art and the owner's taste. The repository is public under the MIT License. Builds, ROMs, art, saves and captures never go into it.
 
 ## What the owner can play
-build/start.gba, the whole story from New Game to the end, with side quests. GUIDE.md explains it to a player. RADITZ, OTHERWORLD, SAIYANS, NAMEK and SIDEQUESTS list every scene, and MUSIC.md every song.
+build/start.gba, the whole story from New Game to the end, with side quests. GUIDE.md explains it to a player. RADITZ, OTHERWORLD, SAIYANS, NAMEK, SIDEQUESTS and TOURNAMENT list every scene, and MUSIC.md every song.
 
 ## Build and check
 

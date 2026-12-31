@@ -90,6 +90,10 @@ def raise_flag(n):
     return call(29, n)
 
 
+def lower_flag(n):
+    return call(30, n)
+
+
 def join_party():
     return call(151, PLAYER)
 

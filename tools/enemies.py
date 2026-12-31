@@ -19,5 +19,6 @@ SOLDIER_TYPES = 92, 93, 94  # Plain, horned and blue.
 RECOOME_TYPE, BURTER_TYPE, JEICE_TYPE, GINYU_TYPE = 97, 98, 99, 101
 LEADER_TYPE, GENERAL_TYPE, COMMANDER_TYPE = 87, 95, 113  # Frieza's officers.
 FRIEZA_TYPES = 102, 103, 104, 105  # One for each form.
+CONTESTANT_TYPE, NINJA_TYPE, FINALIST_TYPE = 86, 78, 90  # At the World Tournament.
 
 NAMES = by_number(globals())
