@@ -8,7 +8,9 @@ from registry import by_number
 FIRST, LAST = 158, 447  # From 448 on, the engine marks each map that Goku has visited.
 RETAIL = 223, *range(187, 216)  # Scripts of Buu's Fury use these.
 # These belonged to its story. Nothing asks for them on the maps of ours.
-REUSED = *range(55, 70), *range(77, 95), *range(96, 107)
+REUSED = (28, *range(40, 43), *range(44, 47), 48, 49, *range(51, 54), *range(55, 73), 74,
+          *range(77, 95), *range(96, 107), 108, 110, 111, 120, 122, 123, 126, 127, 129,
+          *range(133, 137), 138, 139, *range(141, 147), *range(150, 158))
 
 # Older saves may have these up, from things that are gone. Don't use them again.
 RETIRED = 270, *range(286, 289), 343, 344, *range(380, 385), 397
@@ -102,7 +104,7 @@ PASSED_QUIZ = 387
 
 # On Namek.
 PLANTED, SAVED_TREES, ASKED_FOR_TREES = range(372, 376), 376, 377
-ATE_ISLAND_HERB, FOUND_BEANS, PICKED_NAMEK_HERB = 289, (290, 291), 292
+FOUND_BEANS, PICKED_NAMEK_HERB = (290, 291), 292
 
 # The World Tournament after the story. The first two rows are lowered when it ends.
 ROUNDS_TALKED = range(308, 311)
@@ -111,8 +113,10 @@ HEARD_OF_TOURNAMENT, WON_TOURNAMENT = 314, 315
 STRONG_RIVALS, BEAT_CHAMPIONS = 316, 317  # The first is up while they are the ones to fight.
 
 # In the places that herbs.py lists.
-PICKED_HERBS = *range(390, 396), *range(77, 95), *range(96, 104), *range(55, 64)
-PICKED_BEANS = 104, 105
+PICKED_HERBS = (*range(390, 396), *range(77, 95), *range(96, 104), *range(55, 64),
+                *range(150, 158), *range(141, 147), 138, 139, *range(133, 137), 129, 127, 126,
+                123, 122, 120, 111, 110, 289, 108, 74, 72, 71, 70, *range(51, 54), *range(40, 43))
+PICKED_BEANS = 104, 105, 48, 49
 
 NAMES = by_number(globals(), 'FIRST', 'LAST', 'RETAIL', 'REUSED', 'RETIRED')
 for number, name in NAMES.items():

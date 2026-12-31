@@ -29,6 +29,7 @@ WORDS = {0x6D200: 'Kaio-ken', 0x6D498: 'Kaio-ken',
          0x6D204: 'Hold the B Button to gather power. Your attacks hit harder until it runs out.'}
 GOKU_RECORD = 0x3001560  # In the save data in memory.
 METER = GOKU_RECORD + 0x1E  # How much power is left.
+RESTING = GOKU_RECORD + 4  # Runs down for 15 seconds after a change. Until then he can't again.
 SPARE_CODE = 0x1A560  # Super Saiyan 3's own routine, which nothing uses any more.
 
 

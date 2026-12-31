@@ -84,7 +84,7 @@ On his first way over the islands a scene carries Goku from shore to shore, so n
 
 A map can have several skies in tools/heights.py, and the first one whose flag is up counts. All of these flags belong to the story, so a second playthrough closes the maps again.
 
-What only flying leads to: Senzu Beans on the plateau outside the temple and on a pillar in the valley, herbs on the ridge outside the temple and on an island south of the middle one, and a big healing herb on an island in the south-east. The beans are where the original has them. A flight there takes 6 to 38 of the 73 to 81 points of energy he has by then. Every flight starts with all of them, so he can always leave again.
+What only flying leads to: Senzu Beans on the plateau outside the temple and on a pillar in the valley, a herb on the ridge outside the temple, and herbs on the islands without a bridge in the north-west and the south-east. They are where the original has them. A flight there takes 6 to 38 of the 73 to 81 points of energy he has by then. Every flight starts with all of them, so he can always leave again.
 
 UNVERIFIED which of the original's items are its flight charges. Kinds 0x20 and 0x21 lie on spots that suit them, such as the shores: (784, 432), (936, 376) and (824, 56) outside the temple, (216, 272), (480, 328), (856, 120) and (912, 560) in the valley, (160, 336), (296, 24), (392, 416), (576, 600) and more on the islands, and (664, 32), (136, 32) and (16, 48) in the crater.
 
@@ -99,6 +99,7 @@ UNVERIFIED which of the original's items are its flight charges. Kinds 0x20 and 
 - Soldiers looting the temple stay beaten.
 - Goku gets faster when Gregory is bopped, when the temple opens and when Frieza is beaten, about 7% each time. A fourth step is for the old man at the stepping stones, see SIDEQUESTS.md. All four are the original's. A second playthrough can't add more than these four together.
 - Pterodactyls and dinosaurs stand where the original has them: six and three by the village, and three and two outside the temple. They come back when Goku does. Four dinosaurs are in the valley, but only after the Ginyu Squad, so they don't join those fights, and five pterodactyls are on the islands. The numbers for them are in tools/creatures.py, with a dinosaur about as tough as three soldiers. A scripted Goku who never blocks fell on 5 of 57 walks from the temple to the landing pad, always near the dinosaur in the east, so their strength went from 14 to 11. The animals stay where they are.
+- Herbs and Senzu Beans lie where the original has them: five herbs by the village, five and a bean outside the temple, five and a bean inside it, nine and a bean in the valley, seven on the islands and two in the empty house. The twelve on the plains, where Goku fights Frieza, are left out, because his health is filled up between the forms there.
 - The artifacts are new drawings, round jewels in a gold ring.
 - The elder dies in his sleep once the artifacts are back, as in the original.
 - The eight wall tablets in the temple keep the original's sayings in new words.

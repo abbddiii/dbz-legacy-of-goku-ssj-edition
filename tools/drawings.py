@@ -83,17 +83,18 @@ def add_clash(art):
 
 def draw(art, colors, rows):
     """One animation of a small thing on the ground, and its table of colors."""
-    empty = '.' * 32
-    cells = [empty]*(29 - len(rows)) + [row.center(32, '.') for row in rows] + [empty]*3
+    side = 16 if len(rows) <= 13 and max(map(len, rows)) <= 16 else 32
+    empty = '.' * side
+    cells = [empty]*(side - 3 - len(rows)) + [row.center(side, '.') for row in rows] + [empty]*3
     pixels = bytes(int(cell) if cell != '.' else 0 for row in cells for cell in row)
-    frame = [Piece(-8, -24, 32, 32, False, pixels)]*4
+    frame = [Piece(8 - side//2, 8 - side, side, side, False, pixels)]*4
     return [frame, frame], art.match([(0, 0, 0), *colors])
 
 
 def add_drawing(art, colors, rows):
     """Something drawn as rows of color numbers with dots around them."""
     animation, table = draw(art, colors, rows)
-    return Look(art.add_sprite({STAND: animation}, table), 0)
+    return Look(art.add_sprite({STAND: animation}, table, still=True), 0)
 
 
 def add_barrier(art):

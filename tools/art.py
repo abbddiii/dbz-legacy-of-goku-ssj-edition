@@ -77,16 +77,18 @@ class Art:
                 + pack('<HHI', shape, size | FLIPPED*piece.flipped, BASE + tiles)))
         return self.image.put(pack('<I', len(frames)) + pointers(records))
 
-    def add_sprite(self, animations, table, model=FIRST_SPRITE, shadow=True):
+    def add_sprite(self, animations, table, model=FIRST_SPRITE, shadow=True,
+                   still=False):
         """Add a character. Return its sprite number.
 
         Animations maps numbers to frames. The model is an original sprite to copy the body
-        size from. Any other animation it has shows this character standing.
+        size from. Any other animation it has shows this character standing. Something `still`,
+        that nobody hits, takes no more room on a map than it needs.
         """
         header, original = self.read_sprite(model)
         # Someone who is hit flashes, drawn from a copy that has only this many bytes.
         size, = unpack_from('<H', header, FRAME_BYTES)
-        size = max(size, *(len(piece.pixels) for frames in animations.values()
+        size = max(0 if still else size, *(len(piece.pixels) for frames in animations.values()
                            for frame in frames for piece in frame))
         if size > MOST_FRAME_BYTES:
             raise ValueError(f'A frame of {size} bytes is too big for the engine')

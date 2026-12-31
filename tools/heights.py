@@ -1,27 +1,25 @@
-"""Places on Namek that only flying reaches: two Senzu Beans and two herbs.
+"""Places on Namek that only flying reaches: two Senzu Beans and a herb.
 
 The story needs none of it. docs/NAMEK.md says why Goku can fly on some maps and not on others.
 """
 from atlas import (EMPTY_HOUSE, ISLANDS, NAMEK_LANDING, ORIGINALS, SHIP_CRATER, TEMPLE_GATE,
                    VALLEY)
-from cast import HERB, SENZU_BAG, SMALL_HERB
-from flags import (ATE_ISLAND_HERB, FOUND_BEANS, LEARNED_TO_FLY, MET_ELDER, PICKED_NAMEK_HERB,
-                   REGROUPED, SAW_SHIP, SQUAD_DONE)
+from cast import SENZU_BAG, SMALL_HERB
+from flags import (FOUND_BEANS, LEARNED_TO_FLY, MET_ELDER, PICKED_NAMEK_HERB, REGROUPED,
+                   SAW_SHIP, SQUAD_DONE)
 from flying import Sky
 from frieza import FRIEZA_IN_SIGHT
 from lessons import flying_lesson
 from log1 import read_map
 from maps import open_air
 from places import Place
-from script import (FANFARE, HERBS, SENZU_BEAN, both, flag, give_item, heal, play_sound,
-                    raise_flag, unset, vanish)
+from script import HERBS, SENZU_BEAN, both, flag, give_item, raise_flag, unset, vanish_from
 from ship import CROSSINGS, WAYS_BACK
 from steps import goku
 
-# The original has Senzu Beans at the same spots, and herbs at the others.
+# As in the original.
 BEAN_SPOTS = {TEMPLE_GATE: (920, 64), VALLEY: (232, 280)}
-HERB_SPOTS = {TEMPLE_GATE: (456, 56)}  # herbs.py has one more on the islands.
-BIG_HERB = 840, 520  # On an island without a bridge.
+HERB_SPOTS = {TEMPLE_GATE: (456, 56)}
 
 LESSONS = {TEMPLE_GATE: "There's a ridge above those cliffs. Good thing I can fly!",
            VALLEY: 'It got quiet. I could fly up and look around!',
@@ -63,21 +61,13 @@ def add_heights(image, text):
         for taken, (key, spot) in zip(flags, spots.items()):
             place = Place(image, text, key)
             place.person(what, spot, when=when_calm(key, unset(taken)), steps=[
-                raise_flag(taken) + give_item(item) + vanish(what)])
+                raise_flag(taken) + give_item(item) + vanish_from(place)])
             place.save()
     for key, words in LESSONS.items():
         place = Place(image, text, key)
         place.scene(flying_lesson(words), when_calm(key, unset(LEARNED_TO_FLY)))
         place.save()
-    fill_islands(Place(image, text, ISLANDS))
     fill_house(Place(image, text, EMPTY_HOUSE))
-
-
-def fill_islands(islands):
-    islands.person(HERB, BIG_HERB, when=unset(ATE_ISLAND_HERB), steps=[
-        play_sound(FANFARE), goku('A big healing herb! It pays to look around.'),
-        heal(), raise_flag(ATE_ISLAND_HERB) + vanish(HERB)])
-    islands.save()
 
 
 def fill_house(house):
