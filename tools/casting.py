@@ -296,6 +296,7 @@ def add_later_ones(art, alge, alfe):
     yield cast.FALLEN_NAMEK_VEGETA, add_fallen(art, alge, 79, cast.NAMEK_VEGETA)
     yield cast.DINOSAUR, add_brawler(art, alge, (75, None))
     yield cast.TURTLE, Look(add_walker(art, alge, 76), 0)
+    yield cast.CLOUD, add_brawler(art, alge, (70, None))
 
 
 def add_late_portraits(art, alge):

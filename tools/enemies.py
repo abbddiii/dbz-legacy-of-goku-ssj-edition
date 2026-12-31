@@ -22,5 +22,6 @@ FRIEZA_TYPES = 102, 103, 104, 105  # One for each form.
 TOURNAMENT_TYPES = 86, 78, 90  # Raditz, Nappa and Piccolo at the World Tournament.
 CHAMPION_TYPES = 91, 10, 122  # Ginyu, Vegeta and Frieza there, for a champion.
 PTERODACTYL_TYPE, DINOSAUR_TYPE = 82, 83  # On Namek.
+CLOUD_TYPE = 57  # Angry spirits in HFIL. In Buu's Fury they are ghosts, who hit from far away.
 
 NAMES = by_number(globals())

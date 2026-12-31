@@ -88,6 +88,8 @@ ENTRIES = [
      looks(cast.GOZ)),
     ('Living Dead', 'When there is no more room in HFIL, the dead will walk.',
      [(cast.ZOMBIE, enemies.ZOMBIE_TYPE)]),
+    ('Angry Spirit', 'A soul who has waited in line for too long.',
+     [(cast.CLOUD, enemies.CLOUD_TYPE)]),
     ('Spirit', 'A soul who lives in the Other World.', looks(cast.SPIRIT)),
     ('King Kai', 'The guardian of the North Galaxy. He is a great teacher of martial arts, and '
                  'his jokes are terrible.', looks(cast.KING_KAI)),

@@ -45,6 +45,7 @@ VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in th
 - Goku has the halo (sprite 117) until he leaves King Kai, then the living look (sprite 115).
 - Goku with the Kaio-ken, the last sprite added. It is his living sprite 115 with every color turned toward red, and every animation of the original. Look row 5, which was Super Saiyan 3, holds it. His portrait and field icon stay the same. The aura is red while he gathers power for it, and stays yellow for the Super Saiyan. Retail turns him blond before either change is done, and here he keeps his black hair until then.
 - Zombies, native sprite 170.
+- Angry spirits, sprite 398, enemy type 57. White clouds from ALGE art 70, the enemy of the original's HFIL: standing, walking, hurt and punching. They have no shot there and get none here. The type was the ghost of Buu's Fury's HFIL, whose own numbers and moves are gone. VERIFIED in build/start.gba by eye: they come close, strike and fall, see OTHERWORLD.md.
 - Raditz in the grove, sprites 310 and 312, portrait 166, as in the Raditz chapter. He has no halo.
 
 ### Saiyan chapter

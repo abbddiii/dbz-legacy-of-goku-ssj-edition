@@ -64,3 +64,4 @@ PLAYED_VEGETA = Look(393, NAMEK_VEGETA.portrait)  # The one the player controls 
 PLAYED_GOHAN = Look(394, ARMORED_GOHAN.portrait)
 FALLEN_NAMEK_VEGETA = Look(395, NAMEK_VEGETA.portrait)
 DINOSAUR, TURTLE = Look(396, 0), Look(397, 0)
+CLOUD = Look(398, 0)  # An angry spirit in HFIL.
