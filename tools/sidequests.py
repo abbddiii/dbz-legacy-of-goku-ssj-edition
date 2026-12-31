@@ -4,16 +4,16 @@ They are optional, so nothing in the story waits for them. Each chapter calls th
 for its own places.
 """
 from atlas import ISLAND, NORTH_WOODS, TOWN, UPSTAIRS
-from cast import (CAPSULE, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO, PRINCESS_SNAKE, PUAR,
+from cast import (CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO, PRINCESS_SNAKE, PUAR,
                   ROSHI, TIEN, YAMCHA)
 from enemies import SNAKE_TYPE
-from flags import (ASKED_FOR_MAGAZINES, ATE_WOODS_HERB, BEAT_SNAKE, DANCED, FOUND_CAPSULES,
-                   FOUND_MAGAZINES, FOUND_NEKO, HEARD_OF_ROBBERS, HOME_AGAIN, MET_TIEN,
-                   MET_YAMCHA, PICCOLO_DEAD, RETURNED_MAGAZINES, SAVED_BANK, SNAKE_OVER)
+from flags import (ASKED_FOR_MAGAZINES, ATE_WOODS_HERB, BEAT_SNAKE, DANCED, FOUND_MAGAZINES,
+                   FOUND_NEKO, HEARD_OF_ROBBERS, HOME_AGAIN, MET_TIEN, MET_YAMCHA,
+                   PICCOLO_DEAD, RETURNED_MAGAZINES, SAVED_BANK, SNAKE_OVER)
 from lessons import BAG
 from music import DANCE
 from places import Place, once, until
-from script import (DYNA_CAP, FANFARE, HERBS, SENZU_BEAN, Say, When, both, carries, first_choice,
+from script import (FANFARE, HERBS, SENZU_BEAN, Say, When, both, carries, first_choice,
                     flag, give_item, heal, lacks, play_music, play_sound, raise_flag, reload, say,
                     travel, unset, vanish, wait)
 from steps import reward, until_home
@@ -46,19 +46,10 @@ def add_magazines(image, text):
         place.save()
 
 
-def add_capsule(image, text, n, key, spot):
-    """Something Capsule Corporation lost. The inventor in Pepper Town trades for it."""
-    place = Place(image, text, key)
-    place.person(CAPSULE, spot, when=until(FOUND_CAPSULES[n]), steps=[
-        raise_flag(FOUND_CAPSULES[n]) + give_item(DYNA_CAP) + vanish(CAPSULE)])
-    place.save()
-
-
 def add_friends(image, text, woods):
     """People in the clearings on the way to Raditz."""
     meet_tien(Place(image, text, woods[0]))
     lose_neko(Place(image, text, woods[2]))
-    add_capsule(image, text, 0, woods[0], (344, 56))
     grow_herb(Place(image, text, woods[4]))
     meet_yamcha(Place(image, text, woods[5]))
 
