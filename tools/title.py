@@ -2,7 +2,7 @@
 from struct import pack, pack_into, unpack_from
 
 import log1
-from film import RUN_STATE, add_film, add_player
+from film import RUN_STATE, add_film
 from maps import packed
 from rom import BASE
 
@@ -82,14 +82,14 @@ def replace_picture(image, alge):
     image.point(SONG_POINTER, image.follow(SONG_POINTER) + SONG)
 
 
-def play_opening_film(image, alge):
-    film, play = add_film(image, alge, FILM), add_player(image)
+def play_opening_film(image, alge, play):
+    film = add_film(image, alge, FILM)
     show = image.put(SHOW + pack('<6I', *(BASE + at for at in (
         LOGOS + 1, RUN_STATE + 1, film, play + 1, TITLE_STATE, STATE))))
     image.swap(*AFTER_FIRST)
     image.point(SHOW_POINTER, show + 1)
 
 
-def add_title(image, alge):
+def add_title(image, alge, play):
     replace_picture(image, alge)
-    play_opening_film(image, alge)
+    play_opening_film(image, alge, play)

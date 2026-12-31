@@ -9,6 +9,7 @@ from struct import pack, unpack_from
 
 from log1 import pack_lz77
 from rom import BASE, pointers
+from script import COMMANDS, SHOW_WISH
 
 WIDTH, HEIGHT = 120, 80
 HEADER, PICTURE_HEADER, PIECE_HEADER = 128, 16, 6
@@ -40,6 +41,10 @@ GO_ON = bytes.fromhex(
     '30b5 0446 1b49 0988 1b4a 9142 21d1 1c49 0888 a268 801a 0004 19d4 0f21 c901 5218 a260 0121'
     '8906 e268 9300 144d 2b43 8b81 0133 cb81 0123 5a40 e260 6568 01cd 0028 07d0 6560 9103 0622'
     '1206 8918 12df 0020 30bd 0b49 0020 4880 0120 30bd 1847 c046')
+
+WISH = 0x4E4F44  # Shenron over Kame House, in the original.
+# Show the film of the wish from a script. The engine must look after the layers again afterwards.
+SHOW = bytes.fromhex('70b5 054c 2468 6578 0448 054b 00f0 02f8 6570 70bd 1847 c046')
 
 
 def read_film(data, at):
@@ -132,3 +137,9 @@ def add_player(image):
         '<9I', *(BASE + at + 1 for at in (RUN_STATE, SET_ASIDE)), BASE + table, ENGINE,
         BASE + FILL + 1, KEYS, NO_KEYS, SCREEN, TIMER) + pack(
         f'<{ROUTINES}I', *((at - table) & 0xFFFFFFFF for at in routines)))
+
+
+def add_wish(image, data, play):
+    """Make the script command that shows Shenron. `play` is the player's place."""
+    image.point(COMMANDS + 4*SHOW_WISH, image.put(
+        SHOW + pack('<3I', ENGINE, BASE + add_film(image, data, WISH), BASE + play + 1)) + 1)

@@ -11,7 +11,9 @@ import cast
 import check_story
 import flags
 import otherworld as chapter
+from check_title import PACE, mode
 from emulator import A, B, DOWN, GOKU, LEFT, UP, check, read_build
+from film import DISPLAY
 from kaioken import RED_GOKU
 from levels import SPEED
 from music import BROTHERS, DANCE
@@ -20,6 +22,7 @@ from script import KAIOKEN, KAMEHAMEHA, SENZU_BEAN, SPIRIT_BOMB
 from speed import STEP
 
 LOOK = GOKU + 0x14
+WISH_FRAMES = 49*PACE
 
 
 def leave(p, exit, wanted, around=None):
@@ -225,16 +228,30 @@ def kaioken(p):
     check('Goku can walk on', p.can_walk())
 
 
+def see_wish(p):
+    """Watch the film of Shenron to its end, which leads to the Lookout."""
+    images, start = set(), p.e.frame
+    while mode(p.e) == DISPLAY and p.e.frame < start + 2*WISH_FRAMES:  # And on to the map.
+        p.e.run(1)
+        images.add(p.e.image)
+    frames = p.e.frame - start
+    check('the dragon grants the wish',
+          WISH_FRAMES < frames < 1.5*WISH_FRAMES and len(images) > 40, (frames, len(images)))
+    for n in range(8):  # The way back to the map must look right.
+        p.e.capture(f'otherworld-after-wish-{n}')
+        p.e.run(20)
+
+
 def play(core, raw):
     p = check_story.play(core, raw)
     e = p.e
     print('Goku comes to the Other World with', report(p))
     p.spend_points()
 
-    def meet(who, flag, name=None):
+    def meet(who, flag, name=None, done=None):
         x, y = p.find(who)[0]
         p.go(x, y + 32, around=(x, y))
-        p.talk(who, lambda: p.flag(flag))
+        p.talk(who, done or (lambda: p.flag(flag)))
         if name:
             e.capture(f'otherworld-{name}')
 
@@ -294,7 +311,8 @@ def play(core, raw):
     for flag in flags.GREGORY_RAN:
         meet(cast.GREGORY, flag, 'gregory')
         p.free()
-    meet(cast.KING_KAI, flags.TRAINED, 'trained')
+    meet(cast.KING_KAI, flags.TRAINED, done=lambda: mode(e) == DISPLAY)
+    see_wish(p)
     check('King Kai teaches his attacks',
           sorted(p.skills()) == sorted({*p.skills(), KAMEHAMEHA, KAIOKEN, SPIRIT_BOMB}), p.skills())
     check('catching Gregory made him faster', p.speed() >= SPEED + STEP, p.speed())

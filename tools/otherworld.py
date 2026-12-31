@@ -21,9 +21,9 @@ from maps import door, joined_exit, keep_in_reach, replace_map
 from music import BROTHERS
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
 from script import (COMMANDS, DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA, LEFT,
-                    PLAYER, RIGHT, SPIRIT_BOMB, UP, When, both, face, first_choice, flag,
+                    PLAYER, RIGHT, SPIRIT_BOMB, UP, When, both, face, fade_out, first_choice, flag,
                     give_points, heal, learn_skill, lie_down, play_music, play_sound, raise_flag,
-                    reload, say, stand_up, travel, unset, wait, walk, wear)
+                    reload, say, show_wish, stand_up, travel, unset, wait, walk, wear)
 from sidequests import add_lookout_friends, add_princess_snake
 from spirits import add_spirits, leads_no_one
 from speed import faster
@@ -258,10 +258,11 @@ def fill_planet(image, text, alge):
                            'fire.'),
              *KAIOKEN_LESSON, *SPIRIT_BOMB_LESSON,
              say(KING_KAI, 'Wait... My antennae are buzzing. Your friends have all seven Dragon '
-                           'Balls, and they have made their wish!'),
+                           'Balls, and they are calling the dragon!'),
              goku('Then I can go home! Thank you, King Kai. I hope I never have to come back!'),
              say(KING_KAI, 'Hey! ...Oh, a joke. Good one! Now hurry, the Saiyans are close!'),
-             raise_flag(TRAINED), wear(GOKU), travel(LOOKOUT, 300, 420)),
+             fade_out() + show_wish(), raise_flag(TRAINED), wear(GOKU),
+             travel(LOOKOUT, 300, 420)),
         When(both(flag(GREGORY_STARTED), unset(bopped)),
              say(KING_KAI, 'Bop Gregory on the head! He is small, green and very rude.')),
         When(both(flag(caught), unset(GREGORY_STARTED)),
