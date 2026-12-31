@@ -37,6 +37,7 @@ CHANCE = 0x080188A9  # Out of 0x10000 in each frame.
 # Classes with one number and one record: on seeing Goku, by chance, near, far, on going back to
 # what he was doing, after a time, and after a blow.
 NESTED = {0x08029D15, CHANCE, 0x08029661, 0x08029C65, 0x08029E7D, 0x0802AA3D, 0x08039855, 0}
+NUMBER = 12  # Where such a record has it.
 FACE = 0x08029FE7  # Turns to Goku, then runs a record.
 WAIT = 0x08018C09
 LINE_UP = 0x0801CFDB  # Walks until Goku is straight ahead, at a speed out of 0x100.
@@ -96,6 +97,11 @@ class Plan:
         """
         self.image.point(self.at(self.first + self.like.fire),
                          self.volley(shots, charge, pause, follow))
+
+    def notice(self, distance):
+        """Stand still until Goku is this near, or strikes. The cyborg's own distance is 100."""
+        near = self.image.follow(self.image.follow(self.at(self.first)) + 16)
+        pack_into('<I', self.image.data, near + NUMBER, distance**2)
 
     def hunt(self):
         """Come after Goku from the start.

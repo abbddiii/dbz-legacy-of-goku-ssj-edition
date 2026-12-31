@@ -26,15 +26,18 @@ from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, blast, both, face,
 from steps import goku, reward
 
 ISLANDS_START = 56, 584
-ISLANDS_PAD, CRATER_PAD = (850, 305), (190, 262)
+ISLANDS_PAD = 850, 305
+CRATER_PAD = 58, 266  # At the way in, where none of the guards notices Goku.
 ISLAND_SOLDIERS = [(BLUE_SOLDIER, (160, 600)), (SOLDIER, (304, 264)), (BLUE_SOLDIER, (216, 176)),
                    (SOLDIER, (496, 432)), (HORNED_SOLDIER, (704, 152)),
                    (BLUE_SOLDIER, (872, 192))]
 CRATER_SOLDIERS = [(HORNED_SOLDIER, spot) for spot in ((416, 344), (232, 192), (224, 336))]
-# More of these ranks. They are no stronger than a soldier, because they all come running at once,
-# and fall without a word.
+# More of these ranks. They are no stronger than a soldier, and fall without a word.
 MORE_OFFICERS = [(SQUAD_LEADER, (128, 272)), (SQUAD_LEADER, (272, 176)), (GENERAL, (224, 272)),
                  (GENERAL, (600, 16))]
+
+# How near a guard of the ship lets Goku come. With the usual 100, most come running at once.
+IN_REACH = 60
 
 
 class Officer(NamedTuple):
@@ -107,21 +110,28 @@ def fill_islands(image, text, alge):
         house.save()
 
 
-def add_officers(image, crater):
-    """Seven officers, three of them strong. Goku can get to the ship without beating them all."""
+def add_guards(image, crater):
+    """Three soldiers and seven officers, three of them strong. Goku can get past them."""
     numbers = [dict(hp=130, experience=250, strength=14, power=8, endurance=9),
                dict(hp=160, experience=300, strength=14, power=10, endurance=10),
                dict(hp=200, experience=400, strength=15, power=11, endurance=10)]
     shots = [(1, 20, 20), (2, 24, 16), (3, 30, 12)]
     all_heard = both(*(flag(officer.heard) for officer in OFFICERS))
     here = unset(SHIP_DONE)
+    # As strong as a horned soldier.
     tune(image, GUARD_TYPE, like=CYBORGS, level=9, hp=75, experience=150, strength=13, power=5,
          endurance=9)
+    Plan(image, GUARD_TYPE).notice(IN_REACH)
+    # They are gone once Goku goes to meet Frieza, or they would push him off his way.
+    for who, spot in CRATER_SOLDIERS:
+        crater.enemy(GUARD_TYPE, who, spot, here)
     for (who, spot), beaten in zip(MORE_OFFICERS, MORE_BEATEN):
         crater.enemy(GUARD_TYPE, who, spot, both(here, unset(beaten)), raise_flag(beaten))
     for officer, values, (count, charge, pause) in zip(OFFICERS, numbers, shots):
         tune(image, officer.kind, like=CYBORGS, level=12, **values)
-        Plan(image, officer.kind).fire(count, charge, pause)
+        plan = Plan(image, officer.kind)
+        plan.fire(count, charge, pause)
+        plan.notice(IN_REACH)
         crater.enemy(officer.kind, officer.who, officer.spot, both(here, unset(officer.beaten)),
                      raise_flag(officer.beaten) + wait(60) + travel(SHIP_CRATER, *officer.after))
         lies_there = both(here, flag(officer.beaten))
@@ -143,9 +153,7 @@ def fill_crater(image, text, alge):
         until(SAW_SHIP))
     crater.scene([walk(PLAYER, 424, 200, 100) + travel(CORRIDOR, 80, 88)], until(SHIP_DONE),
                  area=(392, 304, 456, 330))
-    # They are gone once Goku goes to meet Frieza, or they would push him off his way.
-    add_soldiers(crater, CRATER_SOLDIERS, until(SHIP_DONE))
-    add_officers(image, crater)
+    add_guards(image, crater)
     crater.save()
 
 

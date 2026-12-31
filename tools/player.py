@@ -232,6 +232,14 @@ class Player:
             self.exits[self.here()] = [area for area in areas if area[2] - area[0] < 1024]
         return self.exits[self.here()]
 
+    def leaving(self):
+        """Whether Goku stands in an exit. The next map only comes up a moment later."""
+        x, y = self.e.position()
+        areas = [struct.unpack_from('<4H', self.image.data, at + 8)
+                 for at in Place(self.image, None, self.here()).exits()]
+        return any(left <= x <= right and top <= y <= bottom
+                   for left, top, right, bottom in areas)
+
     def on_pad(self, margin=8):
         """Whether Goku is on a save pad, where the punch button saves, or a step away from it."""
         x, y = self.e.position()
@@ -624,7 +632,8 @@ class Player:
             else:
                 self.e.run(20)
             # A warp pad can take him to another room of the same map.
-            if self.here() == place and self.health() > 0 and self.route(*spot):
+            if (self.here() == place and self.health() > 0 and self.route(*spot)
+                    and not self.leaving()):
                 return
 
     def repeat(self, name, tries, act, what='fights', least=1/2):

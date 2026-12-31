@@ -12,7 +12,7 @@ import check_story
 import flags
 import otherworld as chapter
 from check_title import PACE, mode
-from emulator import A, B, DOWN, GOKU, LEFT, UP, check, read_build
+from emulator import A, B, DOWN, GOKU, LEFT, RIGHT, UP, check, read_build
 from film import DISPLAY
 from kaioken import RED_GOKU
 from levels import SPEED
@@ -27,6 +27,9 @@ WISH_FRAMES = 49*PACE
 
 def leave(p, exit, wanted, around=None):
     p.go(*exit, around=around)
+    for key in (UP, DOWN, LEFT, RIGHT):  # He can stop a step short of it.
+        if p.here() != wanted:
+            p.e.run(12, key)
     check(f'the way leads to {wanted}', p.here() == wanted, p.here())
 
 
