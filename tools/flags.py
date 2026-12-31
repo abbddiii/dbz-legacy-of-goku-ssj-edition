@@ -93,6 +93,11 @@ PLANTED, SAVED_TREES, ASKED_FOR_TREES = range(372, 376), 376, 377
 FOUND_NAMEK_BOY, NAMEK_BOY_HOME, MISSED_NAMEK_BOY = 286, 287, 288
 ATE_ISLAND_HERB, FOUND_BEANS, PICKED_NAMEK_HERB = 289, (290, 291), 292
 
+# The World Tournament after the story. The first two rows are lowered when it ends.
+ROUNDS_TALKED = range(308, 311)
+ROUNDS_WON = range(311, 314)
+HEARD_OF_TOURNAMENT, WON_TOURNAMENT = 314, 315
+
 PICKED_HERBS = range(390, 396)  # In the places that herbs.py lists.
 
 NAMES = by_number(globals(), 'FIRST', 'LAST', 'RETAIL')

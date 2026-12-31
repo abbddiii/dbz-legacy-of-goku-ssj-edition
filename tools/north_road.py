@@ -32,6 +32,7 @@ ROOM_DOOR, INSIDE = (104, 145, 136, 160), (116, 136)
 PAD = 640, 112
 WOLVES = ((240, 192), (632, 296), (304, 488), (152, 504), (664, 432), (560, 464), (320, 336),
           (160, 408), (240, 400))
+ANNOUNCERS_SPOT = 144, 112
 LEDGE, BESIDE_MOTHER = (48, 72), (232, 136)
 
 
@@ -208,15 +209,13 @@ def fill_mothers_home(image, text, alge):
     home.save()
 
 
-def fill_announcers_home(image, text, alge):
+def quiz():
     """The man who announced every World Tournament Goku fought in asks him about them."""
-    home = open_home(image, text, alge, ANNOUNCERS_HOME, EAST_OF_CAFE)
-
     def ask(question, answers, right, *then):
         """Go on only with the right one of two answers."""
         return [say(ANNOUNCER, '\n- '.join([question, *answers])), When(right, *then)]
 
-    home.person(ANNOUNCER, (144, 112), [
+    return [
         When(flag(PASSED_QUIZ), *until_home(
             [say(ANNOUNCER, 'Three right answers from the champion himself! I wish the crowd had '
                             'seen that.')],
@@ -247,7 +246,12 @@ def fill_announcers_home(image, text, alge):
                                  *reward(1)))),
                   When(unset(PASSED_QUIZ),
                        say(ANNOUNCER, 'Ooh, that was wrong! Too bad! Come back when you '
-                                      'remember.'))))])
+                                      'remember.'))))]
+
+
+def fill_announcers_home(image, text, alge):
+    home = open_home(image, text, alge, ANNOUNCERS_HOME, EAST_OF_CAFE)
+    home.person(ANNOUNCER, ANNOUNCERS_SPOT, quiz())
     home.desk([say(GOKU, "The names of all the champions. Jackie Chun, Tien, Goku... Hey, that's "
                          'me!')], (152, 88, 192, 104))
     home.desk([say(GOKU, "This fridge is full! But I'd better ask first. Chi-Chi made me "
