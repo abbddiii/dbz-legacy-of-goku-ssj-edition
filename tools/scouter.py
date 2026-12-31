@@ -143,6 +143,12 @@ ENTRIES = [
      [(cast.CONTESTANT, enemies.CONTESTANT_TYPE), (cast.CONTESTANT, UNKNOWN)]),
     ('Ninja', 'Nobody at the World Tournament knows his name, or has heard him speak.',
      [(cast.NINJA, enemies.NINJA_TYPE), (cast.NINJA, UNKNOWN)]),
+    ('Pikkon', 'One of the best fighters of the Other World. He is always serious.',
+     [(cast.PIKKON, enemies.PIKKON_TYPE), (cast.PIKKON, UNKNOWN)]),
+    ('Broly', 'A Saiyan whose strength has no end. He only ever says one name.',
+     [(cast.BROLY, enemies.BROLY_TYPE), (cast.BROLY, UNKNOWN)]),
+    ('Janemba', 'A demon made of pure evil. He got out of HFIL while nobody was looking.',
+     [(cast.JANEMBA, enemies.JANEMBA_TYPE), (cast.JANEMBA, UNKNOWN)]),
 ]
 
 

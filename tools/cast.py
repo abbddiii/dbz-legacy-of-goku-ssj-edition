@@ -17,6 +17,7 @@ KORIN, POPO, SPIRIT = Look(165, 89), Look(193, 99), Look(249, 124)
 KING_KAI, BUBBLES, GREGORY = Look(161, 87), Look(40, 0), Look(135, 0)
 BRIEF = Look(80, 26)
 CONTESTANT, NINJA = Look(209, 106), Look(199, 0)  # At the World Tournament.
+PIKKON, BROLY, JANEMBA = Look(224, 113), Look(38, 16), Look(154, 81)
 # New art, numbered in the order casting.py makes it.
 KRILLIN, BULMA, GOHAN = Look(307, 163), Look(308, 164), Look(309, 165)
 RADITZ, CHICHI, FALLEN_RADITZ = Look(310, 166), Look(311, 167), Look(312, 166)

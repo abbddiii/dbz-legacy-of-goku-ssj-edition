@@ -129,6 +129,11 @@ def give_item(item):
     return call(128, item)
 
 
+def give_items(item, count):
+    """Put several in the bag without a word."""
+    return call(129, item, count)
+
+
 def take_item(item):
     return call(130, item)
 

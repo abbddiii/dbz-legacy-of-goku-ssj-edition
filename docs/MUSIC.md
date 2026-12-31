@@ -40,6 +40,9 @@ Which song of Buu's Fury plays where. The numbers are those of its own table, an
 | The Super Saiyan against Frieza | 14 | The Spirit Bomb that ends Buu |
 | The first two rounds of the tournament | 50 | The World Tournament |
 | The final against Piccolo | 51 | The World Tournament |
+| Pikkon, for the champion | 44 | Goku and Vegeta fight |
+| Broly, for the champion | 45 | Never plays |
+| Janemba, for the champion | 23 | The last fight on the Planet of the Kais |
 
 VERIFIED that no map is silent, by reading the song of each one from the build. VERIFIED that every song that tools/music.py picks for Namek and the fights is still playing after three and a half minutes, in a one-off check. Numbers 35 and 45 fall silent for a moment before they start again. VERIFIED that each fight in the second table plays its song, in the checks of its chapter, and that the map's own song is back after Raditz's visit and after the two fights in the Other World.
 UNVERIFIED how the songs suit their places to a listener. They were chosen by where Buu's Fury uses them, and by their loudness and speed, not by ear.
