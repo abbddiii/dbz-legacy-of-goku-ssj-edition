@@ -33,6 +33,7 @@ COMMANDS = 0x55098  # The table of commands.
 # The original's scripts for 153 and 154 are gone, so otherworld.py and second_run.py
 # put others there.
 GIVE_POINTS, FORGET_STORY, LEARN_SKILL = 153, 154, 164
+SHOW_WISH = 191  # It starts a countdown in the original, and nothing here has one. See film.py.
 
 
 def number(value):
@@ -167,6 +168,15 @@ def blast(script):
 def roll_credits():
     """Show the original game's credits, with their own song, and wait for their end."""
     return call(209)
+
+
+def fade_out():
+    return call(120, 30)
+
+
+def show_wish():
+    """Show the original's film of Shenron. Fade out before it, and travel after it."""
+    return call(SHOW_WISH)
 
 
 def wait(frames):
