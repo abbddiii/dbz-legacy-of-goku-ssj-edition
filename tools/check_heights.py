@@ -39,14 +39,21 @@ def below(spot):
 
 
 def fly_red(p):
-    """Changing back in the air would drop Goku into the water."""
+    """Changing back in the air would drop Goku into the water. Needs a place without enemies."""
     e = p.e
+
+    def is_red():
+        return e.read(LOOK, 1)[0] == RED_GOKU
+
+    e.write(ENERGY, e.read(ENERGY + 2, 2))  # With none he can't gather power.
     p.choose(KAIOKEN)
     e.run(150, B)
-    e.write(METER, bytes([1, 0]))
-    p.take_off()
+    e.run(30)
+    check('Goku turns red', is_red())
+    e.write(METER, bytes([6, 0]))  # Enough for two seconds, and he stays up for five.
+    check('he flies with the Kaio-ken', p.take_off() and is_red())
     e.run(300)
-    check('the Kaio-ken lasts in the air', p.flying() and e.read(LOOK, 1)[0] == RED_GOKU)
+    check('it lasts in the air', p.flying() and is_red())
     p.land()
     e.run(200)
     check('and ends on the ground', e.read(LOOK, 1)[0] == 0 and p.can_walk())
@@ -54,7 +61,6 @@ def fly_red(p):
 
 def on_gate(p):
     check('Goku knows how to fly', p.flag(LEARNED_TO_FLY))
-    fly_red(p)
     pad = p.e.position()
     herb, bean = chapter.HERB_SPOTS[TEMPLE_GATE], chapter.BEAN_SPOTS[TEMPLE_GATE]
     fly(p, (pad[0], 120), below(herb))
@@ -84,6 +90,7 @@ def on_islands(p):
     p.go_back(ISLANDS)
     fly(p, (56, 552), (56, 96), below(chapter.BOY_SPOT))
     p.e.capture('heights-boy')
+    fly_red(p)
     points = p.e.read(POINTS, 1)[0]
     p.talk(cast.YOUNG_NAMEKIAN, lambda: p.flag(chapter.FOUND_BOY))
     p.press_until(lambda: p.here() == EMPTY_HOUSE, 'the flight home')

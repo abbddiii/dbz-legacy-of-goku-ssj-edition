@@ -24,7 +24,7 @@ Stand on a round Capsule Corporation pad and press A. It also fills health and e
 ## Flying
 Goku can fly over the lake by his house, over the river north of the forest village, and on Namek outside the temple, over the islands and, once the Ginyu Squad is beaten, in the valley. Tap R twice to take off and once to land on open ground.
 
-Each flight starts with a full energy bar, and moving uses it up. If it runs out over water, Goku turns back to where he took off. Landing gives him back the energy he had before. Enemies can't hit him in the air, but he can't attack either.
+Each flight starts with a full energy bar, and moving uses it up. If it runs out over water, Goku turns back to where he took off. The Kaio-ken lasts until he lands, and as long as it does, moving costs no energy. Landing gives him back the energy he had before. Enemies can't hit him in the air, but he can't attack either.
 
 ## Skills
 | Skill | Where Goku learns it | How to use it |
