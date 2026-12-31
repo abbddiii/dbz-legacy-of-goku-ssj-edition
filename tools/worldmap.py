@@ -5,11 +5,7 @@ marked places at the wrong time here, or not at all.
 """
 from typing import NamedTuple
 
-import namek
-import north_road
-import story
-import village
-from otherworld import LOOKOUT, WASTES
+from atlas import HOME, ISLAND, LAB, LOOKOUT, RADITZ_CRATER, STREET, VILLAGE, WASTES
 from script import (AND, END, EQUAL, NATIVE, PUSH, PUSH_MANY, call, flag, number, when_true)
 
 MARKS = 0x77D0C0  # The code's pointer to that script.
@@ -25,14 +21,14 @@ class Mark(NamedTuple):
     whole_group: bool = True  # Whether it stands for all maps of its group.
 
 
-EARTH = [Mark(story.ISLAND, 778, (181, 102)),
-         Mark(story.HOME, 498, (170, 94)),
-         Mark(village.VILLAGE, 667, (146, 58)),
-         Mark(story.CRATER, 656, (150, 92), False),
+EARTH = [Mark(ISLAND, 778, (181, 102)),
+         Mark(HOME, 498, (170, 94)),
+         Mark(VILLAGE, 667, (146, 58)),
+         Mark(RADITZ_CRATER, 656, (150, 92), False),
          Mark(LOOKOUT, 658, (56, 67), False),
-         Mark(north_road.STREET, 591, (163, 74)),
+         Mark(STREET, 591, (163, 74)),
          Mark(WASTES, 448, (112, 50)),
-         Mark(namek.LAB, 459, (91, 76), False)]
+         Mark(LAB, 459, (91, 76), False)]
 
 
 def draw(mark):

@@ -1,10 +1,9 @@
 """Goku's own house, where he can look around. Buu's Fury has its rooms, but nobody is in them."""
+from atlas import BEDROOM, GOHANS_ROOM, HALL, KITCHEN, LIVING_ROOM
 from cast import GOKU
 from places import open_place
 from script import heal, say
 from steps import until_home
-
-KITCHEN, LIVING_ROOM, HALL, GOHANS_ROOM, BEDROOM = ((2, n) for n in range(1, 6))
 
 
 def fill_house(image, text):

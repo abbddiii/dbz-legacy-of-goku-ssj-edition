@@ -3,6 +3,8 @@
 docs/NAMEK.md has the plan. Namek's maps are the original's, in the place of maps this story does
 not use.
 """
+from atlas import (BROKEN, GOKUS_SHIP, LAB, NAMEK_LANDING, OLD_HOUSE, ORIGINALS, ROOFLESS, TEMPLE,
+                   TEMPLE_GATE, VALLEY)
 from cast import (ARTIFACTS, BLUE_SOLDIER, BRIEF, ELDER, HORNED_SOLDIER, KING_KAI, NAMEKIAN,
                   OLD_NAMEKIAN, SOLDIER, YOUNG_NAMEKIAN)
 from enemies import CYBORGS, SOLDIER_TYPES
@@ -16,15 +18,8 @@ from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face,
                     flag, heal, play_sound, raise_flag, reload, say, travel, unset, wait)
 from steps import goku
 
-LAB, SHIP = (4, 31), (4, 25)  # The ship is the gravity chamber's room.
 COMPUTER = 104, 108, 144, 128  # Where to stand in the lab to use it.
 ARRIVAL = 262, 100  # Beside Dr. Brief.
-# Maps inside a monster give way to Namek. Only ones without moving parts are used.
-LANDING, OLD_HOUSE, ROOFLESS, BROKEN, TEMPLE_GATE, TEMPLE = (
-    (21, n) for n in (2, 3, 5, 7, 8, 9))
-VALLEY = 21, 10  # Where the Ginyu Squad waits, in tools/ginyu.py.
-ORIGINALS = {LANDING: 24, OLD_HOUSE: 25, ROOFLESS: 26, BROKEN: 27, TEMPLE_GATE: 28,
-             TEMPLE: 29, VALLEY: 30}
 SEALED_DOORS = [(311, 264), (76, 464), (740, 560)]  # The ground below them.
 LANDING_PAD, GATE_PAD = (396, 588), (560, 520)
 
@@ -78,7 +73,7 @@ def leave_earth(image, text):
         When(flag(MET_BRIEF),
              say(BRIEF, 'My computer over there lists everyone you scanned.'),
              say(BRIEF, 'The ship is ready when you are.\n- Take off!\n- Not yet.'),
-             When(first_choice(), travel(SHIP, 152, 200)))])
+             When(first_choice(), travel(GOKUS_SHIP, 152, 200)))])
     lab.scene([
         face(PLAYER, LEFT), face(BRIEF, RIGHT),
         say(BRIEF, 'Goku! Out of the hospital already? You looked like a mummy last week!'),
@@ -90,7 +85,7 @@ def leave_earth(image, text):
         heal(), raise_flag(MET_BRIEF)], unset(MET_BRIEF))
     lab.save()
 
-    ship = open_place(image, text, SHIP)
+    ship = open_place(image, text, GOKUS_SHIP)
     ship.close_exits()
     ship.scene([
         wait(60), say(KING_KAI, 'Goku! Hello? Is this thing on?'),
@@ -103,7 +98,7 @@ def leave_earth(image, text):
         say(KING_KAI, 'But somebody terrible is looking for them too. His name is Frieza. '
                       'Do NOT fight him, Goku!'),
         goku('Somebody that strong? I hope I get there in time.'),
-        raise_flag(HEARD_KAI), wait(60), travel(LANDING, 352, 592)], unset(HEARD_KAI))
+        raise_flag(HEARD_KAI), wait(60), travel(NAMEK_LANDING, 352, 592)], unset(HEARD_KAI))
     ship.save()
 
 
@@ -123,7 +118,7 @@ def open_original(image, text, alge, key, exits, pads=(), walls=None, song=NAMEK
 
 def open_house(image, text, alge, key, outside):
     return open_original(image, text, alge, key, [
-        door((80, 140, 160, 160), DOWN, LANDING, outside)])
+        door((80, 140, 160, 160), DOWN, NAMEK_LANDING, outside)])
 
 
 def add_soldiers(place, soldiers, when=ALWAYS):
@@ -133,7 +128,7 @@ def add_soldiers(place, soldiers, when=ALWAYS):
 
 def fill_landing(image, text, alge):
     inside = 112, 138
-    landing = open_original(image, text, alge, LANDING, [
+    landing = open_original(image, text, alge, NAMEK_LANDING, [
         door((48, 0, 128, 32), UP, TEMPLE_GATE, (472, 572)),
         door((344, 408, 368, 440), UP, OLD_HOUSE, inside),
         door((176, 232, 200, 264), UP, ROOFLESS, inside),
@@ -201,7 +196,7 @@ def fill_houses(image, text, alge):
 
 def fill_gate(image, text, alge):
     gate = open_original(image, text, alge, TEMPLE_GATE, [
-        door((432, 594, 536, 632), DOWN, LANDING, (88, 48)),
+        door((432, 594, 536, 632), DOWN, NAMEK_LANDING, (88, 48)),
         door((456, 408, 496, 440), UP, TEMPLE, TEMPLE_START)], pads=[GATE_PAD], song=PYRAMID)
     gate.scene([
         goku("That's the temple. It must be older than Kami!"), raise_flag(SAW_TEMPLE)],
@@ -269,7 +264,7 @@ def fill_temple(image, text, alge):
 
 
 def add_namek(image, text, alge):
-    name_place(image, LANDING, 'Namek')
+    name_place(image, NAMEK_LANDING, 'Namek')
     tune(image, SOLDIERS[SOLDIER], like=CYBORGS, level=8, hp=55, experience=110, strength=12,
          power=5, endurance=8)
     tune(image, SOLDIERS[HORNED_SOLDIER], like=CYBORGS, level=9, hp=75, experience=150,

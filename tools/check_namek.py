@@ -5,6 +5,7 @@ Captures go to local/namek-*.png for visual review.
 """
 import math
 
+import atlas
 import cast
 import check_heights
 import check_saiyans
@@ -15,7 +16,6 @@ from check_otherworld import aside, leave, report
 from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
 from player import HEALTH, POINTS
 from script import KAIOKEN
-from village import VILLAGE
 
 TRIES = 4  # Walks past the soldiers. At least half should succeed.
 
@@ -28,7 +28,7 @@ def visit(p, door, house, who):
     p.talk(who, lambda: True)
     p.free()
     p.e.capture(f'namek-house-{house[1]}')
-    leave(p, (120, 150), chapter.LANDING)
+    leave(p, (120, 150), atlas.NAMEK_LANDING)
 
 
 def walk_past(p, spot, wanted, name):
@@ -69,12 +69,12 @@ def trip(p):
     p.free()
     e.capture('namek-lab')
     missing = {mark.place for mark in worldmap.EARTH if not p.flag(mark.visited)}
-    check('the map of the Earth marks where he has been', missing == {VILLAGE}, missing)
+    check('the map of the Earth marks where he has been', missing == {atlas.VILLAGE}, missing)
     use_computer(p)
     print('Goku leaves Earth with', report(p))
-    p.talk(cast.BRIEF, lambda: p.here() == chapter.SHIP)
+    p.talk(cast.BRIEF, lambda: p.here() == atlas.GOKUS_SHIP)
     p.press_until(lambda: p.flag(flags.HEARD_KAI), "King Kai's news")
-    p.press_until(lambda: p.here() == chapter.LANDING, 'landing')
+    p.press_until(lambda: p.here() == atlas.NAMEK_LANDING, 'landing')
     p.press_until(lambda: p.flag(flags.LANDED_ON_NAMEK), 'a look around')
     p.free()
     p.spend_points()
@@ -83,10 +83,10 @@ def trip(p):
 
 
 def village(p):
-    visit(p, (356, 430), chapter.OLD_HOUSE, cast.ELDER)
+    visit(p, (356, 430), atlas.OLD_HOUSE, cast.ELDER)
     check('the elder asks for help', p.flag(flags.MET_ELDER))
     p.use_pad(*chapter.LANDING_PAD)
-    walk_past(p, (88, 10), chapter.TEMPLE_GATE, 'Goku can fight his way to the temple')
+    walk_past(p, (88, 10), atlas.TEMPLE_GATE, 'Goku can fight his way to the temple')
     p.press_until(lambda: p.flag(flags.SAW_TEMPLE), 'seeing the temple')
     p.free()
     p.spend_points()
@@ -120,7 +120,7 @@ def plant_trees(p):
     p.use_pad(*chapter.GATE_PAD)
     plant(p, 2)
     plant(p, 3)
-    p.go_back(chapter.LANDING)
+    p.go_back(atlas.NAMEK_LANDING)
     p.use_pad(*chapter.LANDING_PAD)
     p.clear_map(9000)
     plant(p, 0)
@@ -210,7 +210,7 @@ def attack_at_edges(p):
 def temple(p):
     p.avoid_doors = True
     p.go(476, 424)
-    check('Goku is in the temple', p.here() == chapter.TEMPLE, p.here())
+    check('Goku is in the temple', p.here() == atlas.TEMPLE, p.here())
     p.e.capture('namek-temple')
     p.talk(cast.NAMEKIAN, lambda: True)
     p.free()

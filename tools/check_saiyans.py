@@ -6,12 +6,10 @@ review.
 """
 import math
 
-import army
+import atlas
 import cast
 import check_north_road
 import flags
-import namek
-import otherworld
 import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
@@ -19,7 +17,7 @@ from music import BRAWL, DUEL, MONSTER
 from player import HEALTH, MANY_TRIES, POINTS, SKILLS
 from script import KAIOKEN, SPIRIT_BOMB
 
-PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
+PADS = {atlas.WASTES: (235, 222), atlas.CAMP: (60, 110)}
 TRIES = 6  # Fights with Nappa. At least half should be won.
 BOMB = 100  # The least health that a full Spirit Bomb should take from Vegeta.
 HEALTH_UNIT = 1024  # An enemy's health is kept in these fractions.
@@ -43,7 +41,7 @@ def older_save(p):
     skills = [skill for skill in p.skills() if skill not in new]
     p.e.write(SKILLS, bytes([len(skills), *skills]))
     for _ in range(2):
-        p.use_pad(*PADS[otherworld.WASTES])
+        p.use_pad(*PADS[atlas.WASTES])
         p.free()
     check('a save pad teaches the newer attacks once', p.skills() == [*skills, *new], p.skills())
 
@@ -52,8 +50,8 @@ def older_ending(p):
     """Enter the battlefield as in a save from when the story ended with Vegeta's escape."""
     for step in range(flags.FOUND_SAIYANS, flags.VEGETA_GONE + 1):
         p.set_flag(step, True)
-    leave(p, (104, 8), chapter.FIELD)
-    p.press_until(lambda: p.here() == namek.LAB, 'the way on from an older ending')
+    leave(p, (104, 8), atlas.BATTLEFIELD)
+    p.press_until(lambda: p.here() == atlas.LAB, 'the way on from an older ending')
     p.press_until(lambda: p.flag(flags.MET_BRIEF), 'meeting Dr. Brief')
     check('an older save goes on to Namek', True)
 
@@ -103,7 +101,7 @@ def play(core, raw):
     e.capture('saiyans-landing')
 
     ways = (60, 8), (140, 8), (620, 140), (380, 8), (4, 228), (80, 8), (104, 8)
-    places = [otherworld.WASTES, *chapter.PATH, army.BASE, chapter.CAMP, chapter.FIELD]
+    places = [atlas.WASTES, *atlas.WASTELAND_PATH, atlas.ARMY_BASE, atlas.CAMP, atlas.BATTLEFIELD]
     for n, way in enumerate(ways):
         if places[n] in chapter.REMARKS:
             said, health = chapter.REMARKS[places[n]][0], p.health()
@@ -111,18 +109,18 @@ def play(core, raw):
             p.press_until(lambda: p.flag(said), "Goku's remark")
             p.free()
             check('nobody hits Goku while he talks', p.health() == health, report(p))
-        if places[n] == chapter.PATH[0]:
+        if places[n] == atlas.WASTELAND_PATH[0]:
             meet(p, cast.SAIBAMAN)
             e.capture('saiyans-saibaman')
         survive(p, f'place {n + 1}')
         e.capture(f'saiyans-path-{n + 1}')
-        if places[n] == army.BASE:
+        if places[n] == atlas.ARMY_BASE:
             aside(p, visit_base)
         if places[n] in PADS:
             p.use_pad(*PADS[places[n]])
         if n == 0:
             aside(p, older_save)
-        if places[n] == chapter.CAMP:
+        if places[n] == atlas.CAMP:
             aside(p, older_ending)
         leave(p, way, places[n + 1])
 
@@ -162,7 +160,7 @@ def play(core, raw):
     p.press_until(lambda: p.flag(flags.SPARED), 'mercy')
     p.press_until(lambda: p.flag(flags.VEGETA_GONE), 'the end')
     e.capture('saiyans-end')
-    p.press_until(lambda: p.here() == namek.LAB, 'the next chapter')
+    p.press_until(lambda: p.here() == atlas.LAB, 'the next chapter')
     print('At the end:', report(p))
     print('Review local/saiyans-*.png')
     return p

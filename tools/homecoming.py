@@ -3,19 +3,19 @@
 He meets his friends and his family again, and the credits roll. Then the blue flight pads take him
 around the Earth, to old friends and to whoever still needs his help.
 """
+from atlas import HOME, LAB, LOOKOUT, VILLAGE
 from cast import (BRIEF, BULMA, CHICHI, KAMI, KRILLIN, OLD_NAMEKIAN, PICCOLO, ROSHI, YOUNG_GOHAN,
                   YOUNG_NAMEKIAN)
 from flags import FREE, HOME_AGAIN, MET_FRIENDS, STORY_OVER
 from frieza import SUPER_SAIYAN
-from namek import ARRIVAL, LAB
-from otherworld import LOOKOUT
+from namek import ARRIVAL
 from places import STEPPED_ON, Place, once
 from script import (DOWN, FANFARE, LEFT, PLAYER, RIGHT, UP, Say, When, both, face, first_choice,
                     flag, learn_skill, play_sound, raise_flag, roll_credits, say, second_choice,
                     travel, unset, wait, walk)
 from steps import goku
-from story import BEACH, HOME, ISLAND
-from village import ENTRANCE, NOT_LEADING_SUE, VILLAGE
+from story import BEACH, ISLAND
+from village import ENTRANCE, NOT_LEADING_SUE
 
 CREDITS_SKIP = 0x3726  # Where the code that rolls them says whether a button may end them.
 GARDEN, BESIDE_GOKU, BEFORE_GOKU = (284, 296), (258, 298), (284, 272)  # At home.

@@ -1,14 +1,14 @@
 """A side quest on Namek: plant the four saplings that Frieza's soldiers tore out."""
+from atlas import NAMEK_LANDING, TEMPLE_GATE
 from cast import GARDENER, NAMEK_TREE, SAPLINGS
 from drawings import PLANTED_POSE
 from flags import ASKED_FOR_TREES, PLANTED, SAVED_TREES
-from namek import LANDING, TEMPLE_GATE
 from places import Place, once, until
 from script import (HEAVY_BLOW, PLAYER, UP, When, both, face, flag, play_sound, pose, raise_flag,
                     say, unset, wait, walk)
 from steps import goku, reward
 
-SPOTS = {LANDING: [(820, 120), (150, 560)], TEMPLE_GATE: [(392, 256), (96, 180)]}
+SPOTS = {NAMEK_LANDING: [(820, 120), (150, 560)], TEMPLE_GATE: [(392, 256), (96, 180)]}
 GROWS = goku("There. One day you'll give somebody lots of shade.")
 
 
@@ -27,7 +27,7 @@ def add_saplings(image, text):
                      + raise_flag(planted) + wait(30)),
                 GROWS])
             place.person(NAMEK_TREE, spot, when=once(planted), steps=[GROWS])
-        if key == LANDING:
+        if key == NAMEK_LANDING:
             add_gardener(place)
         place.save()
 

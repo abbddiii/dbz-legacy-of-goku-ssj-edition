@@ -8,6 +8,7 @@ back would go unseen without this.
 import re
 import struct
 
+from atlas import OFFICE
 from emulator import check, read_build
 from maps import BARRIER_LIST, BARRIERS, FURNITURE, STEP
 from places import (ALWAYS, DOOR, ENEMY, GRAPHICS, MAP_COUNT, MAP_SIZE, MAPS, PERSON, Place,
@@ -19,7 +20,7 @@ from story import ISLAND
 from tools.webfoot.formats import map_collision
 
 TRAVEL = 118  # The script command.
-GUARD = (1, 3), (112, 240)  # An ogre keeps Goku from King Yemma's door on purpose.
+GUARD = OFFICE, (112, 240)  # An ogre keeps Goku from King Yemma's door on purpose.
 
 
 def numbers(data, at, count):

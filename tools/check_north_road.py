@@ -5,15 +5,14 @@ everything beside it. Pass a libretro mGBA core to override the default. Capture
 local/road-*.png for visual review.
 """
 
+import atlas
 import cast
 import check_otherworld
 import flags
 import north_road as road
-import sidequests as quests
 import worldmap
 from check_otherworld import aside, leave, report, survive
 from emulator import A, DOWN, UP, check, read_build
-from otherworld import LOOKOUT, WASTES
 from player import HEALTH, POINTS
 from script import DYNA_CAP, SENZU_BEAN
 
@@ -37,7 +36,7 @@ def earns(p, name, points, act):
 
 
 def beat_wolves(p):
-    survive(p, 'the wolves', back=lambda: leave(p, TO_WOODS, quests.NORTH_WOODS))
+    survive(p, 'the wolves', back=lambda: leave(p, TO_WOODS, atlas.NORTH_WOODS))
 
 
 def find_boy(p):
@@ -45,7 +44,7 @@ def find_boy(p):
     p.go(road.LEDGE[0] + 24, road.LEDGE[1])
     p.e.capture('road-boy')
     p.talk(cast.LOST_BOY, lambda: p.flag(flags.FOUND_BOY))
-    p.press_until(lambda: p.here() == quests.TOWN, 'the flight to town')
+    p.press_until(lambda: p.here() == atlas.TOWN, 'the flight to town')
     p.e.run(200)
     earns(p, 'the mother gives stat points', 2,
           lambda: visit(p, cast.MOTHER, lambda: p.flag(flags.BOY_HOME)))
@@ -72,12 +71,12 @@ def rob_no_more(p):
     p.e.run(20, UP)
     earns(p, 'the police give stat points', 2, lambda: p.press_until(
         lambda: p.flag(flags.SAVED_BANK), 'thanks from the police'))
-    leave(p, (394, 80), road.BANK)
+    leave(p, (394, 80), atlas.BANK)
     p.e.run(100)
     p.e.capture('road-bank')
     visit(p, cast.TOWNSPEOPLE[1])
     p.free()
-    leave(p, (120, 156), quests.TOWN)
+    leave(p, (120, 156), atlas.TOWN)
 
 
 def trade_capsules(p):
@@ -112,8 +111,8 @@ def answer(p, second):
 
 def visit_homes(p):
     """See the boy at home and answer the announcer's questions."""
-    leave(p, (436, 64), road.CAFE)
-    leave(p, (10, 196), road.MOTHERS_HOME)
+    leave(p, (436, 64), atlas.CAFE)
+    leave(p, (10, 196), atlas.MOTHERS_HOME)
     p.e.run(100)
     p.e.capture('road-home')
     check('the boy is at home', p.find(cast.LOST_BOY))
@@ -121,42 +120,42 @@ def visit_homes(p):
     visit(p, cast.MOTHER, lambda: p.health() > 20)
     p.free()
     check('his mother feeds Goku', p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2))
-    leave(p, (120, 156), road.CAFE)
-    leave(p, (294, 196), road.ANNOUNCERS_HOME)
+    leave(p, (120, 156), atlas.CAFE)
+    leave(p, (294, 196), atlas.ANNOUNCERS_HOME)
     p.e.run(100)
     earns(p, 'a wrong answer gives nothing', 0, lambda: answer(p, ()))
     check('and he may try again', not p.flag(flags.PASSED_QUIZ))
     earns(p, 'three right answers give a stat point', 1, lambda: answer(p, (2,)))
-    leave(p, (120, 156), road.CAFE)
-    leave(p, (152, 312), road.STREET)
+    leave(p, (120, 156), atlas.CAFE)
+    leave(p, (152, 312), atlas.STREET)
 
 
 def side_street(p):
     """Do all there is to do beside the road."""
-    leave(p, (436, 64), road.CAFE)
+    leave(p, (436, 64), atlas.CAFE)
     p.e.run(100)
     p.e.capture('road-cafe')
-    leave(p, (152, 312), road.STREET)
-    leave(p, TO_BANK, quests.TOWN)
+    leave(p, (152, 312), atlas.STREET)
+    leave(p, TO_BANK, atlas.TOWN)
     p.e.run(200)
     p.e.capture('road-town')
     rob_no_more(p)
     visit(p, cast.MOTHER, lambda: p.flag(flags.ASKED_FOR_BOY))
     p.free()
     take_capsule(p, 1)
-    leave(p, TO_STREET, road.STREET)
-    leave(p, TO_WOODS, quests.NORTH_WOODS)
+    leave(p, TO_STREET, atlas.STREET)
+    leave(p, TO_WOODS, atlas.NORTH_WOODS)
     beat_wolves(p)
     take_capsule(p, 2)
     find_boy(p)
-    leave(p, TO_STREET, road.STREET)
-    leave(p, (176, 80), road.WORKSHOP)
+    leave(p, TO_STREET, atlas.STREET)
+    leave(p, (176, 80), atlas.WORKSHOP)
     p.e.run(100)
     p.e.capture('road-workshop')
     trade_capsules(p)
-    leave(p, (120, 156), road.STREET)
+    leave(p, (120, 156), atlas.STREET)
     visit_homes(p)
-    leave(p, TO_WASTES, WASTES)
+    leave(p, TO_WASTES, atlas.WASTES)
 
 
 def checkup(p):
@@ -170,19 +169,19 @@ def checkup(p):
 def way_back(p):
     p.press_until(lambda: p.flag(flags.PICCOLO_DEAD), 'the wastelands')
     p.free()
-    leave(p, (150, 308), road.STREET)
+    leave(p, (150, 308), atlas.STREET)
     p.e.run(100)
-    leave(p, TO_WASTES, WASTES)
+    leave(p, TO_WASTES, atlas.WASTES)
     p.e.run(100)
     check('Goku goes back and forth', p.can_walk())
-    leave(p, (150, 308), road.STREET)
-    leave(p, TO_LOOKOUT, LOOKOUT)
+    leave(p, (150, 308), atlas.STREET)
+    leave(p, TO_LOOKOUT, atlas.LOOKOUT)
     p.e.run(100)
     p.e.capture('road-lookout')
     check('Kami died with Piccolo', not p.find(cast.KAMI))
     x, y = p.find(cast.POPO)[0]
     p.go(x, y + 28)
-    p.talk(cast.POPO, lambda: p.here() == quests.NORTH_WOODS)
+    p.talk(cast.POPO, lambda: p.here() == atlas.NORTH_WOODS)
 
 
 def play(core, raw):
@@ -190,7 +189,7 @@ def play(core, raw):
     p.spend_points()
     print('Goku leaves the Lookout with', report(p))
     p.go(300, 408, around=p.find(cast.KAMI)[0])
-    p.talk(cast.KAMI, lambda: p.here() == quests.NORTH_WOODS)
+    p.talk(cast.KAMI, lambda: p.here() == atlas.NORTH_WOODS)
     p.press_until(lambda: p.flag(flags.ON_ROAD), 'landing in the snow')
     p.free()
     p.e.capture('road-woods')
@@ -198,12 +197,12 @@ def play(core, raw):
     p.use_pad(*road.PAD)
     p.free()
     aside(p, find_boy)
-    leave(p, TO_TOWN, road.STREET)
+    leave(p, TO_TOWN, atlas.STREET)
     p.press_until(lambda: p.flag(flags.IN_TOWN), 'the first sight of town')
     p.free()
     p.e.capture('road-street')
     check('the map of the Earth marks the town', p.flag(next(
-        mark.visited for mark in worldmap.EARTH if mark.place == road.STREET)))
+        mark.visited for mark in worldmap.EARTH if mark.place == atlas.STREET)))
     checkup(p)
     p.go(264, 88)
     p.e.run(20, UP)
@@ -212,7 +211,7 @@ def play(core, raw):
     p.e.capture('road-news')
     p.free()
     aside(p, side_street)
-    leave(p, TO_WASTES, WASTES)
+    leave(p, TO_WASTES, atlas.WASTES)
     p.e.run(60)
     aside(p, way_back)
     print('Review local/road-*.png')

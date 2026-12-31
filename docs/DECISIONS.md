@@ -7,7 +7,7 @@ Why things are the way they are. The newest choices about people, maps and quest
 - Edit the original's maps in place instead of copying them, because the retail story is not used. A copy loses its area map.
 - Use Buu's Fury's own maps, and maps of The Legacy of Goku only where Buu's Fury has none. Chosen by the owner on 2026-12-30.
 - Tell the story with the retail game's own conversations, flags and maps, written as short Python files, one for each chapter. Load the same map again to change who is there, because the engine picks a map's people only when it loads.
-- Keep every number that chapters share in one list: save flags, enemy types and characters. The build stops when two names take the same one.
+- Keep every number that chapters share in one list: save flags, enemy types, characters and maps. The build stops when two names take the same one.
 - Use the SDK for its codecs, unchanged and outside the repository. Read the notices of other projects before using anything of theirs.
 
 ## Game data

@@ -4,6 +4,7 @@ Goku crosses the wastelands to his friends and fights on the original's own batt
 marks each step, and the battlefield loads again whenever its people have to change.
 """
 from art import BLAST
+from atlas import BATTLEFIELD, CAMP, LAB, ORIGINALS, WASTELAND_PATH, WASTES
 from cast import (CLASH, FALLEN_NAPPA, FALLEN_VEGETA, GOHAN_APE, GOKU, GREAT_APE, HERB, KING_KAI,
                   KRILLIN, NAPPA, SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
 from drawings import AT_GOKU, AT_VEGETA, FIRED, MIDDLE, NEAR
@@ -16,21 +17,17 @@ from log1 import read_map
 from maps import door, keep_in_reach, replace_map
 from moves import DESTROYER, Plan
 from music import BRAWL, DANGER, DUEL, MONSTER
-from namek import ARRIVAL, LAB
-from otherworld import WASTES
+from namek import ARRIVAL
 from places import once, open_place, tune, until
 from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_END,
                     UP, When, blast, both, face, first_choice, flag, heal, play_music,
                     play_sound, pose, raise_flag, say, stop_sound, travel, unset, vanish, wait,
                     walk)
 
-# The original's battlefield takes the place of the arena behind the last save pad.
-PATH = [(20, n) for n in range(2, 6)]
-CAMP, FIELD, LOG1_FIELD = (20, 6), (20, 7), 23
-SAIBAMEN_AT = {PATH[0]: [(170, 330), (180, 220), (130, 110)],
-               PATH[1]: [(200, 130), (330, 150), (470, 160)],
-               PATH[2]: [(140, 300), (250, 330), (330, 110)],
-               PATH[3]: [(200, 200), (330, 330), (110, 170)]}
+SAIBAMEN_AT = {WASTELAND_PATH[0]: [(170, 330), (180, 220), (130, 110)],
+               WASTELAND_PATH[1]: [(200, 130), (330, 150), (470, 160)],
+               WASTELAND_PATH[2]: [(140, 300), (250, 330), (330, 110)],
+               WASTELAND_PATH[3]: [(200, 200), (330, 330), (110, 170)]}
 
 # Where everyone stands for the fights, on open ground.
 GOKU_FIRES, VEGETA_FIRES = (232, 344), (340, 344)
@@ -65,17 +62,17 @@ def set_enemies(image):
 # What Goku says as he comes to each map: a flag, where he walks first and his words. He stops in
 # the upper half of the screen, clear of the words, and too far off for a Saibaman to come.
 REMARKS = {
-    PATH[0]: (SAW_SAIBAMEN, (120, 380), [
+    WASTELAND_PATH[0]: (SAW_SAIBAMEN, (120, 380), [
         'What are those green things? They look like angry vegetables!',
         'They stand between me and Gohan. Sorry, guys, no time to play!']),
-    PATH[1]: (SAW_YAMCHA, (110, 130), [
+    WASTELAND_PATH[1]: (SAW_YAMCHA, (110, 130), [
         "Yamcha's power ended right around here... One of them must have blown himself up with "
         'him.',
         "You held them off this long, Yamcha. I'll do the rest."]),
-    PATH[2]: (SAW_TIEN, (60, 300), [
+    WASTELAND_PATH[2]: (SAW_TIEN, (60, 300), [
         'The ground is torn wide open. Only Tien hits that hard. He used up all he had...',
         "And Chiaotzu was right beside him. Rest easy, you two. I won't let it be for nothing."]),
-    PATH[3]: (FELT_GOHAN, (204, 376), [
+    WASTELAND_PATH[3]: (FELT_GOHAN, (204, 376), [
         "I can feel Gohan now! He's scared, but he isn't running. Just a little longer, son!"])}
 
 
@@ -96,13 +93,13 @@ def fill_path(image, text):
         said, stop, words = REMARKS[key]
         place.scene([walk(PLAYER, *stop), *(say(GOKU, line) for line in words),
                      raise_flag(said)], until(said))
-        if key == PATH[2]:  # Halfway between the save pads.
+        if key == WASTELAND_PATH[2]:  # Halfway between the save pads.
             place.person(HERB, (240, 128), when=until(ATE_WASTES_HERB), steps=[
                 play_sound(FANFARE), say(GOKU, 'A healing herb, way out here? Lucky me!'),
                 heal(), raise_flag(ATE_WASTES_HERB) + vanish(HERB)])
         place.save()
     camp = open_place(image, text, CAMP)
-    camp.reroute(FIELD, FIELD, (28, 476))
+    camp.reroute(BATTLEFIELD, BATTLEFIELD, (28, 476))
     catch_up(camp)
     camp.save()
 
@@ -127,11 +124,11 @@ def meet_nappa(field):
         say(VEGETA, 'So this is Kakarot. Nappa, what does the scouter say?'),
         say(NAPPA, "Who cares? I'll pull off his arms and we'll count what's left!"),
         say(GOKU, 'You hurt my friends. I hope you can take it as well as you give it.'),
-        raise_flag(FOUND_SAIYANS) + travel(FIELD, *START)], arriving)
+        raise_flag(FOUND_SAIYANS) + travel(BATTLEFIELD, *START)], arriving)
     fighting = both(flag(FOUND_SAIYANS), unset(NAPPA_BEATEN))
     field.scene([play_music(BRAWL)], fighting)
     field.enemy(NAPPA_TYPE, NAPPA, RIVAL, fighting,
-                defeated=raise_flag(NAPPA_BEATEN) + wait(60) + travel(FIELD, *START))
+                defeated=raise_flag(NAPPA_BEATEN) + wait(60) + travel(BATTLEFIELD, *START))
 
 
 def lose_nappa(field):
@@ -144,7 +141,7 @@ def lose_nappa(field):
         say(VEGETA, 'A Saiyan who cannot fight is of no use to me. Goodbye, Nappa.'),
         say(NAPPA, 'Vegeta! NO!'),
         blast(wait(40)),
-        raise_flag(NAPPA_DEAD) + travel(FIELD, *START)], beaten)
+        raise_flag(NAPPA_DEAD) + travel(BATTLEFIELD, *START)], beaten)
 
 
 def fight_vegeta(field):
@@ -156,12 +153,12 @@ def fight_vegeta(field):
              say(KRILLIN, "Goku, catch! It's the last bean Korin gave us!"),
              heal(),
              say(GOKU, "Thanks! Vegeta, I'm just a guy from Earth. And you can't have it."),
-             raise_flag(CHALLENGED) + travel(FIELD, *START)),
+             raise_flag(CHALLENGED) + travel(BATTLEFIELD, *START)),
         When(unset(CHALLENGED), say(VEGETA, 'Take your time. It will not help you.'))])
     fighting = both(flag(CHALLENGED), unset(VEGETA_BEATEN))
     field.scene([play_music(DUEL)], fighting)
     field.enemy(VEGETA_TYPE, VEGETA, RIVAL, fighting,
-                defeated=raise_flag(VEGETA_BEATEN) + wait(60) + travel(FIELD, *START))
+                defeated=raise_flag(VEGETA_BEATEN) + wait(60) + travel(BATTLEFIELD, *START))
 
 
 def show(beams):
@@ -196,7 +193,7 @@ def meet_beams(field):
         say(VEGETA, 'You cannot win, Kakarot! Give up!'),
         say(GOKU, 'Kaio-ken... TIMES FOUR!'),
         push(MIDDLE, 2) + push(AT_VEGETA, 3) + stop_sound(ROAR) + play_sound(ROAR_END)
-        + raise_flag(BEAMS_MET) + travel(FIELD, *START)], firing)
+        + raise_flag(BEAMS_MET) + travel(BATTLEFIELD, *START)], firing)
 
 
 def fight_ape(field):
@@ -209,8 +206,8 @@ def fight_ape(field):
         say(GOKU, "He's as big as a house... So that's what killed Grandpa."),
         say(KING_KAI, "Goku! It's King Kai. The whole planet is lending you its strength! "
                        'Use the Spirit Bomb!'),
-        heal()], (FIELD, *START), MONSTER,
-        defeated=raise_flag(APE_BEATEN) + wait(60) + travel(FIELD, *START))
+        heal()], (BATTLEFIELD, *START), MONSTER,
+        defeated=raise_flag(APE_BEATEN) + wait(60) + travel(BATTLEFIELD, *START))
 
 
 def cut_tail(field):
@@ -226,7 +223,7 @@ def cut_tail(field):
         say(YAJIROBE, "Nobody's looking behind you, ugly! There goes the tail!"),
         play_sound(HEAVY_BLOW) + wait(30),
         say(GREAT_APE, 'MY TAIL! NOOO!'),
-        raise_flag(TAIL_CUT) + travel(FIELD, *START)], falling)
+        raise_flag(TAIL_CUT) + travel(BATTLEFIELD, *START)], falling)
 
 
 def change_gohan(field):
@@ -241,7 +238,7 @@ def change_gohan(field):
         say(KRILLIN, "Yajirobe, you're a genius! No tail, no ape! He's stuck like this!"),
         say(YOUNG_GOHAN, 'Daddy... That light up there... I feel... GRRR...'),
         say(KRILLIN, 'Gohan...? Oh no! He still has HIS tail!'),
-        raise_flag(GOHAN_CHANGED) + travel(FIELD, *START)], changing)
+        raise_flag(GOHAN_CHANGED) + travel(BATTLEFIELD, *START)], changing)
     field.person(GOHAN_APE, (280, 292), when=raging)
     field.scene([
         play_music(DANGER) + face(PLAYER, UP) + face(VEGETA, LEFT) + face(KRILLIN, RIGHT)
@@ -254,7 +251,7 @@ def change_gohan(field):
         say(GOKU, 'Krillin, his tail! Quick, before he comes for us!'),
         say(KRILLIN, 'Sorry about this, Gohan!'),
         play_sound(HEAVY_BLOW) + wait(30),
-        raise_flag(GOHAN_BACK) + travel(FIELD, *START)], raging)
+        raise_flag(GOHAN_BACK) + travel(BATTLEFIELD, *START)], raging)
 
 
 def spare_vegeta(field):
@@ -272,7 +269,7 @@ def spare_vegeta(field):
         say(KRILLIN, "You're crazy. But all right. I trust you."),
         say(VEGETA, 'You will regret this, Kakarot. The Dragon Balls of Namek will give me '
                     'eternal life. Then I will be back for every one of you!'),
-        raise_flag(SPARED) + travel(FIELD, *START)], ending)
+        raise_flag(SPARED) + travel(BATTLEFIELD, *START)], ending)
     field.scene([
         walk(YOUNG_GOHAN, 284, 308, 200) + face(YOUNG_GOHAN, LEFT) + face(KRILLIN, DOWN)
         + face(PLAYER, RIGHT),
@@ -287,8 +284,8 @@ def spare_vegeta(field):
 
 
 def fill_field(image, text, alge):
-    field = open_place(image, text, FIELD)
-    replace_map(image, field, read_map(alge, LOG1_FIELD), [
+    field = open_place(image, text, BATTLEFIELD)
+    replace_map(image, field, read_map(alge, ORIGINALS[BATTLEFIELD]), [
         door((0, 432, 12, 488), LEFT, CAMP, (104, 36))])
     field.person(VEGETA, (384, 176), when=until(NAPPA_DEAD))
     for friend, spot, when in (

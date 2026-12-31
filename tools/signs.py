@@ -1,6 +1,6 @@
 """New signs for Pepper Town, whose streets are Hercule City's in this game's own art."""
+from atlas import TOWN
 from maps import BEHIND, FRONT, OVERHEAD, Picture
-from sidequests import TOWN
 
 STONE = {*range(9, 16), 0x74}  # The grays of the statues.
 # Capital letters, seven pixels high.

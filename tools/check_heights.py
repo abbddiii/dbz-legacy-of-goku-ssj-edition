@@ -5,13 +5,12 @@ import cast
 import flags
 import heights as chapter
 import herbs
+from atlas import EMPTY_HOUSE, ISLANDS, TEMPLE_GATE, VALLEY
 from check_otherworld import LOOK, leave, report
 from emulator import B, RIGHT, UP, check
 from kaioken import METER, RED_GOKU
-from namek import TEMPLE_GATE, VALLEY
 from player import ENERGY, POINTS
 from script import KAIOKEN
-from ship import EMPTY_HOUSE, ISLANDS
 
 BELOW = 20  # How far below something Goku stands when he takes it.
 

@@ -7,15 +7,11 @@ visual review.
 """
 import math
 
+import atlas
 import cast
 import fishing
 import flags
-import house
 import journal
-import river
-import sidequests as quests
-import story
-import village
 import worldmap
 from check_otherworld import survive
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
@@ -73,18 +69,18 @@ def visit_village(p):
         p.go_back(place)
         arrive(place)
 
-    go(village.VILLAGE, 264, 8)
+    go(atlas.VILLAGE, 264, 8)
     p.avoid_doors = True
     p.e.capture('sidequests-village')
-    go(village.HUT, 156, 212)
+    go(atlas.HUT, 156, 212)
     p.e.write(HEALTH, bytes([20, 0]))
     p.talk(cast.MOTHER, lambda: p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2))
     p.free()
     check('cake fills his health', p.health() > 20, p.health())
-    back(village.VILLAGE)
-    go(village.FOREST, 268, 8)
-    go(village.FORK, 240, 8)
-    go(village.POND, 40, 8)
+    back(atlas.VILLAGE)
+    go(atlas.FOREST, 268, 8)
+    go(atlas.FORK, 240, 8)
+    go(atlas.POND, 40, 8)
     points = meet(p, cast.LOST_BOY, flags.RETURNED_BOAT, 'boat')
     check('the boat brings a stat point', points == 1, points)
     cross_river(p, go, back)
@@ -95,12 +91,12 @@ def visit_village(p):
     p.e.capture('sidequests-sue')
     p.talk(cast.SUE, lambda: p.flag(flags.FOUND_SUE))
     p.free()
-    for place in village.FORK, village.FOREST, village.VILLAGE:
+    for place in atlas.FORK, atlas.FOREST, atlas.VILLAGE:
         back(place)
     p.go(400, 704)
     p.press_until(lambda: p.e.position()[1] < 690, 'Sue wants to go home')
     p.free()
-    check('she does not leave the village', p.here() == village.VILLAGE, p.here())
+    check('she does not leave the village', p.here() == atlas.VILLAGE, p.here())
     before = p.e.read(POINTS, 1)[0]
     x, y = p.nearest(cast.SUES_FATHER)
     p.go(x, y + 28, around=(x, y))
@@ -108,22 +104,22 @@ def visit_village(p):
     check('Sue follows Goku', near < 40, near)
     p.e.capture('sidequests-sue-follows')
     p.talk(cast.SUES_FATHER, lambda: p.flag(flags.SUE_HOME))
-    arrive(village.VILLAGE)
+    arrive(atlas.VILLAGE)
     p.free()
     points = p.e.read(POINTS, 1)[0] - before
     check('Sue gets home, and her father gives stat points', points == 2, points)
     check('and stays there', p.nearest(cast.SUE) == (192, 248), p.find(cast.SUE))
     x, y = p.nearest(cast.CORY)
     p.go(x, y + 28, around=(x, y))
-    p.talk(cast.CORY, lambda: p.here() == village.HOLLOW)
+    p.talk(cast.CORY, lambda: p.here() == atlas.HOLLOW)
     p.e.run(200)
     meet(p, cast.FLOWERS, flags.PICKED_FLOWERS, 'flowers')
-    arrive(village.VILLAGE)
+    arrive(atlas.VILLAGE)
     points = meet(p, cast.CORY, flags.GAVE_FLOWERS, 'cory')
     check('the flowers bring a stat point', points == 1, points)
     p.use_pad(477, 600)
     p.go(400, 704)
-    arrive(story.WOODS[2])
+    arrive(atlas.WOODS[2])
     p.avoid_doors = False
 
 
@@ -152,16 +148,16 @@ def catch_fish(p):
 
 def visit_house(p, go):
     """Goku can look around at home, and eat."""
-    go(house.LIVING_ROOM, 264, 210)
-    go(house.KITCHEN, 156, 272)
+    go(atlas.LIVING_ROOM, 264, 210)
+    go(atlas.KITCHEN, 156, 272)
     p.e.write(HEALTH, bytes([20, 0]))
     p.go(130, 170)
     p.e.run(20, UP)
     p.press_until(lambda: p.health() > 20, 'a meal at home')
     p.free()
     p.e.capture('sidequests-house')
-    p.go_back(house.LIVING_ROOM)
-    p.go_back(story.HOME)
+    p.go_back(atlas.LIVING_ROOM)
+    p.go_back(atlas.HOME)
     p.e.run(150)
 
 
@@ -192,7 +188,8 @@ def blind_wolves(p):
 
 def cross_river(p, go, back):
     """Go around from the pond to the cliffs, and on the way help the old man over the river."""
-    stones = dict(zip(river.STONES, flags.FOUND_STONES))
+    first, second, third = atlas.STONE_CLEARINGS
+    stones = dict(zip(atlas.STONE_CLEARINGS, flags.FOUND_STONES))
 
     def find_stone():
         check('wolves prowl around the stone', cast.WOLF in p.enemies() and p.standing())
@@ -205,9 +202,9 @@ def cross_river(p, go, back):
         p.press_until(done, 'the old man')
         p.free()
 
-    go((15, 8), 132, 8)
+    go(third, 132, 8)
     find_stone()
-    go(river.RIVER, 250, 8)
+    go(atlas.RIVER, 250, 8)
     p.free()
     fly_over_river(p, go, back)
     return_egg(p, back)
@@ -215,13 +212,13 @@ def cross_river(p, go, back):
     check('three stones are needed', not p.flag(flags.STONES_LAID))
     goal = 'Find three flat stones for the old man by the river'
     check('the journal remembers them', goal in p.goals()[0])
-    back((15, 6))
+    back(second)
     stand_still(p)
     find_stone()
-    back((15, 5))
+    back(first)
     find_stone()
-    go((15, 6), 60, 8)
-    go(river.RIVER, 72, 8)
+    go(second, 60, 8)
+    go(atlas.RIVER, 72, 8)
     before = p.e.read(POINTS, 1)[0]
     call_over(lambda: p.flag(flags.CROSSED))
     p.e.run(200)
@@ -231,9 +228,9 @@ def cross_river(p, go, back):
     check('the old man crosses and gives a stat point', points == 1, points)
     check('he teaches the Solar Flare', p.flag(flags.TAUGHT_FLARE) and SOLAR_FLARE in p.skills(),
           p.skills())
-    back((15, 6))
-    back((15, 5))
-    back(village.CLIFFS)
+    back(second)
+    back(first)
+    back(atlas.CLIFFS)
 
 
 def fly_over_river(p, go, back):
@@ -261,7 +258,7 @@ def fly_over_river(p, go, back):
     hop(UP, 90)
     check('he is over the river', e.position()[1] < 100, e.position())
     e.capture('sidequests-far-bank')
-    go(river.NESTING_BANK, 380, 150)
+    go(atlas.NESTING_BANK, 380, 150)
     p.go(205, 116)
     e.run(20, UP)
     points = e.read(POINTS, 1)[0]
@@ -271,7 +268,7 @@ def fly_over_river(p, go, back):
     check('the old rock gives stat points', points == 2, points)
     hop(DOWN, 75)
     check('and he is back', e.position()[1] > 190, e.position())
-    back(river.RIVER)
+    back(atlas.RIVER)
 
 
 def stand_still(p):
@@ -291,8 +288,8 @@ def stand_still(p):
 
 def return_egg(p, back):
     """Win the egg back from the thief east of the river."""
-    back(river.NESTING_BANK)
-    back(river.LAIR)
+    back(atlas.NESTING_BANK)
+    back(atlas.LAIR)
     p.free()
     p.win(cast.PTERODACTYL, 'Goku can beat the egg thief', 4)
     p.e.run(100)
@@ -303,12 +300,12 @@ def return_egg(p, back):
     p.free()
     p.e.run(100)
     check('Goku turns back where the forest goes deeper',
-          p.here() == river.LAIR and p.e.position()[1] < 288, p.e.position())
-    back(river.NESTING_BANK)
+          p.here() == atlas.LAIR and p.e.position()[1] < 288, p.e.position())
+    back(atlas.NESTING_BANK)
     points = meet(p, cast.PTERODACTYL, flags.EGG_HOME, 'mother')
     check('the mother gives stat points', points == 2, points)
-    check('the egg is back in its nest', p.find(cast.EGG) and p.here() == river.NESTING_BANK)
-    back(river.RIVER)
+    check('the egg is back in its nest', p.find(cast.EGG) and p.here() == atlas.NESTING_BANK)
+    back(atlas.RIVER)
 
 
 def play(core, raw):
@@ -323,11 +320,11 @@ def play(core, raw):
     for n in (0, 1):
         meet(p, cast.MAGAZINE, flags.FOUND_MAGAZINES[n], f'magazine {n + 1}')
     check('found magazines are gone', not p.find(cast.MAGAZINE))
-    go((5, 2), 396, 310)
-    go(quests.UPSTAIRS, 200, 84)
+    go(atlas.DOWNSTAIRS, 396, 310)
+    go(atlas.UPSTAIRS, 200, 84)
     meet(p, cast.MAGAZINE, flags.FOUND_MAGAZINES[2], 'magazine 3')
-    go((5, 2), 160, 84)
-    go(story.ISLAND, 184, 284)
+    go(atlas.DOWNSTAIRS, 160, 84)
+    go(atlas.ISLAND, 184, 284)
     points = meet(p, cast.ROSHI, flags.RETURNED_MAGAZINES, 'roshi')
     check('Roshi gives stat points', points == 2, points)
 
@@ -337,18 +334,18 @@ def play(core, raw):
         p.free()
     p.press_until(lambda: p.flag(flags.TRUCE), 'the truce')
     p.free()
-    p.talk(cast.PICCOLO, lambda: p.here() == story.HOME)
+    p.talk(cast.PICCOLO, lambda: p.here() == atlas.HOME)
     e.run(150)
     pick_herb(p)
     catch_fish(p)
     visit_house(p, go)
-    go(story.WOODS[0], 248, 460)
+    go(atlas.WOODS[0], 248, 460)
 
     ways = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
     p.press_until(lambda: p.flag(flags.LEARNED_TO_FIGHT), 'the lesson in fighting')
     p.free()
     p.spend_points()
-    for n, place in enumerate(story.WOODS):
+    for n, place in enumerate(atlas.WOODS):
         begin = e.state()
         for attempt in range(TRIES):
             if attempt:
@@ -384,12 +381,12 @@ def play(core, raw):
             check('the journal lists every finished quest',
                   len(done) == 8 and p.goals()[1][-8:] == done, done)
         p.spend_points()
-        go((*story.WOODS, story.CRATER)[n + 1], *ways[n])
+        go((*atlas.WOODS, atlas.RADITZ_CRATER)[n + 1], *ways[n])
     p.press_until(lambda: p.flag(flags.FOUND_RADITZ), 'meeting Raditz')
     print('Goku meets Raditz with health', p.health(), 'stats', list(e.read(STATS, 3)))
     been = {mark.place for mark in worldmap.EARTH if p.flag(mark.visited)}
     check('the map of the Earth marks where he has been',
-          been == {story.ISLAND, story.HOME, village.VILLAGE, story.CRATER}, been)
+          been == {atlas.ISLAND, atlas.HOME, atlas.VILLAGE, atlas.RADITZ_CRATER}, been)
     p.win(cast.RADITZ, 'Goku can beat Raditz with every side quest done')
     print('Review local/sidequests-*.png')
 

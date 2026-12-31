@@ -1,6 +1,7 @@
 """Build build/start.gba, the playable game, from the owner's three ZIPs in roms/."""
 from hashlib import sha256
 
+from atlas import HOME
 from rom import Image, read_games, root
 from army import add_army
 from art import Art
@@ -28,7 +29,7 @@ from scouter import add_scouter
 from spirit_bomb import add_spirit_bomb
 from script import Text
 from river import RIVERBANKS
-from story import HOME, add_story
+from story import add_story
 from tools.webfoot.formats import bps
 from truce import add_truce
 from worldmap import mark_earth
