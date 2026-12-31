@@ -294,6 +294,7 @@ def add_later_ones(art, alge, alfe):
     yield cast.PLAYED_VEGETA, add_played_vegeta(art, alge)
     yield cast.PLAYED_GOHAN, add_played_gohan(art, alfe)
     yield cast.FALLEN_NAMEK_VEGETA, add_fallen(art, alge, 79, cast.NAMEK_VEGETA)
+    yield cast.DINOSAUR, add_brawler(art, alge, (75, None))
 
 
 def add_late_portraits(art, alge):

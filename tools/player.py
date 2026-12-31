@@ -51,6 +51,8 @@ TRIES = 8  # Fights with someone strong. At least half should be won.
 MANY_TRIES = 12  # For the closest fights, so that chance fails a good build less often.
 QUIET = 3000  # A fight without a blow for this many frames goes nowhere.
 
+SIDES = {LEFT: (-1, 0), RIGHT: (1, 0), UP: (0, -1), DOWN: (0, 1)}
+
 
 def position(record):
     return tuple(n >> 8 for n in struct.unpack_from('<2i', record, PLACE))
@@ -358,6 +360,17 @@ class Player:
         if self.here() == here:  # An exit only opens to someone who walks toward it.
             self.e.run(20, way)
 
+    def step(self, frames, key):
+        """Walk a little way in a fight, or wait there if that leads to a door he avoids."""
+        def gaps(ahead):
+            here = [n + ahead*side for n, side in zip(self.e.position(), SIDES.get(key, (0, 0)))]
+            return [math.dist(here, (min(max(here[0], area[0]), area[2]),
+                                     min(max(here[1], area[1]), area[3]))) for area in doors]
+        doors = self.doors() if self.avoid_doors else []
+        near = any(gap < min(16, now) for ahead in range(8, 2*frames + 8, 8)
+                   for gap, now in zip(gaps(ahead), gaps(0)))
+        self.e.run(frames, 0 if near else key)
+
     def close_in(self, x, y, reach=20, any_side=True, height=32):
         """Take one step toward a point. True once beside it and facing it.
 
@@ -372,9 +385,9 @@ class Player:
         if any_side and abs(dx) <= 8 and abs(dy) <= height + reach - 20:
             self.e.run(2, along)
             return True
-        self.e.run(3, along if abs(dy) > 8 else sideways)
+        self.step(3, along if abs(dy) > 8 else sideways)
         if self.e.position() == here:  # Caught on a corner.
-            self.e.run(3, sideways if abs(dy) > 8 else along)
+            self.step(3, sideways if abs(dy) > 8 else along)
         return False
 
     def step_back(self, here):
@@ -383,7 +396,7 @@ class Player:
         for key, *cell in ((RIGHT, x + 3, y), (LEFT, x - 3, y), (UP, x, y - 3), (DOWN, x, y + 3)):
             if self.open(*cell):
                 break
-        self.e.run(12, key)
+        self.step(12, key)
 
     def fly_over(self, area, frames=9000):
         """Fly over the Earth into an area. He only notices which way he faces by moving."""
@@ -484,7 +497,7 @@ class Player:
                 return x, y
             self.follow(route, 3, self.stuck)
         elif self.on_pad():  # The enemy comes after him.
-            self.e.run(12, LEFT if x > here[0] else RIGHT)
+            self.step(12, LEFT if x > here[0] else RIGHT)
         # Blows land best from the side, but there is not always room there. Someone wide can
         # keep Goku a little further off.
         elif self.close_in(x, y, reach=26 if self.waiting > 20 else 20,
@@ -497,7 +510,7 @@ class Player:
         self.stuck = self.stuck + 1 if self.e.position() == here else 0
         if self.stuck > 8:  # Something is in the way, so come from somewhere else.
             self.tight.update(route[1:2])
-            self.e.run(30, (LEFT, DOWN, RIGHT, UP)[self.e.frame % 4])
+            self.step(30, (LEFT, DOWN, RIGHT, UP)[self.e.frame % 4])
             self.stuck = 0
 
     def fight(self, who, frames=12000):
@@ -580,8 +593,9 @@ class Player:
             if self.here() == place and self.health() > 0 and self.route(*spot):
                 return
 
-    def repeat(self, name, tries, act, what='fights'):
-        """Do something several times, starting differently, and go on from a success."""
+    def repeat(self, name, tries, act, what='fights', least=1/2):
+        """Do something several times, starting differently, and go on from a success. `least` is
+        the share that must succeed."""
         moment, wins, ends = self.e.state(), [], set()
         for n in range(tries):
             self.start_over(moment, n)
@@ -589,7 +603,7 @@ class Player:
             if act(n):
                 wins.append(self.e.state())
             ends.add((self.e.frame - start, self.here(), self.e.position(), self.health()))
-        check(name, 2*len(wins) >= tries,
+        check(name, len(wins) >= max(1, least*tries),
               f'{len(wins)} of {tries} {what}, {len(ends)} of them different')
         self.e.restore(wins[-1])
 
@@ -618,9 +632,9 @@ class Player:
         check('he shoots from afar and stays in sight', hits and drawn, f'{hits} hits')
         self.e.restore(moment)
 
-    def win(self, who, name, tries=TRIES):
+    def win(self, who, name, tries=TRIES, least=1/2):
         """Fight the same enemy several times, and go on from a fight Goku won."""
-        self.repeat(name, tries, lambda n: self.fight(who))
+        self.repeat(name, tries, lambda n: self.fight(who), least=least)
 
     def enemies(self):
         """The looks of the enemies this map starts with."""
@@ -664,7 +678,10 @@ class Player:
 
     def spend_points(self):
         """Raise strength as far as the level allows, then endurance, then power."""
-        if points := self.e.read(POINTS, 1)[0]:
+        for _ in range(3):  # The menu can miss a key.
+            points = self.e.read(POINTS, 1)[0]
+            if not points:
+                return
             self.open_menu()
             self.e.tap(A, 20)
             for moves in ((), (DOWN, DOWN), (UP,)):
@@ -673,8 +690,9 @@ class Player:
             self.e.tap(A, 20)
             self.close_menu()
             # Points stay over only once every stat is as high as the level allows.
-            if self.e.read(POINTS, 1)[0] and len(set(self.e.read(STATS, 3))) > 1:
-                raise SystemExit(f'{self.e.read(POINTS, 1)[0]} points are left over')
+            if not self.e.read(POINTS, 1)[0] or len(set(self.e.read(STATS, 3))) == 1:
+                return
+        raise SystemExit(f'{self.e.read(POINTS, 1)[0]} points are left over')
 
     def goals(self):
         """Open the journal and read the goals it lists, first the open and then the done ones."""
@@ -707,8 +725,12 @@ class Player:
         The save goes to local/saves too, for check_saves.py, in a folder for this build and
         with the name of the running script.
         """
+        place = self.here()
         for _ in range(TRIES):
             self.go(x, y, reach=60)
+            if self.here() != place:  # He followed an enemy through a door.
+                self.go_back(place)
+                continue
             self.e.tap(A, 30)
             healed = self.health() == struct.unpack('<h', self.e.read(HEALTH + 2, 2))[0]
             self.e.run(240)
