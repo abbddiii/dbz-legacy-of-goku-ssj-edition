@@ -7,6 +7,7 @@ from script import (both, flag, hide_bars, play_music, put_conversation, put_scr
 
 MAPS, MAP_COUNT, MAP_SIZE = 0x8A58, 452, 56
 REGION_COUNT, PEOPLE_COUNT, REGIONS, PEOPLE, GRAPHICS, SCRIPTS = 3, 4, 0x10, 0x14, 0x2C, 0x30
+PROP_COUNT, PROPS = 7, 0x20  # Things that stand on a few maps, drawn like their furniture.
 EXIT_COUNT, EXITS = 0x40, 0x44  # In the map's graphics record.
 LOADED_LIMIT = 47  # Regions and exits on a map at once. One more freezes the game when Goku leaves.
 # Classes and behaviors of map objects and regions.

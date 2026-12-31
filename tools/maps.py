@@ -8,7 +8,7 @@ from struct import iter_unpack, pack, pack_into, unpack_from
 
 from art import match
 from log1 import flip
-from places import DOOR, GRAPHICS, find_map
+from places import DOOR, GRAPHICS, PROP_COUNT, PROPS, find_map
 from rom import BASE, pointers
 from script import DOWN, LEFT, RIGHT, UP
 from tools.webfoot.formats import map_collision, webfoot_lz
@@ -226,7 +226,10 @@ def replace_map(image, place, source, exits, pads=()):
     pack_into('<2H', record, SCROLL, max(1, 8*source.width - VIEW[0]),
               max(1, 8*source.height - VIEW[1]))
     pack_into('<2I', record, MOVING_TILES, 0, 0)
-    pack_into('<3I', record, FURNITURE, 0, 0, 0)  # Signs, chairs and the like of the old map.
+    # Signs, chairs and the like of the old map. The game freezes if props are left without them.
+    pack_into('<3I', record, FURNITURE, 0, 0, 0)
+    image.data[place.at + PROP_COUNT] = 0
+    pack_into('<I', image.data, place.at + PROPS, 0)
     pack_into('<I', record, FRONT_LAYER, NO_LAYER)
     pack_into('<2I', record, WALLS, *(BASE + put_grid(image, cells, source.width)
                                       for cells in (source.walk, source.shots)))
