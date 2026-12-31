@@ -63,8 +63,8 @@ WAYS_BACK = [((248, 290, 376, 312), (368, 524)), ((656, 196, 690, 250), (552, 20
 
 
 def fly(place, shore, spot):
-    """Carry Goku over the water as soon as he reaches a shore."""
-    place.scene([walk(PLAYER, *spot, 100)], until(SHIP_DONE), area=shore)
+    """Carry Goku over the water as soon as he reaches a shore, until he can fly there himself."""
+    place.scene([walk(PLAYER, *spot, 100)], until(SAW_SHIP), area=shore)
 
 
 def fill_islands(image, text, alge):
@@ -84,7 +84,7 @@ def fill_islands(image, text, alge):
     for shore, spot in WAYS_BACK:
         islands.desk([
             goku('Should I fly back over the water?\n- Yes.\n- No.'),
-            When(first_choice(), walk(PLAYER, *spot, 100))], shore)
+            When(first_choice(), walk(PLAYER, *spot, 100))], shore, until(SAW_SHIP))
     add_soldiers(islands, ISLAND_SOLDIERS)
     islands.save()
     for key, outside, soldiers, line in (

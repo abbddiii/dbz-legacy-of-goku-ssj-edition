@@ -31,6 +31,9 @@ LAVA = (192, 72, 304, 128), (600, 88, 712, 384)
 START, RIVAL = (264, 480), (344, 464)
 FRIENDS = {ARMORED_KRILLIN: (176, 448), ARMORED_GOHAN: (168, 496)}
 
+# Where Goku stops outside the ship, because he sees Frieza.
+FRIEZA_IN_SIGHT = 150, 220, 232, 320
+
 
 def set_enemies(image):
     for kind, level, hp, experience, strength, power, endurance in (
@@ -68,7 +71,7 @@ def leave_ship(image, text):
         goku('There he is, out on the plains. What a terrible power!'),
         goku('Gohan and Krillin are right behind me. I should rest first, then fly from the '
              'front of the ship.')],
-        both(flag(SHIP_DONE), unset(FACED_FRIEZA)), area=(150, 220, 232, 320))
+        both(flag(SHIP_DONE), unset(FACED_FRIEZA)), area=FRIEZA_IN_SIGHT)
     crater.desk([
         When(flag(SHIP_DONE),
              goku('Frieza is waiting for me out there.\n'

@@ -4,11 +4,12 @@ It plays the earlier chapters first. Captures go to local/frieza-*.png for visua
 """
 import atlas
 import cast
+import check_heights
 import check_ship
 import earth
 import flags
 import ship
-from check_otherworld import kaioken, leave, report
+from check_otherworld import aside, kaioken, leave, report
 from check_ship import look_up
 from emulator import A, B, GOKU, check, read_build
 from frieza import SUPER_SAIYAN
@@ -45,6 +46,7 @@ def leave_ship(p):
     p.go(*ship.CRATER_PAD, frames=9000, reach=110)
     p.free()
     p.use_pad(*ship.CRATER_PAD)
+    aside(p, check_heights.over_crater)
     p.spend_points()
     look_up(p, (424, 330), lambda: p.here() == atlas.PLAINS, 'the flight to Frieza')
 

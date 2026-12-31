@@ -117,3 +117,29 @@ def on_islands(p):
     p.e.run(150)
     fly(p, (850, 540), below(chapter.BIG_HERB))
     find(p, cast.HERB, chapter.BIG_HERB, flags.ATE_ISLAND_HERB)
+
+
+def over_village(p):
+    """The sky over the village opens once the elder has asked for help."""
+    pad = p.e.position()
+    p.set_flag(flags.MET_ELDER, False)
+    check('Goku can not fly there before', not p.take_off())
+    p.set_flag(flags.MET_ELDER, True)
+    fly(p, (pad[0], 150), (88, 150), (88, 64))
+    p.e.capture('heights-village')
+
+
+def over_islands(p):
+    """From Frieza's ship back to the first island and east again, past every soldier."""
+    p.go_back(ISLANDS)
+    fly(p, (904, 330), (56, 330), (56, 584))
+    fly(p, (56, 330), (850, 330))
+    check('nobody carries him over any more', p.can_walk())
+
+
+def over_crater(p):
+    """In front of the ship, where he takes off for Frieza if he is asked to."""
+    start = 424, 344
+    p.go(*start)
+    fly(p, (424, 440), (640, 440), (424, 440), start)
+    p.e.capture('heights-crater')

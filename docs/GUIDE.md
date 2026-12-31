@@ -24,9 +24,9 @@ The opening film plays each time you switch the game on. Any button skips it.
 Stand on a round Capsule Corporation pad and press A. It also fills health and energy. King Yemma's two assistants, in front of his desk, save the game too. Save before each boss, because a defeat ends at the title screen, and you load your last save.
 
 ## Flying
-Goku can fly over the lake by his house, over the river north of the forest village, and on Namek outside the temple, over the islands and, once the Ginyu Squad is beaten, in the valley. Tap R twice to take off and once to land on open ground.
+Goku can fly over the lake by his house, over the river north of the forest village, and on Namek. There each area opens to the sky once you have done its story on foot: the village after talking to the elder, the valley after the Ginyu Squad, the islands after seeing Frieza's ship, and the crater after entering it. Outside the temple and over the first islands Goku can fly right away. Tap R twice to take off and once to land on open ground.
 
-Some places stay closed in the air: doors, most ways out of an area, and on Namek also the shores where Goku crosses to the next island by himself. If he won't go any further, land and walk.
+Some places stay closed in the air: doors, most ways out of an area, and on Namek also, on the first way, the shores where Goku crosses to the next island by himself. If he won't go any further, land and walk.
 
 Each flight starts with a full energy bar, and moving uses it up. If it runs out over water, Goku turns back to where he took off. The Kaio-ken lasts until he lands, and as long as it does, moving costs no energy. Landing gives him back the energy he had before. Enemies can't hit him in the air, but he can't attack either.
 
