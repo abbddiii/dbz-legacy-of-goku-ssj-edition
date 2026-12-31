@@ -42,7 +42,8 @@ TOWN, STREET, NORTH_WOODS = (3, 1), (3, 2), (3, 10)
 CAFE, BANK, WORKSHOP, MOTHERS_HOME, ANNOUNCERS_HOME = (3, 20), (3, 5), (3, 6), (3, 21), (3, 22)
 
 # The wastelands.
-WASTES, WASTELAND_PATH = (20, 1), [(20, n) for n in range(2, 6)]
+WASTES = (20, 1)
+SKIPPED_WASTES = (20, 2), (20, 5)  # First and last of Buu's Fury's wastelands that Goku passes by.
 CAMP, BATTLEFIELD, ARMY_BASE = (20, 6), (20, 7), (20, 10)
 
 # Capsule Corporation, and the ship to Namek in its gravity chamber.

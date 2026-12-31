@@ -16,13 +16,13 @@ The whole game, read as a player would play it and compared with the original, f
 | Frieza claimed to be a million times stronger. In the show his power is over a million. | Plains | Corrected. |
 | No hint of where to go after the temple, after Ginyu and after the ship. The village only said north. | Namek | Goku feels Gohan's power in the north, Gohan names the path in the north-west, Goku names the hole in the throne room's window, and a villager names the corner the path starts in. |
 | No place to save between the last clearing and HFIL. Losing to Princess Snake meant fighting Raditz again. | King Yemma's office | Either assistant in front of the desk opens the save menu. |
-| Twelve Saibamen between two save pads, with nothing to heal Goku. The scripted player fell in 2 of 24 walks. One of them stood in a pocket behind a rock, where Goku was cornered. | Wastelands | That one stands in the open, and a healing herb grows halfway. |
+| Twelve Saibamen between two save pads, with nothing to heal Goku. The scripted player fell in 2 of 24 walks. One of them stood in a pocket behind a rock, where Goku was cornered. | Wastelands | The walk is four maps shorter, with three Saibamen on each side of the army base. |
 | Picking up the capsule in the North woods brought back every wolf Goku had beaten there. | Side quest of the lost boy | A beaten wolf stays gone. |
 | Gohan didn't turn into an ape, and Vegeta never spoke of Namek's Dragon Balls. | Battlefield | Both happen, as in the original. |
 | The story ended in a text box, with half of Goku's friends hidden behind it. Afterwards people still told him to find Gohan, and the Lookout and Pepper Town were out of reach. | Kame House | He comes home to Chi-Chi, the credits run, people know that it is over, and the blue pads take him around. |
 | The Great Ape and Frieza hit Goku while they were still talking. | Battlefield and plains | They wait. |
 | Vegeta never fired his Gallick Gun. | Battlefield | He does before he changes, and Goku's Kamehameha beats it. |
-| The wastelands were four maps of Saibamen without a word about them, or about the friends who fell there. | Wastelands | Goku has something to say on each map. |
+| The wastelands were four maps of Saibamen without a word about them, or about the friends who fell there. | Wastelands | Two maps are left, and Goku has something to say on both. |
 | Nobody said which way leads out of the army base. | Army base | The guard at the gate does. |
 | Goku could fire the Kamehameha from the first minute. In the original, King Kai teaches it. | King Kai's planet | He teaches it after the race with Bubbles and Gregory. |
 | King Yemma's fruit had no barrier, nobody lifted it, and Goz let Goku go after a joke. | HFIL | The lost spirits, the assistant, the race and the trade belong together, as in the original. |
@@ -62,7 +62,7 @@ Measured on Linux on 2026-12-30, before Goku could fly (start.gba 97b28dfe for t
 What these numbers can't tell: the scripted Goku never dodges, blocks or eats, and uses no energy attack, no Kaio-ken and no Spirit Bomb, so a person has more ways to win. He also always finds his enemy, spends every stat point at once and rests at the save pads, which a person may not. UNVERIFIED with a person.
 
 ## Distance between places to save
-Save pads are on the island, at Goku's house, in the last clearing, at King Yemma's desk, where Goku lands in HFIL, on one side path there and in the grove, at Kami's Lookout, in the North woods, in the first and last wastelands, at the landing on Namek, outside the temple, in Ginyu's valley, on the east island and beside Frieza's ship.
+Save pads are on the island, at Goku's house, in the last clearing, at King Yemma's desk, where Goku lands in HFIL, on one side path there and in the grove, at Kami's Lookout, in the North woods, on both wasteland maps, at the landing on Namek, outside the temple, in Ginyu's valley, on the east island and beside Frieza's ship.
 - The temple is the longest stretch: 21 soldiers and three artifacts. Beaten soldiers and placed artifacts stay that way, and every room leads back to the entrance, one step from the pad outside.
 - From HFIL to Kami's Lookout there is only the pad in the grove, which the story does not lead to. Nothing on the way after the shore can beat Goku.
 - Frieza's four forms are one stretch, as in the original. Each one beaten fills Goku's health.

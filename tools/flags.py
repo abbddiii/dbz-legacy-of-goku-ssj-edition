@@ -10,6 +10,9 @@ RETAIL = 223, *range(187, 216)  # Scripts of Buu's Fury use these.
 # These belonged to its story. Nothing asks for them on the maps of ours.
 REUSED = *range(55, 70), *range(77, 95), *range(96, 107)
 
+# Older saves may have these up, from things that are gone. Don't use them again.
+RETIRED = 270, *range(381, 385)
+
 # The story, up to King Yemma.
 MET_BULMA, MET_KRILLIN, MET_GOHAN = 158, 159, 160
 RADITZ_LANDED, GOHAN_TAKEN, TRUCE, LEFT_HOME = range(161, 165)
@@ -33,7 +36,6 @@ BEAMS_MET, APE_TALKED = 305, 307  # Before Vegeta changes, and before he attacks
 KAI_CALLED = 420  # Just before the battlefield.
 SAW_CRAB = 421  # The big one by Goku's house.
 MET_WISE_MAN, FOREST_QUIET = 422, 423  # He opens the way to Raditz.
-SAW_SAIBAMEN, SAW_YAMCHA, SAW_TIEN, FELT_GOHAN = range(381, 385)
 
 # Namek, up to the temple.
 MET_BRIEF, HEARD_KAI, LANDED_ON_NAMEK, MET_ELDER, SAW_TEMPLE = range(400, 405)
@@ -98,7 +100,6 @@ ROBBERS_BEATEN, SAVED_BANK, HEARD_OF_ROBBERS = range(337, 340), 340, 364
 FOUND_BOY, BOY_HOME, ASKED_FOR_BOY = 341, 342, 365
 FOUND_WEIGHTS = 380
 PASSED_QUIZ = 387
-ATE_WASTES_HERB = 270
 
 # On Namek.
 PLANTED, SAVED_TREES, ASKED_FOR_TREES = range(372, 376), 376, 377
@@ -115,10 +116,13 @@ STRONG_RIVALS, BEAT_CHAMPIONS = 316, 317  # The first is up while they are the o
 PICKED_HERBS = *range(390, 396), *range(77, 95), *range(96, 104), *range(55, 64)
 PICKED_BEANS = 104, 105
 
-NAMES = by_number(globals(), 'FIRST', 'LAST', 'RETAIL', 'REUSED')
+NAMES = by_number(globals(), 'FIRST', 'LAST', 'RETAIL', 'REUSED', 'RETIRED')
 for number, name in NAMES.items():
+    if number in RETIRED:
+        raise ValueError(f'Save flag {number} of {name} is up in older saves')
     if number in RETAIL or not (FIRST <= number <= LAST or number in REUSED):
         raise ValueError(f'Save flag {number} of {name} belongs to the engine')
 
 if __name__ == '__main__':
-    print('Free:', *(n for n in (*REUSED, *range(FIRST, LAST + 1)) if n not in NAMES and n not in RETAIL))
+    taken = {*NAMES, *RETAIL, *RETIRED}
+    print('Free:', *(n for n in (*REUSED, *range(FIRST, LAST + 1)) if n not in taken))

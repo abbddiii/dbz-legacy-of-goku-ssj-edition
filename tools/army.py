@@ -1,8 +1,8 @@
-"""The army base of The Legacy of Goku, on the road to the Saiyans' battlefield.
+"""The army base of The Legacy of Goku, between the wastelands' two maps.
 
 Three soldiers are all that is left of it. Nobody fights here, as in the original.
 """
-from atlas import AIRSHIP, ARMY_BASE, CAMP, ORIGINALS, WASTELAND_PATH
+from atlas import AIRSHIP, ARMY_BASE, CAMP, ORIGINALS, SKIPPED_WASTES, WASTES
 from cast import ARMY, CAPSULE, GOKU
 from flags import FOUND_WEIGHTS, NAPPA_DEAD
 from log1 import read_map
@@ -14,7 +14,7 @@ from steps import reward
 GUARD, SCOUT, RECRUIT = ARMY
 # The original keeps the road closed here until its story opens it.
 BARRIER, ROAD = 26, range(25, 32)
-FROM_PATH, FROM_CAMP = (672, 272), (80, 56)
+FROM_WASTES, FROM_CAMP = (672, 272), (80, 56)
 
 
 def open_road(source):
@@ -25,12 +25,11 @@ def open_road(source):
 
 
 def add_army(image, text, alge):
-    """Put the base between the last Saibamen and the save pad before the battlefield."""
     base = open_place(image, text, ARMY_BASE)
     base.copy(NAME_FIELD, AIRSHIP)
     name_place(image, ARMY_BASE, 'Army Base')
     replace_map(image, base, open_road(read_map(alge, ORIGINALS[ARMY_BASE])), [
-        door((688, 177, 720, 320), RIGHT, WASTELAND_PATH[-1], (24, 228)),
+        door((688, 177, 720, 320), RIGHT, WASTES, (68, 40)),
         door((33, 0, 135, 24), UP, CAMP, (360, 164))])
     base.person(GUARD, (592, 104), [
         When(unset(NAPPA_DEAD),
@@ -51,6 +50,5 @@ def add_army(image, text, alge):
         raise_flag(FOUND_WEIGHTS) + play_sound(FANFARE) + vanish(CAPSULE),
         say(GOKU, 'Army training weights! Just a few push-ups, then...'), *reward(1)])
     base.save()
-    before = WASTELAND_PATH[-1]
-    for key, other, spot in (before, CAMP, FROM_PATH), (CAMP, before, FROM_CAMP):
-        Place(image, text, key).reroute(other, ARMY_BASE, spot)
+    for key, next_waste, spot in zip((WASTES, CAMP), SKIPPED_WASTES, (FROM_WASTES, FROM_CAMP)):
+        Place(image, text, key).reroute(next_waste, ARMY_BASE, spot)
