@@ -22,17 +22,6 @@ from truce import TALKING
 MIXING, WHITE_OUT = 0x04000050, b'\xbf\0'  # How the screen brightens during a Solar Flare.
 
 
-def pick_herb(p):
-    """Take the herb behind Goku's house along. Roshi already gave him one."""
-    x, y = p.find(cast.SMALL_HERB)[0]
-    p.go(x, y + 22)
-    p.talk(cast.SMALL_HERB, lambda: p.flag(flags.PICKED_HERBS[0]))
-    p.e.run(100)
-    p.free()
-    check('Goku carries herbs', p.holds(HERBS) == 2 and not p.find(cast.SMALL_HERB),
-          p.holds(HERBS))
-
-
 def meet_crab(p):
     """Fight the crab on the shore behind the fence. Goku has met no other enemy yet."""
     p.go(440, 320)
@@ -289,7 +278,7 @@ def play(core, raw):
     p.free()
     p.talk(cast.PICCOLO, lambda: p.here() == atlas.HOME)
     e.run(150)
-    pick_herb(p)
+    p.pick_herbs()
     aside(p, meet_crab)
     catch_fish(p)
     visit_house(p)

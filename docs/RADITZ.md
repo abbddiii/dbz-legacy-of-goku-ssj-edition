@@ -49,6 +49,7 @@ Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energ
 - Dialogue is written fresh and follows the original's beats.
 - What quiets the forest was read from the original's own rules, a table of 75 at file 0x5439E0. The four quests are the ones it asks for there. The words are new.
 - In the original the stump stands in the village, and its skull leads to a waterfall in the deep forest. Here it stands on the way instead of the waterfall.
+- Nine herbs grow along the rim of Raditz's crater, as many as in the original. Its six squirrels there are left out, because they would run into the scenes.
 - Goku visits home on the way, because the house already exists here and leads to the woods.
 - Piccolo stays out of the fight itself. He says he is charging his attack.
 - The Special Beam Cannon crosses the screen from the left, where Piccolo stands out of view. It is drawn by tools/cast.py and sounds like the Kamehameha.

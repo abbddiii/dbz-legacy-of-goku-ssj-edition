@@ -16,9 +16,12 @@ import journal
 from art import BLAST, FIRST_SPRITE, HEADER, SPRITES
 from emulator import (A, B, DOWN, GOKU, L, LEFT, MAP, R, RIGHT, SAVE, START, UP, check,
                       open_slot)
+from flags import PICKED_HERBS
+from herbs import SPOTS
 from places import (ENEMY, GRAPHICS, LOADED_LIMIT, ON_ARRIVAL, PEOPLE, PEOPLE_COUNT, SAVE_PAD,
                     Place, find_map)
 from rom import BASE, Image, root
+from script import HERBS
 from tools.webfoot.formats import map_collision
 
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
@@ -422,6 +425,21 @@ class Player:
                     if done():
                         return
         raise SystemExit(f'Talking to {who} changed nothing')
+
+    def pick_herbs(self):
+        """Take every herb on the map along. Each has to vanish alone, and for good."""
+        while there := self.find(cast.SMALL_HERB):
+            held = self.holds(HERBS)
+            x, y = self.nearest(cast.SMALL_HERB)
+            self.go(x, y + 24)
+            self.talk(cast.SMALL_HERB, lambda: self.holds(HERBS) > held)
+            self.e.run(100)
+            self.free()
+            picked = {spot for (key, spot), taken in zip(SPOTS, PICKED_HERBS)
+                      if key == self.here() and self.flag(taken)}
+            left = self.find(cast.SMALL_HERB)
+            check('Goku picks one herb', self.holds(HERBS) == held + 1
+                  and len(left) == len(there) - 1 and not picked & set(left), (held, there, left))
 
     def press_until(self, done, what, presses=200):
         for _ in range(presses):
