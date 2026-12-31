@@ -8,7 +8,7 @@ from cast import (BURTER, FALLEN_BURTER, FALLEN_GINYU, FALLEN_JEICE, FALLEN_RECO
                   KRILLIN, NAMEK_VEGETA, RECOOME, YOUNG_GOHAN)
 from enemies import BURTER_TYPE, CYBORGS, GINYU_TYPE, GUNMEN, JEICE_TYPE, RECOOME_TYPE
 from flags import (BURTER_BEATEN, CALLED_GINYU, CALLED_PAIR, CALLED_RECOOME, GINYU_BEATEN,
-                   JEICE_BEATEN, RECOOME_BEATEN, SAW_SQUAD, SQUAD_DONE)
+                   JEICE_BEATEN, RECOOME_BEATEN, SAW_SQUAD, SQUAD_DONE, VEGETA_DONE)
 from maps import door, keep_in_reach
 from moves import GUNMAN, Plan
 from music import CANYON, CHAMPION, TOURNAMENT
@@ -73,7 +73,7 @@ def meet_friends(valley):
         goku('Works for me. Vegeta, catch!'),
         say(NAMEK_VEGETA, 'I did not ask for help. But I will not say no to a front row seat.'),
         goku('Rest, all of you. I trained a little on the way here.'),
-        raise_flag(SAW_SQUAD)], until(SAW_SQUAD))
+        raise_flag(SAW_SQUAD)], both(flag(VEGETA_DONE), unset(SAW_SQUAD)))
 
 
 def fight_recoome(valley):

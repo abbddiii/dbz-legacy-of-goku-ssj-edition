@@ -62,3 +62,4 @@ NURSE = Look(383, 201)
 SQUAD_LEADER, GENERAL, COMMANDER = Look(384, 199), Look(385, 202), Look(386, 203)
 FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER = Look(387, 199), Look(388, 202), Look(389, 203)
 BARRIER, BIG_FISH, SENZU_BAG = Look(390, 0), Look(391, 0), Look(392, 0)
+PLAYED_VEGETA = Look(393, NAMEK_VEGETA.portrait)  # The one the player controls on Namek.
