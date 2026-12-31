@@ -1,20 +1,21 @@
 """The road from the Lookout to the wastelands: the North woods and Pepper Town.
 
 It is the road of The Legacy of Goku. Only the woods and one street are on Goku's way. The bank,
-its robbers and the lost boy are beside it, for whoever has the time.
+its robbers, the lost boy and the homes beside the cafe are there for whoever has the time.
 """
-from cast import GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE, ROBBER, TOWNSPEOPLE, WOLF
+from cast import (ANNOUNCER, GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE, ROBBER, TOWNSPEOPLE,
+                  WOLF)
 from enemies import ROBBER_TYPE, WOLF_TYPE
-from flags import (ASKED_FOR_BOY, BOY_HOME, FOUND_BOY, IN_TOWN, ON_ROAD, PICCOLO_DEAD,
-                   ROBBERS_BEATEN, SAVED_BANK)
+from flags import (ASKED_FOR_BOY, BOY_HOME, FOUND_BOY, IN_TOWN, ON_ROAD, PASSED_QUIZ,
+                   PICCOLO_DEAD, ROBBERS_BEATEN, SAVED_BANK)
 from log1 import read_map
 from maps import door, replace_map
 from music import INDOORS, WOODS
 from otherworld import LOOKOUT, WASTES, WASTES_START
 from places import NAME_FIELD, Place, name_place, once, open_place, until
 from script import (DOWN, DYNA_CAP, PLAYER, SENZU_BEAN, UP, When, both, carries, face,
-                    first_choice, flag, give_item, heal, lacks, raise_flag, say, take_item, travel,
-                    unset)
+                    first_choice, flag, give_item, heal, lacks, raise_flag, say, second_choice,
+                    take_item, travel, unset)
 from sidequests import NORTH_WOODS, TOWN, add_capsule
 from signs import paint_signs
 from steps import reward, until_home
@@ -23,12 +24,15 @@ STREET, CAFE = (3, 2), (3, 20)  # Another street of Hercule City. TOWN is the on
 # Maps of Buu's Fury that this story has no use for, and those of the original that replace them.
 BANK, LOG1_BANK = (3, 5), 21
 WORKSHOP, LOG1_WORKSHOP = (3, 6), 20
+MOTHERS_HOME, LOG1_MOTHERS_HOME = (3, 21), 18  # West of the cafe.
+ANNOUNCERS_HOME, LOG1_ANNOUNCERS_HOME = (3, 22), 19  # East of it.
 LOG1_WOODS = 16
 # Ways between the maps, and where Goku comes out.
 SOUTH_EDGE, FROM_TOWN, FROM_WOODS = (176, 620, 248, 640), (212, 600), (104, 40)
 SOUTH_OF_WASTES, WEST_END = (88, 292, 208, 320), (24, 144)
 BANK_DOOR, OUTSIDE_BANK = (384, 72, 405, 86), (392, 96)
 SHOP_DOOR, OUTSIDE_SHOP = (168, 72, 185, 86), (174, 96)
+WEST_OF_CAFE, EAST_OF_CAFE = (32, 196), (272, 196)
 ROOM_DOOR, INSIDE = (104, 145, 136, 160), (116, 136)
 PAD = 640, 112
 WOLVES = ((240, 192), (632, 296), (304, 488), (152, 504), (664, 432), (560, 464), (320, 336),
@@ -111,15 +115,16 @@ def fill_street(image, text):
 def fill_cafe(image, text):
     cafe = open_place(image, text, CAFE)
     name_place(image, CAFE, 'Pepper Town Café')
-    for side in (3, 21), (3, 22):
-        cafe.close_exits_to(side)
+    for home in MOTHERS_HOME, ANNOUNCERS_HOME:
+        cafe.reroute(home, home, INSIDE)
     who = TOWNSPEOPLE[2]
     cafe.person(who, (104, 200), [
         say(who, "I'm only on my eighth cup today. Take the bank, take the TV shop, but if they "
                  "ever rob THIS place, I'll cry!")])
     who = TOWNSPEOPLE[1]
     cafe.person(who, (200, 208), until_home(
-        [say(who, "I'd like to go out there and help. After lunch.")],
+        [say(who, "I'd like to go out there and help. After lunch.\n"
+                  'The man next door talks as if there was a crowd in his room.')],
         [say(who, 'Things have been quiet since the aliens left. I still eat a lot, though.')]))
     cafe.save()
 
@@ -167,6 +172,93 @@ def fill_workshop(image, text, alge):
     room.save()
 
 
+def open_home(image, text, alge, key, number, exit_spot):
+    """A room of the original on one side of the cafe."""
+    home = open_place(image, text, key)
+    home.copy(NAME_FIELD, TOWN)
+    home.play(INDOORS)
+    replace_map(image, home, read_map(alge, number), [door(ROOM_DOOR, DOWN, CAFE, exit_spot)])
+    return home
+
+
+def fill_mothers_home(image, text, alge):
+    """It is empty while she is out in the street, worried about her son."""
+    home = open_home(image, text, alge, MOTHERS_HOME, LOG1_MOTHERS_HOME, WEST_OF_CAFE)
+    home.person(MOTHER, (144, 112), when=once(BOY_HOME), steps=[
+        say(MOTHER, "It's you! Sit down, there is plenty. It's the least I can do."),
+        heal(),
+        say(GOKU, 'Mmm! Thanks! Is there any more?'),
+        say(MOTHER, 'You ate all of it? That was dinner until Friday!')])
+    home.person(LOST_BOY, (88, 120), when=once(BOY_HOME), steps=[
+        say(LOST_BOY, 'Mister, how do I get as strong as you?\n- Train!\n- Eat!'),
+        When(first_choice(),
+             say(GOKU, 'I carried milk to a whole island every morning, with a heavy shell on my '
+                       'back.'),
+             say(LOST_BOY, "Mom won't even let me carry the eggs.")),
+        When(second_choice(),
+             say(GOKU, 'Eat everything your mom cooks! It worked for my son.'),
+             say(LOST_BOY, 'Even the spinach?'))])
+    home.desk(until_home(
+        [say(GOKU, "The news is on. Uh oh, that's a lot of broken houses. I hope everyone is "
+                   'okay.')],
+        [say(GOKU, "They're showing how to make dumplings. And I just missed the best part!")]),
+        (56, 96, 124, 124))
+    home.desk([
+        When(flag(BOY_HOME), say(GOKU, 'He made a drawing of the wolves. The one with the hair '
+                                       'must be me!')),
+        When(unset(BOY_HOME), say(GOKU, 'Two beds, a big one and a small one. Nobody has slept in '
+                                        'the small one.'))],
+        (152, 108, 192, 136))
+    home.save()
+
+
+def fill_announcers_home(image, text, alge):
+    """The man who announced every World Tournament Goku fought in asks him about them."""
+    home = open_home(image, text, alge, ANNOUNCERS_HOME, LOG1_ANNOUNCERS_HOME, EAST_OF_CAFE)
+
+    def ask(question, answers, right, *then):
+        """Go on only with the right one of two answers."""
+        return [say(ANNOUNCER, '\n- '.join([question, *answers])), When(right, *then)]
+
+    home.person(ANNOUNCER, (144, 112), [
+        When(flag(PASSED_QUIZ), *until_home(
+            [say(ANNOUNCER, 'Three right answers from the champion himself! I wish the crowd had '
+                            'seen that.')],
+            [say(ANNOUNCER, 'Folks, he is back! When the next World Tournament comes, I want to '
+                            'call your name again!'),
+             say(GOKU, "I'll be there! I hope they still have the free lunch.")])),
+        When(unset(PASSED_QUIZ),
+             say(ANNOUNCER, "Ladies and gentlemen, he's here! Son Goku! I announced all three of "
+                            'your World Tournaments!'),
+             say(GOKU, "Oh, hey! You're the man with the microphone!"),
+             *ask('Three questions, champion! Are you ready?',
+                  ('Ready!', 'Not now.'), first_choice(),
+                  say(ANNOUNCER, 'Question one! In your first final your leg was a hair too '
+                                 'short.'),
+                  *ask('Who became the champion?',
+                       ('Jackie Chun', 'Yamcha'), first_choice(),
+                       say(ANNOUNCER, 'Correct! Question two! In your second final you both fell '
+                                      'out of the sky.'),
+                       *ask('Who hit the ground last, and won?',
+                            ('Krillin', 'Tien'), second_choice(),
+                            say(ANNOUNCER, 'Correct! The last question! In your third final you '
+                                           'beat Piccolo.'),
+                            *ask('What did you give him afterwards?',
+                                 ('A Senzu Bean', 'A black eye'), first_choice(),
+                                 raise_flag(PASSED_QUIZ),
+                                 say(ANNOUNCER, "That's right! He wins again! The champion takes "
+                                                'it!'),
+                                 *reward(1)))),
+                  When(unset(PASSED_QUIZ),
+                       say(ANNOUNCER, 'Ooh, that was wrong! Too bad! Come back when you '
+                                      'remember.'))))])
+    home.desk([say(GOKU, "The names of all the champions. Jackie Chun, Tien, Goku... Hey, that's "
+                         'me!')], (152, 88, 192, 104))
+    home.desk([say(GOKU, "This fridge is full! But I'd better ask first. Chi-Chi made me "
+                         'promise.')], (184, 106, 216, 130))
+    home.save()
+
+
 def fill_town(image, text):
     """Three robbers have the police pinned down outside the bank."""
     street = open_place(image, text, TOWN)
@@ -198,10 +290,12 @@ def fill_town(image, text):
     for who, spot, (before, after) in zip(TOWNSPEOPLE, spots, lines):
         street.person(who, spot, [When(flag(SAVED_BANK), say(who, after)),
                                   When(unset(SAVED_BANK), say(who, before))])
-    street.person(LOST_BOY, (256, 104), when=once(FOUND_BOY), steps=[
+    # Once the boy is safe, they go home.
+    street.person(LOST_BOY, (256, 104), when=both(flag(FOUND_BOY), unset(BOY_HOME)), steps=[
         say(LOST_BOY, "I'm never going into the woods again. Well, not this week.")])
-    street.person(MOTHER, (232, 104), [
-        When(flag(BOY_HOME), say(MOTHER, 'He is grounded until he is thirty.')),
+    street.person(MOTHER, (232, 104), when=until(BOY_HOME), steps=[
+        When(flag(BOY_HOME), say(MOTHER, 'He is grounded until he is thirty. Come and see us! '
+                                          'We live next to the café.')),
         When(both(flag(FOUND_BOY), unset(BOY_HOME)),
              say(MOTHER, 'You found him! Oh, thank you! What were you thinking, young man?'),
              say(LOST_BOY, 'Mom, he beat up the wolves and we flew on a cloud!'),
@@ -228,6 +322,8 @@ def add_north_road(image, text, alge):
     fill_street(image, text)
     fill_cafe(image, text)
     fill_workshop(image, text, alge)
+    fill_mothers_home(image, text, alge)
+    fill_announcers_home(image, text, alge)
     fill_town(image, text)
     fill_bank(image, text, alge)
     lead_back(image, text)
