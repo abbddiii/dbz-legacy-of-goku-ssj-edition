@@ -33,10 +33,14 @@ PAD = 640, 112
 ROAD_CLOSED = both(unset(BOY_HOME), unset(PICCOLO_DEAD))
 KEEPER, BEFORE_KEEPER = (56, 104), (72, 144)
 TURNED_BACK = [
-    say(POLICE, 'Sorry, sir. A boy is missing in the North woods, and nobody goes west until he '
-                'is home.'),
-    say(GOKU, "A lost boy? Then I'd better find him, and fast!"),
-    raise_flag(ASKED_FOR_BOY)]
+    When(flag(FOUND_BOY),
+         say(POLICE, 'You found the boy, sir? Then talk to his mother first, down the street to '
+                     'the south.')),
+    When(unset(FOUND_BOY),
+         say(POLICE, 'Sorry, sir. A boy is missing in the North woods, and nobody goes west until '
+                     'he is home.'),
+         say(GOKU, "A lost boy? Then I'd better find him, and fast!"),
+         raise_flag(ASKED_FOR_BOY))]
 # The original's animals, where it has them.
 IN_THE_SNOW = {(WOLF_TYPE, WOLF): [(240, 192), (632, 296), (304, 488), (152, 504), (664, 432),
                                    (560, 464)],
