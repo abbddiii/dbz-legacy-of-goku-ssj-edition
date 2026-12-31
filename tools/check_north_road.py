@@ -160,6 +160,7 @@ def side_street(p):
 
 
 def checkup(p):
+    p.clear_map()  # A squirrel's bite counts when he has this little left.
     p.e.write(HEALTH, bytes([20, 0]))
     visit(p, cast.NURSE, lambda: p.health() > 20)
     p.e.capture('road-nurse')

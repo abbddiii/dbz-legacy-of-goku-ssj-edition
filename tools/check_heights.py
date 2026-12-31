@@ -78,7 +78,7 @@ def on_gate(p):
     # Only a narrow gap between the cliffs leads there.
     fly(p, (herb[0], 86), (bean[0], 86), below(bean))
     find(p, cast.SENZU_BAG, bean, flags.FOUND_BEANS[0])
-    fly(p, (456, 84), (456, 120), (pad[0], pad[1] + 16))
+    fly(p, (456, 84), (456, 120), pad)
 
 
 def on_pillar(p):
@@ -98,8 +98,9 @@ def on_islands(p):
     check('he can not fly on to the east', p.e.position()[0] < 728 and p.here() == ISLANDS,
           p.e.position())
     p.land()
-    p.e.place(769, 336)
-    p.e.run(150)
+    for _ in range(2):  # A blow from before can carry him on the first time.
+        p.e.place(769, 336)
+        p.e.run(150)
     check('he stays down where he could only hover', not p.take_off() and p.can_walk())
     p.e.place(850, 340)
     p.e.run(150)
