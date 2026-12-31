@@ -2,13 +2,13 @@
 import math
 
 import cast
+import flags
 import heights as chapter
 import herbs
 from check_otherworld import LOOK, leave, report
 from check_story import ENERGY, POINTS
 from emulator import B, RIGHT, UP, check
 from kaioken import METER, RED_GOKU
-from lessons import LEARNED_TO_FLY
 from namek import TEMPLE_GATE, VALLEY
 from script import KAIOKEN
 from ship import EMPTY_HOUSE, ISLANDS
@@ -60,13 +60,13 @@ def fly_red(p):
 
 
 def on_gate(p):
-    check('Goku knows how to fly', p.flag(LEARNED_TO_FLY))
+    check('Goku knows how to fly', p.flag(flags.LEARNED_TO_FLY))
     pad = p.e.position()
     herb, bean = chapter.HERB_SPOTS[TEMPLE_GATE], chapter.BEAN_SPOTS[TEMPLE_GATE]
     fly(p, (pad[0], 120), below(herb))
-    find(p, cast.SMALL_HERB, herb, chapter.PICKED)
+    find(p, cast.SMALL_HERB, herb, flags.PICKED_NAMEK_HERB)
     fly(p, below(bean))
-    find(p, cast.SENZU_BAG, bean, chapter.BEANS[0])
+    find(p, cast.SENZU_BAG, bean, flags.FOUND_BEANS[0])
     fly(p, (456, 84), (456, 120), (pad[0], pad[1] + 16))
 
 
@@ -74,7 +74,7 @@ def on_pillar(p):
     pad, bean = p.e.position(), chapter.BEAN_SPOTS[VALLEY]
     # The original lets him up on the pillar from the south only.
     fly(p, (pad[0], 420), (bean[0], 420), below(bean))
-    find(p, cast.SENZU_BAG, bean, chapter.BEANS[1])
+    find(p, cast.SENZU_BAG, bean, flags.FOUND_BEANS[1])
     fly(p, (bean[0], 420), (pad[0], 420))
 
 
@@ -82,7 +82,7 @@ def on_islands(p):
     leave(p, (164, 510), EMPTY_HOUSE)
     p.go(176, 120)
     p.e.run(4, UP)
-    p.press_until(lambda: p.flag(chapter.MISSED_BOY), 'the empty house')
+    p.press_until(lambda: p.flag(flags.MISSED_NAMEK_BOY), 'the empty house')
     p.free()
     p.e.capture('heights-empty-house')
     goal = 'Find who fled from the empty house on Namek'
@@ -92,11 +92,11 @@ def on_islands(p):
     p.e.capture('heights-boy')
     fly_red(p)
     points = p.e.read(POINTS, 1)[0]
-    p.talk(cast.YOUNG_NAMEKIAN, lambda: p.flag(chapter.FOUND_BOY))
+    p.talk(cast.YOUNG_NAMEKIAN, lambda: p.flag(flags.FOUND_NAMEK_BOY))
     p.press_until(lambda: p.here() == EMPTY_HOUSE, 'the flight home')
     p.e.run(100)
     p.e.capture('heights-brothers')
-    p.press_until(lambda: p.flag(chapter.BOY_HOME), 'the brothers')
+    p.press_until(lambda: p.flag(flags.NAMEK_BOY_HOME), 'the brothers')
     p.e.run(200)
     p.free()
     check('his brother gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
@@ -104,7 +104,7 @@ def on_islands(p):
     p.go_back(ISLANDS)
     herb = herbs.SPOTS[ISLANDS]
     fly(p, (136, 600), (560, 600), (560, 460), below(herb))
-    find(p, cast.SMALL_HERB, herb, herbs.PICKED[4])
+    find(p, cast.SMALL_HERB, herb, flags.PICKED_HERBS[4])
     p.take_off()
     p.e.run(100, RIGHT)
     check('he can not fly on to the east', p.e.position()[0] < 728 and p.here() == ISLANDS,
@@ -113,4 +113,4 @@ def on_islands(p):
     p.e.place(850, 340)
     p.e.run(150)
     fly(p, (850, 540), below(chapter.BIG_HERB))
-    find(p, cast.HERB, chapter.BIG_HERB, chapter.ATE_HERB)
+    find(p, cast.HERB, chapter.BIG_HERB, flags.ATE_ISLAND_HERB)

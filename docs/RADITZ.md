@@ -27,7 +27,7 @@ All maps are native. Retail people and scenes are removed, and save pads kept.
 
 Three woods exits led further into the retail game. The north one in the third clearing now leads to the forest village of SIDEQUESTS.md, and both in the last clearing lead to the crash site.
 Snake Way is open but empty until the next chapter, and nothing there leads into the retail story.
-Story flags 158 to 168 are used, and 269 for the opening lines. They are named in tools/story.py. The next chapter starts at 169.
+tools/flags.py names the save flags that mark each step.
 
 ## Enemies
 Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17, except from afar. There he lines up with Goku, stands still to charge for 45 frames and fires one energy blast, as guides describe him in the original. That leaves time to step aside or hit him. The cyborg fires a thin red laser instead. The numbers are in set_enemies. A level 1 Goku loses about 3 health a blow in the woods and about 10 to Raditz. Beating every enemy in the woods once gives 484 experience.

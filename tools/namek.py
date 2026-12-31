@@ -3,16 +3,18 @@
 docs/NAMEK.md has the plan. Namek's maps are the original's, in the place of maps this story does
 not use.
 """
-from cast import (ARTIFACTS, BLUE_SOLDIER, BRIEF, ELDER, HORNED_SOLDIER, KING_KAI,
-                  NAMEKIAN, OLD_NAMEKIAN, SOLDIER, YOUNG_NAMEKIAN)
+from cast import (ARTIFACTS, BLUE_SOLDIER, BRIEF, ELDER, HORNED_SOLDIER, KING_KAI, NAMEKIAN,
+                  OLD_NAMEKIAN, SOLDIER, YOUNG_NAMEKIAN)
+from enemies import CYBORGS, SOLDIER_TYPES
+from flags import (FOUND_ARTIFACTS, HEARD_KAI, HOME_AGAIN, LANDED_ON_NAMEK, LOOTERS_BEATEN,
+                   MET_BRIEF, MET_ELDER, PLACED_ARTIFACTS, SAW_TEMPLE, TEMPLE_DONE)
 from log1 import read_exits, read_map
 from maps import door, replace_map
 from music import NAMEK, PYRAMID
-from otherworld import goku, name_place
-from places import ALWAYS, once, open_place, tune, until
+from places import ALWAYS, name_place, once, open_place, tune, until
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice,
                     flag, heal, play_sound, raise_flag, reload, say, travel, unset, wait)
-from sidequests import HOME_AGAIN
+from steps import goku
 
 LAB, SHIP = (4, 31), (4, 25)  # The ship is the gravity chamber's room.
 COMPUTER = 104, 108, 144, 128  # Where to stand in the lab to use it.
@@ -25,14 +27,8 @@ ORIGINALS = {LANDING: 24, OLD_HOUSE: 25, ROOFLESS: 26, BROKEN: 27, TEMPLE_GATE: 
              TEMPLE: 29, VALLEY: 30}
 SEALED_DOORS = [(311, 264), (76, 464), (740, 560)]  # The ground below them.
 LANDING_PAD, GATE_PAD = (396, 588), (560, 520)
-# Story flags. The Saiyan chapter ends at 228.
-MET_BRIEF, HEARD_KAI, LANDED, MET_ELDER, SAW_TEMPLE = range(400, 405)
-FOUND, PLACED, TEMPLE_DONE = range(405, 408), range(408, 411), 419
-LOOTERS_BEATEN = 230  # One flag for each soldier in the temple, because its pads reload the map.
 
-# Enemy types that nothing before this chapter uses.
-SOLDIERS = {SOLDIER: 92, HORNED_SOLDIER: 93, BLUE_SOLDIER: 94}
-CYBORGS = 17  # The original enemy they fight like.
+SOLDIERS = dict(zip((SOLDIER, HORNED_SOLDIER, BLUE_SOLDIER), SOLDIER_TYPES))
 # Where the original places them.
 LANDING_SOLDIERS = [(SOLDIER, (96, 120)), (HORNED_SOLDIER, (432, 176)), (SOLDIER, (568, 344)),
                     (BLUE_SOLDIER, (752, 64)), (HORNED_SOLDIER, (896, 584))]
@@ -145,7 +141,7 @@ def fill_landing(image, text, alge):
     landing.scene([
         wait(30), goku('So this is Namek! The grass is blue!'),
         goku("Those houses, though... Something awful happened here."),
-        raise_flag(LANDED)], until(LANDED))
+        raise_flag(LANDED_ON_NAMEK)], until(LANDED_ON_NAMEK))
     landing.person(OLD_NAMEKIAN, (376, 448), [
         When(unset(TEMPLE_DONE),
              say(OLD_NAMEKIAN, 'They burned our village, and now they are looting the temple in '
@@ -231,33 +227,33 @@ def fill_temple(image, text, alge):
         if place == ORIGINALS[TEMPLE]:
             temple.warp(area, TEMPLE, spot)
     for n, (who, spot) in enumerate(LOOTERS):
-        beaten = LOOTERS_BEATEN + n
+        beaten = LOOTERS_BEATEN[n]
         temple.enemy(SOLDIERS[who], who, spot, until(beaten), defeated=raise_flag(beaten) + (
             wait(60) + reload(TEMPLE) if n in CARRIERS else b''))
     temple.person(NAMEKIAN, KEEPER_SPOT, when=until(TEMPLE_DONE), steps=[
-        When(both(*map(unset, FOUND)),
+        When(both(*map(unset, FOUND_ARTIFACTS)),
              say(NAMEKIAN, 'I keep this temple. Three of these thieves have our artifacts, and '
                            'only the warp plates lead to them.')),
-        *(When(both(unset(found), *map(flag, FOUND[:n])) if n else unset(found),
+        *(When(both(unset(found), *map(flag, FOUND_ARTIFACTS[:n])) if n else unset(found),
                say(NAMEKIAN, f'One of them has the {color} artifact. {way}'))
-          for n, (found, (color, _, _), way) in enumerate(zip(FOUND, PEDESTALS, WAYS))),
-        When(both(*map(flag, FOUND)),
+          for n, (found, (color, _, _), way) in enumerate(zip(FOUND_ARTIFACTS, PEDESTALS, WAYS))),
+        When(both(*map(flag, FOUND_ARTIFACTS)),
              say(NAMEKIAN, f'You have all three! Their pedestals are around the throne. '
                            f'{WAY_TO_THRONE}'))])
     for (x, y), words in TABLETS.items():
         temple.desk([goku(f'It says: "{words}"')], (x - 24, y, x + 24, y + 32))
     for n, (color, spot, area) in enumerate(PEDESTALS):
-        carrier = LOOTERS_BEATEN + CARRIERS[n]
+        carrier = LOOTERS_BEATEN[CARRIERS[n]]
         temple.scene([
             goku(f'That soldier had the {color} artifact! It belongs on its pedestal.'),
-            raise_flag(FOUND[n])], both(flag(carrier), unset(FOUND[n])))
-        temple.person(ARTIFACTS[n], spot, when=once(PLACED[n]))
+            raise_flag(FOUND_ARTIFACTS[n])], both(flag(carrier), unset(FOUND_ARTIFACTS[n])))
+        temple.person(ARTIFACTS[n], spot, when=once(PLACED_ARTIFACTS[n]))
         temple.desk([goku(f'An empty pedestal, with a {color} mark on it.')], area, until(carrier))
         temple.desk([
             goku(f'The {color} artifact goes here!'),
-            raise_flag(PLACED[n]) + play_sound(HEAVY_BLOW) + reload(TEMPLE)],
-            area, both(flag(FOUND[n]), unset(PLACED[n])))
-    placed = both(*map(flag, PLACED))
+            raise_flag(PLACED_ARTIFACTS[n]) + play_sound(HEAVY_BLOW) + reload(TEMPLE)],
+            area, both(flag(FOUND_ARTIFACTS[n]), unset(PLACED_ARTIFACTS[n])))
+    placed = both(*map(flag, PLACED_ARTIFACTS))
     temple.scene([
         wait(40), goku('That was the last one. Huh? The floor is shaking!'),
         play_sound(HEAVY_BLOW) + wait(40),

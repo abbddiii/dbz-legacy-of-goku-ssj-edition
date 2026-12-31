@@ -2,15 +2,10 @@
 from struct import pack
 
 import cast
-import frieza
-import ginyu
+import enemies
 import namek
-import otherworld
-import river
-import saiyans
 import ship
-import story
-from cast import Look
+from art import Look
 from places import PLACE_NAMES as TEXTS
 
 ROWS, ROW_COUNT, ROW_SIZE = 0x74D380, 232, 16
@@ -49,12 +44,12 @@ ENTRIES = [
     ('Chi-Chi', "Goku's wife and Gohan's mother. She is the daughter of the Ox-King.",
      looks(cast.CHICHI)),
     ('Raditz', "A Saiyan warrior, and Goku's older brother.",
-     [(cast.RADITZ, story.RADITZ_TYPE), (cast.FALLEN_RADITZ, UNKNOWN)]),
-    ('Bandit', 'They live in the woods and rob travelers.', [(cast.BANDIT, story.BANDITS)]),
-    ('Gunman', 'He shoots from far away. Get close to him quickly.', [(GUNMAN, story.GUNMEN)]),
-    ('Bomber', 'He throws explosives. Keep moving!', [(BOMBER, story.BOMBERS)]),
+     [(cast.RADITZ, enemies.RADITZ_TYPE), (cast.FALLEN_RADITZ, UNKNOWN)]),
+    ('Bandit', 'They live in the woods and rob travelers.', [(cast.BANDIT, enemies.BANDITS)]),
+    ('Gunman', 'He shoots from far away. Get close to him quickly.', [(GUNMAN, enemies.GUNMEN)]),
+    ('Bomber', 'He throws explosives. Keep moving!', [(BOMBER, enemies.BOMBERS)]),
     ('Mercenary', 'A soldier for hire who carries a rocket launcher.',
-     [(MERCENARY, story.MERCENARIES)]),
+     [(MERCENARY, enemies.MERCENARIES)]),
     ('Tien', 'He was once a rival of Goku and is now a loyal friend. He has a third eye.',
      looks(cast.TIEN)),
     ('Chiaotzu', 'A small fighter with psychic powers. He is always near Tien.',
@@ -70,10 +65,10 @@ ENTRIES = [
      looks(cast.SUES_FATHER)),
     ('Villager', 'She lives in the forest village.', looks(cast.APRON_MOTHER)),
     ('Wolf', 'A wild wolf. It hunts in a pack.',
-     [(cast.WOLF, otherworld.WOLF_TYPE), (cast.WOLF, story.BANDITS),
-      (cast.WOLF, river.STRAY_TYPE)]),
+     [(cast.WOLF, enemies.WOLF_TYPE), (cast.WOLF, enemies.BANDITS),
+      (cast.WOLF, enemies.STRAY_TYPE)]),
     ('Pterodactyl', 'A flying dinosaur that nests high up on the cliffs.',
-     [(cast.PTERODACTYL, river.THIEF_TYPE)]),
+     [(cast.PTERODACTYL, enemies.THIEF_TYPE)]),
     ('Piccolo', 'Once an enemy of Goku. He joined him to fight Raditz, and he trained Gohan.',
      looks(cast.PICCOLO)),
     ('King Yemma', 'A giant ogre who judges everyone who enters the Other World.',
@@ -83,13 +78,13 @@ ENTRIES = [
     ('Kami', 'The guardian of Earth. He lives on the Lookout and made the Dragon Balls.',
      looks(cast.KAMI)),
     ('Princess Snake', 'She lives in a castle on Snake Way, and she likes to eat her guests.',
-     [(cast.PRINCESS_SNAKE, otherworld.SNAKE_TYPE)]),
+     [(cast.PRINCESS_SNAKE, enemies.SNAKE_TYPE)]),
     ('Attendant', 'Keeps the files in HFIL, and is always behind.', looks(cast.ATTENDANT)),
     ('Mez', 'An ogre who guards HFIL with Goz.', looks(cast.MEZ)),
     ('Goz', 'An ogre who guards HFIL with Mez. He is proud of how fast he runs.',
      looks(cast.GOZ)),
     ('Living Dead', 'When there is no more room in HFIL, the dead will walk.',
-     [(otherworld.ZOMBIE[1], otherworld.ZOMBIE[0])]),
+     [(cast.ZOMBIE, enemies.ZOMBIE_TYPE)]),
     ('Spirit', 'A soul who lives in the Other World.', looks(cast.SPIRIT)),
     ('King Kai', 'The guardian of the North Galaxy. He is a great teacher of martial arts, and '
                  'his jokes are terrible.', looks(cast.KING_KAI)),
@@ -102,23 +97,23 @@ ENTRIES = [
      looks(cast.KORIN)),
     ('Inventor', 'A man of science who lives in Pepper Town.', looks(cast.INVENTOR)),
     ('Townsperson', 'One of the people of Pepper Town.', looks(*cast.TOWNSPEOPLE)),
-    ('Robber', 'He came to Pepper Town to rob the bank.', [(cast.ROBBER, otherworld.ROBBER_TYPE)]),
+    ('Robber', 'He came to Pepper Town to rob the bank.', [(cast.ROBBER, enemies.ROBBER_TYPE)]),
     ('Police Officer', 'He keeps Pepper Town safe, as well as he can.', looks(cast.POLICE)),
     ('Boy', 'He likes to play outside, and sometimes that gets him into trouble.',
      looks(cast.LOST_BOY)),
     ('Mother', 'She worries when her son stays out too long.', looks(cast.MOTHER)),
     ('Saibaman', 'A green creature that the Saiyans grow from seeds.',
-     [(cast.SAIBAMAN, saiyans.SAIBAMAN_TYPE)]),
+     [(cast.SAIBAMAN, enemies.SAIBAMAN_TYPE)]),
     ('Yajirobe', 'He carries a sword and is always hungry. He would rather not fight.',
      looks(cast.YAJIROBE)),
     ('Nappa', 'A Saiyan warrior who came to Earth with Vegeta. He is huge, strong and cruel.',
-     [(cast.NAPPA, saiyans.NAPPA_TYPE), (cast.FALLEN_NAPPA, UNKNOWN)]),
+     [(cast.NAPPA, enemies.NAPPA_TYPE), (cast.FALLEN_NAPPA, UNKNOWN)]),
     ('Vegeta', 'The prince of the Saiyans. He wants the Dragon Balls so that he can live '
                'forever.',
-     [(cast.VEGETA, saiyans.VEGETA_TYPE), (cast.FALLEN_VEGETA, UNKNOWN),
+     [(cast.VEGETA, enemies.VEGETA_TYPE), (cast.FALLEN_VEGETA, UNKNOWN),
       (cast.NAMEK_VEGETA, UNKNOWN)]),
     ('Great Ape', 'A Saiyan with a tail turns into this under a full moon. It makes him ten times '
-                  'as strong.', [(cast.GREAT_APE, saiyans.APE_TYPE), (cast.GOHAN_APE, UNKNOWN)]),
+                  'as strong.', [(cast.GREAT_APE, enemies.APE_TYPE), (cast.GOHAN_APE, UNKNOWN)]),
     ('Dr. Brief', "Bulma's father, and the president of Capsule Corporation.",
      looks(cast.BRIEF)),
     ('Namekian', 'The people of Namek live in peace. They drink only water.',
@@ -126,16 +121,16 @@ ENTRIES = [
     ("Frieza's Soldier", 'He came to Namek with Frieza to find the Dragon Balls.',
      list(namek.SOLDIERS.items())),
     ('Recoome', 'The strongest arm of the Ginyu Squad. He likes to pose before he fights.',
-     [(cast.RECOOME, ginyu.RECOOME_TYPE), (cast.FALLEN_RECOOME, UNKNOWN)]),
+     [(cast.RECOOME, enemies.RECOOME_TYPE), (cast.FALLEN_RECOOME, UNKNOWN)]),
     ('Burter', 'He says that he is the fastest fighter in the universe.',
-     [(cast.BURTER, ginyu.BURTER_TYPE), (cast.FALLEN_BURTER, UNKNOWN)]),
+     [(cast.BURTER, enemies.BURTER_TYPE), (cast.FALLEN_BURTER, UNKNOWN)]),
     ('Jeice', 'The red member of the Ginyu Squad. He fights side by side with Burter.',
-     [(cast.JEICE, ginyu.JEICE_TYPE), (cast.FALLEN_JEICE, UNKNOWN)]),
+     [(cast.JEICE, enemies.JEICE_TYPE), (cast.FALLEN_JEICE, UNKNOWN)]),
     ('Captain Ginyu', "The leader of the Ginyu Squad, and Frieza's most trusted fighter.",
-     [(cast.GINYU, ginyu.GINYU_TYPE), (cast.FALLEN_GINYU, UNKNOWN)]),
+     [(cast.GINYU, enemies.GINYU_TYPE), (cast.FALLEN_GINYU, UNKNOWN)]),
     ('Frieza', 'He rules much of the universe and sells the planets he conquers. He can change '
                'his shape to become stronger.',
-     [*zip(cast.FRIEZA, frieza.FORMS), (cast.FALLEN_FRIEZA, UNKNOWN)]),
+     [*zip(cast.FRIEZA, enemies.FRIEZA_TYPES), (cast.FALLEN_FRIEZA, UNKNOWN)]),
     ('Soldier', 'One of the few left of the Northern army.', looks(*cast.ARMY)),
     ('Nurse', 'She looks after the people of Pepper Town, and after anyone who passes by.',
      looks(cast.NURSE)),

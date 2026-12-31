@@ -2,7 +2,7 @@
 from cast import GOKU
 from places import open_place
 from script import heal, say
-from sidequests import until_home
+from steps import until_home
 
 KITCHEN, LIVING_ROOM, HALL, GOHANS_ROOM, BEDROOM = ((2, n) for n in range(1, 6))
 

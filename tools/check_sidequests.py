@@ -9,10 +9,9 @@ import math
 
 import cast
 import fishing
-import herbs
+import flags
 import house
 import journal
-import lessons
 import river
 import sidequests as quests
 import story
@@ -44,7 +43,7 @@ def pick_herb(p):
     """Take the herb behind Goku's house along. Roshi already gave him one."""
     x, y = p.find(cast.SMALL_HERB)[0]
     p.go(x, y + 22)
-    p.talk(cast.SMALL_HERB, lambda: p.flag(herbs.PICKED[0]))
+    p.talk(cast.SMALL_HERB, lambda: p.flag(flags.PICKED_HERBS[0]))
     p.e.run(100)
     p.free()
     check('Goku carries herbs', p.holds(HERBS) == 2 and not p.find(cast.SMALL_HERB),
@@ -86,7 +85,7 @@ def visit_village(p):
     go(village.FOREST, 268, 8)
     go(village.FORK, 240, 8)
     go(village.POND, 40, 8)
-    points = meet(p, cast.LOST_BOY, village.RETURNED_BOAT, 'boat')
+    points = meet(p, cast.LOST_BOY, flags.RETURNED_BOAT, 'boat')
     check('the boat brings a stat point', points == 1, points)
     cross_river(p, go, back)
     blind_wolves(p)
@@ -94,7 +93,7 @@ def visit_village(p):
     x, y = p.nearest(cast.SUE)
     p.go(x, y + 28, around=(x, y))
     p.e.capture('sidequests-sue')
-    p.talk(cast.SUE, lambda: p.flag(village.FOUND_SUE))
+    p.talk(cast.SUE, lambda: p.flag(flags.FOUND_SUE))
     p.free()
     for place in village.FORK, village.FOREST, village.VILLAGE:
         back(place)
@@ -108,7 +107,7 @@ def visit_village(p):
     near = math.dist(p.nearest(cast.SUE), p.e.position())
     check('Sue follows Goku', near < 40, near)
     p.e.capture('sidequests-sue-follows')
-    p.talk(cast.SUES_FATHER, lambda: p.flag(village.SUE_HOME))
+    p.talk(cast.SUES_FATHER, lambda: p.flag(flags.SUE_HOME))
     arrive(village.VILLAGE)
     p.free()
     points = p.e.read(POINTS, 1)[0] - before
@@ -118,9 +117,9 @@ def visit_village(p):
     p.go(x, y + 28, around=(x, y))
     p.talk(cast.CORY, lambda: p.here() == village.HOLLOW)
     p.e.run(200)
-    meet(p, cast.FLOWERS, village.PICKED_FLOWERS, 'flowers')
+    meet(p, cast.FLOWERS, flags.PICKED_FLOWERS, 'flowers')
     arrive(village.VILLAGE)
-    points = meet(p, cast.CORY, village.GAVE_FLOWERS, 'cory')
+    points = meet(p, cast.CORY, flags.GAVE_FLOWERS, 'cory')
     check('the flowers bring a stat point', points == 1, points)
     p.use_pad(477, 600)
     p.go(400, 704)
@@ -132,22 +131,22 @@ def catch_fish(p):
     """Tell Chi-Chi about Raditz, and catch the fish in the lake for her."""
     e = p.e
     p.go(288, 280)
-    p.talk(cast.CHICHI, lambda: p.flag(story.LEFT_HOME))
+    p.talk(cast.CHICHI, lambda: p.flag(flags.LEFT_HOME))
     p.free()
     p.go(248, 436)
-    p.press_until(lambda: p.flag(lessons.LEARNED_TO_FLY), 'the lesson in flying')
+    p.press_until(lambda: p.flag(flags.LEARNED_TO_FLY), 'the lesson in flying')
     p.free()
     check('Goku takes off', p.take_off())
     for key, frames in (UP, 12), (RIGHT, (fishing.SPOT[0] - e.position()[0])//2):
         e.run(frames, key)
     e.run(60)
     e.capture('sidequests-fish')
-    p.press_until(lambda: p.flag(story.CAUGHT_FISH), 'the fish')
+    p.press_until(lambda: p.flag(flags.CAUGHT_FISH), 'the fish')
     p.free()
     check('Goku catches the fish from the air', p.flying() and not p.find(cast.BIG_FISH))
     e.run(48, LEFT)
     check('and lands again', p.land(), e.position())
-    points = meet(p, cast.CHICHI, story.ATE_FISH, 'chichi')
+    points = meet(p, cast.CHICHI, flags.ATE_FISH, 'chichi')
     check('the meal brings stat points', points == 2, points)
 
 
@@ -193,7 +192,7 @@ def blind_wolves(p):
 
 def cross_river(p, go, back):
     """Go around from the pond to the cliffs, and on the way help the old man over the river."""
-    stones = {place: flag for flag, (place, _) in river.STONES.items()}
+    stones = dict(zip(river.STONES, flags.FOUND_STONES))
 
     def find_stone():
         check('wolves prowl around the stone', cast.WOLF in p.enemies() and p.standing())
@@ -213,7 +212,7 @@ def cross_river(p, go, back):
     fly_over_river(p, go, back)
     return_egg(p, back)
     call_over(lambda: not p.can_walk())
-    check('three stones are needed', not p.flag(river.STONES_LAID))
+    check('three stones are needed', not p.flag(flags.STONES_LAID))
     goal = 'Find three flat stones for the old man by the river'
     check('the journal remembers them', goal in p.goals()[0])
     back((15, 6))
@@ -224,13 +223,13 @@ def cross_river(p, go, back):
     go((15, 6), 60, 8)
     go(river.RIVER, 72, 8)
     before = p.e.read(POINTS, 1)[0]
-    call_over(lambda: p.flag(river.CROSSED))
+    call_over(lambda: p.flag(flags.CROSSED))
     p.e.run(200)
     p.free()
     p.e.capture('sidequests-crossed')
     points = p.e.read(POINTS, 1)[0] - before
     check('the old man crosses and gives a stat point', points == 1, points)
-    check('he teaches the Solar Flare', p.flag(river.TAUGHT_FLARE) and SOLAR_FLARE in p.skills(),
+    check('he teaches the Solar Flare', p.flag(flags.TAUGHT_FLARE) and SOLAR_FLARE in p.skills(),
           p.skills())
     back((15, 6))
     back((15, 5))
@@ -247,7 +246,7 @@ def fly_over_river(p, go, back):
         check('Goku lands' if lands else 'he stays in the air over water',
               p.land() == lands, e.position())
 
-    check('Goku remembers that he can fly', p.flag(lessons.LEARNED_TO_FLY))
+    check('Goku remembers that he can fly', p.flag(flags.LEARNED_TO_FLY))
     p.go(180, 250)
     start, before = e.position(), e.read(ENERGY, 2)
     hop(UP, 30, lands=False)
@@ -266,7 +265,7 @@ def fly_over_river(p, go, back):
     p.go(205, 116)
     e.run(20, UP)
     points = e.read(POINTS, 1)[0]
-    p.press_until(lambda: p.flag(river.PUSHED_ROCK), 'the rock')
+    p.press_until(lambda: p.flag(flags.PUSHED_ROCK), 'the rock')
     p.free()
     points = e.read(POINTS, 1)[0] - points
     check('the old rock gives stat points', points == 2, points)
@@ -298,7 +297,7 @@ def return_egg(p, back):
     p.win(cast.PTERODACTYL, 'Goku can beat the egg thief', 4)
     p.e.run(100)
     p.free()
-    meet(p, cast.EGG, river.FOUND_EGG, 'egg')
+    meet(p, cast.EGG, flags.FOUND_EGG, 'egg')
     p.go(152, 270)
     p.e.run(100, DOWN)
     p.free()
@@ -306,7 +305,7 @@ def return_egg(p, back):
     check('Goku turns back where the forest goes deeper',
           p.here() == river.LAIR and p.e.position()[1] < 288, p.e.position())
     back(river.NESTING_BANK)
-    points = meet(p, cast.PTERODACTYL, river.EGG_HOME, 'mother')
+    points = meet(p, cast.PTERODACTYL, flags.EGG_HOME, 'mother')
     check('the mother gives stat points', points == 2, points)
     check('the egg is back in its nest', p.find(cast.EGG) and p.here() == river.NESTING_BANK)
     back(river.RIVER)
@@ -322,21 +321,21 @@ def play(core, raw):
         check(f'the way leads to {place}', p.here() == place, p.here())
 
     for n in (0, 1):
-        meet(p, cast.MAGAZINE, quests.MAGAZINES[n], f'magazine {n + 1}')
+        meet(p, cast.MAGAZINE, flags.FOUND_MAGAZINES[n], f'magazine {n + 1}')
     check('found magazines are gone', not p.find(cast.MAGAZINE))
     go((5, 2), 396, 310)
     go(quests.UPSTAIRS, 200, 84)
-    meet(p, cast.MAGAZINE, quests.MAGAZINES[2], 'magazine 3')
+    meet(p, cast.MAGAZINE, flags.FOUND_MAGAZINES[2], 'magazine 3')
     go((5, 2), 160, 84)
     go(story.ISLAND, 184, 284)
-    points = meet(p, cast.ROSHI, quests.RETURNED_MAGAZINES, 'roshi')
+    points = meet(p, cast.ROSHI, flags.RETURNED_MAGAZINES, 'roshi')
     check('Roshi gives stat points', points == 2, points)
 
-    for who, flag in ((cast.BULMA, story.MET_BULMA), (cast.GOHAN, story.MET_GOHAN),
-                      (cast.KRILLIN, story.RADITZ_LANDED)):
+    for who, flag in ((cast.BULMA, flags.MET_BULMA), (cast.GOHAN, flags.MET_GOHAN),
+                      (cast.KRILLIN, flags.RADITZ_LANDED)):
         p.talk(who, lambda: p.flag(flag))
         p.free()
-    p.press_until(lambda: p.flag(story.TRUCE), 'the truce')
+    p.press_until(lambda: p.flag(flags.TRUCE), 'the truce')
     p.free()
     p.talk(cast.PICCOLO, lambda: p.here() == story.HOME)
     e.run(150)
@@ -346,7 +345,7 @@ def play(core, raw):
     go(story.WOODS[0], 248, 460)
 
     ways = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
-    p.press_until(lambda: p.flag(lessons.LEARNED_TO_FIGHT), 'the lesson in fighting')
+    p.press_until(lambda: p.flag(flags.LEARNED_TO_FIGHT), 'the lesson in fighting')
     p.free()
     p.spend_points()
     for n, place in enumerate(story.WOODS):
@@ -358,35 +357,35 @@ def play(core, raw):
                   f'health {p.health()}, experience {e.word(EXPERIENCE)}')
             # A blow can push him through an exit, where he would miss the quests. A punch beside
             # Yamcha starts his talk.
-            if p.here() == place and not p.flag(quests.MET_YAMCHA):
+            if p.here() == place and not p.flag(flags.MET_YAMCHA):
                 break
         if n == 0:
-            check('Tien gives a stat point', meet(p, cast.TIEN, quests.MET_TIEN, 'tien') == 1)
-            meet(p, cast.CAPSULE, quests.CAPSULES[0], 'capsule')
+            check('Tien gives a stat point', meet(p, cast.TIEN, flags.MET_TIEN, 'tien') == 1)
+            meet(p, cast.CAPSULE, flags.FOUND_CAPSULES[0], 'capsule')
             check('Goku carries a capsule', p.holds(DYNA_CAP) == 1)
             check('nobody comes back when he takes it', not p.targets(), p.targets())
         if n == 2:
-            meet(p, cast.NEKO, quests.FOUND_NEKO, 'neko')
+            meet(p, cast.NEKO, flags.FOUND_NEKO, 'neko')
             check('Neko comes along', not p.find(cast.NEKO) and not p.targets())
             visit_village(p)
             p.clear_map()  # The clearing fills up again while he is away.
         if n == 4:
-            points = meet(p, cast.WISE_MAN, quests.RETURNED_NEKO, 'wise man')
+            points = meet(p, cast.WISE_MAN, flags.RETURNED_NEKO, 'wise man')
             check('the wise man gives stat points', points == 2, points)
             e.write(HEALTH, bytes([20, 0]))  # As weak as a player may get here.
             eat_herb(p)
-            p.talk(cast.HERB, lambda: p.flag(quests.ATE_HERB))
+            p.talk(cast.HERB, lambda: p.flag(flags.ATE_WOODS_HERB))
             e.run(200)
             check('the herb fills his health', e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))
         if n == 5:
-            points = meet(p, cast.YAMCHA, quests.MET_YAMCHA, 'yamcha')
+            points = meet(p, cast.YAMCHA, flags.MET_YAMCHA, 'yamcha')
             check('Yamcha gives a stat point', points == 1, points)
             done = [goal for goal, _, flag, _ in journal.QUESTS if p.flag(flag)]
             check('the journal lists every finished quest',
                   len(done) == 8 and p.goals()[1][-8:] == done, done)
         p.spend_points()
         go((*story.WOODS, story.CRATER)[n + 1], *ways[n])
-    p.press_until(lambda: p.flag(story.FOUND_RADITZ), 'meeting Raditz')
+    p.press_until(lambda: p.flag(flags.FOUND_RADITZ), 'meeting Raditz')
     print('Goku meets Raditz with health', p.health(), 'stats', list(e.read(STATS, 3)))
     been = {mark.place for mark in worldmap.EARTH if p.flag(mark.visited)}
     check('the map of the Earth marks where he has been',

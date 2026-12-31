@@ -1,9 +1,9 @@
 """Tell a first-time player about the controls, each when it is first needed."""
 from cast import GOKU
+from flags import LEARNED_TO_FIGHT, LEARNED_TO_FLY
 from places import Place
 from script import Say, raise_flag, say, unset
 
-LEARNED_TO_FIGHT, LEARNED_TO_FLY = 371, 396  # Save flags from the range of the side quests.
 # The step of the level-up message that counts the stat points. It names its text at the end.
 POINTS_TEXT, OLD_POINTS_TEXT = 0x77C6CC, '801f0004'
 

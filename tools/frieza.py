@@ -7,27 +7,23 @@ breaking apart. The story ends in homecoming.py.
 from struct import unpack_from
 
 from art import FIRST_SPRITE, SPRITES
-from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, FALLEN_FRIEZA, FRIEZA, GOKU, KING_KAI,
-                  SUPER_GOKU)
+from cast import ARMORED_GOHAN, ARMORED_KRILLIN, FALLEN_FRIEZA, FRIEZA, GOKU, KING_KAI, SUPER_GOKU
+from enemies import CYBORGS, FRIEZA_TYPES
+from flags import (FACED_FRIEZA, FORMS_BEATEN, FORMS_TALKED, FRIEZA_BEATEN, HOME_AGAIN,
+                   KRILLIN_LOST, SHIP_DONE)
 from maps import wall_off
 from music import DANGER, DOOM, LAST_FIGHT, TYRANT
 from namek import LANDING, ORIGINALS, open_original
-from otherworld import goku
 from places import NAME_FIELD, Place, tune, until
-from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, When, blast, both,
-                    face, first_choice, flag, heal, play_music, play_sound, raise_flag, say,
-                    travel, unset, wait, walk, wear)
-from ship import CRATER, SHIP_DONE
-from story import BEACH, CYBORGS, HOME_AGAIN, ISLAND
+from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, When, blast, both, face, first_choice,
+                    flag, heal, play_music, play_sound, raise_flag, say, travel, unset, wait, walk,
+                    wear)
+from ship import CRATER
+from steps import goku
+from story import BEACH, ISLAND
 
 PLAINS, DYING_PLAINS = (21, 23), (21, 25)
 ORIGINALS.update({PLAINS: 40, DYING_PLAINS: 41})
-# Story flags. The ship ends at 444, and HOME_AGAIN is 267.
-FACED, *BEATEN, KRILLIN_LOST, FRIEZA_BEATEN = range(261, 267)  # Three forms are beaten in turn.
-TALKED = {1: 273, 2: 274, 3: 275}  # Each later form has had his say.
-
-# Enemy types that nothing else in the story uses.
-FORMS = 102, 103, 104, 105
 SUPER_SAIYAN = 20  # The skill to transform.
 # Rows of 24 bytes, one for each way a player's character can look.
 APPEARANCES, APPEARANCE_SIZE = 0x6B82EC, 24
@@ -40,10 +36,10 @@ FRIENDS = {ARMORED_KRILLIN: (176, 448), ARMORED_GOHAN: (168, 496)}
 
 def set_enemies(image):
     for kind, level, hp, experience, strength, power, endurance in (
-            (FORMS[0], 12, 300, 400, 15, 13, 11),
-            (FORMS[1], 13, 360, 500, 17, 14, 12),
-            (FORMS[2], 14, 460, 600, 18, 16, 13),
-            (FORMS[3], 17, 800, 2000, 18, 17, 13)):
+            (FRIEZA_TYPES[0], 12, 300, 400, 15, 13, 11),
+            (FRIEZA_TYPES[1], 13, 360, 500, 17, 14, 12),
+            (FRIEZA_TYPES[2], 14, 460, 600, 18, 16, 13),
+            (FRIEZA_TYPES[3], 17, 800, 2000, 18, 17, 13)):
         tune(image, kind, like=CYBORGS, level=level, hp=hp, experience=experience,
              strength=strength, power=power, endurance=endurance)
 
@@ -74,7 +70,7 @@ def leave_ship(image, text):
         goku('There he is, out on the plains. What a terrible power!'),
         goku('Gohan and Krillin are right behind me. I should rest first, then fly from the '
              'front of the ship.')],
-        both(flag(SHIP_DONE), unset(FACED)), area=(150, 220, 232, 320))
+        both(flag(SHIP_DONE), unset(FACED_FRIEZA)), area=(150, 220, 232, 320))
     crater.desk([
         When(flag(SHIP_DONE),
              goku('Frieza is waiting for me out there.\n'
@@ -84,8 +80,8 @@ def leave_ship(image, text):
 
 
 def face_frieza(plains):
-    arriving = unset(FACED)
-    plains.person(FRIEZA[0], RIVAL, when=until(FACED))
+    arriving = unset(FACED_FRIEZA)
+    plains.person(FRIEZA[0], RIVAL, when=until(FACED_FRIEZA))
     plains.scene([
         face(PLAYER, RIGHT) + face(FRIEZA[0], LEFT) + face(ARMORED_GOHAN, RIGHT)
         + face(ARMORED_KRILLIN, RIGHT) + wait(30),
@@ -95,28 +91,29 @@ def face_frieza(plains):
         say(FRIEZA[0], 'They were in my way. I will live forever, and you will not live through '
                        'the afternoon.'),
         goku("Gohan, Krillin, stay back. He's mine."),
-        raise_flag(FACED) + travel(PLAINS, *START)], arriving)
+        raise_flag(FACED_FRIEZA) + travel(PLAINS, *START)], arriving)
 
 
 def first_form(plains):
-    fighting = both(flag(FACED), unset(BEATEN[0]))
+    fighting = both(flag(FACED_FRIEZA), unset(FORMS_BEATEN[0]))
     plains.scene([play_music(TYRANT)], fighting)
-    plains.enemy(FORMS[0], FRIEZA[0], RIVAL, fighting, change(0))
+    plains.enemy(FRIEZA_TYPES[0], FRIEZA[0], RIVAL, fighting, change(0))
 
 
 def change(n):
     """What happens once one of Frieza's first three forms is beaten."""
-    return raise_flag(BEATEN[n]) + heal() + wait(60) + travel(PLAINS, *START)
+    return raise_flag(FORMS_BEATEN[n]) + heal() + wait(60) + travel(PLAINS, *START)
 
 
 def next_form(plains, n, words):
     """Frieza has changed. He talks about it and fights on."""
-    plains.talk_first(FORMS[n], FRIEZA[n], RIVAL, both(flag(BEATEN[n-1]), unset(BEATEN[n])),
-                      TALKED[n], [play_music(TYRANT), *words], (PLAINS, *START), TYRANT, change(n))
+    here = both(flag(FORMS_BEATEN[n-1]), unset(FORMS_BEATEN[n]))
+    plains.talk_first(FRIEZA_TYPES[n], FRIEZA[n], RIVAL, here, FORMS_TALKED[n-1],
+                      [play_music(TYRANT), *words], (PLAINS, *START), TYRANT, change(n))
 
 
 def lose_krillin(plains):
-    final = both(flag(BEATEN[2]), unset(KRILLIN_LOST))
+    final = both(flag(FORMS_BEATEN[2]), unset(KRILLIN_LOST))
     plains.person(FRIEZA[3], RIVAL, when=final)
     plains.scene([
         play_music(DANGER) + face(PLAYER, RIGHT) + face(FRIEZA[3], LEFT),
@@ -133,8 +130,8 @@ def lose_krillin(plains):
 def turn_super(plains):
     """Goku transforms, sends Gohan away and fights on while the planet breaks up."""
     angry = both(flag(KRILLIN_LOST), unset(FRIEZA_BEATEN))
-    plains.person(ARMORED_GOHAN, FRIENDS[ARMORED_GOHAN], when=both(angry, unset(TALKED[3])))
-    plains.talk_first(FORMS[3], FRIEZA[3], RIVAL, angry, TALKED[3], [
+    plains.person(ARMORED_GOHAN, FRIENDS[ARMORED_GOHAN], when=both(angry, unset(FORMS_TALKED[2])))
+    plains.talk_first(FRIEZA_TYPES[3], FRIEZA[3], RIVAL, angry, FORMS_TALKED[2], [
         play_music(DANGER) + face(PLAYER, RIGHT) + wait(40),
         goku('Krillin... He never hurt anybody. He was my best friend.'),
         say(FRIEZA[3], 'Was he? Then the boy is next.'),

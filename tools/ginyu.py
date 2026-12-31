@@ -5,25 +5,20 @@ the way up to Burter and Jeice, and Captain Ginyu only fights once they are beat
 """
 from cast import (BURTER, FALLEN_BURTER, FALLEN_GINYU, FALLEN_JEICE, FALLEN_RECOOME, GINYU, JEICE,
                   KRILLIN, NAMEK_VEGETA, RECOOME, YOUNG_GOHAN)
+from enemies import BURTER_TYPE, CYBORGS, GINYU_TYPE, GUNMEN, JEICE_TYPE, RECOOME_TYPE
+from flags import (BURTER_BEATEN, CALLED_GINYU, CALLED_PAIR, CALLED_RECOOME, GINYU_BEATEN,
+                   JEICE_BEATEN, RECOOME_BEATEN, SAW_SQUAD, SQUAD_DONE)
 from maps import door, keep_in_reach
 from moves import GUNMAN, Plan
 from music import CANYON, CHAMPION, TOURNAMENT
 from namek import TEMPLE, VALLEY, open_original
-from otherworld import goku
 from places import once, tune, until
 from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face,
                     first_choice, flag, play_music, play_sound, raise_flag, reload, say, travel,
                     unset, wait, walk, when_true)
 from ship import ISLANDS, ISLANDS_START
-from story import CYBORGS, GUNMEN
+from steps import goku
 
-# Steps of the story. The islands start at the last.
-(ARRIVED, CALLED_RECOOME, RECOOME_BEATEN, CALLED_PAIR, BURTER_BEATEN, JEICE_BEATEN, CALLED_GINYU,
- GINYU_BEATEN) = range(251, 259)
-SQUAD_DONE = 260
-
-# Enemy types that nothing else in the story uses.
-RECOOME_TYPE, BURTER_TYPE, JEICE_TYPE, GINYU_TYPE = 97, 98, 99, 101
 START, PAD = (664, 584), (740, 408)
 FRIENDS = {KRILLIN: (640, 536), YOUNG_GOHAN: (712, 536), NAMEK_VEGETA: (704, 488)}
 AFTER = {KRILLIN: (456, 472), YOUNG_GOHAN: (456, 504), NAMEK_VEGETA: (552, 456)}
@@ -77,7 +72,7 @@ def meet_friends(valley):
         goku('Works for me. Vegeta, catch!'),
         say(NAMEK_VEGETA, 'I did not ask for help. But I will not say no to a front row seat.'),
         goku('Rest, all of you. I trained a little on the way here.'),
-        raise_flag(ARRIVED)], until(ARRIVED))
+        raise_flag(SAW_SQUAD)], until(SAW_SQUAD))
 
 
 def fight_recoome(valley):
@@ -128,7 +123,7 @@ def fight_pair(valley):
 def fight_ginyu(valley):
     ready = both(flag(BURTER_BEATEN), flag(JEICE_BEATEN))
     valley.person(GINYU, STAGE, when=until(CALLED_GINYU), steps=[
-        When(unset(ARRIVED), goku("He isn't even looking at me.")),
+        When(unset(SAW_SQUAD), goku("He isn't even looking at me.")),
         When(ready,
              say(GINYU, 'Recoome, Burter AND Jeice? Hmph. A captain has to do everything himself.'),
              say(GINYU, 'Then behold the might of Captain Ginyu! And his new pose!\n'
@@ -136,7 +131,7 @@ def fight_ginyu(valley):
              When(first_choice(),
                   goku("You're strong. I can feel it. This is going to be fun!"),
                   raise_flag(CALLED_GINYU) + reload(VALLEY))),
-        When(both(flag(ARRIVED), unset(JEICE_BEATEN)),
+        When(both(flag(SAW_SQUAD), unset(JEICE_BEATEN)),
              say(GINYU, 'Left leg up... arms wide... now the smile. No, more teeth...'),
              say(GINYU, 'Silence! A great pose takes time. This one is for your funeral.'))])
     fighting = both(flag(CALLED_GINYU), unset(GINYU_BEATEN))

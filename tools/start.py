@@ -4,7 +4,7 @@ from hashlib import sha256
 from rom import Image, read_games, root
 from army import add_army
 from art import Art
-from cast import add_cast
+from casting import add_cast
 from fishing import add_big_fish
 from flare import add_solar_flare
 from flying import add_flying, plain_sky

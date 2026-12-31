@@ -5,10 +5,11 @@ ball that stuns whoever it hits, so every enemy already knows how to be stunned.
 """
 from struct import pack, pack_into, unpack_from
 
+from kaioken import SKILLS, SKILL_SIZE
 from places import PLACE_NAMES as TEXTS
 from script import SOLAR_FLARE
 
-SKILLS, SKILL_SIZE, WORDS = 0x71DAFC, 24, 8
+WORDS = 8  # Where a skill's row has the numbers of its name and explanation.
 COSTS, LEVELS = (0x71DAB0, 0x71DABC), 3  # What it needs and what it takes, at each skill level.
 COST = 20
 NAME = 'Solar Flare'

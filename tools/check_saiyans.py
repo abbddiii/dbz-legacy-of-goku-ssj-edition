@@ -9,6 +9,7 @@ import math
 import army
 import cast
 import check_north_road
+import flags
 import namek
 import otherworld
 import saiyans as chapter
@@ -37,7 +38,7 @@ def meet(p, who):
 def older_save(p):
     """Use a save pad with a Goku who trained when King Kai taught the Kamehameha alone."""
     new = [KAIOKEN, SPIRIT_BOMB]
-    for taught in otherworld.TAUGHT_KAIOKEN, otherworld.TAUGHT_SPIRIT_BOMB:
+    for taught in flags.TAUGHT_KAIOKEN, flags.TAUGHT_SPIRIT_BOMB:
         p.set_flag(taught, False)
     skills = [skill for skill in p.skills() if skill not in new]
     p.e.write(SKILLS, bytes([len(skills), *skills]))
@@ -49,11 +50,11 @@ def older_save(p):
 
 def older_ending(p):
     """Enter the battlefield as in a save from when the story ended with Vegeta's escape."""
-    for step in range(chapter.FOUND_SAIYANS, chapter.ENDED + 1):
+    for step in range(flags.FOUND_SAIYANS, flags.VEGETA_GONE + 1):
         p.set_flag(step, True)
     leave(p, (104, 8), chapter.FIELD)
     p.press_until(lambda: p.here() == namek.LAB, 'the way on from an older ending')
-    p.press_until(lambda: p.flag(namek.MET_BRIEF), 'meeting Dr. Brief')
+    p.press_until(lambda: p.flag(flags.MET_BRIEF), 'meeting Dr. Brief')
     check('an older save goes on to Namek', True)
 
 
@@ -67,7 +68,7 @@ def visit_base(p):
     points = p.e.read(POINTS, 1)[0]
     x, y = p.find(cast.CAPSULE)[0]
     p.go(x, y + 24)
-    p.talk(cast.CAPSULE, lambda: p.flag(army.FOUND_WEIGHTS))
+    p.talk(cast.CAPSULE, lambda: p.flag(flags.FOUND_WEIGHTS))
     p.free()
     check('the training weights give a point', p.e.read(POINTS, 1)[0] == points + 1)
 
@@ -95,7 +96,7 @@ def hear_ape(p):
 def play(core, raw):
     p = check_north_road.play(core, raw)
     e = p.e
-    p.press_until(lambda: p.flag(chapter.LANDED), 'landing')
+    p.press_until(lambda: p.flag(flags.PICCOLO_DEAD), 'landing')
     p.free()
     p.spend_points()
     print('Goku comes to the wastelands with', report(p))
@@ -125,41 +126,41 @@ def play(core, raw):
             aside(p, older_ending)
         leave(p, way, places[n + 1])
 
-    p.press_until(lambda: p.flag(chapter.FOUND_SAIYANS), 'meeting the Saiyans')
+    p.press_until(lambda: p.flag(flags.FOUND_SAIYANS), 'meeting the Saiyans')
     p.look_on('saiyans-nappa', BRAWL)
     p.look_for_shots(cast.NAPPA)
     p.win(cast.NAPPA, 'Goku can beat Nappa', TRIES)
-    p.press_until(lambda: p.flag(chapter.NAPPA_DEAD), "Nappa's end")
+    p.press_until(lambda: p.flag(flags.NAPPA_DEAD), "Nappa's end")
     e.run(200)
     p.free()
     p.spend_points()
-    p.talk(cast.VEGETA, lambda: p.flag(chapter.CHALLENGED))
+    p.talk(cast.VEGETA, lambda: p.flag(flags.CHALLENGED))
     p.look_on('saiyans-vegeta', DUEL)
     print('Before Vegeta:', report(p))
     p.look_for_shots(cast.VEGETA)
     aside(p, lambda p: p.repeat('the Spirit Bomb hits Vegeta hard', TRIES,
                                 lambda n: throw_bomb(p, cast.VEGETA), 'throws'))
     p.win(cast.VEGETA, 'Goku can beat Vegeta', MANY_TRIES)
-    p.press_until(lambda: p.flag(chapter.VEGETA_BEATEN), 'the last attack')
+    p.press_until(lambda: p.flag(flags.VEGETA_BEATEN), 'the last attack')
     p.press_until(lambda: p.find(cast.CLASH[0]), 'the two beams')
-    p.press_until(lambda: p.flag(chapter.BEAMS_MET), 'the change')
+    p.press_until(lambda: p.flag(flags.BEAMS_MET), 'the change')
     e.run(200)
     e.capture('saiyans-ape')
-    p.press_until(lambda: p.flag(chapter.APE_TALKED), "the Great Ape's words")
+    p.press_until(lambda: p.flag(flags.APE_TALKED), "the Great Ape's words")
     aside(p, hear_ape)
     p.spend_points()
     print('Before the Great Ape:', report(p))
     p.win(cast.GREAT_APE, 'Goku can beat the Great Ape', MANY_TRIES)
-    p.press_until(lambda: p.flag(chapter.TAIL_CUT), 'the tail')
+    p.press_until(lambda: p.flag(flags.TAIL_CUT), 'the tail')
     e.run(200)
-    p.press_until(lambda: p.flag(chapter.GOHAN_CHANGED), "Gohan's change")
+    p.press_until(lambda: p.flag(flags.GOHAN_CHANGED), "Gohan's change")
     e.run(260)
     e.capture('saiyans-gohan-ape')
-    p.press_until(lambda: p.flag(chapter.GOHAN_BACK), "Gohan's own tail")
+    p.press_until(lambda: p.flag(flags.GOHAN_BACK), "Gohan's own tail")
     e.run(200)
     e.capture('saiyans-mercy')
-    p.press_until(lambda: p.flag(chapter.SPARED), 'mercy')
-    p.press_until(lambda: p.flag(chapter.ENDED), 'the end')
+    p.press_until(lambda: p.flag(flags.SPARED), 'mercy')
+    p.press_until(lambda: p.flag(flags.VEGETA_GONE), 'the end')
     e.capture('saiyans-end')
     p.press_until(lambda: p.here() == namek.LAB, 'the next chapter')
     print('At the end:', report(p))

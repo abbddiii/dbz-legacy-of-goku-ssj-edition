@@ -3,22 +3,20 @@
 Everything here is optional, and docs/SIDEQUESTS.md lists its quests.
 """
 from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN, WOLF
-from lessons import LEARNED_TO_FLY, flying_lesson, key
+from enemies import BANDITS, STRAY_TYPE, THIEF_TYPE
+from flags import (ASKED_FOR_EGG, ASKED_FOR_STONES, CROSSED, EGG_HOME, FOUND_EGG, FOUND_STONES,
+                   LEARNED_TO_FLY, PUSHED_ROCK, STONES_LAID, TAUGHT_FLARE, THIEF_BEATEN)
+from lessons import flying_lesson, key
 from maps import keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
 from script import (FANFARE, SOLAR_FLARE, UP, Say, When, both, face, flag, learn_skill, play_sound,
                     raise_flag, reload, say, travel, unset, vanish, walk)
-from sidequests import reward, until_home
+from steps import reward, until_home
 
 RIVER, NESTING_BANK, LAIR, DEEPER = (15, 9), (15, 10), (15, 11), (15, 12)
 RIVERBANKS = RIVER, NESTING_BANK  # Where Goku can fly.
 FAR_BANKS = (15, 18), (15, 17)  # The retail forest goes on there.
-STONES = {354: ((15, 5), (256, 72)), 355: ((15, 6), (248, 88)), 356: ((15, 8), (96, 208))}
-STONES_LAID, CROSSED, THIEF_BEATEN, FOUND_EGG, EGG_HOME = range(357, 362)
-ASKED_FOR_STONES, ASKED_FOR_EGG = 369, 370  # For the journal.
-TAUGHT_FLARE = 378
-PUSHED_ROCK = 397
-THIEF_TYPE, STRAY_TYPE = 74, 81  # Enemy types that Buu's Fury never places.
+STONES = {(15, 5): (256, 72), (15, 6): (248, 88), (15, 8): (96, 208)}
 # Two wolves prowl around each stone. They come back, so they give little experience.
 STRAYS = {(15, 5): ((160, 72), (48, 200)), (15, 6): ((192, 96), (224, 208)),
           (15, 8): ((216, 168), (48, 240))}
@@ -34,9 +32,9 @@ TOO_FAR = until_home(
     [say(GOKU, "That only leads deeper into the forest. I'd be late for dinner!")])
 
 
-def add_river(image, text, wolf):
-    tune(image, STRAY_TYPE, like=wolf, experience=10)
-    for found, (key, spot) in STONES.items():
+def add_river(image, text):
+    tune(image, STRAY_TYPE, like=BANDITS, experience=10)
+    for found, (key, spot) in zip(FOUND_STONES, STONES.items()):
         clearing = open_place(image, text, key)
         clearing.person(STEPPING_STONE, spot, when=until(found), steps=[
             play_sound(FANFARE), say(GOKU, 'A big flat stone! This could be useful.'),
@@ -57,7 +55,7 @@ def add_river(image, text, wolf):
     bank.close_exits_to(FAR_BANKS[1])
     bank.region(TOO_FAR, ALWAYS, ON_ARRIVAL, (184, 0, 320, 16))
     bank.save()
-    tune(image, THIEF_TYPE, like=wolf, level=4, hp=80, experience=60, strength=10, endurance=3)
+    tune(image, THIEF_TYPE, like=BANDITS, level=4, hp=80, experience=60, strength=10, endurance=3)
     lair = open_place(image, text, LAIR)
     add_thief(lair)
     lair.close_exits_to(DEEPER)
@@ -68,7 +66,7 @@ def add_river(image, text, wolf):
 
 def add_old_man(river):
     across, ashore = (240, 272), (184, 280)
-    all_found = both(*map(flag, STONES))
+    all_found = both(*map(flag, FOUND_STONES))
     river.person(WISE_MAN, BRIDGE, when=until(CROSSED))
     river.desk([
         When(all_found,

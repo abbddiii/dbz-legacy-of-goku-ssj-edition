@@ -1,0 +1,23 @@
+"""Every enemy type of the story, in one list.
+
+A type is a row of numbers in the game: health, strength, experience and what the enemy does. The
+chapters set them with tune() in places.py. The build stops if two names share a type.
+"""
+from registry import by_number
+
+# The original's own enemies in the woods, which other types also copy.
+BOMBERS, BANDITS, GUNMEN, MERCENARIES = 8, 15, 44, 75
+# Never on a map here. Others fight like them.
+CYBORGS, DESTROYERS = 17, 20
+
+# The rest are the original's too, but nothing in this story meets them as they were.
+RADITZ_TYPE = 30
+STRAY_TYPE, THIEF_TYPE = 81, 74  # Wolves by the river, and the pterodactyl.
+ZOMBIE_TYPE, SNAKE_TYPE, ROBBER_TYPE, WOLF_TYPE = 66, 71, 72, 73
+SAIBAMAN_TYPE, NAPPA_TYPE, APE_TYPE, VEGETA_TYPE = 47, 48, 62, 70
+SOLDIER_TYPES = 92, 93, 94  # Plain, horned and blue.
+RECOOME_TYPE, BURTER_TYPE, JEICE_TYPE, GINYU_TYPE = 97, 98, 99, 101
+LEADER_TYPE, GENERAL_TYPE, COMMANDER_TYPE = 87, 95, 113  # Frieza's officers.
+FRIEZA_TYPES = 102, 103, 104, 105  # One for each form.
+
+NAMES = by_number(globals())
