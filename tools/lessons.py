@@ -28,7 +28,7 @@ def teach_fighting(image, text, place):
     """Explain blows, blocking and energy before the first enemies of the game."""
     clearing = Place(image, text, place)
     clearing.scene([
-        Say(0, f'Bandits live in these woods! Press {key("A")} to punch and kick. Hold '
+        Say(0, f'Wild animals live in these woods! Press {key("A")} to punch and kick. Hold '
                f'{key("R")} to block, which stops most of the harm.'),
         Say(0, f'Press {key("B")} to throw a ball of energy. It uses the lower bar, which slowly '
                'refills. The upper bar is health.'),

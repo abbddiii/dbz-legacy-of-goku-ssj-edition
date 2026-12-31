@@ -7,6 +7,7 @@ from script import (both, flag, hide_bars, play_music, put_conversation, put_scr
 
 MAPS, MAP_COUNT, MAP_SIZE = 0x8A58, 452, 56
 REGION_COUNT, PEOPLE_COUNT, REGIONS, PEOPLE, GRAPHICS, SCRIPTS = 3, 4, 0x10, 0x14, 0x2C, 0x30
+FIGHTING = 8  # 0 where Goku's blows do no harm, as in towns and houses. Enemies still hurt him.
 EXIT_COUNT, EXITS = 0x40, 0x44  # In the map's graphics record.
 LOADED_LIMIT = 47  # Regions and exits on a map at once. One more freezes the game when Goku leaves.
 # Classes and behaviors of map objects and regions.
@@ -104,6 +105,7 @@ class Place:
 
     def enemy(self, kind, who, spot, when=ALWAYS, defeated=b''):
         """Place an enemy, with a script to run when it is beaten."""
+        self.image.data[self.at + FIGHTING] = 1
         event = NO_EVENT
         if defeated:
             event = BASE + self.image.put(pack(
@@ -127,15 +129,8 @@ class Place:
         self.scene([play_music(song)], fighting)
         self.enemy(kind, who, spot, fighting, defeated)
 
-    def move_enemy(self, old, new):
-        """Put an enemy of the original somewhere else on its map."""
-        for address in self.people:
-            at = address - BASE
-            if (self.image.word(at) == ENEMY
-                    and unpack_from('<2H', self.image.data, at + 12) == old):
-                pack_into('<2H', self.image.data, at + 12, *new)
-                return
-        raise ValueError(f'No enemy at {old}')
+    def remove_enemies(self):
+        self.people = [person for person in self.people if self.image.word(person - BASE) != ENEMY]
 
     def desk(self, steps, area, when=ALWAYS):
         """Talk when Goku faces up inside an area and the player presses A."""

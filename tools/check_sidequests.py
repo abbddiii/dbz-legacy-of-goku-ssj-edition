@@ -13,7 +13,7 @@ import fishing
 import flags
 import journal
 import worldmap
-from check_otherworld import survive
+from check_otherworld import aside, survive
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
 from player import ENERGY, EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
 from script import DYNA_CAP, HERBS, SOLAR_FLARE
@@ -44,6 +44,15 @@ def pick_herb(p):
     p.free()
     check('Goku carries herbs', p.holds(HERBS) == 2 and not p.find(cast.SMALL_HERB),
           p.holds(HERBS))
+
+
+def meet_crab(p):
+    """Fight the crab on the shore behind the fence. Goku has met no other enemy yet."""
+    p.go(440, 320)
+    p.press_until(lambda: p.flag(flags.SAW_CRAB), 'a word about the crab')
+    p.free()
+    p.e.capture('sidequests-crab')
+    p.win(cast.CRAB, 'Goku can beat the crab')
 
 
 def eat_herb(p):
@@ -258,6 +267,7 @@ def fly_over_river(p, go, back):
     hop(UP, 90)
     check('he is over the river', e.position()[1] < 100, e.position())
     e.capture('sidequests-far-bank')
+    aside(p, meet_dinosaur)
     go(atlas.NESTING_BANK, 380, 150)
     p.go(205, 116)
     e.run(20, UP)
@@ -269,6 +279,13 @@ def fly_over_river(p, go, back):
     hop(DOWN, 75)
     check('and he is back', e.position()[1] > 190, e.position())
     back(atlas.RIVER)
+
+
+def meet_dinosaur(p):
+    """Fight the dinosaur of the far bank, which Goku can also leave alone."""
+    p.go(300, 110)
+    p.e.capture('sidequests-dinosaur')
+    p.win(cast.DINOSAUR, 'Goku can beat the dinosaur')
 
 
 def stand_still(p):
@@ -337,6 +354,7 @@ def play(core, raw):
     p.talk(cast.PICCOLO, lambda: p.here() == atlas.HOME)
     e.run(150)
     pick_herb(p)
+    aside(p, meet_crab)
     catch_fish(p)
     visit_house(p, go)
     go(atlas.WOODS[0], 248, 460)

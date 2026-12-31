@@ -18,7 +18,7 @@ All maps are native. Retail people and scenes are removed, and save pads kept.
 |---|---|
 | Island and house | (5, 1) to (5, 3) |
 | Goku's house, inside and outside | (2, 1) to (2, 5), and (2, 8) |
-| Woods | (2, 9) to (2, 14). Retail enemies stay, but five bandits stand farther from the exits, see move_bandits. |
+| Woods | (2, 9) to (2, 14). The original's animals live here instead of the retail enemies, see tools/creatures.py. |
 | Forest village and one of its huts, optional | (15, 1) and (15, 33) |
 | Forest north of the village, optional | (15, 2) to (15, 11) |
 | Flower hollow, optional | (1, 13) |
@@ -30,8 +30,17 @@ Snake Way is open but empty until the next chapter, and nothing there leads into
 tools/flags.py names the save flags that mark each step.
 
 ## Enemies
-Retail numbers are for level 50 and up, so the woods' four types are weakened. Raditz takes the spare type 30 and fights like the retail cyborg, type 17, except from afar. There he lines up with Goku, stands still to charge for 45 frames and fires one energy blast, as guides describe him in the original. That leaves time to step aside or hit him. The cyborg fires a thin red laser instead. The numbers are in set_enemies. A level 1 Goku loses about 3 health a blow in the woods and about 10 to Raditz. Beating every enemy in the woods once gives 484 experience.
-A blow can knock Goku through an exit, and everybody he beat is back when he returns. Where Buu's Fury has its bandits, that happened in 50 of 96 varied fights in the fourth clearing, and in 16 of 80 fights after he came back into the first one. With five of them moved it was 13 of 96 and none of 80. He reaches Raditz with the same experience, 454, and about the same health.
+| Animal | Where | Health | Strength | Experience |
+|---|---|---|---|---|
+| Snake | Clearings 1, 3 and 4 | 12 | 6 | 30 |
+| Squirrel | Clearing 2 | 10 | 5 | 20 |
+| Wolf | Clearings 2, 3, 4 and 6 | 14 | 7 | 30 |
+| Giant crab | By the capsule in clearing 1, and on the shore behind Goku's house | 30 | 9 | 45 |
+| Pterodactyl | Clearing 6 | 28 | 10 | 55 |
+| Dinosaur | Far bank of the river, which needs flying | 130 | 12 | 120 |
+
+All of them move and strike like the retail bandits. Goku can leave the crab at home and the dinosaur alone. Raditz takes the spare type 30 and fights like the retail cyborg, type 17, except from afar. There he lines up with Goku, stands still to charge for 45 frames and fires one energy blast, as guides describe him in the original. That leaves time to step aside or hit him. The cyborg fires a thin red laser instead. The numbers are in set_enemies. A level 1 Goku loses about 3 health a blow in the woods and about 10 to Raditz. Beating every animal in the six clearings once gives 500 experience.
+A blow can knock Goku through an exit, and everybody he beat is back when he returns. Where Buu's Fury has its bandits, that happened in 50 of 96 varied fights in the fourth clearing, and in 16 of 80 fights after he came back into the first one. With five of them moved it was 13 of 96 and none of 80. So the animals keep away from the exits too. How often they throw him out was not counted again.
 Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energy. So does his death, because he used to reach HFIL with only what the fight had left him.
 
 ## Choices made for the owner to review
@@ -45,6 +54,7 @@ Chi-Chi's meal and the Senzu Bean at the crash site fill Goku's health and energ
 - The two assistants in front of King Yemma's desk open the same menu as a save pad, because no pad was near.
 
 ## Evidence
+VERIFIED the animals of the woods next to the bandits they replaced, in different walks by the scripted player. One squirrel that stood out of his reach has moved since, which brings 20 more experience. He got through all 16 walks with the animals and all 18 with the bandits, came to Raditz with 420 to 480 experience against 386 to 454, and won all 64 and all 72 fights with him. His lowest health on leaving a clearing was 61 against 73. A new Goku beats the crab at home in 8 of 8 fights, and loses up to 18 of 100 health with his points unspent.
 VERIFIED in one-off checks that the first chapter does not get harder without the Kamehameha. A player who only punches wins 23 of 24 fights against Raditz, one who also fires the Energy Blast whenever Goku is in line 24, and in a build where he has the Kamehameha from the start, one who fires that instead 12, because Raditz hits him while he gathers it. In four of the woods' six clearings, the Kamehameha left him no healthier than the Energy Blast either.
 VERIFIED tools/check_story.py in headless mGBA 0.9.3 on Linux, and with the Windows core. A scripted player goes from New Game to King Yemma through every scene above, by the controls alone, with the stats, health and experience it earns. It fights whoever it can reach in the woods, puts its points into strength and arrives at the crash site at level 3 with 424 experience. It never dodges or uses energy attacks, and wins 8 of 8 fights with Raditz begun at different moments. Captures are local/story-*.png.
 VERIFIED in one-off checks: a save made after Raditz leaves loads with Gohan still gone and Piccolo waiting, the front door of Goku's house works both ways, and both changed woods exits lead where they should.

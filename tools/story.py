@@ -7,7 +7,7 @@ from atlas import (BACK_ROOM, BEDROOM, CAVE, CITY, DEEP_WOODS, GOHANS_ROOM, HOME
                    OFFICE, OUTSIDE_OFFICE, RADITZ_CRATER, SNAKES_HEAD, SNAKE_WAY, VILLAGE, WOODS)
 from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KAMI, KRILLIN,
                   PICCOLO, RADITZ, ROSHI, TURTLE, YEMMA)
-from enemies import BANDITS, BOMBERS, CYBORGS, GUNMEN, MERCENARIES, RADITZ_TYPE
+from enemies import BANDITS, CYBORGS, RADITZ_TYPE
 from flags import (ATE_FISH, CAUGHT_FISH, FOUND_RADITZ, GOHAN_TAKEN, HOME_AGAIN, LEFT_HOME,
                    MET_BULMA, MET_GOHAN, MET_KRILLIN, MET_YEMMA, PROLOGUE, RADITZ_BEATEN,
                    RADITZ_DEAD, RADITZ_LANDED, TRUCE)
@@ -33,12 +33,8 @@ TURTLE_AT, TURTLES_BEACH = (332, 544), (296, 528, 372, 560)
 
 
 def set_enemies(image):
-    # At level 1 a blow from Goku takes 1 or 2. Fighting most of the woods should bring him to
-    # level 3 or 4, where Raditz can be beaten but wins against a careless player.
+    # The wolves of the woods, and what many later enemies are made from.
     tune(image, BANDITS, level=1, hp=14, experience=30, strength=7, power=0, endurance=1)
-    tune(image, BOMBERS, level=1, hp=12, experience=30, strength=6, power=6, endurance=1)
-    tune(image, GUNMEN, level=2, hp=18, experience=38, strength=8, power=6, endurance=2)
-    tune(image, MERCENARIES, level=3, hp=24, experience=48, strength=9, power=7, endurance=2)
     tune(image, RADITZ_TYPE, like=CYBORGS, level=7, hp=260, experience=150, strength=13,
          power=9, endurance=5)
     Plan(image, RADITZ_TYPE).fire(shots=1, charge=45, pause=20)
@@ -181,7 +177,7 @@ def fill_home(image, text):
                          'his homework!')),
         When(unset(HOME_AGAIN),
              say(CHICHI, 'Eat something first! Then cross the bridge to the south and follow the '
-                         'path through the woods. Watch out for bandits!')),
+                         'path through the woods. Watch out for snakes!')),
         When(both(flag(CAUGHT_FISH), unset(ATE_FISH)),
              say(GOKU, 'How about this? I caught it in the lake!'),
              say(CHICHI, "It's bigger than the stove! Sit down, then. Nobody saves the world on "
@@ -189,20 +185,6 @@ def fill_home(image, text):
              Say(0, 'Goku ate the whole fish.'), raise_flag(ATE_FISH), *reward(2)),
         heal()])
     home.save()
-
-
-# Bandits of the original that stood where their blows threw Goku out of the clearing. When he came
-# back, everybody he had beaten was there again.
-MOVED_BANDITS = {
-    WOODS[0]: {(384, 192): (272, 176), (384, 216): (296, 208)},
-    WOODS[3]: {(80, 80): (112, 56), (80, 112): (96, 72), (128, 96): (128, 56)}}
-
-
-def move_bandits(image, text):
-    for key, moves in MOVED_BANDITS.items():
-        clearing = Place(image, text, key)
-        for old, new in moves.items():
-            clearing.move_enemy(old, new)
 
 
 def join_woods(image, text):
@@ -312,7 +294,6 @@ def add_story(image, text):
     add_magazines(image, text)
     fill_home(image, text)
     join_woods(image, text)
-    move_bandits(image, text)
     add_friends(image, text, WOODS)
     teach_fighting(image, text, WOODS[0])
     explain_points(image, text)
