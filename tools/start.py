@@ -4,6 +4,7 @@ from hashlib import sha256
 from atlas import HOME
 from rom import Image, read_games, root
 from army import add_army
+from arrival import add_arrival
 from art import Art
 from casting import add_cast
 from creatures import add_creatures
@@ -48,6 +49,7 @@ def build(games):
     add_cast(art, games)
     add_levels(image, games['ALFE'])
     add_opening(image)
+    add_arrival(image)
     add_story(image, text)
     add_otherworld(image, text, games['ALGE'])
     add_saiyans(image, text, games['ALGE'])
