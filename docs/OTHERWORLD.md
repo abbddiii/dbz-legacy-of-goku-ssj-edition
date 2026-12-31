@@ -14,6 +14,7 @@ The chapter after RADITZ.md, from King Yemma's office to Kami's Lookout. It foll
 
 King Yemma asks whether Goku will make trouble like his brother, and Goku takes the red lake by the bone fence for juice. Both jokes are the original's, in our own words.
 A path from the landing leads up through three clearings with zombies and angry spirits, for players who want to grow stronger.
+Eleven herbs and a Senzu Bean lie in HFIL and one herb in King Kai's house, as many as in the original. Its HFIL is another map, so the places there are this build's.
 Below the orchard is a grove with a save pad, where Raditz waits for a rematch. Beating him alone gives 5 stat points. Goku can leave HFIL without meeting him. Goz mentions him after the race.
 
 ## Maps and flags

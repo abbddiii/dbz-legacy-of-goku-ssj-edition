@@ -111,9 +111,13 @@ def plant(p, n):
     x, y = p.find(who)[0]
 
     def dig():
-        if p.route(x, y + 24):
-            p.go(x, y + 24, frames=9000, reach=110)
-        near = [spot for spot in p.standing() if math.dist(spot, p.e.position()) < 110]
+        for _ in range(2):
+            if p.route(x, y + 24):
+                p.go(x, y + 24, frames=9000, reach=110)
+            near = [spot for spot in p.standing() if math.dist(spot, p.e.position()) < 110]
+            if not near:
+                break
+            p.clear_map()  # A dinosaur can stand on the spot, and in a second run it lasts longer.
         if p.health() > 0 and math.dist(p.e.position(), (x, y)) < 60 and not near:
             p.talk(who, lambda: p.flag(flag))
 
