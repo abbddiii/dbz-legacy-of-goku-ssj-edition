@@ -13,7 +13,11 @@ from player import EXPERIENCE, STATS, Player, story_step
 
 
 def play(core, raw):
-    p = Player(core, raw)
+    return first_chapter(Player(core, raw))
+
+
+def first_chapter(p):
+    """From Kame House to King Yemma. A second run through the story goes the same way."""
     e = p.e
     check('new game starts on the island', p.here() == atlas.ISLAND)
     p.talk(cast.BULMA, lambda: p.flag(flags.MET_BULMA))

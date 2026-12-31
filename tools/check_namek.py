@@ -15,6 +15,7 @@ import namek as chapter
 import worldmap
 from check_otherworld import aside, leave, report
 from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
+from frieza import SUPER_SAIYAN
 from player import HEALTH, POINTS
 from script import KAIOKEN
 
@@ -197,7 +198,7 @@ def attack_at_edges(p):
     start = p.e.state()
     spots = {UP: (1344, 40), DOWN: (48, 1736), LEFT: (48, 1650), RIGHT: (1656, 136)}
     for key, spot in spots.items():
-        for skill in set(p.skills()) - {KAIOKEN}:  # That one throws nothing.
+        for skill in set(p.skills()) - {KAIOKEN, SUPER_SAIYAN}:  # They throw nothing.
             p.e.restore(start)
             p.choose(skill)
             p.e.write(HEALTH + 4, p.e.read(HEALTH + 6, 2))  # All of his energy.
