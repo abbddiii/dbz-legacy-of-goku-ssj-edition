@@ -105,12 +105,14 @@ def describe_skill(image, skill, name, words):
 def go_on_after_defeat(image, falls):
     """Let the story go on when someone falls in a part that he loses anyway."""
     steps = [image.word(DEFEAT + 4*n) for n in range(DEFEAT_STEPS)]
-    first = DEFEAT_STEPS
+    # The last step doesn't stop the list, and with a step after it the title came up garbled and
+    # the game went on by itself. So the next place stays empty.
+    first = DEFEAT_STEPS + 1
     # A script that leaves a number behind goes on at that step.
     checks = b''.join(
         fall.playing + bytes([SKIP_IF_ZERO, 0, 5, PUSH, first + n, END])
         for n, fall in enumerate(falls, 1))
-    steps.append(steps[0])
+    steps += [0, steps[0]]
     steps[0] = BASE + image.put(pack('<HB', first, SCRIPT) + checks + bytes([END]))
     last = first + len(falls) + 1
     steps += [BASE + image.put(pack('<HB', last, SCRIPT) + wait(60) + fall.script + bytes([END]))
