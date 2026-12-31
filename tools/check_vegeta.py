@@ -11,6 +11,7 @@ from atlas import VALLEY
 from check_party import give_back, is_playing, lose, playing
 from emulator import B, L, LEFT, check
 from music import TOURNAMENT
+from player import MANY_TRIES
 
 TRIES = 6
 
@@ -34,7 +35,7 @@ def play(p, before):
 
     p.e.restore(soldiers)
     with playing(chapter.PLAYED):
-        p.repeat('Vegeta can beat the soldiers', TRIES, lambda n: p.clear_map(9000))
+        p.repeat('Vegeta can beat the soldiers', MANY_TRIES, lambda n: p.clear_map(9000))
         p.press_until(lambda: p.flag(flags.RECOOME_CAME), 'Recoome comes')
         p.look_on('vegeta-recoome', TOURNAMENT)
         recoome = p.e.state()
