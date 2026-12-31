@@ -31,7 +31,7 @@ GATE_SOLDIERS = [(SOLDIER, (360, 560)), (BLUE_SOLDIER, (608, 552)), (SOLDIER, (6
                  (HORNED_SOLDIER, (760, 568)), (BLUE_SOLDIER, (208, 512)),
                  (HORNED_SOLDIER, (56, 480)), (SOLDIER, (184, 160)), (BLUE_SOLDIER, (672, 216))]
 
-# The temple's looters, and which of them carry the artifacts.
+# The temple's looters, and which of them carries the blue artifact. creatures.py has the others.
 LOOTERS = [(SOLDIER, (288, 432)), (BLUE_SOLDIER, (264, 112)), (BLUE_SOLDIER, (624, 504)),
            (HORNED_SOLDIER, (1600, 376)), (HORNED_SOLDIER, (1824, 80)),
            (HORNED_SOLDIER, (1792, 712)), (SOLDIER, (1392, 736)), (BLUE_SOLDIER, (1144, 856)),
@@ -40,15 +40,18 @@ LOOTERS = [(SOLDIER, (288, 432)), (BLUE_SOLDIER, (264, 112)), (BLUE_SOLDIER, (62
            (SOLDIER, (1040, 1160)), (BLUE_SOLDIER, (1280, 1280)), (SOLDIER, (1512, 1224)),
            (SOLDIER, (1856, 1584)), (SOLDIER, (240, 1504)), (SOLDIER, (72, 1688)),
            (BLUE_SOLDIER, (376, 1488))]
-CARRIERS = 12, 13, 4
+CARRIER = 4
 # Each artifact's name, its place around the throne and where Goku stands to put it there.
 PEDESTALS = [('red', (1336, 1856), (1320, 1840, 1368, 1896)),
              ('green', (1472, 1856), (1456, 1840, 1504, 1896)),
              ('blue', (1400, 1624), (1384, 1600, 1432, 1656))]
-# Which warp pads lead from the entrance to each artifact, and then to the throne.
-WAYS = ['Go west from here and step on the green plate. Then find a red one.',
-        'Go west from here and step on the blue plate.',
-        'Step on the orange plate in the far west. Then find a white one.']
+# Where the keeper sends Goku for each artifact, and then to the throne.
+WAYS = ['The red artifact is on the ridge high above the temple. A thief dropped it when a '
+        'pterodactyl chased him.',
+        'The green artifact is on the plateau in the north-east. A thief hid it there, and then a '
+        'dinosaur lay down on it.',
+        'A thief in here has the blue artifact. Step on the orange plate in the far west. Then '
+        'find a white one.']
 WAY_TO_THRONE = ('Step on the orange plate in the far west. Then find a yellow one, a white one '
                  'and another white one.')
 # What the wall tablets say, by the middle of each one's foot.
@@ -224,30 +227,31 @@ def fill_temple(image, text, alge):
     for n, (who, spot) in enumerate(LOOTERS):
         beaten = LOOTERS_BEATEN[n]
         temple.enemy(SOLDIERS[who], who, spot, until(beaten), defeated=raise_flag(beaten) + (
-            wait(60) + reload(TEMPLE) if n in CARRIERS else b''))
+            wait(60) + reload(TEMPLE) if n == CARRIER else b''))
     temple.person(NAMEKIAN, KEEPER_SPOT, when=until(TEMPLE_DONE), steps=[
         When(both(*map(unset, FOUND_ARTIFACTS)),
-             say(NAMEKIAN, 'I keep this temple. Three of these thieves have our artifacts, and '
-                           'only the warp plates lead to them.')),
+             say(NAMEKIAN, 'I keep this temple. These thieves took our three artifacts. They '
+                           'carried two outside, up where only someone who flies can go.')),
         *(When(both(unset(found), *map(flag, FOUND_ARTIFACTS[:n])) if n else unset(found),
-               say(NAMEKIAN, f'One of them has the {color} artifact. {way}'))
-          for n, (found, (color, _, _), way) in enumerate(zip(FOUND_ARTIFACTS, PEDESTALS, WAYS))),
+               say(NAMEKIAN, way)) for n, (found, way) in enumerate(zip(FOUND_ARTIFACTS, WAYS))),
         When(both(*map(flag, FOUND_ARTIFACTS)),
              say(NAMEKIAN, f'You have all three! Their pedestals are around the throne. '
                            f'{WAY_TO_THRONE}'))])
     for (x, y), words in TABLETS.items():
         temple.desk([goku(f'It says: "{words}"')], (x - 24, y, x + 24, y + 32))
-    for n, (color, spot, area) in enumerate(PEDESTALS):
-        carrier = LOOTERS_BEATEN[CARRIERS[n]]
-        temple.scene([
-            goku(f'That soldier had the {color} artifact! It belongs on its pedestal.'),
-            raise_flag(FOUND_ARTIFACTS[n])], both(flag(carrier), unset(FOUND_ARTIFACTS[n])))
+    signs = *FOUND_ARTIFACTS[:2], LOOTERS_BEATEN[CARRIER]
+    for n, ((color, spot, area), first_sign) in enumerate(zip(PEDESTALS, signs)):
         temple.person(ARTIFACTS[n], spot, when=once(PLACED_ARTIFACTS[n]))
-        temple.desk([goku(f'An empty pedestal, with a {color} mark on it.')], area, until(carrier))
+        temple.desk([goku(f'An empty pedestal, with a {color} mark on it.')], area,
+                    until(first_sign))
         temple.desk([
             goku(f'The {color} artifact goes here!'),
             raise_flag(PLACED_ARTIFACTS[n]) + play_sound(HEAVY_BLOW) + reload(TEMPLE)],
             area, both(flag(FOUND_ARTIFACTS[n]), unset(PLACED_ARTIFACTS[n])))
+    blue = FOUND_ARTIFACTS[2]
+    temple.scene([
+        goku('That soldier had the blue artifact! It belongs on its pedestal.'),
+        raise_flag(blue)], both(flag(LOOTERS_BEATEN[CARRIER]), unset(blue)))
     placed = both(*map(flag, PLACED_ARTIFACTS))
     temple.scene([
         wait(40), goku('That was the last one. Huh? The floor is shaking!'),

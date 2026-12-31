@@ -24,7 +24,7 @@ STORY_GOALS = [
     ('Talk to Vegeta and defeat him', flags.VEGETA_GONE),
     ('Ask Dr. Brief for his ship and fly to Namek', flags.LANDED_ON_NAMEK),
     ('Find the temple north of the ruined village', flags.SAW_TEMPLE),
-    ('Put the three artifacts back in the temple', flags.TEMPLE_DONE),
+    ('Put the three artifacts back in the temple. Two are on the cliffs outside', flags.TEMPLE_DONE),
     ("Leave through the temple's north hall and find Gohan", flags.SAW_SQUAD),
     ('Defeat the Ginyu Squad', flags.SQUAD_DONE),
     ("Find Frieza's ship, east of the islands, and get in", flags.REGROUPED),
