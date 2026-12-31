@@ -1,15 +1,15 @@
 """The World Tournament, for a Goku who has finished the story.
 
-docs/TOURNAMENT.md has the plan. The announcer in Pepper Town invites him, three fighters wait in
+docs/TOURNAMENT.md has the plan. The announcer in Pepper Town invites him, three old rivals wait in
 the arena, and the one who wins may enter again. Nothing in the story depends on it: without the
 call to add_tournament() in start.py the game is as it was.
 """
 import champions
 from atlas import (ANNOUNCERS_HOME, ARENA, COURTYARD, GROUNDS, HOME, INFIRMARY,
                    TOURNAMENT_LANDING, WAITING_ROOM)
-from cast import (ANNOUNCER, BULMA, CHICHI, CONTESTANT, KRILLIN, NINJA, PICCOLO, PIKKON, ROSHI,
-                  YAMCHA, YOUNG_GOHAN)
-from enemies import CONTESTANT_TYPE, CYBORGS, FINALIST_TYPE, NINJA_TYPE
+from cast import (ANNOUNCER, BULMA, CHICHI, KRILLIN, NAPPA, PICCOLO, RADITZ, ROSHI, VEGETA, YAMCHA,
+                  YOUNG_GOHAN)
+from enemies import CYBORGS, NAPPA_TYPE, RADITZ_TYPE, TOURNAMENT_TYPES
 from flags import (FREE, HEARD_OF_TOURNAMENT, MET_FRIENDS, PASSED_QUIZ, ROUNDS_TALKED, ROUNDS_WON,
                    STORY_OVER, STRONG_RIVALS, WON_TOURNAMENT)
 from maps import door
@@ -17,7 +17,7 @@ from moves import Plan
 from music import CHAMPION, TOURNAMENT
 from north_road import ANNOUNCERS_SPOT, quiz
 from places import Place, once, open_place, tune, until
-from script import (DOWN, EQUAL, FANFARE, LEFT, PLAYER, RIGHT, UP, Say, When, both, face,
+from script import (DOWN, EQUAL, FANFARE, LEFT, PLAYER, RIGHT, UP, When, both, face,
                     first_choice, flag, heal, lower_flag, play_sound, raise_flag, say,
                     second_choice, travel, unset, wait)
 from steps import goku, reward
@@ -32,20 +32,21 @@ PRIZE = 5  # Stat points, once.
 
 
 # Who, his enemy type, the song, how the announcer calls the round, and what is said before it.
+BROTHER, SEMIFINALIST, FINALIST = TOURNAMENT_TYPES
 ROUNDS = (
-    (CONTESTANT, CONTESTANT_TYPE, TOURNAMENT,
-     'First round! Your opponent has a very big sword at home, but weapons are not allowed.', [
+    (RADITZ, BROTHER, TOURNAMENT,
+     'First round! He is dead, but King Yemma gave him the day off. He says he is your brother!', [
          say(ANNOUNCER, 'Ladies and gentlemen, welcome! He has been to other worlds and back, '
                         'and today he is here: SON GOKU!'),
-         say(CONTESTANT, 'You are Goku? I thought you would be bigger.'),
-         goku('I get that a lot. Good luck!')]),
-    (NINJA, NINJA_TYPE, TOURNAMENT,
-     'The semifinal! He signed up without a name. He signed up without a word, in fact.', [
-         say(ANNOUNCER, 'The semifinal! Son Goku against... well, against HIM!'),
-         goku("Hi! I'm Goku! What's your name?"),
-         Say(0, 'The ninja bows, and says nothing.'),
-         goku('Okay! Then we can start!')]),
-    (PICCOLO, FINALIST_TYPE, CHAMPION,
+         say(RADITZ, 'One day out of HFIL, Kakarot, and I spend it on you. Be honored!'),
+         goku('I am! But leave my son out of it this time, okay?')]),
+    (NAPPA, SEMIFINALIST, TOURNAMENT,
+     'The semifinal! He is dead as well, and he asked me how many people he may break. I said '
+     'none.', [
+         say(ANNOUNCER, 'The semifinal! Son Goku against NAPPA! Please stay in your seats!'),
+         say(NAPPA, "Vegeta threw me away because of you! Now I'll pull off your arms!"),
+         goku('You said that last time, too. Good luck!')]),
+    (PICCOLO, FINALIST, CHAMPION,
      'The final! The other finalist calls himself Ma Junior. I had to sit down when I read that.',
      [say(ANNOUNCER, 'The FINAL! Son Goku against Ma Junior! Everybody in the first ten rows, '
                      'please move back twenty!'),
@@ -77,12 +78,14 @@ def start_over():
 
 
 def set_fighters(image):
-    tune(image, CONTESTANT_TYPE, level=16, hp=500, experience=400, strength=20, power=12,
+    """Old rivals keep their moves from the story, with new numbers."""
+    tune(image, BROTHER, like=RADITZ_TYPE, level=16, hp=500, experience=400, strength=20, power=12,
          endurance=11)
-    tune(image, NINJA_TYPE, level=17, hp=700, experience=600, strength=22, power=16, endurance=12)
-    tune(image, FINALIST_TYPE, like=CYBORGS, level=18, hp=1000, experience=1500, strength=23,
+    tune(image, SEMIFINALIST, like=NAPPA_TYPE, level=17, hp=700, experience=600, strength=21,
+         power=14, endurance=12)
+    tune(image, FINALIST, like=CYBORGS, level=18, hp=1000, experience=1500, strength=23,
          power=19, endurance=13)
-    Plan(image, FINALIST_TYPE).fire(shots=2, charge=30, pause=10)
+    Plan(image, FINALIST).fire(shots=2, charge=30, pause=10)
 
 
 def invite(image, text):
@@ -104,7 +107,9 @@ def invite(image, text):
         raise_flag(HEARD_OF_TOURNAMENT),
         When(unset(WON_TOURNAMENT),
              say(ANNOUNCER, 'Son Goku, just in time! The World Tournament is back, and it is not '
-                            'the same without you!')),
+                            'the same without you!'),
+             say(ANNOUNCER, 'Some of your old rivals have signed up. They are dead, but a Mr. '
+                            'Yemma called and gave them the day off!')),
         When(flag(WON_TOURNAMENT),
              say(ANNOUNCER, 'The champion! The crowd keeps asking for you. We could do it all '
                             'over again!')),
@@ -184,12 +189,13 @@ def open_waiting_room(image, text):
         ])
     room.person(KRILLIN, (296, 120), [
         When(flag(STRONG_RIVALS),
-             say(KRILLIN, 'Goku, did you SEE those guys? I am so glad that I only came to watch!')),
+             say(KRILLIN, 'Goku, that was FRIEZA back there! He blew me up! I only came to watch, '
+                          'all right?')),
         When(both(unset(STRONG_RIVALS), unset(ROUNDS_WON[1])),
-             say(KRILLIN, 'I drew the ninja in the first round. One moment he was there, and then '
-                          'I was lying in the grass.')),
+             say(KRILLIN, 'I drew Nappa in the first round. He remembered me. One moment he was '
+                          'laughing, and then I was lying in the grass.')),
         When(both(unset(STRONG_RIVALS), flag(ROUNDS_WON[1])),
-             say(KRILLIN, 'You got the ninja! For the final you had better rest first. I have a '
+             say(KRILLIN, 'You got Nappa! For the final you had better rest first. I have a '
                           'bad feeling about that guy.'))])
     room.person(YAMCHA, (328, 200), [
         say(YAMCHA, "This time I'm only watching. I have never made it past the first round, and "
@@ -208,7 +214,7 @@ def open_arena(image, text):
     arena.person(ANNOUNCER, HOST)
     for chosen, rounds, last, ending in (
             (unset(STRONG_RIVALS), ROUNDS, PICCOLO, ENDING),
-            (flag(STRONG_RIVALS), champions.ROUNDS, PIKKON, champions.ENDING)):
+            (flag(STRONG_RIVALS), champions.ROUNDS, VEGETA, champions.ENDING)):
         for n, (who, kind, song, _, words) in enumerate(rounds):
             arena.talk_first(kind, who, RIVAL, both(chosen, turn(n)), ROUNDS_TALKED[n], [
                 face(PLAYER, RIGHT) + face(ANNOUNCER, DOWN) + face(who, LEFT) + wait(30),
