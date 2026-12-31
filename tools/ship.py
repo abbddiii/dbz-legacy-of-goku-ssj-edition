@@ -10,10 +10,10 @@ from atlas import (ARMORY, BARRACKS, CHAMBER, CORRIDOR, EMPTY_HOUSE, ISLANDS, NA
 from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BLUE_SOLDIER, COMMANDER, FALLEN_COMMANDER,
                   FALLEN_GENERAL, FALLEN_LEADER, GENERAL, HORNED_SOLDIER, KING_KAI, NAMEK_VEGETA,
                   SOLDIER, SQUAD_LEADER)
-from enemies import COMMANDER_TYPE, CYBORGS, GENERAL_TYPE, LEADER_TYPE
+from enemies import COMMANDER_TYPE, CYBORGS, GENERAL_TYPE, GUARD_TYPE, LEADER_TYPE
 from flags import (COMMANDER_BEATEN, COMMANDER_HEARD, GENERAL_BEATEN, GENERAL_HEARD, GOHAN_DONE,
-                   LEADER_BEATEN, LEADER_HEARD, REGROUPED, RESTED, SAW_ISLANDS, SAW_SHIP,
-                   SHIP_DONE, TOOK_ARMOR)
+                   LEADER_BEATEN, LEADER_HEARD, MORE_BEATEN, REGROUPED, RESTED, SAW_ISLANDS,
+                   SAW_SHIP, SHIP_DONE, TOOK_ARMOR)
 from gohan import PLAYED as GOHAN, START as GOHANS_START
 from maps import door
 from moves import Plan
@@ -30,7 +30,11 @@ ISLANDS_PAD, CRATER_PAD = (850, 305), (190, 262)
 ISLAND_SOLDIERS = [(BLUE_SOLDIER, (160, 600)), (SOLDIER, (304, 264)), (BLUE_SOLDIER, (216, 176)),
                    (SOLDIER, (496, 432)), (HORNED_SOLDIER, (704, 152)),
                    (BLUE_SOLDIER, (872, 192))]
-CRATER_SOLDIERS = [(HORNED_SOLDIER, (416, 344))]
+CRATER_SOLDIERS = [(HORNED_SOLDIER, spot) for spot in ((416, 344), (232, 192), (224, 336))]
+# More of these ranks. They are no stronger than a soldier, because they all come running at once,
+# and fall without a word.
+MORE_OFFICERS = [(SQUAD_LEADER, (128, 272)), (SQUAD_LEADER, (272, 176)), (GENERAL, (224, 272)),
+                 (GENERAL, (600, 16))]
 
 
 class Officer(NamedTuple):
@@ -44,8 +48,7 @@ class Officer(NamedTuple):
     last_words: str
 
 
-# One of each rank. The original has three squad leaders and three generals, but they all come
-# running at once.
+# One of each rank, who has something to say.
 OFFICERS = [
     Officer(SQUAD_LEADER, FALLEN_LEADER, LEADER_TYPE, (264, 392), LEADER_BEATEN,
             LEADER_HEARD, (296, 392),
@@ -105,13 +108,17 @@ def fill_islands(image, text, alge):
 
 
 def add_officers(image, crater):
-    """Three strong guards. Goku can get to the ship without meeting them all."""
+    """Seven officers, three of them strong. Goku can get to the ship without beating them all."""
     numbers = [dict(hp=130, experience=250, strength=14, power=8, endurance=9),
                dict(hp=160, experience=300, strength=14, power=10, endurance=10),
                dict(hp=200, experience=400, strength=15, power=11, endurance=10)]
     shots = [(1, 20, 20), (2, 24, 16), (3, 30, 12)]
     all_heard = both(*(flag(officer.heard) for officer in OFFICERS))
     here = unset(SHIP_DONE)
+    tune(image, GUARD_TYPE, like=CYBORGS, level=9, hp=75, experience=150, strength=13, power=5,
+         endurance=9)
+    for (who, spot), beaten in zip(MORE_OFFICERS, MORE_BEATEN):
+        crater.enemy(GUARD_TYPE, who, spot, both(here, unset(beaten)), raise_flag(beaten))
     for officer, values, (count, charge, pause) in zip(OFFICERS, numbers, shots):
         tune(image, officer.kind, like=CYBORGS, level=12, **values)
         Plan(image, officer.kind).fire(count, charge, pause)
