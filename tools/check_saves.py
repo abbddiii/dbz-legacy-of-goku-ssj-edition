@@ -28,7 +28,9 @@ def open_save(core, raw, name, battery):
     changed = [hex(i) for i in range(SAVE_SIZE) if saved[i] != loaded[i] and i not in MOVING]
     check(f'{name} loads everything it saved', not changed, changed)
     p.free()  # A scene may begin where he saved.
-    check('Goku can walk on', p.can_walk(), (p.here(), p.e.position()))
+    # A soldier may strike him just then.
+    free = any(p.can_walk() or p.e.run(30) for _ in range(5))
+    check('Goku can walk on', free, (p.here(), p.e.position()))
     steps, now = [goal for goal, _ in journal.STORY_GOALS], story_step(p)
     todo, done = p.goals()
     ahead = [goal for goal in todo if goal in steps]  # Side quests go on after the story.

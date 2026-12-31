@@ -687,8 +687,12 @@ class Player:
         The save goes to local/saves too, for check_saves.py, in a folder for this build and
         with the name of the running script.
         """
+        place = self.here()
         for _ in range(TRIES):
             self.go(x, y, reach=60)
+            if self.here() != place:  # He followed an enemy through a door.
+                self.go_back(place)
+                continue
             self.e.tap(A, 30)
             healed = self.health() == struct.unpack('<h', self.e.read(HEALTH + 2, 2))[0]
             self.e.run(240)

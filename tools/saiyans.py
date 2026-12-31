@@ -10,8 +10,8 @@ from cast import (CLASH, FALLEN_NAPPA, FALLEN_VEGETA, GOHAN_APE, GOKU, GREAT_APE
 from drawings import AT_GOKU, AT_VEGETA, FIRED, MIDDLE, NEAR
 from enemies import APE_TYPE, BANDITS, CYBORGS, DESTROYERS, NAPPA_TYPE, SAIBAMAN_TYPE, VEGETA_TYPE
 from flags import (APE_BEATEN, APE_TALKED, ATE_WASTES_HERB, BEAMS_MET, CHALLENGED, FELT_GOHAN,
-                   FOUND_SAIYANS, GOHAN_BACK, GOHAN_CHANGED, MET_BRIEF, NAPPA_BEATEN, NAPPA_DEAD,
-                   PICCOLO_DEAD, SAW_SAIBAMEN, SAW_TIEN, SAW_YAMCHA, SPARED, TAIL_CUT,
+                   FOUND_SAIYANS, GOHAN_BACK, GOHAN_CHANGED, KAI_CALLED, MET_BRIEF, NAPPA_BEATEN,
+                   NAPPA_DEAD, PICCOLO_DEAD, SAW_SAIBAMEN, SAW_TIEN, SAW_YAMCHA, SPARED, TAIL_CUT,
                    VEGETA_BEATEN, VEGETA_GONE)
 from log1 import read_map
 from maps import door, keep_in_reach, replace_map
@@ -100,6 +100,13 @@ def fill_path(image, text):
         place.save()
     camp = open_place(image, text, CAMP)
     camp.reroute(BATTLEFIELD, BATTLEFIELD, (28, 476))
+    camp.scene([
+        wait(30), say(KING_KAI, "Goku! It's King Kai! Can you hear me?"),
+        say(GOKU, 'Loud and clear, King Kai!'),
+        say(KING_KAI, "Then hurry! Your friends can't hold out much longer, and the whole Earth is "
+                      'in danger!'),
+        say(GOKU, "I'm almost there. Hang on, guys!"),
+        raise_flag(KAI_CALLED)], both(unset(KAI_CALLED), unset(FOUND_SAIYANS)))
     catch_up(camp)
     camp.save()
 
@@ -202,7 +209,10 @@ def fight_ape(field):
     changed = both(flag(BEAMS_MET), unset(APE_BEATEN))
     field.talk_first(APE_TYPE, GREAT_APE, RIVAL, changed, APE_TALKED, [
         play_music(DANGER) + face(PLAYER, RIGHT) + face(GREAT_APE, LEFT),
-        say(VEGETA, 'Beaten by a low-class clown? NO! Look at the light I made, Kakarot!'),
+        say(VEGETA, 'Beaten by a low-class clown? NO! You lost your tail, Kakarot. You never saw a '
+                    'true Saiyan!'),
+        say(VEGETA, 'Only the light of a full moon brings it out, and I can make my own. Watch and '
+                    'learn!'),
         say(GREAT_APE, 'NOW YOU SEE WHAT A SAIYAN PRINCE REALLY IS!'),
         say(GOKU, "He's as big as a house... So that's what killed Grandpa."),
         say(KING_KAI, "Goku! It's King Kai. The whole planet is lending you its strength! "

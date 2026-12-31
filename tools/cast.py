@@ -63,4 +63,4 @@ BARRIER, BIG_FISH, SENZU_BAG = Look(390, 0), Look(391, 0), Look(392, 0)
 PLAYED_VEGETA = Look(393, NAMEK_VEGETA.portrait)  # The one the player controls on Namek.
 PLAYED_GOHAN = Look(394, ARMORED_GOHAN.portrait)
 FALLEN_NAMEK_VEGETA = Look(395, NAMEK_VEGETA.portrait)
-DINOSAUR = Look(396, 0)
+DINOSAUR, TURTLE = Look(396, 0), Look(397, 0)

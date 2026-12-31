@@ -24,6 +24,10 @@ def first_chapter(p):
     p.free()
     p.talk(cast.GOHAN, lambda: p.flag(flags.MET_GOHAN))
     p.free()
+    p.talk(cast.TURTLE, p.reading)
+    e.run(60)
+    e.capture('story-turtle')
+    p.free()
     check('nothing lands early', not p.flag(flags.RADITZ_LANDED))
     p.set_flag(flags.PROLOGUE, False)  # As in a save from before the game had first lines.
     p.talk(cast.KRILLIN, lambda: p.flag(flags.RADITZ_LANDED))
