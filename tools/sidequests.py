@@ -79,7 +79,7 @@ def meet_tien(first):
                  [say(TIEN, "Goku! You're back! Come on, show me what you learned on Namek.")]),
              raise_flag(MET_TIEN), *reward(1)),
         *until_home(
-            [say(TIEN, 'Keep your guard up. Those bandits hit harder in a group.')],
+            [say(TIEN, 'Keep your guard up. Those wolves hit harder in a pack.')],
             [say(TIEN, "So you beat Frieza. Give me a year, and I'll ask you for a match.")])])
     first.save()
 

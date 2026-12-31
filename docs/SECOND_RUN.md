@@ -48,8 +48,9 @@ The scripted player only punches. He never blocks, eats, or uses the Super Saiya
 | Frieza, form 3 | 24 | 24 | 21 | 16 |
 | Frieza, last form | 23 | 17 | 12 | 13 |
 
-- The woods: he got through 33 of 33 times. The lowest health he left a clearing with was 51 of about 230.
+- The woods, still with the retail bandits: he got through 33 of 33 times. The lowest health he left a clearing with was 51 of about 230.
 - Raditz, from those 33 walks: he won 263 of 264 fights and lost about 41 of 100 health on average, against 28 in a first run.
+- The woods with the original's animals: in three second runs he got through every time and beat Raditz.
 - The three bank robbers take about half of Goku's health and the nine wolves up to 40%. The nurse in the street helps.
 - Burter and Jeice are the largest step up for a slow player.
 - Vegeta won 4 of 6 fights with the three soldiers and 6 of 6 with Recoome, Gohan 6 of 6 with the guards and with Frieza. In a first run it is about the same, and losing goes on with the story too.
