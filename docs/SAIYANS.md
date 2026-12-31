@@ -5,7 +5,7 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
 | 1 | Kami's Lookout | Kami asks if Goku is ready, and Nimbus takes him to the North woods. | He says yes |
-| | North woods | It snows too hard for Nimbus, so Goku walks. Nine wolves roam around a frozen lake. | Any time |
+| | North woods | It snows too hard for Nimbus, so Goku walks. Six wolves, two squirrels and a dinosaur roam around a frozen lake, where the original has them. | Any time |
 | | Pepper Town | The road goes west. A TV shop shows the news about the Saiyans, and a nurse gives Goku a quick checkup, which fills his health. The bank robbers, the lost boy, the cafe, the homes and the workshop are beside the road, see SIDEQUESTS.md. | Any time |
 | 2 | Wastelands | Goku feels that Piccolo, Tien, Yamcha and Chiaotzu are gone. Twelve Saibamen are on the way north, and a healing herb grows halfway. On each map he says a word: about the Saibamen, where Yamcha fell, where Tien and Chiaotzu did, and that Gohan is close. | Any time |
 | | Army base | Three soldiers are left of the Northern army. Nobody fights here, and nothing has to be done. | Any time |
@@ -38,7 +38,9 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - The road through the snow and the town is the original's, in tools/north_road.py. Goku has to walk it, but nothing on it has to be done. Fighting past the wolves is up to the player too. A save from the wastelands or later goes on from there. Goku can also walk back from the wastelands to the town.
 - The nurse and what people say about the news are after the original. There the nurse stands outside the bank.
 - The army base is the original's own map. There it lies between a city and the battlefield. Here Goku comes from the wastelands, so he walks through it the other way.
-- Behind the barracks lie training weights for 1 stat point. The original has a herb there.
+- Behind the barracks lie training weights for 1 stat point. The herb of the original grows in the corner north-east of there.
+- The battlefield has the original's twelve herbs, in the same spots. Goku can eat them during the fights.
+- In the original, some bushes, boxes and fences break and lay a herb bare. Here nothing breaks, and the herbs grow in plain sight.
 - The battlefield is the original's own map. Its rocks and grass use the closest colors in Buu's Fury's palette.
 - The original has no Saibamen. These are drawn new for the walk to the battlefield, which is new too.
 - The original's Great Ape only stands and walks, so its blows are lunges.
@@ -52,7 +54,7 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - Dialogue is written fresh.
 
 ## Evidence
-VERIFIED tools/check_north_road.py in headless mGBA 0.9.3 on Linux. The scripted player beats all nine wolves, crosses the town, reads the news and is healed, and walks on to the wastelands and back. It also does everything beside the road and then goes on as if it had not. 38 saves from two earlier builds load and go on, among them those from the wastelands and later. Those were loaded with the build before this one (start.gba c08f9e22), which differs only in other parts. The wolves give one more level before the Saiyans, and the fights with Nappa, Vegeta and the Great Ape are won as often as before.
+VERIFIED tools/check_north_road.py in headless mGBA 0.9.3 on Linux. The scripted player beats all nine animals, which were all wolves then, crosses the town, reads the news and is healed, and walks on to the wastelands and back. It also does everything beside the road and then goes on as if it had not. 38 saves from two earlier builds load and go on, among them those from the wastelands and later. Those were loaded with the build before this one (start.gba c08f9e22), which differs only in other parts. The wolves give one more level before the Saiyans, and the fights with Nappa, Vegeta and the Great Ape are won as often as before.
 VERIFIED on Linux that Gohan's change plays through in tools/check_saiyans.py, and that everyone stands where they should, seen in captures of the whole scene.
 VERIFIED tools/check_saiyans.py sets the flags of a save from when the story ended with Vegeta's escape, and Goku goes on to Dr. Brief. A real save of that kind, from the last pad in the wastelands, goes on as soon as it loads. UNVERIFIED at the first pad there, which has the same scene.
 VERIFIED tools/check_saiyans.py in headless mGBA 0.9.3 on Linux. A scripted player starts a new game and plays all three chapters by the controls alone, with the health, stats and experience it earns. It never dodges or uses energy attacks. It beats all twelve Saibamen and reaches Nappa at level 6. Beginning a different way each time, it wins 6 of 6 fights with Nappa, 11 of 12 with Vegeta and 12 of 12 with the Great Ape, and ends at level 8 with 3494 experience. The two songs play and a Saibaman draws correctly. Captures are local/saiyans-*.png.

@@ -7,6 +7,8 @@ from registry import by_number
 
 FIRST, LAST = 158, 447  # From 448 on, the engine marks each map that Goku has visited.
 RETAIL = 223, *range(187, 216)  # Scripts of Buu's Fury use these.
+# These belonged to its story. Nothing asks for them on the maps of ours.
+REUSED = *range(55, 70), *range(77, 95), *range(96, 107)
 
 # The story, up to King Yemma.
 MET_BULMA, MET_KRILLIN, MET_GOHAN = 158, 159, 160
@@ -109,12 +111,14 @@ ROUNDS_WON = range(311, 314)
 HEARD_OF_TOURNAMENT, WON_TOURNAMENT = 314, 315
 STRONG_RIVALS, BEAT_CHAMPIONS = 316, 317  # The first is up while they are the ones to fight.
 
-PICKED_HERBS = range(390, 396)  # In the places that herbs.py lists.
+# In the places that herbs.py lists.
+PICKED_HERBS = *range(390, 396), *range(77, 95), *range(96, 104), *range(55, 64)
+PICKED_BEANS = 104, 105
 
-NAMES = by_number(globals(), 'FIRST', 'LAST', 'RETAIL')
+NAMES = by_number(globals(), 'FIRST', 'LAST', 'RETAIL', 'REUSED')
 for number, name in NAMES.items():
-    if number in RETAIL or not FIRST <= number <= LAST:
+    if number in RETAIL or not (FIRST <= number <= LAST or number in REUSED):
         raise ValueError(f'Save flag {number} of {name} belongs to the engine')
 
 if __name__ == '__main__':
-    print('Free:', *(n for n in range(FIRST, LAST + 1) if n not in NAMES and n not in RETAIL))
+    print('Free:', *(n for n in (*REUSED, *range(FIRST, LAST + 1)) if n not in NAMES and n not in RETAIL))

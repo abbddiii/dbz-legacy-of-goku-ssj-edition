@@ -102,7 +102,7 @@ def on_islands(p):
     check('his brother gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
     check('the journal counts it as done', goal in p.goals()[1])
     p.go_back(ISLANDS)
-    herb = herbs.SPOTS[ISLANDS]
+    herb = herbs.SPOTS[4][1]
     fly(p, (136, 600), (560, 600), (560, 460), below(herb))
     find(p, cast.SMALL_HERB, herb, flags.PICKED_HERBS[4])
     p.take_off()

@@ -192,6 +192,11 @@ def vanish(who):
     return call(77, person(who))
 
 
+def vanish_from(place):
+    """The same for whoever is added to a place next, whose look others there can share."""
+    return call(77, -len(place.people) - 1)
+
+
 def pose(who, animation):
     """Play one of the animations of a sprite without waiting for its end. Only WALK repeats."""
     return call(61, person(who), animation)
