@@ -52,9 +52,9 @@ def problem(p):
     if e.word(LOADED) > places.LOADED_LIMIT:
         return f'{e.word(LOADED)} regions and exits'
     before = e.read(WORK_RAM, WORK_RAM_SIZE)
-    for _ in range(10):  # Nothing moves for two seconds while the game saves.
-        e.run(20)
-        e.tap(A, 20)
+    for n in range(10):  # Nothing moves for two seconds while the game saves.
+        e.run(20, WAYS[n % 4])  # A page of the menu may only answer to B.
+        e.tap((A, B)[n % 2], 20)
         if e.read(WORK_RAM, WORK_RAM_SIZE) != before:
             break
     else:
