@@ -88,6 +88,7 @@ def visit_friends(p):
     fly(p, atlas.LAB)
     p.e.capture('frieza-lab')
     p.talk(cast.BRIEF, lambda: p.here() == atlas.EARTH)
+    p.e.run(120)  # The map fades in.
     p.e.capture('frieza-earth')
     p.fly_over(earth.LANDINGS[atlas.TOURNAMENT_LANDING].area)
     for _ in range(20):
