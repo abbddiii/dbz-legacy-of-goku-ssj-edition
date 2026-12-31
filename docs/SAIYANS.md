@@ -38,7 +38,7 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - The road through the snow and the town is the original's, in tools/north_road.py. Goku has to walk it, but nothing on it has to be done. Fighting past the wolves is up to the player too. A save from the wastelands or later goes on from there. Goku can also walk back from the wastelands to the town.
 - The nurse and what people say about the news are after the original. There the nurse stands outside the bank.
 - The army base is the original's own map. There it lies between a city and the battlefield. Here Goku comes from the wastelands, so he walks through it the other way.
-- Behind the barracks lie training weights for 1 stat point. The original has an item there too, but which one was not found out.
+- Behind the barracks lie training weights for 1 stat point. The original has a herb there.
 - The battlefield is the original's own map. Its rocks and grass use the closest colors in Buu's Fury's palette.
 - The original has no Saibamen. These are drawn new for the walk to the battlefield, which is new too.
 - The original's Great Ape only stands and walks, so its blows are lunges.
@@ -47,6 +47,7 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - Yajirobe's art has no walk, so he is already behind the ape when it falls.
 - The two beams are a scene and not a fight. The player only watches. The original's text calls Vegeta's attack Gambit Gun, and here it has its name from the show.
 - Nobody fights Gohan as an ape. The original's text doesn't say how he turns back. Here Krillin cuts off his tail.
+- King Kai's call comes on the last map before the battlefield. The original has it on the way there too. Both he and Vegeta, who explains the ape form before he changes, say what they do there in new words.
 - Goku's words in the wastelands are new, like the walk itself. He speaks as he arrives, because enemies go on fighting while someone talks, and Saibamen leave him alone at that distance.
 - Dialogue is written fresh.
 
