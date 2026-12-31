@@ -7,9 +7,9 @@ docs/ENGINE.md has the details.
 from struct import pack
 from zlib import crc32
 
-from otherworld import COMMANDS
 from party import PUT_BAG_AWAY, RECORD_SIZE, RECORDS, VEGETA
 from rom import BASE
+from script import COMMANDS
 
 # A sprite and an enemy type for each bit. Only ever add to the end, and never change a line.
 SAVED = [

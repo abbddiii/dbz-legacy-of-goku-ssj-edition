@@ -30,7 +30,7 @@ def add_army(image, text, alge):
     base.copy(NAME_FIELD, AIRSHIP)
     name_place(image, ARMY_BASE, 'Army Base')
     replace_map(image, base, open_road(read_map(alge, ORIGINALS[ARMY_BASE])), [
-        door((696, 177, 720, 320), RIGHT, WASTELAND_PATH[-1], (24, 228)),
+        door((688, 177, 720, 320), RIGHT, WASTELAND_PATH[-1], (24, 228)),
         door((33, 0, 135, 24), UP, CAMP, (360, 164))])
     base.person(GUARD, (592, 104), [
         When(unset(NAPPA_DEAD),

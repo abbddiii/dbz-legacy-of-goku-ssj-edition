@@ -19,19 +19,19 @@ from log1 import read_map
 from maps import door, joined_exit, keep_in_reach, replace_map
 from music import BROTHERS
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
-from script import (DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER,
-                    RIGHT, SPIRIT_BOMB, UP, When, both, face, first_choice, flag,
+from script import (COMMANDS, DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA, LEFT,
+                    PLAYER, RIGHT, SPIRIT_BOMB, UP, When, both, face, first_choice, flag,
                     give_points, heal, learn_skill, lie_down, play_music, play_sound, raise_flag,
                     reload, say, stand_up, travel, unset, wait, walk, wear)
 from sidequests import add_lookout_friends, add_princess_snake
 from spirits import add_spirits, leads_no_one
+from speed import faster
 from steps import goku
 
 # The barrier around King Yemma's tree.
 FENCE = [(432, 250), (432, 264), (448, 274), (464, 274), (480, 264), (480, 250)]
 SIDE_PATH_ZOMBIES = [(130, 120)], [(120, 264)], [(120, 200), (220, 200), (170, 210)]
 WASTES_START = 150, 250  # Where the next chapter begins.
-COMMANDS = 0x55098  # The table of script commands.
 TRAINING, REMATCH = 10, 5
 
 
@@ -228,7 +228,7 @@ def fill_planet(image, text, alge):
     # down is along the road.
     replace_map(image, planet, read_map(alge, ORIGINALS[KAIS_PLANET]), [
         joined_exit((0, 0, 32, 480), LEFT, KAIS_PLANET, (656, 0)),
-        joined_exit((688, 0, 720, 480), RIGHT, KAIS_PLANET, (64, 0)),
+        joined_exit((680, 0, 720, 480), RIGHT, KAIS_PLANET, (64, 0)),
         joined_exit((112, 0, 192, 40), UP, KAIS_PLANET, (112, 416)),
         joined_exit((112, 448, 192, 480), DOWN, KAIS_PLANET, (112, 32)),
         door((288, 176, 324, 200), UP, KAIS_HOUSE, (120, 132))])
@@ -242,7 +242,7 @@ def fill_planet(image, text, alge):
     # Later steps come first, so that none runs right after the one that unlocks it.
     planet.person(KING_KAI, (300, 290), [
         When(both(flag(bopped), unset(TRAINED)),
-             say(KING_KAI, 'Remarkable! King Yemma needed a whole month for that!'),
+             say(KING_KAI, 'Remarkable! King Yemma needed a whole month for that!'), *faster(),
              give_points(TRAINING),
              say(KING_KAI, 'All that running made you much stronger. Look at your status screen, '
                            'you have 10 points to spend!'),

@@ -13,9 +13,11 @@ import flags
 import otherworld as chapter
 from emulator import A, B, DOWN, GOKU, LEFT, UP, check, read_build
 from kaioken import RED_GOKU
+from levels import SPEED
 from music import BROTHERS, DANCE
 from player import EXPERIENCE, HEALTH, POINTS, STATS
 from script import KAIOKEN, KAMEHAMEHA, SENZU_BEAN, SPIRIT_BOMB
+from speed import STEP
 
 LOOK = GOKU + 0x14
 
@@ -295,6 +297,7 @@ def play(core, raw):
     meet(cast.KING_KAI, flags.TRAINED, 'trained')
     check('King Kai teaches his attacks',
           sorted(p.skills()) == sorted({*p.skills(), KAMEHAMEHA, KAIOKEN, SPIRIT_BOMB}), p.skills())
+    check('catching Gregory made him faster', p.speed() >= SPEED + STEP, p.speed())
     check('Goku has stat points to spend', e.read(POINTS, 1)[0] == points + chapter.TRAINING)
     p.press_until(lambda: p.flag(flags.BACK_ON_EARTH), "Kami's welcome")
     p.free()

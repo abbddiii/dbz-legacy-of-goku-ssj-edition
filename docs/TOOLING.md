@@ -44,6 +44,7 @@ All are in tools/.
 | namek.py, ginyu.py, ship.py, frieza.py | Namek |
 | vegeta.py, gohan.py | The scenes on Namek where the player is Vegeta or Gohan |
 | party.py | Hands the game over to another character and back |
+| speed.py | Goku gets faster in the story, as in the original |
 | hospital.py | Goku wakes up between Vegeta and Namek |
 | homecoming.py | The ending, and what Goku can do after it |
 | earth.py | Flying over the whole Earth after the ending, and where he may land |
@@ -139,7 +140,7 @@ Add to a pointer table with Image.extend_table. It copies the table to new space
     python tools/check_sidequests.py
     python tools/check_frieza.py
 
-- tools/check_ways.py needs no emulator and takes a few seconds. It follows every exit and scripted trip of the story and checks that Goku can stand where he arrives, that nobody who is always there blocks his way to an exit, a region or a person, that the Scouter knows everyone he meets, and that no map's barrier has lost its furniture. Run it after changing a map or an exit, or after placing anyone.
+- tools/check_ways.py needs no emulator and takes a few seconds. It follows every exit and scripted trip of the story and checks that Goku can stand where he arrives, that nobody who is always there blocks his way to an exit, a region or a person, that the Scouter knows everyone he meets, that no exit begins at the last pixel he can reach, and that no map's barrier has lost its furniture. Run it after changing a map or an exit, or after placing anyone.
 - Each chapter's check plays the ones before it too, so check_frieza.py runs them all, from check_story.py to check_ship.py. It takes a few minutes.
 - check_forest.py holds the steps through the woods and the village that check_story.py and check_sidequests.py share. It is not run by itself.
 - tools/check_title.py watches the opening film to its end, which takes about ten seconds, and leaves pictures of it and of the title's menu.

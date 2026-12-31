@@ -12,6 +12,7 @@ from maps import keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
 from script import (FANFARE, HERBS, UP, When, both, face, flag, give_items, play_sound,
                     raise_flag, reload, say, travel, unset, vanish, walk)
+from speed import faster
 from steps import reward, until_home
 
 RIVERBANKS = RIVER, NESTING_BANK  # Where Goku can fly.
@@ -80,7 +81,7 @@ def add_old_man(river):
         walk(WISE_MAN, *across), walk(WISE_MAN, *ashore), face(WISE_MAN, UP),
         say(WISE_MAN, 'Thank you, boy! My brother has a cat to keep him company. All I have is my '
                       'old training. Let me teach you some of it. And take these herbs along!'),
-        raise_flag(CROSSED), *reward(1), give_items(HERBS, 2)],
+        raise_flag(CROSSED), *reward(1), *faster(), give_items(HERBS, 2)],
         both(flag(STONES_LAID), unset(CROSSED)))
     river.person(WISE_MAN, ashore, when=once(CROSSED), steps=[
         say(WISE_MAN, "I'm staying on this side from now on!")])

@@ -146,7 +146,7 @@ def fill_corridor(image, text, alge):
     corridor = open_original(image, text, alge, CORRIDOR, [
         door((224, 16, 256, 56), UP, THRONE, (112, 136)),
         door((0, 48, 16, 152), LEFT, ARMORY, (112, 136)),
-        door((464, 48, 480, 152), RIGHT, CHAMBER, (112, 136))], song=SPACESHIP)
+        door((456, 48, 480, 152), RIGHT, CHAMBER, (112, 136))], song=SPACESHIP)
     corridor.person(ARMORED_GOHAN, (192, 80), [
         When(unset(SHIP_DONE), say(ARMORED_GOHAN, 'Look, Dad, Saiyan armor! It even stretches!')),
         When(flag(SHIP_DONE), say(ARMORED_GOHAN, "We'll be right behind you, Dad. Be careful."))])

@@ -160,7 +160,7 @@ def cross_river(p):
     find_stone()
     go(p, second, 60, 8)
     go(p, atlas.RIVER, 72, 8)
-    before, held = p.e.read(POINTS, 1)[0], p.holds(HERBS)
+    before, held, speed = p.e.read(POINTS, 1)[0], p.holds(HERBS), p.speed()
     call_over(lambda: p.flag(flags.CROSSED))
     p.e.run(200)
     p.free()
@@ -168,6 +168,7 @@ def cross_river(p):
     points = p.e.read(POINTS, 1)[0] - before
     check('the old man crosses and gives a stat point', points == 1, points)
     check('and two herbs', p.holds(HERBS) == held + 2, p.holds(HERBS))
+    check('and makes Goku faster', p.speed() > speed, p.speed())
     back(p, second)
     back(p, first)
     back(p, atlas.CLIFFS)

@@ -11,10 +11,9 @@ from typing import NamedTuple
 from art import Look
 from frieza import APPEARANCES, APPEARANCE_SIZE
 from kaioken import NEXT_LOOK, NO_LOOK, SKILLS, SKILL_SIZE, SPRITE
-from otherworld import COMMANDS
 from places import PLACE_NAMES as TEXTS
 from rom import BASE
-from script import (END, PLAYER, PUSH, SCRIPT, call, carries, put_script, vanish, wait,
+from script import (COMMANDS, END, PLAYER, PUSH, SCRIPT, call, carries, put_script, vanish, wait,
                     when_true)
 
 # Characters are numbered as in Buu's Fury, where each has a row of defaults and a record in the
