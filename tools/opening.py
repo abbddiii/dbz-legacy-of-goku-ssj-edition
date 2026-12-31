@@ -1,15 +1,15 @@
 """Begin a new game outside Kame House instead of on Snake Way."""
 from struct import pack, unpack_from
 
-from atlas import ISLAND
+from atlas import ISLAND, STARS
 from places import find_map
 from rom import BASE
-from script import (KAMEHAMEHA, NO, SCRIPT, forget_skill, heal, join_party, put_script, show_bars,
-                    travel)
+from script import (KAMEHAMEHA, NO, SCRIPT, forget_skill, heal, join_party, put_script, travel)
 
 # A new save plays the script array the code names here.
 RETAIL_OPENING = 0x77CBF0
 DOORSTEP = (396, 368)
+MIDDLE = (112, 72)  # Of the screen.
 # 20 is removed by retail too. 14 is Instant Transmission. King Kai teaches the Kamehameha.
 LATER_SKILLS = 20, 14, KAMEHAMEHA
 # The first chapter's name on the save screens.
@@ -23,8 +23,7 @@ def play_opening(image):
     script = join_party()
     for skill in LATER_SKILLS:
         script += forget_skill(skill)
-    # The bars come after the warp. Shown before it, they appear over the slot menu.
-    script += travel(ISLAND, *DOORSTEP) + show_bars()
+    script += travel(STARS, *MIDDLE)
     step = put_script(image, pack('<HB', 1, SCRIPT) + script)
     image.repoint(RETAIL_OPENING, image.put(pack('<II', BASE + step, 0)))
 

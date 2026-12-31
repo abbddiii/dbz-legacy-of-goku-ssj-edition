@@ -13,6 +13,7 @@ B, SELECT, START, UP, DOWN, LEFT, RIGHT, A, L, R = 0, 2, 3, 4, 5, 6, 7, 8, 10, 1
 # Buu's Fury memory. The save block is what the game writes to the battery.
 SAVE, SAVE_SIZE, MAP, PLAYER = 0x03001068, 0x8A8, 0x0300197C, 0x03002BE0
 GOKU = SAVE + 0x4F8
+STARS = '0003'  # The map on which a new game tells how the story begins.
 # What the core reports when the game follows an empty pointer. Address 0 is the console's own
 # program, which reads differently from one emulator to the next, so the game may go on here.
 FAULTS = 'Bad BIOS Load', 'Jumped to invalid address'
@@ -125,9 +126,10 @@ class Emulator:
 
     def player(self):
         """The address of the character being played."""
-        for _ in range(60):  # The game now and then rebuilds the list that holds it.
+        for _ in range(300):  # Until a map has loaded, the list that holds it is empty.
             actor = self.word(self.word(PLAYER) + 4)
-            if any(start <= actor < start + n for start, (_, n) in self.memory.items()):
+            # At 0 is the console's own program, so an empty pointer names nobody.
+            if any(0 < start <= actor < start + n for start, (_, n) in self.memory.items()):
                 return actor
             self.run(1)
         raise SystemExit(f'Nobody to play on {self.here()}')
@@ -202,7 +204,10 @@ def read_build(name='start'):
 
 
 def open_slot(core, raw, slot=1, battery=None):
-    """Start the game and choose a slot. An empty slot begins a new game, past its first lines."""
+    """Start the game and choose a slot. An empty slot begins a new game, past its first lines.
+
+    START also ends the opening film.
+    """
     e = Emulator(core, raw, battery)
     e.run(600)
     for _ in range(6):
@@ -212,6 +217,8 @@ def open_slot(core, raw, slot=1, battery=None):
     e.capture('slots')
     e.tap(A, 55)
     e.tap(A, 435)
+    while e.here() == STARS:
+        e.tap(A, 60)
     if battery is None:
         for _ in range(8):
             e.tap(A, 60)
