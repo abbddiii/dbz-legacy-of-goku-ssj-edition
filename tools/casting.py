@@ -23,7 +23,7 @@ from tools.webfoot.formats.sprite_graphics import expand_bgr555, unswizzle_tiles
 # Krillin comes from Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
-GOHAN_ART = 0x3B4FA4 - 4*20  # Where its table of sprites names him in armor, with short hair.
+LOG2_SPRITES, GOHAN_NUMBER = 0x3B4E80, 53  # Its table of sprites. Gohan has armor and short hair.
 SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32x32 a cell.
 SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
 OGRE = 19  # Goz, in the original's art.
@@ -174,6 +174,10 @@ def log2_poses(alfe, art_address):
     return pose
 
 
+def numbered_poses(alfe, number):
+    return log2_poses(alfe, unpack_from('<I', alfe, LOG2_SPRITES + 4*number)[0])
+
+
 def match_log2(art, alfe):
     return art.match([expand_bgr555(n & 0x7FFF)
                       for n in unpack_from('<256H', alfe, LOG2_PALETTE)])
@@ -191,7 +195,7 @@ def add_krillin(art, alfe):
 
 def add_played_gohan(art, alfe):
     """Gohan in Saiyan armor from Legacy of Goku II, where he is a player's character too."""
-    pose = log2_poses(alfe, unpack_from('<I', alfe, GOHAN_ART)[0])
+    pose = numbered_poses(alfe, GOHAN_NUMBER)
     stand, walk, lying = pose(0, range(2)), pose(1, range(4)), pose(3, (3,)*4)
     return Look(art.add_sprite({
         STAND: stand, WALK: walk, RUN: walk, BLAST: pose(5, range(3)), PUNCH: pose(6, range(4)),
@@ -199,6 +203,25 @@ def add_played_gohan(art, alfe):
         HURT: pose(2, range(3)), FALL: pose(3, range(4)), LIE: lying, SHOOT: pose(5, range(3)),
         AIM: pose(4, (1, 0)), THROW: pose(4, range(2)), **{n: stand*6 for n in GOHANS_OTHERS}},
         match_log2(art, alfe), GOHAN_MODEL), cast.PLAYED_GOHAN.portrait)
+
+
+def add_log2_animal(art, alfe, number, portrait=0):
+    """An animal of Legacy of Goku II, which bites or rams."""
+    pose = numbered_poses(alfe, number)
+    stand, walk, hurt, bite = (pose(which, order) for which, order in (
+        (0, (0, 1)), (1, range(4)), (2, range(3)), (6, range(4))))
+    return Look(art.add_sprite(
+        {STAND: stand, WALK: walk, PUNCH: bite, HURT: hurt, SHOOT: bite[:2]},
+        match_log2(art, alfe), BRAWLER), portrait)
+
+
+def add_log2_small_animal(art, alfe, number):
+    """One that nobody fights in Legacy of Goku II, and so it only stands and runs."""
+    pose = numbered_poses(alfe, number)
+    stand, run = pose(0, (0, 1)), pose(1, range(4))
+    return Look(art.add_sprite(
+        {STAND: stand, WALK: run, PUNCH: run, HURT: stand[:1]*3, SHOOT: run[:2]},
+        match_log2(art, alfe), BRAWLER), 0)
 
 
 # Below, a pair like (6, 11) is the original's number for someone's art and for his portrait.
@@ -233,7 +256,7 @@ def add_first_chapters(art, alge, alfe):
     yield cast.POLICE, add_stander(art, alge, (16, 24), 'police')
 
 
-def add_namek(art, alge):
+def add_namek(art, alge, alfe):
     yield cast.NAMEKIAN, add_stander(art, alge, (52, 68), 'namekian')
     for who, number in ((cast.GARDENER, 53), (cast.OLD_NAMEKIAN, 54), (cast.ELDER, 55),
                         (cast.YOUNG_NAMEKIAN, 18)):
@@ -244,7 +267,7 @@ def add_namek(art, alge):
         yield who, add_artifact(art, color)
     yield cast.LOST_BOY, add_stander(art, alge, (3, 7), 'lost-boy')
     yield cast.MOTHER, add_stander(art, alge, (49, 64), 'mother')
-    yield cast.WOLF, add_brawler(art, alge, (82, None))
+    yield cast.WOLF, add_log2_animal(art, alfe, 143)
     yield cast.NAMEK_VEGETA, add_from_log1(art, alge, (79, 104), 'vegeta2')
     yield cast.ARMORED_KRILLIN, Look(add_walker(art, alge, 47), cast.ARMORED_KRILLIN.portrait)
     yield cast.ARMORED_GOHAN, Look(add_walker(art, alge, 31), cast.ARMORED_GOHAN.portrait)
@@ -271,7 +294,8 @@ def add_later_ones(art, alge, alfe):
     yield cast.FLOWERS, add_flowers(art)
     yield cast.BOAT, add_boat(art)
     yield cast.STEPPING_STONE, add_stepping_stone(art)
-    yield cast.PTERODACTYL, add_brawler(art, alge, (62, 80), 'pterodactyl')
+    yield cast.PTERODACTYL, add_log2_animal(
+        art, alfe, 102, add_portrait(art, alge, 80, 'pterodactyl'))
     yield cast.EGG, add_egg(art)
     yield cast.NEST, add_nest(art)
     yield from ((sapling, add_sapling(art)) for sapling in cast.SAPLINGS)
@@ -294,11 +318,15 @@ def add_later_ones(art, alge, alfe):
     yield cast.PLAYED_VEGETA, add_played_vegeta(art, alge)
     yield cast.PLAYED_GOHAN, add_played_gohan(art, alfe)
     yield cast.FALLEN_NAMEK_VEGETA, add_fallen(art, alge, 79, cast.NAMEK_VEGETA)
-    yield cast.DINOSAUR, add_brawler(art, alge, (75, None))
-    yield cast.TURTLE, Look(add_walker(art, alge, 76), 0)
-    yield from ((who, add_brawler(art, alge, (number, None)))
-                for who, number in ((cast.VIPER, 69), (cast.SQUIRREL, 71), (cast.CRAB, 17)))
+    yield cast.DINOSAUR, add_log2_animal(art, alfe, 124)
+    yield cast.TURTLE, add_log2_small_animal(art, alfe, 133)
+    yield cast.VIPER, add_log2_animal(art, alfe, 112)
+    yield cast.SQUIRREL, add_log2_small_animal(art, alfe, 117)
+    # Neither later game has a crab.
+    yield cast.CRAB, add_brawler(art, alge, (17, None))
     yield cast.CLOUD, add_brawler(art, alge, (70, None))
+    yield cast.NAMEK_PTERODACTYL, add_brawler(art, alge, (62, None))
+    yield cast.SMALL_DINOSAUR, add_log2_animal(art, alfe, 122)
 
 
 def add_late_portraits(art, alge):
@@ -313,9 +341,9 @@ def add_late_portraits(art, alge):
 
 
 def add_cast(art, games):
-    alge = games['ALGE']
-    for who, made in chain(add_first_chapters(art, alge, games['ALFE']), add_namek(art, alge),
-                           add_later_ones(art, alge, games['ALFE'])):
+    alge, alfe = games['ALGE'], games['ALFE']
+    for who, made in chain(add_first_chapters(art, alge, alfe), add_namek(art, alge, alfe),
+                           add_later_ones(art, alge, alfe)):
         if who != made:
             raise ValueError(f'{who} in cast.py was made as {made}')
     for who, made in add_late_portraits(art, alge):
