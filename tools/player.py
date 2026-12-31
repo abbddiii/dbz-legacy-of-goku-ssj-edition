@@ -31,6 +31,7 @@ FLIGHT = 30  # Frames in which an energy blast reaches Goku, or misses him.
 FIGHTER, REMOVED = 0x0804C484, 0x0804E454
 # The song now playing, as a pointer into the song table.
 SONG, SONGS, SONG_SIZE = 0x030038B0, 0x083BB78C, 20
+TITLE_SONG = 45
 DICE = 0x03004A5C  # Eight bytes. They only change when the game asks for a random number.
 LOADED = 0x03002A64  # How many regions and exits the map has loaded.
 THINGS, TEXT_BOX = 0x03001C50, 0x08049F60  # What is on the map, count first, and one kind.
@@ -525,6 +526,26 @@ class Player:
         while frames > 0 and not self.standing():
             self.e.run(5)
             frames -= 5
+
+    def lose_once(self, name):
+        """Fall to someone here on purpose, see that the title waits for the player, and go back.
+
+        The original's own story once took over here, or the last save loaded by itself.
+        """
+        before, last = self.e.state(), len(self.e.maps)
+        self.wait_for_enemy()
+        self.e.place(*self.standing()[0])
+        self.e.write(HEALTH, bytes((1, 0)))
+        for _ in range(100):
+            if self.health() <= 0:
+                break
+            self.e.run(30)
+        self.press_until(lambda: self.song() == TITLE_SONG, 'the title')
+        self.e.run(300)
+        self.e.capture(name)
+        check('the title waits after a lost fight', self.song() == TITLE_SONG
+              and not self.in_menu(), self.e.maps[last:])
+        self.e.restore(before)
 
     def look_on(self, name, song):
         """Capture the start of a fight and check its song, without the blows it costs."""

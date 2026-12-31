@@ -86,6 +86,7 @@ def enter(p, n, rounds=USUAL):
 def lose(p, core, raw, rounds=USUAL):
     """Fall in the first round, and go on from the save pad."""
     enter(p, 0, rounds)
+    p.lose_once('tournament-lost')
     p.go(chapter.RIVAL[0] - 32, chapter.RIVAL[1])
     p.e.write(HEALTH, bytes([1, 0]))
     for _ in range(600):

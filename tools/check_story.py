@@ -9,25 +9,15 @@ import flags
 import journal
 from emulator import A, GOKU, MAP, UP, check, open_slot, read_build
 from music import DANGER
-from player import EXPERIENCE, HEALTH, STATS, Player, story_step
-
-TITLE_SONG = 45
+from player import EXPERIENCE, STATS, Player, story_step
 
 
-def lose_once(p):
-    """Fall to the first bandits, see that the title waits for the player, and go back."""
-    before, place = p.e.state(), p.here()
-    p.wait_for_enemy()
-    p.e.place(*p.standing()[0])
-    p.e.write(HEALTH, bytes((1, 0)))
-    for _ in range(100):
-        if p.here() != place:
-            break
-        p.e.run(30)
-    p.press_until(lambda: p.song() == TITLE_SONG, 'the title')
-    p.e.run(300)
-    p.e.capture('story-lost')
-    check('the title waits after a lost fight', p.song() == TITLE_SONG and not p.in_menu())
+def lose_later(p):
+    """Fall as if the whole story were over. The original's own story may not look at our flags."""
+    before = p.e.state()
+    for n in flags.NAMES:
+        p.set_flag(n, True)
+    p.lose_once('story-lost-later')
     p.e.restore(before)
 
 
@@ -72,7 +62,8 @@ def play(core, raw):
     after = atlas.WOODS[1:] + [atlas.RADITZ_CRATER]
     p.press_until(lambda: p.flag(flags.LEARNED_TO_FIGHT), 'the lesson in fighting')
     p.free()
-    lose_once(p)
+    p.lose_once('story-lost')
+    lose_later(p)
     while p.here() != atlas.RADITZ_CRATER:
         n = atlas.WOODS.index(p.here())
         check(f'Goku survives clearing {n + 1}', p.clear_map(),

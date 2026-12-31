@@ -14,7 +14,8 @@ from kaioken import NEXT_LOOK, NO_LOOK, SKILLS, SKILL_SIZE, SPRITE
 from otherworld import COMMANDS
 from places import PLACE_NAMES as TEXTS
 from rom import BASE
-from script import END, PLAYER, PUSH, SCRIPT, SKIP_IF_ZERO, call, vanish, wait
+from script import (END, PLAYER, PUSH, SCRIPT, call, carries, put_script, vanish, wait,
+                    when_true)
 
 # Characters are numbered as in Buu's Fury, where each has a row of defaults and a record in the
 # save. A row is level, health, energy, four stats, a look, and up to seven skills with their count.
@@ -26,6 +27,8 @@ SKILL_NAME, SKILL_HELP = 8, 10  # Where a skill's row has their text numbers.
 
 # The conversation that ends the game when the player falls. Its steps name each other by number.
 DEFEAT, DEFEAT_STEPS = 0x77C5A4, 10
+REVIVED, GAME_OVER = 2, 7  # Where it goes on with the crystal, and without.
+LAZARUS_CRYSTAL = 23  # An item.
 
 # Script commands. The last is the original's for merging two characters, which nobody does here.
 PLAY_AS, ADD_MEMBER, REMOVE_MEMBER, PUT_BAG_AWAY = 149, 151, 152, 168
@@ -103,20 +106,25 @@ def describe_skill(image, skill, name, words):
 
 
 def go_on_after_defeat(image, falls):
-    """Let the story go on when someone falls in a part that he loses anyway."""
+    """Let the story go on when someone falls in a part that he loses anyway.
+
+    The original's first step also looks for three fights of its own story, by the save flags 281
+    to 283. They mean something else here, and after Frieza's officers a lost fight ended in
+    someone else's scene and a crash. So a new step takes its place, which keeps only the crystal
+    that brings the player back.
+    """
     steps = [image.word(DEFEAT + 4*n) for n in range(DEFEAT_STEPS)]
     # The last step doesn't stop the list, and with a step after it the title came up garbled and
     # the game went on by itself. So the next place stays empty.
     first = DEFEAT_STEPS + 1
+    last = first + len(falls)
     # A script that leaves a number behind goes on at that step.
-    checks = b''.join(
-        fall.playing + bytes([SKIP_IF_ZERO, 0, 5, PUSH, first + n, END])
-        for n, fall in enumerate(falls, 1))
-    steps += [0, steps[0]]
-    steps[0] = BASE + image.put(pack('<HB', first, SCRIPT) + checks + bytes([END]))
-    last = first + len(falls) + 1
-    steps += [BASE + image.put(pack('<HB', last, SCRIPT) + wait(60) + fall.script + bytes([END]))
-              for fall in falls] + [0]
+    checks = [(fall.playing, first + n) for n, fall in enumerate(falls)]
+    checks.append((carries(LAZARUS_CRYSTAL), REVIVED))
+    script = b''.join(when_true(check, bytes([PUSH, step, END])) for check, step in checks)
+    steps[0] = BASE + put_script(image, pack('<HB', GAME_OVER, SCRIPT) + script)
+    steps += [0, *(BASE + put_script(image, pack('<HB', last, SCRIPT) + wait(60) + fall.script)
+                   for fall in falls), 0]
     image.repoint(DEFEAT, image.put(pack(f'<{len(steps)}I', *steps)))
 
 
