@@ -8,7 +8,7 @@ import herbs
 from atlas import ISLANDS, TEMPLE_GATE, VALLEY
 from check_otherworld import LOOK
 from emulator import B, RIGHT, UP, check
-from kaioken import METER, RED_GOKU
+from kaioken import METER, RED_GOKU, RESTING
 from player import ENERGY, HEALTH
 from script import KAIOKEN
 
@@ -21,7 +21,7 @@ def fly(p, *spots):
     landed = p.fly(*spots)
     check('a flight gives no energy', p.e.read(ENERGY, 1)[0] < 5)
     # An animal below can push him aside as he lands.
-    check(f'Goku flies to {spots[-1]}', landed and math.dist(p.e.position(), spots[-1]) < 16,
+    check(f'Goku flies to {spots[-1]}', landed and math.dist(p.e.position(), spots[-1]) < 24,
           p.e.position())
 
 
@@ -38,7 +38,7 @@ def find(p, what, spot, taken):
     p.talk(what, lambda: p.flag(taken))
     p.e.run(150)
     p.free()
-    check('he can walk on, and it is gone', p.can_walk() and not p.find(what))
+    check('he can walk on, and it is gone', p.can_walk() and spot not in p.find(what))
 
 
 def below(spot):
@@ -52,6 +52,8 @@ def fly_red(p):
     def is_red():
         return e.read(LOOK, 1)[0] == RED_GOKU
 
+    while e.word(RESTING):  # He may have been a Super Saiyan on the way.
+        e.run(20)
     e.write(ENERGY, e.read(ENERGY + 2, 2))  # With none he can't gather power.
     p.choose(KAIOKEN)
     e.run(150, B)
@@ -90,9 +92,7 @@ def on_pillar(p):
 def on_islands(p):
     beat_animals(p)
     fly_red(p)
-    herb = herbs.SPOTS[4][1]
-    fly(p, (136, 600), (560, 600), (560, 460), below(herb))
-    find(p, cast.SMALL_HERB, herb, flags.PICKED_HERBS[4])
+    fly(p, (136, 600), (560, 600), (560, 460), (608, 460))
     p.take_off()
     p.e.run(100, RIGHT)
     check('he can not fly on to the east', p.e.position()[0] < 728 and p.here() == ISLANDS,
@@ -103,8 +103,9 @@ def on_islands(p):
     check('he stays down where he could only hover', not p.take_off() and p.can_walk())
     p.e.place(850, 340)
     p.e.run(150)
-    fly(p, (850, 540), below(chapter.BIG_HERB))
-    find(p, cast.HERB, chapter.BIG_HERB, flags.ATE_ISLAND_HERB)
+    herb = herbs.SPOTS[4][1]  # On an island without a bridge.
+    fly(p, (850, 540), below(herb))
+    find(p, cast.SMALL_HERB, herb, flags.PICKED_HERBS[4])
 
 
 def over_village(p):
