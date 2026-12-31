@@ -4,30 +4,29 @@ Goku crosses the wastelands to his friends and fights on the original's own batt
 marks each step, and the battlefield loads again whenever its people have to change.
 """
 from art import BLAST
-from atlas import BATTLEFIELD, CAMP, LAB, ORIGINALS, WASTELAND_PATH, WASTES
-from cast import (CLASH, FALLEN_NAPPA, FALLEN_VEGETA, GOHAN_APE, GOKU, GREAT_APE, HERB, KING_KAI,
-                  KRILLIN, NAPPA, SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
+from atlas import BATTLEFIELD, CAMP, LAB, ORIGINALS, WASTES
+from cast import (CLASH, FALLEN_NAPPA, FALLEN_VEGETA, GOHAN_APE, GOKU, GREAT_APE, KING_KAI, KRILLIN,
+                  NAPPA, SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
 from drawings import AT_GOKU, AT_VEGETA, FIRED, MIDDLE, NEAR
 from enemies import APE_TYPE, BANDITS, CYBORGS, DESTROYERS, NAPPA_TYPE, SAIBAMAN_TYPE, VEGETA_TYPE
-from flags import (APE_BEATEN, APE_TALKED, ATE_WASTES_HERB, BEAMS_MET, CHALLENGED, FELT_GOHAN,
-                   FOUND_SAIYANS, GOHAN_BACK, GOHAN_CHANGED, KAI_CALLED, MET_BRIEF, NAPPA_BEATEN,
-                   NAPPA_DEAD, PICCOLO_DEAD, SAW_SAIBAMEN, SAW_TIEN, SAW_YAMCHA, SPARED, TAIL_CUT,
-                   VEGETA_BEATEN, VEGETA_GONE)
+from flags import (APE_BEATEN, APE_TALKED, BEAMS_MET, CHALLENGED, FOUND_SAIYANS,
+                   GOHAN_BACK, GOHAN_CHANGED, KAI_CALLED, MET_BRIEF, NAPPA_BEATEN,
+                   NAPPA_DEAD, PICCOLO_DEAD, SPARED, TAIL_CUT, VEGETA_BEATEN,
+                   VEGETA_GONE)
 from log1 import read_map
 from maps import door, keep_in_reach, replace_map
 from moves import DESTROYER, Plan
 from music import BRAWL, DANGER, DUEL, MONSTER
 from namek import ARRIVAL
 from places import once, open_place, tune, until
-from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_END,
+from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_END,
                     UP, When, blast, both, face, first_choice, flag, heal, play_music,
-                    play_sound, pose, raise_flag, say, stop_sound, travel, unset, vanish, wait,
+                    play_sound, pose, raise_flag, say, stop_sound, travel, unset, wait,
                     walk)
 
-SAIBAMEN_AT = {WASTELAND_PATH[0]: [(170, 330), (180, 220), (130, 110)],
-               WASTELAND_PATH[1]: [(200, 130), (330, 150), (470, 160)],
-               WASTELAND_PATH[2]: [(140, 300), (250, 330), (330, 110)],
-               WASTELAND_PATH[3]: [(200, 200), (330, 330), (110, 170)]}
+# Far enough from where Goku comes in that they leave him alone while he talks.
+SAIBAMEN_AT = {WASTES: [(80, 120), (130, 130), (180, 120)],
+               CAMP: [(140, 110), (150, 190), (210, 140)]}
 
 # Where everyone stands for the fights, on open ground.
 GOKU_FIRES, VEGETA_FIRES = (232, 344), (340, 344)
@@ -46,7 +45,7 @@ KRILLIN_CLOSE, GOHAN_CLOSE, APE_HITS = (244, 270), (288, 266), (300, 296)
 
 
 def set_enemies(image):
-    tune(image, SAIBAMAN_TYPE, like=BANDITS, level=5, hp=50, experience=60, strength=10,
+    tune(image, SAIBAMAN_TYPE, like=BANDITS, level=5, hp=50, experience=120, strength=10,
          power=0, endurance=6)
     tune(image, NAPPA_TYPE, like=CYBORGS, level=9, hp=370, experience=400, strength=17,
          power=11, endurance=8)
@@ -59,21 +58,10 @@ def set_enemies(image):
     Plan(image, APE_TYPE, DESTROYER).hunt()
 
 
-# What Goku says as he comes to each map: a flag, where he walks first and his words. He stops in
-# the upper half of the screen, clear of the words, and too far off for a Saibaman to come.
-REMARKS = {
-    WASTELAND_PATH[0]: (SAW_SAIBAMEN, (120, 380), [
-        'What are those green things? They look like angry vegetables!',
-        'They stand between me and Gohan. Sorry, guys, no time to play!']),
-    WASTELAND_PATH[1]: (SAW_YAMCHA, (110, 130), [
-        "Yamcha's power ended right around here... One of them must have blown himself up with "
-        'him.',
-        "You held them off this long, Yamcha. I'll do the rest."]),
-    WASTELAND_PATH[2]: (SAW_TIEN, (60, 300), [
-        'The ground is torn wide open. Only Tien hits that hard. He used up all he had...',
-        "And Chiaotzu was right beside him. Rest easy, you two. I won't let it be for nothing."]),
-    WASTELAND_PATH[3]: (FELT_GOHAN, (204, 376), [
-        "I can feel Gohan now! He's scared, but he isn't running. Just a little longer, son!"])}
+def plant_saibamen(place, spots):
+    """They guard the way until Goku has reached the Saiyans."""
+    for spot in spots:
+        place.enemy(SAIBAMAN_TYPE, SAIBAMAN, spot, until(FOUND_SAIYANS))
 
 
 def fill_path(image, text):
@@ -83,30 +71,26 @@ def fill_path(image, text):
         say(GOKU, "Piccolo's power... It's gone. So are Tien's, Yamcha's and Chiaotzu's."),
         face(PLAYER, UP),
         say(GOKU, 'Gohan and Krillin are still fighting, north of here. Hold on!'),
+        say(GOKU, 'What are those green things? They look like angry vegetables! Sorry, guys, no '
+                  'time to play!'),
         raise_flag(PICCOLO_DEAD)], until(PICCOLO_DEAD))
+    plant_saibamen(landing, SAIBAMEN_AT[WASTES])
     catch_up(landing)
     landing.save()
-    for key, spots in SAIBAMEN_AT.items():
-        place = open_place(image, text, key)
-        for spot in spots:
-            place.enemy(SAIBAMAN_TYPE, SAIBAMAN, spot)
-        said, stop, words = REMARKS[key]
-        place.scene([walk(PLAYER, *stop), *(say(GOKU, line) for line in words),
-                     raise_flag(said)], until(said))
-        if key == WASTELAND_PATH[2]:  # Halfway between the save pads.
-            place.person(HERB, (240, 128), when=until(ATE_WASTES_HERB), steps=[
-                play_sound(FANFARE), say(GOKU, 'A healing herb, way out here? Lucky me!'),
-                heal(), raise_flag(ATE_WASTES_HERB) + vanish(HERB)])
-        place.save()
     camp = open_place(image, text, CAMP)
     camp.reroute(BATTLEFIELD, BATTLEFIELD, (28, 476))
     camp.scene([
-        wait(30), say(KING_KAI, "Goku! It's King Kai! Can you hear me?"),
+        wait(30),
+        say(GOKU, "Yamcha's power ended right around here... And only Tien tears up the ground "
+                  'like that. Chiaotzu was right beside him.'),
+        say(GOKU, "You held them off this long. Rest easy. I'll do the rest."),
+        say(KING_KAI, "Goku! It's King Kai! Can you hear me?"),
         say(GOKU, 'Loud and clear, King Kai!'),
         say(KING_KAI, "Then hurry! Your friends can't hold out much longer, and the whole Earth is "
                       'in danger!'),
-        say(GOKU, "I'm almost there. Hang on, guys!"),
+        say(GOKU, "I'm almost there. I can feel Gohan! He's scared, but he isn't running."),
         raise_flag(KAI_CALLED)], both(unset(KAI_CALLED), unset(FOUND_SAIYANS)))
+    plant_saibamen(camp, SAIBAMEN_AT[CAMP])
     catch_up(camp)
     camp.save()
 

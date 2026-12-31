@@ -7,8 +7,9 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | 1 | Kami's Lookout | Kami asks if Goku is ready, and Nimbus takes him to the North woods. | He says yes |
 | | North woods | It snows too hard for Nimbus, so Goku walks. Six wolves, two squirrels and a dinosaur roam around a frozen lake, where the original has them. | Any time |
 | | Pepper Town | The road goes west. A TV shop shows the news about the Saiyans, and a nurse gives Goku a quick checkup, which fills his health. The bank robbers, the lost boy, the cafe, the homes and the workshop are beside the road, see SIDEQUESTS.md. | Any time |
-| 2 | Wastelands | Goku feels that Piccolo, Tien, Yamcha and Chiaotzu are gone. Twelve Saibamen are on the way north, and a healing herb grows halfway. On each map he says a word: about the Saibamen, where Yamcha fell, where Tien and Chiaotzu did, and that Gohan is close. | Any time |
+| 2 | Wastelands | Goku feels that Piccolo, Tien, Yamcha and Chiaotzu are gone. Three Saibamen are on the way north. | Any time |
 | | Army base | Three soldiers are left of the Northern army. Nobody fights here, and nothing has to be done. | Any time |
+| | Before the battlefield | Goku finds where Yamcha, Tien and Chiaotzu fell, King Kai calls, and three more Saibamen stand between him and the save pad. | Any time |
 | 3 | Battlefield | Goku reaches Gohan and Krillin and fights Nappa. | Nappa is beaten |
 | 4 | Battlefield | Vegeta finishes Nappa off and waits. | Goku takes up the challenge |
 | 5 | Battlefield | Krillin throws Goku the last Senzu Bean. The fight with Vegeta. | Vegeta is beaten |
@@ -26,23 +27,23 @@ The chapter after OTHERWORLD.md, from Kami's Lookout to Vegeta's escape. It foll
 | Pepper Town | (3, 2) with the road, (3, 1) with the bank, (3, 20) for the cafe, native |
 | Bank and workshop, numbers 21 and 20 in the original | (3, 5) and (3, 6) |
 | Homes west and east of the cafe, numbers 18 and 19 in the original | (3, 21) and (3, 22) |
-| Wastelands | (20, 1) to (20, 6), native, without their retail people and scenes |
-| Army base, number 22 in the original | (20, 10), between (20, 5) and (20, 6) |
+| Wastelands | (20, 1) and (20, 6), native, without their retail people and scenes |
+| Army base, number 22 in the original | (20, 10), between (20, 1) and (20, 6) |
 | Battlefield, number 23 in the original | (20, 7) |
 
-Save pads are in the North woods, where Goku lands, and at the first and last wasteland maps, so there is one right before the battlefield.
+Save pads are in the North woods, where Goku lands, and on both wasteland maps, so there is one right before the battlefield.
 tools/flags.py names the save flags that mark each step. 223 stays free, because the original's scripts use it. The Great Ape only stands there until everyone has spoken, because he breathed fire at Goku while the others talked. The next chapter starts once Vegeta is gone.
 Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta. They fight like the retail bandit, cyborg, destroyer and cyborg, except that Nappa and Vegeta fire energy blasts from afar instead of the cyborg's thin red laser. Nappa fires two slow ones and Vegeta three in quick succession, both after lining up with Goku and standing still for half a second. Guides to the original describe energy attacks for both. The destroyer stands still until Goku is near, and again after every blow, so a player could shoot the Great Ape from afar for nothing. It now comes after Goku from the start, and breathes fire and strikes as before. tools/moves.py makes these moves.
 
 ## Choices made for the owner to review
 - The road through the snow and the town is the original's, in tools/north_road.py. Goku has to walk it, but nothing on it has to be done. Fighting past the wolves is up to the player too. A save from the wastelands or later goes on from there. Goku can also walk back from the wastelands to the town.
 - The nurse and what people say about the news are after the original. There the nurse stands outside the bank.
-- The army base is the original's own map. There it lies between a city and the battlefield. Here Goku comes from the wastelands, so he walks through it the other way.
+- The army base is the original's own map. There it lies between a city and the battlefield. Here one map of wastelands with a save pad lies on each side of it, so that the walk is about as short. It had four maps more. Nobody can have saved on those, because they had no pad. Goku comes in from the east, so he walks through the base the other way.
 - Behind the barracks lie training weights for 1 stat point. The herb of the original grows in the corner north-east of there.
 - The battlefield has the original's twelve herbs, in the same spots. Goku can eat them during the fights.
 - In the original, some bushes, boxes and fences break and lay a herb bare. Here nothing breaks, and the herbs grow in plain sight.
 - The battlefield is the original's own map. Its rocks and grass use the closest colors in Buu's Fury's palette.
-- The original has no Saibamen. These are drawn new for the walk to the battlefield, which is new too.
+- The original has no Saibamen. These are drawn new. There are six, each worth as much experience as two of the twelve on the longer walk, so Goku comes to Nappa as strong as before. They are gone once he has reached the Saiyans.
 - The original's Great Ape only stands and walks, so its blows are lunges.
 - Goku can leave any of the three fights for the save pad. When he returns, that fight starts again, and the ape's opening scene heals him again.
 - Goku can use the Kaio-ken from OTHERWORLD.md, but the story does not ask for it. King Kai tells him to use the Spirit Bomb before the last fight, where he heals him as well. It is a skill and not a scene, so the player chooses whether to use it, and the end of the fight is no longer than before.
@@ -50,10 +51,11 @@ Enemy types 47, 48, 62 and 70 are the Saibamen, Nappa, the Great Ape and Vegeta.
 - The two beams are a scene and not a fight. The player only watches. The original's text calls Vegeta's attack Gambit Gun, and here it has its name from the show.
 - Nobody fights Gohan as an ape. The original's text doesn't say how he turns back. Here Krillin cuts off his tail.
 - King Kai's call comes on the last map before the battlefield. The original has it on the way there too. Both he and Vegeta, who explains the ape form before he changes, say what they do there in new words.
-- Goku's words in the wastelands are new, like the walk itself. He speaks as he arrives, because enemies go on fighting while someone talks, and Saibamen leave him alone at that distance.
+- Goku's words in the wastelands are new. He speaks as he arrives, because enemies go on fighting while someone talks, and Saibamen leave him alone at that distance.
 - Dialogue is written fresh.
 
 ## Evidence
+VERIFIED on Linux with the shorter walk: a scripted player plays the first three chapters by the controls alone. Goku comes to Nappa with 2820 experience and 145 of 171 health after the last three Saibamen, and wins 6 of 6 fights with Nappa, 12 of 12 with Vegeta and 12 of 12 with the Great Ape. Evidence below that names twelve Saibamen, a healing herb or more wastelands is about the longer walk before it.
 VERIFIED tools/check_north_road.py in headless mGBA 0.9.3 on Linux. The scripted player beats all nine animals, which were all wolves then, crosses the town, reads the news and is healed, and walks on to the wastelands and back. It also does everything beside the road and then goes on as if it had not. 38 saves from two earlier builds load and go on, among them those from the wastelands and later. Those were loaded with the build before this one (start.gba c08f9e22), which differs only in other parts. The wolves give one more level before the Saiyans, and the fights with Nappa, Vegeta and the Great Ape are won as often as before.
 VERIFIED on Linux that Gohan's change plays through in tools/check_saiyans.py, and that everyone stands where they should, seen in captures of the whole scene.
 VERIFIED tools/check_saiyans.py sets the flags of a save from when the story ended with Vegeta's escape, and Goku goes on to Dr. Brief. A real save of that kind, from the last pad in the wastelands, goes on as soon as it loads. UNVERIFIED at the first pad there, which has the same scene.

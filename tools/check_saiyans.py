@@ -10,7 +10,6 @@ import atlas
 import cast
 import check_north_road
 import flags
-import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
 from music import BRAWL, DUEL, MONSTER
@@ -101,19 +100,16 @@ def play(core, raw):
     print('Goku comes to the wastelands with', report(p))
     e.capture('saiyans-landing')
 
-    ways = (60, 8), (140, 8), (620, 140), (380, 8), (4, 228), (80, 8), (104, 8)
-    places = [atlas.WASTES, *atlas.WASTELAND_PATH, atlas.ARMY_BASE, atlas.CAMP, atlas.BATTLEFIELD]
+    ways = (60, 8), (80, 8), (104, 8)
+    places = [atlas.WASTES, atlas.ARMY_BASE, atlas.CAMP, atlas.BATTLEFIELD]
     for n, way in enumerate(ways):
-        if places[n] in chapter.REMARKS:
-            said, health = chapter.REMARKS[places[n]][0], p.health()
-            e.run(300)
-            p.press_until(lambda: p.flag(said), "Goku's remark")
-            p.free()
-            check('nobody hits Goku while he talks', p.health() == health, report(p))
         if places[n] == atlas.CAMP:
+            health = p.health()
+            e.run(300)
             p.press_until(lambda: p.flag(flags.KAI_CALLED), "King Kai's call")
             p.free()
-        if places[n] == atlas.WASTELAND_PATH[0]:
+            check('nobody hits Goku while he talks', p.health() == health, report(p))
+        if n == 0:
             meet(p, cast.SAIBAMAN)
             e.capture('saiyans-saibaman')
         survive(p, f'place {n + 1}')

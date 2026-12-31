@@ -68,7 +68,7 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - Neko the cat, sprite 325, portrait 175. Sprite from ALGE art 44. The portrait is ALGE portrait 60 doubled, so it is coarser than the others. Walking animation is converted but UNVERIFIED, because he sits still.
 - The Old Wise Man of the forest, sprite 326, portrait 176. Sprite from ALGE art 81, which only stands. The portrait is ALGE portrait 75 doubled. Which art the original uses for him was judged by eye.
 - Roshi's magazine, sprite 324, new art drawn by tools/drawings.py.
-- Healing herb, sprite 329, new art drawn by tools/drawings.py. The same herb also grows in the wastelands of the Saiyan chapter.
+- Healing herb, sprite 329, new art drawn by tools/drawings.py.
 - Small herb, sprite 382, new art drawn by tools/drawings.py. It grows where Goku finds a herb for his bag, and its picture there is the same drawing.
 - Princess Snake, sprite 327, portrait 177. Sprite from ALGE art 64 with her standing, walking, hurt and punching poses, portrait from ALGE 91. She fights with blows alone.
 - The HFIL attendant, sprite 328, portrait 178. Sprite from ALGE art 77, which only stands, and portrait from ALGE 4.
