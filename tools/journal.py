@@ -47,6 +47,8 @@ IN_HFIL = unset(flags.LEFT_HFIL)
 ON_NAMEK = unset(flags.FACED_FRIEZA)
 # Each quest, the flags that begin and complete it, and when it can be done.
 QUESTS = [
+    ('Quiet the forest, so that the Old Wise Man shows the way', flags.MET_WISE_MAN,
+     flags.FOREST_QUIET, IN_WOODS),
     ("Find Master Roshi's three magazines", flags.ASKED_FOR_MAGAZINES,
      flags.RETURNED_MAGAZINES, ON_ISLAND),
     ("Find the old man's cat Neko", flags.ASKED_FOR_NEKO, flags.RETURNED_NEKO,

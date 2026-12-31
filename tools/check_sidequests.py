@@ -5,14 +5,14 @@ the Other World are in tools/check_otherworld.py.
 Pass a libretro mGBA core to override the default. Captures go to local/sidequests-*.png for
 visual review.
 """
-import math
-
 import atlas
 import cast
+import check_forest as forest
 import fishing
 import flags
 import journal
 import worldmap
+from check_forest import back, go, meet
 from check_otherworld import aside, survive
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
 from player import ENERGY, EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
@@ -20,19 +20,6 @@ from script import DYNA_CAP, HERBS, SOLAR_FLARE
 from truce import TALKING
 
 MIXING, WHITE_OUT = 0x04000050, b'\xbf\0'  # How the screen brightens during a Solar Flare.
-
-
-def meet(p, who, flag, name):
-    """Go to someone, talk until a flag goes up, and return the stat points that brought."""
-    before = p.e.read(POINTS, 1)[0]
-    x, y = p.nearest(who)
-    p.go(x, y + 28, around=(x, y))
-    p.e.run(20, UP)
-    p.e.capture(f'sidequests-{name}')
-    p.talk(who, lambda: p.flag(flag))
-    p.e.run(200)
-    p.free()
-    return p.e.read(POINTS, 1)[0] - before
 
 
 def pick_herb(p):
@@ -66,69 +53,24 @@ def eat_herb(p):
 
 def visit_village(p):
     """Go up from the third clearing, do every quest of the forest village and come back."""
-    def go(place, *spot):
-        p.go(*spot)
-        arrive(place)
-
-    def arrive(place):
-        p.e.run(150)
-        check(f'the way leads to {place}', p.here() == place, p.here())
-
-    def back(place):
-        p.go_back(place)
-        arrive(place)
-
-    go(atlas.VILLAGE, 264, 8)
+    go(p, atlas.VILLAGE, 264, 8)
     p.avoid_doors = True
     p.e.capture('sidequests-village')
-    go(atlas.HUT, 156, 212)
+    go(p, atlas.HUT, 156, 212)
     p.e.write(HEALTH, bytes([20, 0]))
     p.talk(cast.MOTHER, lambda: p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2))
     p.free()
     check('cake fills his health', p.health() > 20, p.health())
-    back(atlas.VILLAGE)
-    go(atlas.FOREST, 268, 8)
-    go(atlas.FORK, 240, 8)
-    go(atlas.POND, 40, 8)
-    points = meet(p, cast.LOST_BOY, flags.RETURNED_BOAT, 'boat')
-    check('the boat brings a stat point', points == 1, points)
-    cross_river(p, go, back)
-    blind_wolves(p)
+    back(p, atlas.VILLAGE)
+    go(p, atlas.FOREST, 268, 8)
+    go(p, atlas.FORK, 240, 8)
+    go(p, atlas.POND, 40, 8)
+    forest.return_boat(p)
+    cross_river(p)
     survive(p, 'the wolves on the cliffs')
-    x, y = p.nearest(cast.SUE)
-    p.go(x, y + 28, around=(x, y))
-    p.e.capture('sidequests-sue')
-    p.talk(cast.SUE, lambda: p.flag(flags.FOUND_SUE))
-    p.free()
-    for place in atlas.FORK, atlas.FOREST, atlas.VILLAGE:
-        back(place)
-    p.go(400, 704)
-    p.press_until(lambda: p.e.position()[1] < 690, 'Sue wants to go home')
-    p.free()
-    check('she does not leave the village', p.here() == atlas.VILLAGE, p.here())
-    before = p.e.read(POINTS, 1)[0]
-    x, y = p.nearest(cast.SUES_FATHER)
-    p.go(x, y + 28, around=(x, y))
-    near = math.dist(p.nearest(cast.SUE), p.e.position())
-    check('Sue follows Goku', near < 40, near)
-    p.e.capture('sidequests-sue-follows')
-    p.talk(cast.SUES_FATHER, lambda: p.flag(flags.SUE_HOME))
-    arrive(atlas.VILLAGE)
-    p.free()
-    points = p.e.read(POINTS, 1)[0] - before
-    check('Sue gets home, and her father gives stat points', points == 2, points)
-    check('and stays there', p.nearest(cast.SUE) == (192, 248), p.find(cast.SUE))
-    x, y = p.nearest(cast.CORY)
-    p.go(x, y + 28, around=(x, y))
-    p.talk(cast.CORY, lambda: p.here() == atlas.HOLLOW)
-    p.e.run(200)
-    meet(p, cast.FLOWERS, flags.PICKED_FLOWERS, 'flowers')
-    arrive(atlas.VILLAGE)
-    points = meet(p, cast.CORY, flags.GAVE_FLOWERS, 'cory')
-    check('the flowers bring a stat point', points == 1, points)
-    p.use_pad(477, 600)
-    p.go(400, 704)
-    arrive(atlas.WOODS[2])
+    forest.bring_sue_home(p)
+    forest.bring_flowers(p)
+    forest.leave_village(p)
     p.avoid_doors = False
 
 
@@ -151,14 +93,14 @@ def catch_fish(p):
     check('Goku catches the fish from the air', p.flying() and not p.find(cast.BIG_FISH))
     e.run(48, LEFT)
     check('and lands again', p.land(), e.position())
-    points = meet(p, cast.CHICHI, flags.ATE_FISH, 'chichi')
+    points = meet(p, cast.CHICHI, flags.ATE_FISH, 'sidequests-chichi')
     check('the meal brings stat points', points == 2, points)
 
 
-def visit_house(p, go):
+def visit_house(p):
     """Goku can look around at home, and eat."""
-    go(atlas.LIVING_ROOM, 264, 210)
-    go(atlas.KITCHEN, 156, 272)
+    go(p, atlas.LIVING_ROOM, 264, 210)
+    go(p, atlas.KITCHEN, 156, 272)
     p.e.write(HEALTH, bytes([20, 0]))
     p.go(130, 170)
     p.e.run(20, UP)
@@ -174,9 +116,9 @@ def blind_wolves(p):
     """Use the new Solar Flare as a wolf comes, and see whether it stands still."""
     begin = p.e.state()
     p.choose(SOLAR_FLARE)
-    while math.dist(p.nearest(cast.WOLF), p.e.position()) > 60:
-        p.go(*p.nearest(cast.WOLF), reach=40)
-    came, moment = p.nearest(cast.WOLF), p.e.state()
+    x, y = came = p.nearest(cast.WOLF)
+    p.e.place(x - 56, y)
+    moment = p.e.state()
     p.e.run(80)
     check('a wolf comes for Goku', p.nearest(cast.WOLF) != came)
     for wait in 10, 20, 30, 40:  # A blow just before the flash, or a bite during it, stops it.
@@ -186,6 +128,7 @@ def blind_wolves(p):
         if p.e.read(MIXING, 2) == WHITE_OUT:
             break
     p.e.capture('sidequests-flare')
+    p.e.run(10)  # A step he has begun may still end.
     before, health = p.targets(), p.health()
     p.e.run(80)
     check('the Solar Flare stops it', p.targets() == before and p.health() == health,
@@ -195,14 +138,14 @@ def blind_wolves(p):
     p.e.restore(begin)
 
 
-def cross_river(p, go, back):
+def cross_river(p):
     """Go around from the pond to the cliffs, and on the way help the old man over the river."""
     first, second, third = atlas.STONE_CLEARINGS
     stones = dict(zip(atlas.STONE_CLEARINGS, flags.FOUND_STONES))
 
     def find_stone():
         check('wolves prowl around the stone', cast.WOLF in p.enemies() and p.standing())
-        meet(p, cast.STEPPING_STONE, stones[p.here()], f'stone {p.here()}')
+        meet(p, cast.STEPPING_STONE, stones[p.here()], f'sidequests-stone {p.here()}')
         check('Goku finds a flat stone', p.flag(stones[p.here()]))
 
     def call_over(done):
@@ -211,38 +154,37 @@ def cross_river(p, go, back):
         p.press_until(done, 'the old man')
         p.free()
 
-    go(third, 132, 8)
+    go(p, third, 132, 8)
     find_stone()
-    go(atlas.RIVER, 250, 8)
+    go(p, atlas.RIVER, 250, 8)
     p.free()
-    fly_over_river(p, go, back)
-    return_egg(p, back)
+    fly_over_river(p)
+    return_egg(p)
     call_over(lambda: not p.can_walk())
     check('three stones are needed', not p.flag(flags.STONES_LAID))
     goal = 'Find three flat stones for the old man by the river'
     check('the journal remembers them', goal in p.goals()[0])
-    back(second)
+    back(p, second)
     stand_still(p)
     find_stone()
-    back(first)
+    back(p, first)
     find_stone()
-    go(second, 60, 8)
-    go(atlas.RIVER, 72, 8)
-    before = p.e.read(POINTS, 1)[0]
+    go(p, second, 60, 8)
+    go(p, atlas.RIVER, 72, 8)
+    before, held = p.e.read(POINTS, 1)[0], p.holds(HERBS)
     call_over(lambda: p.flag(flags.CROSSED))
     p.e.run(200)
     p.free()
     p.e.capture('sidequests-crossed')
     points = p.e.read(POINTS, 1)[0] - before
     check('the old man crosses and gives a stat point', points == 1, points)
-    check('he teaches the Solar Flare', p.flag(flags.TAUGHT_FLARE) and SOLAR_FLARE in p.skills(),
-          p.skills())
-    back(second)
-    back(first)
-    back(atlas.CLIFFS)
+    check('and two herbs', p.holds(HERBS) == held + 2, p.holds(HERBS))
+    back(p, second)
+    back(p, first)
+    back(p, atlas.CLIFFS)
 
 
-def fly_over_river(p, go, back):
+def fly_over_river(p):
     """Fly to the far bank and back, for what lies there, and run out of energy once."""
     e = p.e
 
@@ -268,7 +210,7 @@ def fly_over_river(p, go, back):
     check('he is over the river', e.position()[1] < 100, e.position())
     e.capture('sidequests-far-bank')
     aside(p, meet_dinosaur)
-    go(atlas.NESTING_BANK, 380, 150)
+    go(p, atlas.NESTING_BANK, 380, 150)
     p.go(205, 116)
     e.run(20, UP)
     points = e.read(POINTS, 1)[0]
@@ -278,7 +220,7 @@ def fly_over_river(p, go, back):
     check('the old rock gives stat points', points == 2, points)
     hop(DOWN, 75)
     check('and he is back', e.position()[1] > 190, e.position())
-    back(atlas.RIVER)
+    back(p, atlas.RIVER)
 
 
 def meet_dinosaur(p):
@@ -303,46 +245,41 @@ def stand_still(p):
     p.e.restore(moment)
 
 
-def return_egg(p, back):
+def return_egg(p):
     """Win the egg back from the thief east of the river."""
-    back(atlas.NESTING_BANK)
-    back(atlas.LAIR)
+    back(p, atlas.NESTING_BANK)
+    back(p, atlas.LAIR)
     p.free()
     p.win(cast.PTERODACTYL, 'Goku can beat the egg thief', 4)
     p.e.run(100)
     p.free()
-    meet(p, cast.EGG, flags.FOUND_EGG, 'egg')
+    meet(p, cast.EGG, flags.FOUND_EGG, 'sidequests-egg')
     p.go(152, 270)
     p.e.run(100, DOWN)
     p.free()
     p.e.run(100)
     check('Goku turns back where the forest goes deeper',
           p.here() == atlas.LAIR and p.e.position()[1] < 288, p.e.position())
-    back(atlas.NESTING_BANK)
-    points = meet(p, cast.PTERODACTYL, flags.EGG_HOME, 'mother')
+    back(p, atlas.NESTING_BANK)
+    points = meet(p, cast.PTERODACTYL, flags.EGG_HOME, 'sidequests-mother')
     check('the mother gives stat points', points == 2, points)
     check('the egg is back in its nest', p.find(cast.EGG) and p.here() == atlas.NESTING_BANK)
-    back(atlas.RIVER)
+    back(p, atlas.RIVER)
 
 
 def play(core, raw):
     p = Player(core, raw)
     e = p.e
 
-    def go(place, *spot):
-        p.go(*spot)
-        e.run(150)
-        check(f'the way leads to {place}', p.here() == place, p.here())
-
     for n in (0, 1):
-        meet(p, cast.MAGAZINE, flags.FOUND_MAGAZINES[n], f'magazine {n + 1}')
+        meet(p, cast.MAGAZINE, flags.FOUND_MAGAZINES[n], f'sidequests-magazine {n + 1}')
     check('found magazines are gone', not p.find(cast.MAGAZINE))
-    go(atlas.DOWNSTAIRS, 396, 310)
-    go(atlas.UPSTAIRS, 200, 84)
-    meet(p, cast.MAGAZINE, flags.FOUND_MAGAZINES[2], 'magazine 3')
-    go(atlas.DOWNSTAIRS, 160, 84)
-    go(atlas.ISLAND, 184, 284)
-    points = meet(p, cast.ROSHI, flags.RETURNED_MAGAZINES, 'roshi')
+    go(p, atlas.DOWNSTAIRS, 396, 310)
+    go(p, atlas.UPSTAIRS, 200, 84)
+    meet(p, cast.MAGAZINE, flags.FOUND_MAGAZINES[2], 'sidequests-magazine 3')
+    go(p, atlas.DOWNSTAIRS, 160, 84)
+    go(p, atlas.ISLAND, 184, 284)
+    points = meet(p, cast.ROSHI, flags.RETURNED_MAGAZINES, 'sidequests-roshi')
     check('Roshi gives stat points', points == 2, points)
 
     for who, flag in ((cast.BULMA, flags.MET_BULMA), (cast.GOHAN, flags.MET_GOHAN),
@@ -356,14 +293,15 @@ def play(core, raw):
     pick_herb(p)
     aside(p, meet_crab)
     catch_fish(p)
-    visit_house(p, go)
-    go(atlas.WOODS[0], 248, 460)
+    visit_house(p)
+    go(p, atlas.WOODS[0], 248, 460)
 
-    ways = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
     p.press_until(lambda: p.flag(flags.LEARNED_TO_FIGHT), 'the lesson in fighting')
     p.free()
     p.spend_points()
     for n, place in enumerate(atlas.WOODS):
+        if place == forest.LAST_CLEARING:
+            blind_wolves(p)
         begin = e.state()
         for attempt in range(TRIES):
             if attempt:
@@ -375,31 +313,35 @@ def play(core, raw):
             if p.here() == place and not p.flag(flags.MET_YAMCHA):
                 break
         if n == 0:
-            check('Tien gives a stat point', meet(p, cast.TIEN, flags.MET_TIEN, 'tien') == 1)
-            meet(p, cast.CAPSULE, flags.FOUND_CAPSULES[0], 'capsule')
+            points = meet(p, cast.TIEN, flags.MET_TIEN, 'sidequests-tien')
+            check('Tien gives a stat point', points == 1, points)
+            meet(p, cast.CAPSULE, flags.FOUND_CAPSULES[0], 'sidequests-capsule')
             check('Goku carries a capsule', p.holds(DYNA_CAP) == 1)
             check('nobody comes back when he takes it', not p.targets(), p.targets())
         if n == 2:
-            meet(p, cast.NEKO, flags.FOUND_NEKO, 'neko')
+            meet(p, cast.NEKO, flags.FOUND_NEKO, 'sidequests-neko')
             check('Neko comes along', not p.find(cast.NEKO) and not p.targets())
             visit_village(p)
             p.clear_map()  # The clearing fills up again while he is away.
         if n == 4:
-            points = meet(p, cast.WISE_MAN, flags.RETURNED_NEKO, 'wise man')
-            check('the wise man gives stat points', points == 2, points)
             e.write(HEALTH, bytes([20, 0]))  # As weak as a player may get here.
             eat_herb(p)
             p.talk(cast.HERB, lambda: p.flag(flags.ATE_WOODS_HERB))
             e.run(200)
             check('the herb fills his health', e.read(HEALTH, 2) == e.read(HEALTH + 2, 2))
         if n == 5:
-            points = meet(p, cast.YAMCHA, flags.MET_YAMCHA, 'yamcha')
+            points = meet(p, cast.YAMCHA, flags.MET_YAMCHA, 'sidequests-yamcha')
             check('Yamcha gives a stat point', points == 1, points)
             done = [goal for goal, _, flag, _ in journal.QUESTS if p.flag(flag)]
             check('the journal lists every finished quest',
-                  len(done) == 8 and p.goals()[1][-8:] == done, done)
+                  len(done) == 9 and p.goals()[1][-9:] == done, done)
         p.spend_points()
-        go((*atlas.WOODS, atlas.RADITZ_CRATER)[n + 1], *ways[n])
+        spot, after = forest.WAYS[place]
+        go(p, after, *spot)
+        if after == atlas.STUMP:
+            forest.enter_house(p)
+            forest.hear_forest(p)
+            forest.climb_to_skull(p)
     p.press_until(lambda: p.flag(flags.FOUND_RADITZ), 'meeting Raditz')
     print('Goku meets Raditz with health', p.health(), 'stats', list(e.read(STATS, 3)))
     been = {mark.place for mark in worldmap.EARTH if p.flag(mark.visited)}

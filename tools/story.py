@@ -35,7 +35,7 @@ TURTLE_AT, TURTLES_BEACH = (332, 544), (296, 528, 372, 560)
 def set_enemies(image):
     # The wolves of the woods, and what many later enemies are made from.
     tune(image, BANDITS, level=1, hp=14, experience=30, strength=7, power=0, endurance=1)
-    tune(image, RADITZ_TYPE, like=CYBORGS, level=7, hp=260, experience=150, strength=13,
+    tune(image, RADITZ_TYPE, like=CYBORGS, level=7, hp=330, experience=150, strength=16,
          power=9, endurance=5)
     Plan(image, RADITZ_TYPE).fire(shots=1, charge=45, pause=20)
 

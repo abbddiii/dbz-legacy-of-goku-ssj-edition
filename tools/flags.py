@@ -30,6 +30,7 @@ GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
 BEAMS_MET, APE_TALKED = 305, 307  # Before Vegeta changes, and before he attacks.
 KAI_CALLED = 420  # Just before the battlefield.
 SAW_CRAB = 421  # The big one by Goku's house.
+MET_WISE_MAN, FOREST_QUIET = 422, 423  # He opens the way to Raditz.
 SAW_SAIBAMEN, SAW_YAMCHA, SAW_TIEN, FELT_GOHAN = range(381, 385)
 
 # Namek, up to the temple.

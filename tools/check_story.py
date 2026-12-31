@@ -5,6 +5,7 @@ visual review.
 """
 import atlas
 import cast
+import check_forest
 import flags
 import journal
 from emulator import A, GOKU, MAP, UP, check, open_slot, read_build
@@ -66,20 +67,12 @@ def first_chapter(p):
     p.free()
     p.go(248, 460)
     check('the bridge leads to the woods', p.here() == atlas.WOODS[0], p.here())
-    paths = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
-    after = atlas.WOODS[1:] + [atlas.RADITZ_CRATER]
     p.press_until(lambda: p.flag(flags.LEARNED_TO_FIGHT), 'the lesson in fighting')
     p.free()
     p.lose_once('story-lost')
     lose_later(p)
-    while p.here() != atlas.RADITZ_CRATER:
-        n = atlas.WOODS.index(p.here())
-        check(f'Goku survives clearing {n + 1}', p.clear_map(),
-              f'health {p.health()}, experience {e.word(EXPERIENCE)}')
-        if p.here() == atlas.WOODS[n]:  # A blow can push him back through an exit.
-            p.spend_points()
-            p.go(*paths[n])
-            check(f'clearing {n + 1} leads on', p.here() == after[n], p.here())
+    check_forest.play(p)
+    check_forest.cross_woods(p, atlas.RADITZ_CRATER)
 
     p.press_until(lambda: p.flag(flags.FOUND_RADITZ), 'meeting Raditz')
     e.capture('story-raditz')
@@ -101,7 +94,9 @@ def first_chapter(p):
     p.go(232, 372)
     e.capture('story-yemma')
     steps, now = [goal for goal, _ in journal.STORY_GOALS], story_step(p)
-    check('the journal sends Goku on', p.goals() == [steps[now:now+1], steps[:now]], steps[now])
+    ahead, done = p.goals()  # The four quests of the woods are among those done.
+    check('the journal sends Goku on', ahead == steps[now:now+1] and done[:now] == steps[:now],
+          steps[now])
     print('Review local/story-*.png')
     return p
 
