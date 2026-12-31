@@ -16,12 +16,11 @@ from flags import (FREE, HEARD_OF_HOMEWORK, LEARNED_TO_FIGHT, LEARNED_TO_FLY, ME
                    SECOND_RUN, STORY_OVER)
 from journal import same
 from opening import DOORSTEP
-from otherworld import COMMANDS
 from party import DEFAULTS, DEFAULTS_SIZE, GOHAN, SET_DEFAULTS, VEGETA
 from places import ENEMY_NUMBERS, ENEMY_SIZE, ENEMY_TYPES, open_place
 from rom import BASE
-from script import (FORGET_STORY, LEARN_SKILL, Say, When, both, call, flag, heal, raise_flag, say,
-                    second_choice, show_bars, travel, unset)
+from script import (COMMANDS, FORGET_STORY, LEARN_SKILL, Say, When, both, call, flag, heal,
+                    raise_flag, say, second_choice, show_bars, travel, unset)
 
 NOTEBOOK = (148, 72, 180, 100)  # Before the cabinet beside Gohan's bed.
 # A blow grows with about the square of strength, and endurance hardly matters. This much more takes

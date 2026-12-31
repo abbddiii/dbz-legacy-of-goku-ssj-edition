@@ -20,7 +20,8 @@ def fly(p, *spots):
     p.e.write(ENERGY, bytes(2))
     landed = p.fly(*spots)
     check('a flight gives no energy', p.e.read(ENERGY, 1)[0] < 5)
-    check(f'Goku flies to {spots[-1]}', landed and math.dist(p.e.position(), spots[-1]) < 8,
+    # An animal below can push him aside as he lands.
+    check(f'Goku flies to {spots[-1]}', landed and math.dist(p.e.position(), spots[-1]) < 16,
           p.e.position())
 
 
@@ -72,7 +73,8 @@ def on_gate(p):
     fly(p, (pad[0], 120), below(herb))
     if not p.flag(flags.PICKED_NAMEK_HERB):  # A punch at the animals beside it picks it too.
         find(p, cast.SMALL_HERB, herb, flags.PICKED_NAMEK_HERB)
-    fly(p, below(bean))
+    # Only a narrow gap between the cliffs leads there.
+    fly(p, (herb[0], 86), (bean[0], 86), below(bean))
     find(p, cast.SENZU_BAG, bean, flags.FOUND_BEANS[0])
     fly(p, (456, 84), (456, 120), (pad[0], pad[1] + 16))
 
