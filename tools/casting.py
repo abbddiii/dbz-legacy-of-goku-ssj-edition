@@ -26,6 +26,9 @@ LOG2_PALETTE = 0x1DA6C8
 SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32x32 a cell.
 SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
 OGRE = 19  # Goz, in the original's art.
+# Animations that only a player's character has, and Buu's Fury's own Vegeta, who has them all.
+RUN, CHARGE, LIE, FALL, GREAT_BLAST, PLAYERS_OTHERS = 2, 8, 16, 17, 19, (10, 12, 13, 14, 15, 21)
+PLAYER_MODEL = 279
 # The commander's face is blue in his portrait but tan in his sprite, so these colors change.
 NO_PAINT, BLUE_FACE = {}, {3: (24, 140, 156), 4: (24, 115, 123), 5: (24, 57, 82),
                            9: (99, 189, 206), 10: (49, 160, 180)}
@@ -93,6 +96,25 @@ def add_brawler(art, alge, source, name=None):
                              SHOOT: punch[:2]},
                             art.match(log1.art_colors(alge, number)), BRAWLER)
     return Look(sprite, add_portrait(art, alge, portrait, name) if portrait else 0)
+
+
+def add_played_vegeta(art, alge):
+    """Vegeta in his armor with every animation that a player's character has.
+
+    The original has fewer poses than Buu's Fury, so some stand for several.
+    """
+    def pose(which, order):
+        return log1.pose(alge, 79, which, order)
+
+    stand, walk, block = pose(0, (0, 1)), pose(1, range(4)), pose(2, (0,))
+    return Look(art.add_sprite({
+        STAND: stand, WALK: walk, RUN: walk, BLAST: pose(5, range(3)), PUNCH: pose(3, range(4)),
+        KICK: pose(3, range(4)), STRIKE: pose(4, range(4)), BLOCK: block, HURT: block*3,
+        CHARGE: pose(5, (0, 0, 1, 1)), FALL: pose(2, range(4)),
+        LIE: pose(2, (3, 3, 3, 3)), SHOOT: pose(5, (1, 2)),
+        GREAT_BLAST: pose(5, (0, 0, 1, 2, 2)), **{n: stand*6 for n in PLAYERS_OTHERS}},
+        art.match(log1.art_colors(alge, 79)), PLAYER_MODEL),
+        cast.PLAYED_VEGETA.portrait)
 
 
 def add_fallen(art, alge, number, fighter, paint=NO_PAINT):
@@ -245,6 +267,7 @@ def add_later_ones(art, alge):
     yield cast.BARRIER, add_barrier(art)
     yield cast.BIG_FISH, add_drawing(art, FISH_COLORS, FISH)
     yield cast.SENZU_BAG, add_senzu_bag(art)
+    yield cast.PLAYED_VEGETA, add_played_vegeta(art, alge)
 
 
 def add_late_portraits(art, alge):

@@ -37,6 +37,9 @@ LOOTERS_BEATEN = range(230, 251)  # One for each soldier in the temple. Its pads
 
 # The Ginyu Squad.
 SAW_SQUAD, CALLED_RECOOME, RECOOME_BEATEN, CALLED_PAIR = range(251, 255)
+SOLDIERS_CAME, SOLDIERS_DOWN = 293, range(294, 297)  # While the player is Vegeta.
+RECOOME_CAME, VEGETA_FOUGHT, VEGETA_DONE = range(297, 300)
+VEGETA_LOST = 411  # He fell before Recoome did.
 BURTER_BEATEN, JEICE_BEATEN, CALLED_GINYU, GINYU_BEATEN, SQUAD_DONE = 255, 256, 257, 258, 260
 
 # Frieza's ship, and the three officers around it.

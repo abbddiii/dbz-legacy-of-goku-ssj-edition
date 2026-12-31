@@ -113,7 +113,8 @@ ENTRIES = [
     ('Vegeta', 'The prince of the Saiyans. He wants the Dragon Balls so that he can live '
                'forever.',
      [(cast.VEGETA, enemies.VEGETA_TYPE), (cast.VEGETA, enemies.CHAMPION_TYPES[1]),
-      (cast.FALLEN_VEGETA, UNKNOWN), (cast.NAMEK_VEGETA, UNKNOWN)]),
+      (cast.FALLEN_VEGETA, UNKNOWN), (cast.NAMEK_VEGETA, UNKNOWN),
+      (cast.PLAYED_VEGETA, UNKNOWN)]),
     ('Great Ape', 'A Saiyan with a tail turns into this under a full moon. It makes him ten times '
                   'as strong.', [(cast.GREAT_APE, enemies.APE_TYPE), (cast.GOHAN_APE, UNKNOWN)]),
     ('Dr. Brief', "Bulma's father, and the president of Capsule Corporation.",
