@@ -24,6 +24,8 @@ Stand on a round Capsule Corporation pad and press A. It also fills health and e
 ## Flying
 Goku can fly over the lake by his house, over the river north of the forest village, and on Namek outside the temple, over the islands and, once the Ginyu Squad is beaten, in the valley. Tap R twice to take off and once to land on open ground.
 
+Some places stay closed in the air: doors, most ways out of an area, and on Namek also the shores where Goku crosses to the next island by himself. If he won't go any further, land and walk.
+
 Each flight starts with a full energy bar, and moving uses it up. If it runs out over water, Goku turns back to where he took off. The Kaio-ken lasts until he lands, and as long as it does, moving costs no energy. Landing gives him back the energy he had before. Enemies can't hit him in the air, but he can't attack either.
 
 ## Skills
@@ -42,7 +44,13 @@ Each flight starts with a full energy bar, and moving uses it up. If it runs out
 3. **The Saiyans.** The Lookout, the North woods, Pepper Town and the wastelands, then Nappa and Vegeta.
 4. **Namek.** The ruined village, the temple, the Ginyu Squad, Frieza's ship and Frieza.
 
-After the end the game goes on. Blue pads take Goku to his friends, and side quests on Earth can still be done. Fifteen of them show up in the journal once you have heard of them. [SIDEQUESTS.md](SIDEQUESTS.md) lists every one and gives away where they are. Go home once more after the end, too: Chi-Chi has news about a World Tournament. Whoever wins it can ask the announcer for stronger rivals.
+## After the story
+The game goes on. Blue pads take Goku to his friends, and side quests on Earth can still be done. Fifteen of them show up in the journal once you have heard of them. [SIDEQUESTS.md](SIDEQUESTS.md) lists every one and gives away where they are.
+
+Go home once more, too: Chi-Chi has news about a World Tournament. It has three rounds and a prize for the first title. The announcer in Pepper Town, east of the cafe, flies Goku there.
+- Use the save pad in the waiting room before each round, because a defeat takes you back to your last save.
+- A champion can enter again and choose stronger rivals, for another prize. They fight very differently. If one of them jumps out of sight, watch his shadow.
+- Bulma stands by the plane and helps Goku get home.
 
 ## If you are stuck
 - Look in the journal first.

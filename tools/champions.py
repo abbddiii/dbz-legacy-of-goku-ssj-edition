@@ -25,7 +25,7 @@ ROUNDS = (
     (BROLY, BROLY_TYPE, MONSTER,
      'The semifinal! He fell out of the sky an hour ago. I put him on the list, because nobody '
      'dared to tell him to leave.', [
-         say(ANNOUNCER, "This is BROLY! If you sit in the first ten rows, you don't anymore!"),
+         say(ANNOUNCER, "This is BROLY! The first ten rows are closed. They're also gone!"),
          say(BROLY, 'KAKAROT...!'),
          goku('You know that name? Then you are a Saiyan too!'),
          say(BROLY, 'KAKAROOOT!'),

@@ -63,7 +63,7 @@ ENDING = [
     When(unset(WON_TOURNAMENT), raise_flag(WON_TOURNAMENT), *reward(PRIZE),
          say(ANNOUNCER, 'And here is the prize money!'),
          goku("Chi-Chi is going to be so happy. I'd better not lose it on the way."),
-         say(ANNOUNCER, 'Some much stronger fighters have called, by the way. Ask me when you '
+         say(ANNOUNCER, 'By the way, some much stronger fighters have called. Ask me when you '
                         'come back!'))]
 
 
@@ -144,8 +144,12 @@ def open_grounds(image, text):
     courtyard.person(CHICHI, (160, 170), [
         say(CHICHI, 'Win this one, Goku. The roof leaks, and Gohan needs new books.')])
     courtyard.person(YOUNG_GOHAN, (300, 170), [
-        say(YOUNG_GOHAN, "I'll cheer for you, Dad! Somebody else I know is fighting too, but he "
-                         'made me promise not to tell.')])
+        When(unset(WON_TOURNAMENT),
+             say(YOUNG_GOHAN, "I'll cheer for you, Dad! Somebody else I know is fighting too, but "
+                              'he made me promise not to tell.')),
+        When(flag(WON_TOURNAMENT),
+             say(YOUNG_GOHAN, "You're the champion, Dad! Don't tell Piccolo, but last time I "
+                              'cheered for both of you.'))])
     courtyard.save()
     infirmary = open_place(image, text, INFIRMARY)
     # Both of its ways out would leave him inside a wall.
