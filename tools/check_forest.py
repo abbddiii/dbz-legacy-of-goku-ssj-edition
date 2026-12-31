@@ -108,8 +108,9 @@ def meet_wise_man(p):
         p.e.run(60)
         p.free()
         p.e.run(120)
+        # Closing the talk takes a step, which is longer in a second run. The skull is 60 away.
         check('the skull is no way out yet', p.here() == atlas.WISE_MANS_HOUSE
-              and math.dist(p.e.position(), UNDER_SKULL) < 16, p.e.position())
+              and math.dist(p.e.position(), UNDER_SKULL) < 24, p.e.position())
 
 
 def return_boat(p):

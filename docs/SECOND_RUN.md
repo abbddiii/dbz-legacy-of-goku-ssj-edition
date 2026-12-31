@@ -67,4 +67,5 @@ VERIFIED on Linux, in parts joined by saved states: a whole second run to its se
 VERIFIED that both scenes come back in a second run, and that Goku gets his record and his bag back after each, won or lost.
 VERIFIED on Linux, from a save at the landing in a second run: the artifacts outside the temple lie there again although Goku took them the first time, he beats the animals beside each in 6 of 6 tries, and in one of three playthroughs, the only one that ran on that far, he brought all three artifacts to the throne (start.gba d0dac9ce).
 VERIFIED in the same way as the whole second run that he can start over again after the second ending.
+VERIFIED on Linux, in parts joined by saved states, a whole second run with the Old Wise Man, the saplings and all four steps in speed (start.gba 2314b072). Goku came to Frieza at 343 health with stats of 33.
 UNVERIFIED how it feels to a person.

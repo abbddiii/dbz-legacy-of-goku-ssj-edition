@@ -340,6 +340,8 @@ class Player:
                 self.e.run(8, (LEFT, RIGHT, UP, DOWN)[frames//2 % 4])
                 if self.e.position() == before:  # A warp is taking him, or a message is open.
                     self.e.run(120)
+                    if reach and self.health() <= 0:
+                        return
                     if self.e.position() == before:
                         self.free()
                 route = []
@@ -522,7 +524,8 @@ class Player:
             route = self.route(x, y, tight=self.tight)
             if not route:
                 return x, y
-            self.follow(route, 3, self.stuck)
+            # At his fastest, three frames would carry him over the line he looks for each time.
+            self.follow(route, 3 if self.speed() <= 60 else 2, self.stuck)
         elif self.on_pad():  # The enemy comes after him.
             self.step(12, LEFT if x > here[0] else RIGHT)
         # Blows land best from the side, but there is not always room there. Someone wide can

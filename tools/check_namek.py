@@ -111,8 +111,9 @@ def plant(p, n):
     x, y = p.find(who)[0]
 
     def dig():
-        if p.route(x, y + 24):
-            p.go(x, y + 24, frames=9000, reach=110)
+        for _ in range(2):  # After a long way he leaves whoever stands there for the second time.
+            if p.route(x, y + 24):
+                p.go(x, y + 24, frames=9000, reach=110)
         near = [spot for spot in p.standing() if math.dist(spot, p.e.position()) < 110]
         if p.health() > 0 and math.dist(p.e.position(), (x, y)) < 60 and not near:
             p.talk(who, lambda: p.flag(flag))
