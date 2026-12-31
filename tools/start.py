@@ -6,6 +6,7 @@ from rom import Image, read_games, root
 from army import add_army
 from art import Art
 from casting import add_cast
+from creatures import add_creatures
 from earth import add_earth
 from fishing import add_big_fish
 from flare import add_solar_flare
@@ -67,6 +68,7 @@ def build(games):
     add_spirit_bomb(image)
     add_herbs(image, text, art)
     add_heights(image, text)
+    add_creatures(image, text)
     fill_house(image, text)
     add_big_fish(image, text)
     add_journal(image)

@@ -59,7 +59,7 @@ Go home once more, too: Chi-Chi has news about a World Tournament. It has three 
 
 ## If you are stuck
 - Look in the journal first.
-- In Namek's temple, the keeper explains the warp pads.
+- In Namek's temple, the keeper says where each artifact is and explains the warp pads. Two artifacts lie on the cliffs outside, where only flying leads.
 - If a boss is too strong, do side quests for more stat points, block, and use your skills. Herbs and Senzu Beans help a lot.
 - Vegeta, Ginyu and Frieza's last form are the hardest fights.
 

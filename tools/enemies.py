@@ -21,5 +21,6 @@ LEADER_TYPE, GENERAL_TYPE, COMMANDER_TYPE = 87, 95, 113  # Frieza's officers.
 FRIEZA_TYPES = 102, 103, 104, 105  # One for each form.
 TOURNAMENT_TYPES = 86, 78, 90  # Raditz, Nappa and Piccolo at the World Tournament.
 CHAMPION_TYPES = 91, 10, 122  # Ginyu, Vegeta and Frieza there, for a champion.
+PTERODACTYL_TYPE, DINOSAUR_TYPE = 82, 83  # On Namek.
 
 NAMES = by_number(globals())
