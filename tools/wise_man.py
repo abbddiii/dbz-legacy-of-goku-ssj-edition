@@ -40,7 +40,7 @@ def add_wise_man(image, text, alge):
     outside = open_place(image, text, STUMP)
     corner = crop(read_map(alge, ORIGINALS[STUMP]), *CORNER)
     width, height = 8*corner.width, 8*corner.height
-    edges = ((0, 336, 9, height), LEFT), ((width - 24, 336, width, height), RIGHT), (
+    edges = ((0, 336, 16, height), LEFT), ((width - 24, 336, width, height), RIGHT), (
         (0, height - 16, width, height), DOWN)
     replace_map(image, outside, corner, [
         door(FRONT_DOOR, UP, WISE_MANS_HOUSE, INSIDE),
