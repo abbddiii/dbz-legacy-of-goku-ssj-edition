@@ -4,13 +4,14 @@ docs/TOURNAMENT.md has the plan. The announcer in Pepper Town invites him, three
 the arena, and the one who wins may enter again. Nothing in the story depends on it: without the
 call to add_tournament() in start.py the game is as it was.
 """
+import champions
 from atlas import (ANNOUNCERS_HOME, ARENA, COURTYARD, GROUNDS, HOME, INFIRMARY,
                    TOURNAMENT_LANDING, WAITING_ROOM)
-from cast import (ANNOUNCER, BULMA, CHICHI, CONTESTANT, KRILLIN, NINJA, PICCOLO, ROSHI, YAMCHA,
-                  YOUNG_GOHAN)
+from cast import (ANNOUNCER, BULMA, CHICHI, CONTESTANT, KRILLIN, NINJA, PICCOLO, PIKKON, ROSHI,
+                  YAMCHA, YOUNG_GOHAN)
 from enemies import CONTESTANT_TYPE, CYBORGS, FINALIST_TYPE, NINJA_TYPE
 from flags import (FREE, HEARD_OF_TOURNAMENT, MET_FRIENDS, PASSED_QUIZ, ROUNDS_TALKED, ROUNDS_WON,
-                   STORY_OVER, WON_TOURNAMENT)
+                   STORY_OVER, STRONG_RIVALS, WON_TOURNAMENT)
 from homecoming import fly
 from maps import door
 from moves import Plan
@@ -29,6 +30,51 @@ START, RIVAL, HOST = (296, 392), (400, 392), (348, 334)  # In the arena.
 # The last words of the ending come first. Saves from before it had any lack both flags.
 AFTER_ENDING = flag(MET_FRIENDS) + flag(FREE) + bytes([EQUAL])
 PRIZE = 5  # Stat points, once.
+
+
+# Who, his enemy type, the song, how the announcer calls the round, and what is said before it.
+ROUNDS = (
+    (CONTESTANT, CONTESTANT_TYPE, TOURNAMENT,
+     'First round! Your opponent has a very big sword at home, but weapons are not allowed.', [
+         say(ANNOUNCER, 'Ladies and gentlemen, welcome! He has been to other worlds and back, '
+                        'and today he is here: SON GOKU!'),
+         say(CONTESTANT, 'You are Goku? I thought you would be bigger.'),
+         goku('I get that a lot. Good luck!')]),
+    (NINJA, NINJA_TYPE, TOURNAMENT,
+     'The semifinal! He signed up without a name. He signed up without a word, in fact.', [
+         say(ANNOUNCER, 'The semifinal! Son Goku against... well, against HIM!'),
+         goku("Hi! I'm Goku! What's your name?"),
+         Say(0, 'The ninja bows, and says nothing.'),
+         goku('Okay! Then we can start!')]),
+    (PICCOLO, FINALIST_TYPE, CHAMPION,
+     'The final! The other finalist calls himself Ma Junior. I had to sit down when I read that.',
+     [say(ANNOUNCER, 'The FINAL! Son Goku against Ma Junior! Everybody in the first ten rows, '
+                     'please move back twenty!'),
+      goku('Piccolo! It IS you!'),
+      say(PICCOLO, 'We have a match to finish, Goku. Last time I wanted the world. Today I only '
+                   'want to win.'),
+      goku("That's the best reason there is! Don't hold back!"),
+      say(PICCOLO, 'I never planned to.')]))
+ENDING = [
+    say(ANNOUNCER, "He's down! It's over! The champion of the World Tournament is SON GOKU!"),
+    say(PICCOLO, 'Hmph. You are still ahead of me. Not by much.'),
+    goku('That was great! Again next year?'),
+    say(PICCOLO, 'Count on it.'),
+    When(unset(WON_TOURNAMENT), raise_flag(WON_TOURNAMENT), *reward(PRIZE),
+         say(ANNOUNCER, 'And here is the prize money!'),
+         goku("Chi-Chi is going to be so happy. I'd better not lose it on the way."),
+         say(ANNOUNCER, 'Some much stronger fighters have called, by the way. Ask me when you '
+                        'come back!'))]
+
+
+def turn(n):
+    """Whether round n is the next one."""
+    return both(flag(ROUNDS_WON[n-1]), unset(ROUNDS_WON[n])) if n else unset(ROUNDS_WON[0])
+
+
+def start_over():
+    """Lower the flags of the rounds, so that another tournament can begin."""
+    return b''.join(map(lower_flag, (*ROUNDS_TALKED, *ROUNDS_WON)))
 
 
 def set_fighters(image):
@@ -115,23 +161,32 @@ def open_waiting_room(image, text):
     room = open_place(image, text, WAITING_ROOM)
     room.close_exits()  # Rounds begin when the announcer calls them.
     room.add_exit(door((344, 57, 376, 72), UP, INFIRMARY, (48, 128)))
-    rounds = (
-        (unset(ROUNDS_WON[0]), 'First round! Your opponent has a very big sword at home, but '
-                               'weapons are not allowed.'),
-        (both(flag(ROUNDS_WON[0]), unset(ROUNDS_WON[1])),
-         'The semifinal! He signed up without a name. He signed up without a word, in fact.'),
-        (flag(ROUNDS_WON[1]), 'The final! The other finalist calls himself Ma Junior. I had to '
-                              'sit down when I read that.'))
     room.person(ANNOUNCER, (200, 72), [
-        *(When(check, say(ANNOUNCER, line)) for check, line in rounds),
+        When(both(flag(WON_TOURNAMENT), unset(ROUNDS_WON[0])),
+             say(ANNOUNCER, 'Who would you like to fight this time, champion?\n'
+                            '- The usual three.\n- Somebody stronger!'),
+             When(first_choice(), lower_flag(STRONG_RIVALS)),
+             When(second_choice(), raise_flag(STRONG_RIVALS))),
+        *(When(both(chosen, turn(n)), say(ANNOUNCER, rounds[n][3]))
+          for chosen, rounds in ((unset(STRONG_RIVALS), ROUNDS),
+                                 (flag(STRONG_RIVALS), champions.ROUNDS)) for n in range(3)),
         say(ANNOUNCER, 'If you lose, you start again from your last save, so use the pad in the '
                        "corner. Ready?\n- Ready!\n- Not yet."),
-        When(first_choice(), heal() + travel(ARENA, *START))])
+        When(first_choice(), heal() + travel(ARENA, *START)),
+        When(both(second_choice(), flag(WON_TOURNAMENT), flag(ROUNDS_WON[0])),
+             say(ANNOUNCER, 'Shall I keep your place, or do you want to start over?\n'
+                            '- Keep my place.\n- Start over.'),
+             When(second_choice(), start_over(), say(ANNOUNCER, 'Then ask me again when you know '
+                                                                'who you want to fight!')),
+             When(first_choice(), say(ANNOUNCER, 'Take your time!'))),
+        ])
     room.person(KRILLIN, (296, 120), [
-        When(unset(ROUNDS_WON[1]),
+        When(flag(STRONG_RIVALS),
+             say(KRILLIN, 'Goku, did you SEE those guys? I am so glad that I only came to watch!')),
+        When(both(unset(STRONG_RIVALS), unset(ROUNDS_WON[1])),
              say(KRILLIN, 'I drew the ninja in the first round. One moment he was there, and then '
                           'I was lying in the grass.')),
-        When(flag(ROUNDS_WON[1]),
+        When(both(unset(STRONG_RIVALS), flag(ROUNDS_WON[1])),
              say(KRILLIN, 'You got the ninja! For the final you had better rest first. I have a '
                           'bad feeling about that guy.'))])
     room.person(YAMCHA, (328, 200), [
@@ -149,56 +204,24 @@ def open_arena(image, text):
     arena = open_place(image, text, ARENA)
     arena.close_exits()
     arena.person(ANNOUNCER, HOST)
-    look = face(PLAYER, RIGHT) + face(ANNOUNCER, DOWN)
-    rounds = (
-        (CONTESTANT, CONTESTANT_TYPE, TOURNAMENT, [
-            say(ANNOUNCER, 'Ladies and gentlemen, welcome! He has been to other worlds and back, '
-                           'and today he is here: SON GOKU!'),
-            say(CONTESTANT, 'You are Goku? I thought you would be bigger.'),
-            goku('I get that a lot. Good luck!')]),
-        (NINJA, NINJA_TYPE, TOURNAMENT, [
-            say(ANNOUNCER, 'The semifinal! Son Goku against... well, against HIM!'),
-            goku("Hi! I'm Goku! What's your name?"),
-            Say(0, 'The ninja bows, and says nothing.'),
-            goku('Okay! Then we can start!')]),
-        (PICCOLO, FINALIST_TYPE, CHAMPION, [
-            say(ANNOUNCER, 'The FINAL! Son Goku against Ma Junior! Everybody in the first ten '
-                           'rows, please move back twenty!'),
-            goku('Piccolo! It IS you!'),
-            say(PICCOLO, 'We have a match to finish, Goku. Last time I wanted the world. Today I '
-                         'only want to win.'),
-            goku("That's the best reason there is! Don't hold back!"),
-            say(PICCOLO, 'I never planned to.')]))
-    for n, (who, kind, song, words) in enumerate(rounds):
-        turn = unset(ROUNDS_WON[n])
-        if n:
-            turn = both(flag(ROUNDS_WON[n-1]), turn)
-        arena.talk_first(kind, who, RIVAL, turn, ROUNDS_TALKED[n],
-                         [look + face(who, LEFT) + wait(30), *words], (ARENA, *START), song,
-                         win_round(n))
-    crown(arena)
+    for chosen, rounds, last, ending in (
+            (unset(STRONG_RIVALS), ROUNDS, PICCOLO, ENDING),
+            (flag(STRONG_RIVALS), champions.ROUNDS, PIKKON, champions.ENDING)):
+        for n, (who, kind, song, _, words) in enumerate(rounds):
+            arena.talk_first(kind, who, RIVAL, both(chosen, turn(n)), ROUNDS_TALKED[n], [
+                face(PLAYER, RIGHT) + face(ANNOUNCER, DOWN) + face(who, LEFT) + wait(30),
+                *words], (ARENA, *START), song, win_round(n))
+        won = both(chosen, flag(ROUNDS_WON[2]))
+        arena.person(last, RIVAL, when=won)
+        arena.scene([
+            play_sound(FANFARE) + face(PLAYER, RIGHT) + face(last, LEFT) + wait(40), *ending,
+            start_over() + heal() + travel(TOURNAMENT_LANDING, *ARRIVAL)], won)
     arena.save()
-
-
-def crown(arena):
-    """The end of a tournament. It lowers the flags of the rounds, so that another can begin."""
-    won = flag(ROUNDS_WON[2])
-    arena.person(PICCOLO, RIVAL, when=once(ROUNDS_WON[2]))
-    arena.scene([
-        play_sound(FANFARE) + face(PLAYER, RIGHT) + face(PICCOLO, LEFT) + wait(40),
-        say(ANNOUNCER, "He's down! It's over! The champion of the World Tournament is SON GOKU!"),
-        say(PICCOLO, 'Hmph. You are still ahead of me. Not by much.'),
-        goku('That was great! Again next year?'),
-        say(PICCOLO, 'Count on it.'),
-        When(unset(WON_TOURNAMENT), raise_flag(WON_TOURNAMENT), *reward(PRIZE),
-             say(ANNOUNCER, 'And here is the prize money!'),
-             goku("Chi-Chi is going to be so happy. I'd better not lose it on the way.")),
-        b''.join(map(lower_flag, (*ROUNDS_TALKED, *ROUNDS_WON)))
-        + heal() + travel(TOURNAMENT_LANDING, *ARRIVAL)], won)
 
 
 def add_tournament(image, text):
     set_fighters(image)
+    champions.set_champions(image)
     invite(image, text)
     open_grounds(image, text)
     open_waiting_room(image, text)

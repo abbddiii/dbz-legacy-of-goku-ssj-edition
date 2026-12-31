@@ -42,7 +42,7 @@ Each flight starts with a full energy bar, and moving uses it up. If it runs out
 3. **The Saiyans.** The Lookout, the North woods, Pepper Town and the wastelands, then Nappa and Vegeta.
 4. **Namek.** The ruined village, the temple, the Ginyu Squad, Frieza's ship and Frieza.
 
-After the end the game goes on. Blue pads take Goku to his friends, and side quests on Earth can still be done. Fifteen of them show up in the journal once you have heard of them. [SIDEQUESTS.md](SIDEQUESTS.md) lists every one and gives away where they are. Go home once more after the end, too: Chi-Chi has news about a World Tournament.
+After the end the game goes on. Blue pads take Goku to his friends, and side quests on Earth can still be done. Fifteen of them show up in the journal once you have heard of them. [SIDEQUESTS.md](SIDEQUESTS.md) lists every one and gives away where they are. Go home once more after the end, too: Chi-Chi has news about a World Tournament. Whoever wins it can ask the announcer for stronger rivals.
 
 ## If you are stuck
 - Look in the journal first.

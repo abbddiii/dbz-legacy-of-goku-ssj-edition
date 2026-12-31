@@ -97,6 +97,7 @@ ATE_ISLAND_HERB, FOUND_BEANS, PICKED_NAMEK_HERB = 289, (290, 291), 292
 ROUNDS_TALKED = range(308, 311)
 ROUNDS_WON = range(311, 314)
 HEARD_OF_TOURNAMENT, WON_TOURNAMENT = 314, 315
+STRONG_RIVALS, BEAT_CHAMPIONS = 316, 317  # The first is up while they are the ones to fight.
 
 PICKED_HERBS = range(390, 396)  # In the places that herbs.py lists.
 

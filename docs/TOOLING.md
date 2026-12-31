@@ -44,7 +44,7 @@ All are in tools/.
 | homecoming.py | The ending, and what Goku can do after it |
 | **Beside the story** | |
 | sidequests.py, village.py, river.py, spirits.py, army.py, saplings.py | Side quests and old friends |
-| tournament.py | The World Tournament after the ending, see TOURNAMENT.md |
+| tournament.py, champions.py | The World Tournament after the ending and its stronger rivals, see TOURNAMENT.md |
 | house.py, herbs.py, fishing.py, heights.py | Small things to find, some of them only by flying |
 | lessons.py | The lines that explain the controls. key() gives a button's name the game's own color |
 | **Tools for chapters** | |
