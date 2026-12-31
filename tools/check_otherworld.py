@@ -10,10 +10,10 @@ import cast
 import check_story
 import flags
 import otherworld as chapter
-from check_story import EXPERIENCE, HEALTH, POINTS, STATS
 from emulator import A, B, DOWN, GOKU, LEFT, UP, check, read_build
 from kaioken import RED_GOKU
 from music import BROTHERS, DANCE
+from player import EXPERIENCE, HEALTH, POINTS, STATS
 from script import KAIOKEN, KAMEHAMEHA, SENZU_BEAN, SPIRIT_BOMB
 
 LOOK = GOKU + 0x14
