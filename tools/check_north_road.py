@@ -12,7 +12,7 @@ import flags
 import north_road as road
 import worldmap
 from check_otherworld import aside, leave, report, survive
-from emulator import A, DOWN, UP, check, read_build
+from emulator import A, DOWN, LEFT, UP, check, read_build
 from player import HEALTH, POINTS
 from script import DYNA_CAP, SENZU_BEAN
 
@@ -166,6 +166,29 @@ def checkup(p):
     check('the nurse fills his health', p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2))
 
 
+def see_town(p, inside):
+    p.press_until(lambda: p.flag(flags.IN_TOWN), 'the first sight of town')
+    p.e.run(40, inside)  # Away from the exit he came by.
+    p.free()
+
+
+def town_first(p):
+    """Come to town without the boy, be turned back twice, and do all there is beside the road."""
+    leave(p, TO_TOWN, atlas.STREET)
+    see_town(p, DOWN)
+    for _ in range(2):
+        p.go(60, 144)
+        p.e.run(60, LEFT)
+        p.press_until(p.reading, 'the closed road')
+        p.e.run(100)
+        p.e.capture('road-closed')
+        p.press_until(lambda: p.flag(flags.ASKED_FOR_BOY), "the policeman's words")
+        p.free()
+        p.set_flag(flags.ASKED_FOR_BOY, False)
+        check('the road west is closed without the boy', p.here() == atlas.STREET, p.here())
+    side_street(p)
+
+
 def way_back(p):
     p.press_until(lambda: p.flag(flags.PICCOLO_DEAD), 'the wastelands')
     p.free()
@@ -196,10 +219,10 @@ def play(core, raw):
     beat_wolves(p)
     p.use_pad(*road.PAD)
     p.free()
-    aside(p, find_boy)
-    leave(p, TO_TOWN, atlas.STREET)
-    p.press_until(lambda: p.flag(flags.IN_TOWN), 'the first sight of town')
-    p.free()
+    aside(p, town_first)
+    find_boy(p)
+    leave(p, TO_STREET, atlas.STREET)
+    see_town(p, UP)
     p.e.capture('road-street')
     check('the map of the Earth marks the town', p.flag(next(
         mark.visited for mark in worldmap.EARTH if mark.place == atlas.STREET)))
@@ -210,7 +233,6 @@ def play(core, raw):
     p.e.run(60)
     p.e.capture('road-news')
     p.free()
-    aside(p, side_street)
     leave(p, TO_WASTES, atlas.WASTES)
     p.e.run(60)
     aside(p, way_back)

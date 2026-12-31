@@ -41,7 +41,7 @@ Each flight starts with a full energy bar, and moving uses it up. If it runs out
 ## The story
 1. **Earth.** Roshi's Island, Goku's house and the woods, up to the fight with Raditz. The Old Wise Man in the tree stump opens the way there, once you have helped him and three people of the forest village.
 2. **The Other World.** King Yemma, Snake Way, HFIL and the training with King Kai.
-3. **The Saiyans.** The Lookout, the North woods, Pepper Town and the wastelands, then Nappa and Vegeta.
+3. **The Saiyans.** The Lookout, the North woods, Pepper Town and the wastelands, then Nappa and Vegeta. If the road out of Pepper Town is closed, look for a lost boy high up in the west of the North woods.
 4. **Namek.** The ruined village, the temple, the Ginyu Squad, where you play as Vegeta for a while, Frieza's ship, where you play as Gohan, and Frieza.
 
 ## After the story
