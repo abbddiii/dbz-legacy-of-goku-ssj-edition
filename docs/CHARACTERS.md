@@ -66,7 +66,7 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - Tien, native sprite 264 and portrait 135, and Chiaotzu, native sprite 65 and portrait 19. Not compared with period references.
 - Yamcha, native sprite 302 and portrait 159, and Puar, native sprite 233 and portrait 118. Buu's Fury draws Yamcha for a later saga, so his hair and clothes need checking against this one.
 - Neko the cat, sprite 325, portrait 175. Sprite from ALGE art 44. The portrait is ALGE portrait 60 doubled, so it is coarser than the others. Walking animation is converted but UNVERIFIED, because he sits still.
-- The old man of the forest, sprite 326, portrait 176. Sprite from ALGE art 81, which only stands. The portrait is ALGE portrait 75 doubled. Which art the original uses for him was judged by eye.
+- The Old Wise Man of the forest, sprite 326, portrait 176. Sprite from ALGE art 81, which only stands. The portrait is ALGE portrait 75 doubled. Which art the original uses for him was judged by eye.
 - Roshi's magazine, sprite 324, new art drawn by tools/drawings.py.
 - Healing herb, sprite 329, new art drawn by tools/drawings.py. The same herb also grows in the wastelands of the Saiyan chapter.
 - Small herb, sprite 382, new art drawn by tools/drawings.py. It grows where Goku finds a herb for his bag, and its picture there is the same drawing.
@@ -94,7 +94,7 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - The flowers, sprite 367, the toy boat, sprite 368, and the stepping stones, sprite 369, are new drawings by tools/drawings.py. No portrait.
 - The mother pterodactyl and the egg thief, sprite 370, portrait 197, from ALGE art 62 and portrait 80, with its standing, walking, hurt and biting poses. They share one look, as in the original. The portrait is the original's, doubled.
 - The egg, sprite 371, and the nest, sprite 372, are new drawings by tools/drawings.py. No portrait.
-- The old man across the river has the look of Neko's owner, sprite 326 and portrait 176. The original gives both the same portrait. Here they are brothers, because both can be met in the same game.
+- The old man across the river has the look of Neko's owner, sprite 326 and portrait 176. The original gives both the same portrait. Here they are brothers, because both can be met in the same game. Only the Old Wise Man teaches the Solar Flare now.
 
 ### Namek chapter
 VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in the captures of tools/check_namek.py (local/namek-*.png). All are candidates pending owner review and apply to this chapter only. No transformations.

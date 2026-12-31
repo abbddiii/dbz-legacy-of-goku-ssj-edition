@@ -47,6 +47,7 @@ All are in tools/.
 | homecoming.py | The ending, and what Goku can do after it |
 | earth.py | Flying over the whole Earth after the ending, and where he may land |
 | **Beside the story** | |
+| wise_man.py | The Old Wise Man's stump and house, and the way through them to Raditz |
 | sidequests.py, village.py, river.py, spirits.py, army.py, saplings.py | Side quests and old friends |
 | tournament.py, champions.py | The World Tournament after the ending and its stronger rivals, see TOURNAMENT.md |
 | creatures.py | The animals of the woods and of Namek, and the artifacts outside the temple |
@@ -137,6 +138,7 @@ Add to a pointer table with Image.extend_table. It copies the table to new space
 
 - tools/check_ways.py needs no emulator and takes a few seconds. It follows every exit and scripted trip of the story and checks that Goku can stand where he arrives, that nobody who is always there blocks his way to an exit, a region or a person, that the Scouter knows everyone he meets, and that no map's barrier has lost its furniture. Run it after changing a map or an exit, or after placing anyone.
 - Each chapter's check plays the ones before it too, so check_frieza.py runs them all, from check_story.py to check_ship.py. It takes a few minutes.
+- check_forest.py holds the steps through the woods and the village that check_story.py and check_sidequests.py share. It is not run by itself.
 - check_sidequests.py does every quest up to Raditz and then fights him.
 - tools/check_saves.py loads saves from an earlier build, which players carry over. It checks that nothing in them changes, that Goku can walk on and that the journal knows how far he is. The other checks leave a save for each save pad they use, in a folder of local/saves for each build. Copy that folder to local/old-saves when a build goes out to players.
 - tools/check_random.py lets a player who presses anything loose from those saves, with exits, menus, fights and saving. It checks that the game still runs, that Goku can walk and that what he saved loads. Its runs differ, and a failure names the seed that repeats it. VERIFIED on 2026-12-30 that it notices Goku inside a wall. A longer one-off version of it found nothing broken in about 220 short games, begun at every map of the story, before bosses, and with Sue following.

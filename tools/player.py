@@ -114,6 +114,9 @@ class Player:
     def health(self):
         return struct.unpack('<h', self.e.read(HEALTH, 2))[0]
 
+    def most_health(self):
+        return struct.unpack('<h', self.e.read(HEALTH + 2, 2))[0]
+
     def flying(self):
         return self.e.word(self.e.word(self.e.player() + ACTION)) >= NEW_SPACE
 
@@ -732,7 +735,7 @@ class Player:
                 self.go_back(place)
                 continue
             self.e.tap(A, 30)
-            healed = self.health() == struct.unpack('<h', self.e.read(HEALTH + 2, 2))[0]
+            healed = self.health() == self.most_health()
             self.e.run(240)
             self.e.tap(A)
             self.e.run(40, UP)

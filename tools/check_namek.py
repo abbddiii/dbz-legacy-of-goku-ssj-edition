@@ -73,7 +73,7 @@ def trip(p):
     p.free()
     e.capture('namek-lab')
     missing = {mark.place for mark in worldmap.EARTH if not p.flag(mark.visited)}
-    check('the map of the Earth marks where he has been', missing == {atlas.VILLAGE}, missing)
+    check('the map of the Earth marks where he has been', not missing, missing)
     use_computer(p)
     print('Goku leaves Earth with', report(p))
     p.talk(cast.BRIEF, lambda: p.here() == atlas.GOKUS_SHIP)

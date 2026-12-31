@@ -5,12 +5,11 @@ for its own places.
 """
 from atlas import ISLAND, NORTH_WOODS, TOWN, UPSTAIRS
 from cast import (CAPSULE, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO, PRINCESS_SNAKE, PUAR,
-                  ROSHI, TIEN, WISE_MAN, YAMCHA)
+                  ROSHI, TIEN, YAMCHA)
 from enemies import SNAKE_TYPE
-from flags import (ASKED_FOR_MAGAZINES, ASKED_FOR_NEKO, ATE_WOODS_HERB, BEAT_SNAKE, DANCED,
-                   FOUND_CAPSULES, FOUND_MAGAZINES, FOUND_NEKO, HEARD_OF_ROBBERS, HOME_AGAIN,
-                   MET_TIEN, MET_YAMCHA, PICCOLO_DEAD, RETURNED_MAGAZINES, RETURNED_NEKO,
-                   SAVED_BANK, SNAKE_OVER)
+from flags import (ASKED_FOR_MAGAZINES, ATE_WOODS_HERB, BEAT_SNAKE, DANCED, FOUND_CAPSULES,
+                   FOUND_MAGAZINES, FOUND_NEKO, HEARD_OF_ROBBERS, HOME_AGAIN, MET_TIEN,
+                   MET_YAMCHA, PICCOLO_DEAD, RETURNED_MAGAZINES, SAVED_BANK, SNAKE_OVER)
 from lessons import BAG
 from music import DANCE
 from places import Place, once, until
@@ -60,7 +59,7 @@ def add_friends(image, text, woods):
     meet_tien(Place(image, text, woods[0]))
     lose_neko(Place(image, text, woods[2]))
     add_capsule(image, text, 0, woods[0], (344, 56))
-    meet_wise_man(Place(image, text, woods[4]))
+    grow_herb(Place(image, text, woods[4]))
     meet_yamcha(Place(image, text, woods[5]))
 
 
@@ -93,31 +92,7 @@ def lose_neko(ledges):
     ledges.save()
 
 
-def meet_wise_man(glade):
-    glade.person(WISE_MAN, (56, 104), [
-        When(flag(RETURNED_NEKO),
-             *until_home(
-                 [say(WISE_MAN, 'Neko likes you, and he is a fine judge of people. You will find '
-                                'your son.')],
-                 [say(WISE_MAN, 'You found your son, I hear. Neko never doubted it.')])),
-        When(both(flag(FOUND_NEKO), unset(RETURNED_NEKO)),
-             say(WISE_MAN, 'Neko! There you are, you little rascal!'),
-             say(NEKO, 'Purrr...'),
-             *until_home(
-                 [say(WISE_MAN, 'You stopped to help a cat while your own heart is heavy. Let me '
-                                'ease it, and show you how to use your strength.')],
-                 [say(WISE_MAN, 'A strong man who stops to help a cat! Let me show you how to use '
-                                'that strength.')]),
-             raise_flag(RETURNED_NEKO), *reward(2),
-             *until_home(
-                 [say(WISE_MAN, 'Take these herbs too. The road gets rough from here.')],
-                 [say(WISE_MAN, 'Take these herbs too. You never know when you need them.')]),
-             give_item(HERBS) + wait(60) + give_item(HERBS)),
-        When(unset(FOUND_NEKO),
-             say(WISE_MAN, 'Have you seen a small black cat? Neko wandered off to the ledges '
-                           'by the river, north of here. My legs are too old to follow.'),
-             raise_flag(ASKED_FOR_NEKO))])
-    glade.person(NEKO, (84, 112), when=once(RETURNED_NEKO), steps=[say(NEKO, 'Meow!')])
+def grow_herb(glade):
     # Two clearings of fights come before this one, and the save pad only after the next.
     glade.person(HERB, (192, 104), when=until(ATE_WOODS_HERB), steps=[
         play_sound(FANFARE), say(GOKU, 'A healing herb! *munch munch* I feel great again!'),

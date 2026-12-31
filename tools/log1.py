@@ -139,6 +139,16 @@ def flip(tile, across, down):
     return b''.join(rows[::-1] if down else rows)
 
 
+def crop(source, left, top, right, bottom):
+    """A part of a map, given in tiles."""
+    def cut(tiles):
+        return [tile for y in range(top, bottom)
+                for tile in tiles[y*source.width + left:y*source.width + right]]
+
+    return Map(right - left, bottom - top, [cut(layer) for layer in source.layers],
+               cut(source.walk), cut(source.air), cut(source.shots), source.colors)
+
+
 def tile_set(data, record):
     address, layers = unpack_from('<2I', data, record)
     raw = unpack(data[address-BASE:address-BASE+0x10000], layers)

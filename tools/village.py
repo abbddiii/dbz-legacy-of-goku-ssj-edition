@@ -87,7 +87,10 @@ def add_sue(village):
     village.person(SUES_FATHER, (128, 248), [
         When(flag(SUE_HOME),
              say(SUES_FATHER, 'If you ever have a daughter, you will understand.'),
-             say(GOKU, 'I have a son. He climbs everything, too!')),
+             say(GOKU, 'I have a son. He climbs everything, too!'),
+             *until_home(
+                 [say(SUES_FATHER, "The Old Wise Man might know where he is. They say you have to "
+                                   "yell 'North Star' at his door. I never dared!")], [])),
         When(LEADING_SUE,
              say(SUES_FATHER, 'Sue! There you are! I nearly went up those cliffs myself!'),
              say(SUE, 'Goku saved me, Papa! He punched the wolves and brought me all the way '
