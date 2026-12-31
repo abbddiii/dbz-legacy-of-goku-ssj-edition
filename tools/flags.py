@@ -11,7 +11,7 @@ RETAIL = 223, *range(187, 216)  # Scripts of Buu's Fury use these.
 REUSED = *range(55, 70), *range(77, 95), *range(96, 107)
 
 # Older saves may have these up, from things that are gone. Don't use them again.
-RETIRED = 270, 343, 344, *range(380, 385), 397
+RETIRED = 270, *range(286, 289), 343, 344, *range(380, 385), 397
 
 # The story, up to King Yemma.
 MET_BULMA, MET_KRILLIN, MET_GOHAN = 158, 159, 160
@@ -102,7 +102,6 @@ PASSED_QUIZ = 387
 
 # On Namek.
 PLANTED, SAVED_TREES, ASKED_FOR_TREES = range(372, 376), 376, 377
-FOUND_NAMEK_BOY, NAMEK_BOY_HOME, MISSED_NAMEK_BOY = 286, 287, 288
 ATE_ISLAND_HERB, FOUND_BEANS, PICKED_NAMEK_HERB = 289, (290, 291), 292
 
 # The World Tournament after the story. The first two rows are lowered when it ends.
