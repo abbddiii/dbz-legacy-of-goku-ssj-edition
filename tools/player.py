@@ -515,6 +515,9 @@ class Player:
         dx, dy, route = abs(x - here[0]), abs(y - here[1]), []
         if dx < 10 and dy < 14:
             self.step_back(here)
+            if self.e.position() == here:  # A corner holds him, and a blow gets him out.
+                self.e.tap(DOWN if y > here[1] else UP, 8)
+                self.e.tap(A, 14)
         elif dx + dy > 40 and self.open(x//8, y//8):
             route = self.route(x, y, tight=self.tight)
             if not route:

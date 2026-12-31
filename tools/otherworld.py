@@ -8,9 +8,10 @@ from struct import pack
 from atlas import (BEND, GROVE, HFIL_BRIDGE, HFIL_FALLS, HFIL_LANDING, HFIL_LEDGES, KAIS_HOUSE,
                    KAIS_PLANET, LAKE, LEDGE, LOOKOUT, MAZE, NORTH_WOODS, ORCHARD, ORIGINALS, PALACE,
                    SHORE, SIDE_PATHS, SNAKE_WAY)
-from cast import (BARRIER, BUBBLES, FALLEN_RADITZ, GOKU, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ,
-                  ZOMBIE)
-from enemies import BANDITS, RADITZ_TYPE, ROBBER_TYPE, SNAKE_TYPE, WOLF_TYPE, ZOMBIE_TYPE
+from cast import (BARRIER, BUBBLES, CLOUD, FALLEN_RADITZ, GOKU, GOZ, GREGORY, KAMI, KING_KAI, MEZ,
+                  RADITZ, ZOMBIE)
+from enemies import (BANDITS, CLOUD_TYPE, RADITZ_TYPE, ROBBER_TYPE, SNAKE_TYPE, WOLF_TYPE,
+                     ZOMBIE_TYPE)
 from flags import (BACK_ON_EARTH, BEAT_BROTHER, BUBBLES_RAN, CAUGHT_GOZ, FELL, FOUND_BROTHER,
                    GOZ_LEFT_BEND, GOZ_LEFT_LEDGE, GREGORY_RAN, GREGORY_STARTED, LANDED_IN_HFIL,
                    LEFT_HFIL, LONG_WALK, MET_KAI, MET_MEZ, PICCOLO_DEAD, PICKED_FRUIT,
@@ -30,7 +31,11 @@ from steps import goku
 
 # The barrier around King Yemma's tree.
 FENCE = [(432, 250), (432, 264), (448, 274), (464, 274), (480, 264), (480, 250)]
-SIDE_PATH_ZOMBIES = [(130, 120)], [(120, 264)], [(120, 200), (220, 200), (170, 210)]
+# Zombies come from Buu's Fury. The original has only angry spirits here, fourteen of them.
+DEAD, ANGRY = (ZOMBIE_TYPE, ZOMBIE), (CLOUD_TYPE, CLOUD)
+SIDE_PATH_ENEMIES = ([(ANGRY, (130, 120))],
+                     [(DEAD, (120, 264)), (ANGRY, (170, 200))],
+                     [(DEAD, (120, 200)), (ANGRY, (220, 200)), (ANGRY, (170, 210))])
 WASTES_START = 150, 250  # Where the next chapter begins.
 TRAINING, REMATCH = 10, 5
 
@@ -94,10 +99,10 @@ def fill_landing(image, text):
              say(MEZ, 'Goz is on the path to the right. He never waits long.'))])
     landing.save()
     # A dead end to grow stronger in.
-    for key, spots in zip(SIDE_PATHS, SIDE_PATH_ZOMBIES):
+    for key, enemies in zip(SIDE_PATHS, SIDE_PATH_ENEMIES):
         side = open_place(image, text, key)
-        for spot in spots:
-            side.enemy(ZOMBIE_TYPE, ZOMBIE, spot, when=leads_no_one())  # They let a spirit pass.
+        for enemy, spot in enemies:
+            side.enemy(*enemy, spot, when=leads_no_one())  # They let a spirit pass.
         side.save()
 
 
@@ -120,8 +125,8 @@ def fill_race(image, text):
     ledge.person(GOZ, (190, 90), when=both(flag(GOZ_LEFT_BEND), unset(GOZ_LEFT_LEDGE)), steps=[
         say(GOZ, 'Still behind me? I even stopped for a nap!'),
         raise_flag(GOZ_LEFT_LEDGE), reload(LEDGE)])
-    for spot in (110, 120), (60, 100):
-        ledge.enemy(ZOMBIE_TYPE, ZOMBIE, spot)
+    ledge.enemy(*DEAD, (110, 120))
+    ledge.enemy(*ANGRY, (60, 100))
     ledge.reroute(HFIL_LEDGES, LAKE, (170, 224))
     ledge.save()
 
@@ -147,8 +152,8 @@ def fill_race(image, text):
 
 def fill_orchard(image, text):
     shore = open_place(image, text, SHORE)
-    for spot in (150, 180), (200, 80):
-        shore.enemy(ZOMBIE_TYPE, ZOMBIE, spot)
+    shore.enemy(*DEAD, (150, 180))
+    shore.enemy(*ANGRY, (200, 80))
     shore.reroute(HFIL_LEDGES, LAKE, (30, 200))
     shore.reroute(HFIL_BRIDGE, ORCHARD, (24, 236))
     shore.save()
@@ -318,6 +323,8 @@ def add_otherworld(image, text, alge):
     name_place(image, KAIS_PLANET, "King Kai's Planet")
     name_place(image, SNAKE_WAY, 'Snake Way')
     tune(image, ZOMBIE_TYPE, experience=30, hp=45, level=5, strength=12, power=0, endurance=6)
+    tune(image, CLOUD_TYPE, like=BANDITS, level=4, hp=30, experience=25, strength=11, power=0,
+         endurance=5)
     tune(image, SNAKE_TYPE, like=BANDITS, level=6, hp=110, experience=90, strength=12, power=0,
          endurance=5)
     tune(image, ROBBER_TYPE, like=BANDITS, level=5, hp=45, experience=60, strength=11, power=0,
