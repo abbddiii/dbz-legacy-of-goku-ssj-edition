@@ -500,11 +500,11 @@ class Player:
         raise SystemExit('The game froze' if frozen else 'Goku is stuck, or still talking')
 
     def can_walk(self):
-        """Whether Goku can leave the spot he stands on."""
+        """Whether Goku can leave the spot he stands on. A blow may hold him for a moment."""
         start, here = self.e.state(), self.e.position()
         for way in (DOWN, UP, LEFT, RIGHT):
             self.e.restore(start)
-            self.e.run(16, way)
+            self.e.run(60, way)
             if math.dist(here, self.e.position()) > 12:
                 break
         moved = math.dist(here, self.e.position()) > 12

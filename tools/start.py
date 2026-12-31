@@ -8,6 +8,7 @@ from arrival import add_arrival
 from art import Art
 from casting import add_cast
 from creatures import add_creatures
+from drops import remove_gear
 from earth import add_earth
 from film import add_player, add_wish
 from fishing import add_big_fish
@@ -88,6 +89,7 @@ def build(games):
     add_scouter(image)
     skies = [plain_sky(image, text, key) for key in (HOME, *RIVERBANKS)]
     add_truce(image, add_flying(image, skies + namek_skies(image, text, games['ALGE'])))
+    remove_gear(image)
     add_second_run(image, text)
     mark_earth(image)
     film_player = add_player(image)
