@@ -29,6 +29,7 @@ VEGETA_BEATEN, APE_BEATEN, TAIL_CUT, SPARED, VEGETA_GONE = range(224, 229)
 GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
 BEAMS_MET, APE_TALKED = 305, 307  # Before Vegeta changes, and before he attacks.
 KAI_CALLED = 420  # Just before the battlefield.
+SAW_CRAB = 421  # The big one by Goku's house.
 SAW_SAIBAMEN, SAW_YAMCHA, SAW_TIEN, FELT_GOHAN = range(381, 385)
 
 # Namek, up to the temple.

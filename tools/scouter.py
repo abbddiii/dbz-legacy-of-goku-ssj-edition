@@ -14,7 +14,6 @@ FIRST_TEXT, LAST_TEXT = 0x3DA, 0x4A1  # The original's names and descriptions of
 # Where the Scouter gets a person's numbers. A person who never fights shows question marks.
 UNKNOWN, GOKU = -1, -2
 YEMMAS_HELPERS = Look(304, 161), Look(305, 162)
-GUNMAN, MERCENARY, BOMBER = Look(137, 0), Look(190, 0), Look(34, 0)
 # What lies around is no person, and can't be scanned.
 THINGS = (cast.BEAM, cast.MAGAZINE, cast.HERB, *cast.ARTIFACTS, cast.CAPSULE, cast.FLOWERS,
           cast.BOAT, cast.STEPPING_STONE, cast.EGG, cast.NEST, *cast.SAPLINGS,
@@ -48,11 +47,6 @@ ENTRIES = [
     ('Raditz', "A Saiyan warrior, and Goku's older brother.",
      [(cast.RADITZ, enemies.RADITZ_TYPE), (cast.RADITZ, enemies.TOURNAMENT_TYPES[0]),
       (cast.FALLEN_RADITZ, UNKNOWN)]),
-    ('Bandit', 'They live in the woods and rob travelers.', [(cast.BANDIT, enemies.BANDITS)]),
-    ('Gunman', 'He shoots from far away. Get close to him quickly.', [(GUNMAN, enemies.GUNMEN)]),
-    ('Bomber', 'He throws explosives. Keep moving!', [(BOMBER, enemies.BOMBERS)]),
-    ('Mercenary', 'A soldier for hire who carries a rocket launcher.',
-     [(MERCENARY, enemies.MERCENARIES)]),
     ('Tien', 'He was once a rival of Goku and is now a loyal friend. He has a third eye.',
      looks(cast.TIEN)),
     ('Chiaotzu', 'A small fighter with psychic powers. He is always near Tien.',
@@ -70,8 +64,14 @@ ENTRIES = [
     ('Wolf', 'A wild wolf. It hunts in a pack.',
      [(cast.WOLF, enemies.WOLF_TYPE), (cast.WOLF, enemies.BANDITS),
       (cast.WOLF, enemies.STRAY_TYPE)]),
+    ('Snake', 'It hides in the grass of the woods.', [(cast.VIPER, enemies.VIPER_TYPE)]),
+    ('Squirrel', 'It gets angry when somebody comes near its nuts.',
+     [(cast.SQUIRREL, enemies.SQUIRREL_TYPE)]),
+    ('Giant Crab', "It lives by the lake near Goku's house. Gohan likes to feed it.",
+     [(cast.CRAB, enemies.CRAB_TYPE)]),
     ('Pterodactyl', 'A flying dinosaur that nests high up on the cliffs.',
-     [(cast.PTERODACTYL, enemies.THIEF_TYPE)]),
+     [(cast.PTERODACTYL, enemies.THIEF_TYPE),
+      (cast.PTERODACTYL, enemies.WOODS_PTERODACTYL_TYPE)]),
     ('Piccolo', 'Once an enemy of Goku. He joined him to fight Raditz, and he trained Gohan.',
      [(cast.PICCOLO, UNKNOWN), (cast.PICCOLO, enemies.TOURNAMENT_TYPES[2])]),
     ('King Yemma', 'A giant ogre who judges everyone who enters the Other World.',
@@ -149,7 +149,7 @@ ENTRIES = [
     ('Namekian Pterodactyl', 'It nests on the cliffs of Namek, and chases whoever comes close.',
      [(cast.PTERODACTYL, enemies.PTERODACTYL_TYPE)]),
     ('Dinosaur', 'It eats plants, but hates to be woken up.',
-     [(cast.DINOSAUR, enemies.DINOSAUR_TYPE)]),
+     [(cast.DINOSAUR, enemies.WOODS_DINOSAUR_TYPE), (cast.DINOSAUR, enemies.DINOSAUR_TYPE)]),
 ]
 
 
