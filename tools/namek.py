@@ -79,8 +79,8 @@ def leave_earth(image, text):
              When(first_choice(), travel(GOKUS_SHIP, 152, 200)))])
     lab.scene([
         face(PLAYER, LEFT), face(BRIEF, RIGHT),
-        say(BRIEF, 'Goku! Out of the hospital already? You looked like a mummy last week!'),
-        goku("Korin sent me Senzu Beans. I'm all better! Did the others leave yet?"),
+        say(BRIEF, 'Goku! Out of the hospital already? You looked like a mummy yesterday!'),
+        goku("Senzu Beans. I'm all better! Did the others leave yet?"),
         say(BRIEF, 'Days ago. The Dragon Balls of Namek are the only hope for your friends now.'),
         goku("Then I have to catch up. Is that my ship?"),
         say(BRIEF, 'It is! Built for one, with a very good coffee machine. Talk to me when you '

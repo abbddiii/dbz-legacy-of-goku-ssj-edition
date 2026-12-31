@@ -12,6 +12,7 @@ The chapter after RADITZ.md, from King Yemma's office to Kami's Lookout. It foll
 | 6 | King Kai's planet | Goku learns the Kamehameha, the Kaio-ken and the Spirit Bomb, and gets 10 stat points and news of the wish that revives him. | The talk ends |
 | 7 | Kami's Lookout | The halo is gone. Kami sends him to his friends. | Start of the next chapter |
 
+King Yemma asks whether Goku will make trouble like his brother, and Goku takes the red lake by the bone fence for juice. Both jokes are the original's, in our own words.
 A path from the landing leads up through three clearings with zombies, for players who want to grow stronger.
 Below the orchard is a grove with a save pad, where Raditz waits for a rematch. Beating him alone gives 5 stat points. Goku can leave HFIL without meeting him. Goz mentions him after the race.
 

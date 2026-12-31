@@ -78,7 +78,7 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - Korin, native sprite 165 and portrait 89, and Mr. Popo, native sprite 193 and portrait 99.
 - Bank robbers, sprite 330, portrait 179. Sprite from ALGE art 67, portrait from ALGE 86, not shown because they do not speak.
 - Police of Pepper Town, sprite 331, portrait 180. Sprite from ALGE art 16, which only stands, and portrait from ALGE 24.
-- The nurse of Pepper Town, sprite 383, portrait 201, from ALGE art 57 and portrait 74, the original's own nurse. She only stands. The portrait is the original's, doubled.
+- The nurse of Pepper Town, who also looks after Goku in the hospital before Namek, sprite 383, portrait 201, from ALGE art 57 and portrait 74, the original's own nurse. She only stands. The portrait is the original's, doubled.
 - Townspeople, native sprites 36, 37, 69 and 101 with portraits 14, 15, 21 and 33. Buu's Fury uses them for its own towns.
 - The boy on the ledge, sprite 343, portrait 182, from ALGE art 3 and portrait 7. His mother, sprite 344, portrait 183, from ALGE art 49 and portrait 64. Both only stand. Which art the original uses for them was judged by eye.
 - The inventor who collects capsules, native sprite 19 with portrait 120. Not compared with the original's townsman.

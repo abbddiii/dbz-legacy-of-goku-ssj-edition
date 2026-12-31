@@ -21,7 +21,7 @@ from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, blast,
                     first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag, say,
                     stand_up, travel, unset, vanish, wait, walk, wear)
 from sidequests import MAGAZINE_TALK, add_friends, add_magazines
-from steps import reward
+from steps import goku, reward
 from village import ENTRANCE, add_village
 
 CRATER_RIM = 46  # A row of cells.
@@ -275,13 +275,18 @@ def fill_other_world(image, text):
                   'with King Kai. He can make you strong enough.'),
         say(GOKU, "Someone even stronger to train with? I'm on my way!"),
         face(PLAYER, UP),
-        say(YEMMA, 'Hold on! You can keep your body, because Kami asked so nicely.'),
+        say(YEMMA, 'Hold on! Your brother came through an hour ago, and he broke two of my chairs. '
+                   "You won't make trouble too, will you?"),
+        goku('Me? No, sir! I only ever break things by accident.'),
+        say(YEMMA, 'Good. You can keep your body, because Kami asked so nicely.'),
         say(YEMMA, 'King Kai lives at the end of Snake Way. In a hundred million years, nobody '
                    'but me has made it that far. Good luck!'),
         say(YEMMA, 'Talk to my assistants before you go. They can save your place in the book.'),
         vanish(KAMI) + raise_flag(MET_YEMMA)], unset(MET_YEMMA))
     office.person(KAMI, (264, 416), when=until(MET_YEMMA))
-    office.desk([say(YEMMA, 'Snake Way is out front. Try not to fall off.')],
+    office.desk([say(YEMMA, 'Snake Way is out front. Try not to fall off.'),
+                 say(YEMMA, 'And now hush. Three thousand spirits to go before lunch, and somebody '
+                            'spilled tea on the letter G.')],
                 (161, 353, 304, 368))
     office.save()
 
