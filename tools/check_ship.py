@@ -80,6 +80,7 @@ def fight_officers(p):
 def explore_ship(p):
     p.press_until(lambda: p.flag(flags.SAW_SHIP), 'seeing the ship')
     p.free()
+    aside(p, check_heights.over_islands)
     p.spend_points()
     p.go(*chapter.CRATER_PAD, frames=9000, reach=110)
     p.use_pad(*chapter.CRATER_PAD)
