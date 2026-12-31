@@ -18,6 +18,7 @@ from gohan import FALL as GOHAN_FALLS, add_gohan
 from heights import add_heights, namek_skies
 from herbs import add_herbs
 from homecoming import add_homecoming
+from hospital import add_hospital
 from house import fill_house
 from journal import add_journal
 from kaioken import add_kaioken
@@ -65,6 +66,7 @@ def build(games):
     add_frieza(image, text, games['ALGE'])
     add_homecoming(image, text)
     add_tournament(image, text)
+    add_hospital(image, text)
     add_earth(image, text)
     add_kaioken(image, art)
     add_vegeta(image, text, games['ALGE'])

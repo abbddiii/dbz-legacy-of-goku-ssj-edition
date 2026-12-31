@@ -91,7 +91,7 @@ UNVERIFIED which of the original's items are its flight charges. Kinds 0x20 and 
 ## Choices made for the owner to review
 - The boy on the far island is not in the original. The original has only items there.
 - Namek uses the original's own maps, because Buu's Fury has no Namek. Grass and sky use the closest colors in its palette.
-- The original opens with Goku in the hospital. Dr. Brief mentions it instead.
+- The original tells of Goku's stay in a hospital but has no map for it. He wakes up in the infirmary of Buu's Fury's tournament, see tools/hospital.py. That Senzu Beans heal him there follows the show.
 - The original has no save pads. One from Buu's Fury is drawn beside the landing place.
 - Frieza's soldiers stand where the original has them. They are weak for their level, because they follow Goku across the whole map and shoot.
 - The temple and its warp pads are the original's. Its map has more different tiles than fit, so the rarest ones look like their most similar neighbors.
