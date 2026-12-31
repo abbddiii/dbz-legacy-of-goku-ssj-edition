@@ -31,6 +31,7 @@ from script import Text
 from river import RIVERBANKS
 from story import add_story
 from tools.webfoot.formats import bps
+from tournament import add_tournament
 from truce import add_truce
 from worldmap import mark_earth
 
@@ -52,6 +53,7 @@ def build(games):
     add_ship(image, text, games['ALGE'])
     add_frieza(image, text, games['ALGE'])
     add_homecoming(image, text)
+    add_tournament(image, text)
     add_kaioken(image, art)
     add_solar_flare(image)
     add_spirit_bomb(image)

@@ -49,6 +49,10 @@ CORRIDOR, CHAMBER, THRONE, ARMORY = (21, 15), (21, 16), (21, 17), (21, 18)
 OUTPOST, BARRACKS, EMPTY_HOUSE = (21, 19), (21, 21), (20, 8)
 PLAINS, DYING_PLAINS = (21, 23), (21, 25)
 
+# The World Tournament after the ending, where Buu's Fury has its own.
+TOURNAMENT_LANDING, GROUNDS, COURTYARD = (7, 1), (7, 2), (7, 3)
+INFIRMARY, WAITING_ROOM, ARENA = (7, 4), (7, 5), (7, 6)
+
 # Out of reach, because the ways there are closed or lead elsewhere. A new place can have one.
 CITY, CAVE, DEEP_WOODS = (2, 33), (2, 90), (2, 15)
 FAR_BANKS, DEEPER = [(15, 18), (15, 17)], (15, 12)

@@ -70,6 +70,8 @@ QUESTS = [
      ON_NAMEK),
     ('Find who fled from the empty house on Namek', flags.MISSED_NAMEK_BOY, flags.NAMEK_BOY_HOME,
      ON_NAMEK),
+    ('Win the World Tournament. The announcer in Pepper Town knows more',
+     flags.HEARD_OF_TOURNAMENT, flags.WON_TOURNAMENT, flag(flags.STORY_OVER)),
 ]
 
 

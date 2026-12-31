@@ -22,6 +22,8 @@ Which song of Buu's Fury plays where. The numbers are those of its own table, an
 | Namek: the valley of the Ginyu Squad | 47 | The Rocky Canyon |
 | Namek: the crater with Frieza's ship, both plains | 20 | Inside Majin Buu |
 | Inside Frieza's ship | 1 | Babidi's ship |
+| The World Tournament: the grounds and the courtyard | 6 | The same |
+| The World Tournament: the infirmary, the waiting room and the arena | 50 | The same |
 
 ## Fights and scenes
 | When | Song | In Buu's Fury |
@@ -36,6 +38,8 @@ Which song of Buu's Fury plays where. The numbers are those of its own table, an
 | Captain Ginyu | 51 | The World Tournament |
 | Frieza's first three forms | 23 | The last fight on the Planet of the Kais |
 | The Super Saiyan against Frieza | 14 | The Spirit Bomb that ends Buu |
+| The first two rounds of the tournament | 50 | The World Tournament |
+| The final against Piccolo | 51 | The World Tournament |
 
 VERIFIED that no map is silent, by reading the song of each one from the build. VERIFIED that every song that tools/music.py picks for Namek and the fights is still playing after three and a half minutes, in a one-off check. Numbers 35 and 45 fall silent for a moment before they start again. VERIFIED that each fight in the second table plays its song, in the checks of its chapter, and that the map's own song is back after Raditz's visit and after the two fights in the Other World.
 UNVERIFIED how the songs suit their places to a listener. They were chosen by where Buu's Fury uses them, and by their loudness and speed, not by ear.
