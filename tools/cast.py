@@ -65,3 +65,5 @@ PLAYED_GOHAN = Look(394, ARMORED_GOHAN.portrait)
 FALLEN_NAMEK_VEGETA = Look(395, NAMEK_VEGETA.portrait)
 DINOSAUR, TURTLE = Look(396, 0), Look(397, 0)
 VIPER, SQUIRREL, CRAB = (Look(398 + n, 0) for n in range(3))
+# On Namek, where many live on one map and the big ones would not all fit.
+NAMEK_PTERODACTYL, SMALL_DINOSAUR = Look(401, 0), Look(402, 0)

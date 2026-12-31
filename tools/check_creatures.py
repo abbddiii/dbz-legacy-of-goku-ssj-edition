@@ -17,7 +17,7 @@ def clear_ledge(p, name):
     def fight(_):
         end = p.e.frame + 9000
         while p.health() > 0 and p.e.frame < end:
-            near = [(x, y) for who in (cast.PTERODACTYL, cast.DINOSAUR)
+            near = [(x, y) for who in (cast.NAMEK_PTERODACTYL, cast.DINOSAUR, cast.SMALL_DINOSAUR)
                     for x, y in p.find(who, standing=True)
                     if left <= x < right and top <= y < bottom]
             if not near:

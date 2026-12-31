@@ -5,7 +5,8 @@ has them. Only a flying Goku gets to the artifacts there. The third one is insid
 namek.py.
 """
 from atlas import HOME, NAMEK_LANDING, RIVER, TEMPLE_GATE, WOODS
-from cast import ARTIFACTS, CRAB, DINOSAUR, PTERODACTYL, SQUIRREL, VIPER, WOLF
+from cast import (ARTIFACTS, CRAB, DINOSAUR, NAMEK_PTERODACTYL, PTERODACTYL, SMALL_DINOSAUR,
+                  SQUIRREL, VIPER, WOLF)
 from enemies import (BANDITS, CRAB_TYPE, DINOSAUR_TYPE, PTERODACTYL_TYPE, SQUIRREL_TYPE,
                      VIPER_TYPE, WOODS_DINOSAUR_TYPE, WOODS_PTERODACTYL_TYPE)
 from flags import FOUND_ARTIFACTS, SAW_CRAB
@@ -66,9 +67,9 @@ def fill_namek(image, text):
     for key, (pterodactyls, dinosaurs) in ON_NAMEK.items():
         place = Place(image, text, key)
         for spot in pterodactyls:
-            place.enemy(PTERODACTYL_TYPE, PTERODACTYL, spot)
+            place.enemy(PTERODACTYL_TYPE, NAMEK_PTERODACTYL, spot)
         for spot in dinosaurs:
-            place.enemy(DINOSAUR_TYPE, DINOSAUR, spot)
+            place.enemy(DINOSAUR_TYPE, SMALL_DINOSAUR if key == NAMEK_LANDING else DINOSAUR, spot)
         if key == TEMPLE_GATE:
             for artifact, found, (spot, words) in zip(ARTIFACTS, FOUND_ARTIFACTS, OUTSIDE):
                 place.person(artifact, spot, when=until(found), steps=[
