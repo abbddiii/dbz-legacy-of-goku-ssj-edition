@@ -191,7 +191,7 @@ def fill_rooms(image, text, alge):
     throne = open_original(image, text, alge, THRONE, [
         door(way_out, DOWN, CORRIDOR, (240, 72))], song=SPACESHIP)
     throne.desk([
-        goku('Somebody blew a hole in the window. I could practice on the guards outside.\n'
+        goku('A hole in the window! Practice on the guards?\n'
              '- Fly out.\n- Stay.'),
         When(first_choice(), travel(SHIP_CRATER, 280, 272))], (108, 80, 240, 136))
     throne.desk([goku("A chair that flies? I guess Frieza doesn't like to walk.")],

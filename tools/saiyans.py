@@ -147,7 +147,8 @@ def lose_nappa(field):
 def fight_vegeta(field):
     waiting = both(flag(NAPPA_DEAD), unset(CHALLENGED))
     field.person(VEGETA, RIVAL, when=waiting, steps=[
-        say(VEGETA, 'I am the prince of all Saiyans. You should kneel while you still can.\n'
+        say(VEGETA, 'I am the prince of all Saiyans.'),
+        say(VEGETA, 'You should kneel while you still can.\n'
                     "- Let's settle this.\n- Not yet."),
         When(first_choice(),
              say(KRILLIN, "Goku, catch! It's the last bean Korin gave us!"),
