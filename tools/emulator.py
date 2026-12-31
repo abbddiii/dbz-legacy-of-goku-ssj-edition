@@ -13,6 +13,9 @@ B, SELECT, START, UP, DOWN, LEFT, RIGHT, A, L, R = 0, 2, 3, 4, 5, 6, 7, 8, 10, 1
 # Buu's Fury memory. The save block is what the game writes to the battery.
 SAVE, SAVE_SIZE, MAP, PLAYER = 0x03001068, 0x8A8, 0x0300197C, 0x03002BE0
 GOKU = SAVE + 0x4F8
+# What the core reports when the game follows an empty pointer. Address 0 is the console's own
+# program, which reads differently from one emulator to the next, so the game may go on here.
+FAULTS = 'Bad BIOS Load', 'Jumped to invalid address'
 
 
 class Game(c.Structure):
@@ -28,18 +31,32 @@ class Layout(c.Structure):
     _fields_ = [('descs', c.POINTER(Descriptor)), ('count', uint)]
 
 
+class Log(c.Structure):
+    _fields_ = [('write', c.CFUNCTYPE(None, c.c_int, c.c_char_p, ptr, ptr))]
+
+
 class Emulator:
     """One game. The core keeps global state, so a new instance replaces the last one."""
 
     def __init__(self, core, raw, battery=None):
         self.lib, self.keep, self.memory = c.CDLL(str(core)), [], {}
         self.keys, self.image, self.maps, self.frame = (), None, [], 0
+        self.fault = None
 
         def register(name, result, *args):
             def wrap(fn):
                 self.keep.append(c.CFUNCTYPE(result, *args)(fn))
                 getattr(self.lib, 'retro_set_' + name)(self.keep[-1])
             return wrap
+
+        def write(level, form, source, message):
+            if form.count(b'%s') == 2 and not self.fault:
+                text = c.string_at(message).decode(errors='replace')
+                if text.startswith(FAULTS):
+                    self.fault = text
+
+        log = Log(Log._fields_[0][1](write))
+        self.keep.append(log)
 
         @register('environment', c.c_bool, uint, ptr)
         def environment(command, data):
@@ -48,6 +65,9 @@ class Emulator:
                 for d in layout.descs[:layout.count]:
                     if d.ptr:
                         self.memory[d.start] = (d.ptr + d.offset, d.length)
+                return True
+            if command == 27:
+                Log.from_address(data).write = log.write
                 return True
             return command == 10 and c.cast(data, c.POINTER(uint))[0] == 2
 
@@ -78,6 +98,8 @@ class Emulator:
         for _ in range(frames):
             self.lib.retro_run()
             self.frame += 1
+            if self.fault:
+                raise SystemExit(f'FAIL the game crashed on {self.here()}: {self.fault}')
             if self.here() not in self.maps[-1:]:
                 self.maps.append(self.here())
 

@@ -1,15 +1,16 @@
 """Check every map of build/start.gba that Goku can reach.
 
 Every way in must set him down where he can stand, nobody may block his way for good, and the
-Scouter must know everyone there. This reads the build and needs no emulator. The scripted player
-only walks forward through the story, so a bad way back would go unseen without this.
+Scouter must know everyone there. No map may ask for furniture it doesn't have. This reads the
+build and needs no emulator. The scripted player only walks forward through the story, so a bad way
+back would go unseen without this.
 """
 import re
 import struct
 
 from check_story import map_collision
 from emulator import check, read_build
-from maps import STEP
+from maps import BARRIER_LIST, BARRIERS, FURNITURE, STEP
 from places import (ALWAYS, DOOR, ENEMY, GRAPHICS, MAP_COUNT, MAP_SIZE, MAPS, PERSON, Place,
                     find_map)
 from rom import BASE, SIZE, Image
@@ -111,6 +112,14 @@ def strangers(image, key):
             yield key, image.word(at + 16), image.word(at + 8)
 
 
+def lost_barriers(image, at):
+    """Barriers of the map in one row that belong to furniture it does not have."""
+    furniture = image.word(image.follow(image.follow(at + GRAPHICS)) + FURNITURE)
+    for n in range(image.data[at + BARRIERS]):
+        if image.data[image.follow(at + BARRIER_LIST) + 8*n + 4] >= furniture:
+            yield tuple(image.data[at:at+2])
+
+
 def main():
     _, raw = read_build()
     image = Image(raw)
@@ -134,6 +143,9 @@ def main():
     check('nobody stands in his way', not blocked, blocked)
     unknown = [who for key in sorted(seen) for who in strangers(image, key)]
     check('the Scouter knows everyone', not unknown, unknown)
+    lost = [key for at in range(maps, maps + MAP_COUNT*MAP_SIZE, MAP_SIZE)
+            for key in lost_barriers(image, at)]
+    check('every barrier has its furniture', not lost, lost)
 
 
 if __name__ == '__main__':
