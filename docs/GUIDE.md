@@ -57,6 +57,8 @@ Go home once more, too: Chi-Chi has news about a World Tournament. It has three 
 - A champion can enter again and choose stronger rivals, for another prize. You know all of them from the story, and they have trained since.
 - The blue pad by the plane takes Goku home. A champion can also fly back there by himself.
 
+Whoever wants a harder game can start the story over with the same Goku. Look for Gohan's homework in his room. [SECOND_RUN.md](SECOND_RUN.md) says what stays and how strong everyone gets.
+
 ## If you are stuck
 - Look in the journal first.
 - In Namek's temple, the keeper explains the warp pads.

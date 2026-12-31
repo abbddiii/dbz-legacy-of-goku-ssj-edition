@@ -20,7 +20,7 @@ from maps import door, joined_exit, keep_in_reach, replace_map
 from music import BROTHERS
 from places import ALWAYS, ON_ARRIVAL, name_place, once, open_place, tune, until
 from script import (DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA, LEFT, PLAYER,
-                    RIGHT, SPIRIT_BOMB, UP, When, both, face, first_choice, flag, forget_skill,
+                    RIGHT, SPIRIT_BOMB, UP, When, both, face, first_choice, flag,
                     give_points, heal, learn_skill, lie_down, play_music, play_sound, raise_flag,
                     reload, say, stand_up, travel, unset, wait, walk, wear)
 from sidequests import add_lookout_friends, add_princess_snake
@@ -244,8 +244,7 @@ def fill_planet(image, text, alge):
                            'you have 10 points to spend!'),
              say(KING_KAI, 'You have earned a real attack, too: the Kamehameha! It beats '
                            'everything you have.'),
-             # A save from an older build may have it already.
-             forget_skill(KAMEHAMEHA) + learn_skill(KAMEHAMEHA) + play_sound(FANFARE),
+             learn_skill(KAMEHAMEHA) + play_sound(FANFARE),
              say(KING_KAI, 'Press L to choose it. Then hold B to gather energy, and let go to '
                            'fire.'),
              *KAIOKEN_LESSON, *SPIRIT_BOMB_LESSON,

@@ -288,7 +288,7 @@ def play(core, raw):
         p.free()
     meet(cast.KING_KAI, flags.TRAINED, 'trained')
     check('King Kai teaches his attacks',
-          p.skills()[1:] == [KAMEHAMEHA, KAIOKEN, SPIRIT_BOMB], p.skills())
+          sorted(p.skills()) == sorted({*p.skills(), KAMEHAMEHA, KAIOKEN, SPIRIT_BOMB}), p.skills())
     check('Goku has stat points to spend', e.read(POINTS, 1)[0] == points + chapter.TRAINING)
     p.press_until(lambda: p.flag(flags.BACK_ON_EARTH), "Kami's welcome")
     p.free()

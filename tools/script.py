@@ -29,7 +29,9 @@ KAMEHAMEHA = 15  # A skill.
 SOLAR_FLARE = 4  # A skill. It is the Burning Attack in the original, see flare.py.
 KAIOKEN = 22  # A skill. It is Super Saiyan 3 in the original, see kaioken.py.
 SPIRIT_BOMB = 2  # A skill. It is Vegeta's Big Bang in the original, see spirit_bomb.py.
-GIVE_POINTS = 153  # A command the original has no use for here. add_give_points replaces it.
+# Commands. The original's scripts for 153 and 154 are gone, so otherworld.py and second_run.py
+# put others there.
+GIVE_POINTS, FORGET_STORY, LEARN_SKILL = 153, 154, 164
 
 
 def number(value):
@@ -99,7 +101,8 @@ def join_party():
 
 
 def learn_skill(skill):
-    return call(164, PLAYER, skill)
+    """Nothing changes if Goku has it already. tools/second_run.py sees to that."""
+    return call(LEARN_SKILL, PLAYER, skill)
 
 
 def forget_skill(skill):

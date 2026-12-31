@@ -29,6 +29,7 @@ from ship import add_ship
 from saiyans import add_saiyans
 from saplings import add_saplings
 from scouter import add_scouter
+from second_run import add_second_run
 from spirit_bomb import add_spirit_bomb
 from script import Text
 from river import RIVERBANKS
@@ -73,6 +74,7 @@ def build(games):
     add_scouter(image)
     skies = [plain_sky(image, text, key) for key in (HOME, *RIVERBANKS)]
     add_truce(image, add_flying(image, skies + namek_skies(image, text, games['ALGE'])))
+    add_second_run(image, text)
     mark_earth(image)
     art.save()
     text.save()
