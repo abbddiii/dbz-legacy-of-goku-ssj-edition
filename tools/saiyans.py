@@ -4,7 +4,7 @@ Goku crosses the wastelands to his friends and fights on the original's own batt
 marks each step, and the battlefield loads again whenever its people have to change.
 """
 from art import BLAST
-from atlas import BATTLEFIELD, CAMP, LAB, ORIGINALS, WASTELAND_PATH, WASTES
+from atlas import BATTLEFIELD, CAMP, INFIRMARY, ORIGINALS, WASTELAND_PATH, WASTES
 from cast import (CLASH, FALLEN_NAPPA, FALLEN_VEGETA, GOHAN_APE, GOKU, GREAT_APE, HERB, KING_KAI,
                   KRILLIN, NAPPA, SAIBAMAN, VEGETA, YAJIROBE, YOUNG_GOHAN)
 from drawings import AT_GOKU, AT_VEGETA, FIRED, MIDDLE, NEAR
@@ -17,7 +17,7 @@ from log1 import read_map
 from maps import door, keep_in_reach, replace_map
 from moves import DESTROYER, Plan
 from music import BRAWL, DANGER, DUEL, MONSTER
-from namek import ARRIVAL
+from hospital import BESIDE_BED
 from places import once, open_place, tune, until
 from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, ROAR, ROAR_END,
                     UP, When, blast, both, face, first_choice, flag, heal, play_music,
@@ -112,10 +112,10 @@ def fill_path(image, text):
 
 
 def catch_up(place):
-    """Send Goku on to Dr. Brief. In older saves the story ended with him on the battlefield."""
+    """Send Goku on to the hospital. In older saves the story ended with him on the battlefield."""
     place.scene([
-        say(GOKU, 'Krillin and Gohan are on their way to Namek. Time to catch up with them!'),
-        travel(LAB, *ARRIVAL)], both(flag(VEGETA_GONE), unset(MET_BRIEF)))
+        say(GOKU, 'Krillin and Gohan are on their way... to Namek... Ow. Everything hurts.'),
+        travel(INFIRMARY, *BESIDE_BED)], both(flag(VEGETA_GONE), unset(MET_BRIEF)))
 
 
 def meet_nappa(field):
@@ -291,7 +291,7 @@ def spare_vegeta(field):
         say(GOKU, 'More Dragon Balls... Then we know where to go next.'),
         say(KRILLIN, "WE do. You're going to a hospital! Bulma, Gohan and I will fly ahead, and "
                      'you catch up when you can stand.'),
-        raise_flag(VEGETA_GONE) + travel(LAB, *ARRIVAL)], both(flag(SPARED), unset(VEGETA_GONE)))
+        raise_flag(VEGETA_GONE) + travel(INFIRMARY, *BESIDE_BED)], both(flag(SPARED), unset(VEGETA_GONE)))
 
 
 def fill_field(image, text, alge):

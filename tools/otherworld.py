@@ -137,6 +137,10 @@ def fill_race(image, text):
         say(GOZ, 'Stay out of the grove below it. A sore loser with a tail is sulking there.')])
     # The way back is behind the fence on the right.
     lake.region([travel(LEDGE, 190, 40)], ALWAYS, ON_ARRIVAL, (272, 96, 304, 312))
+    lake.desk([
+        goku("A whole lake of cherry juice! Don't mind if I... Wait."),
+        goku("That's not juice! Bleh! Who puts a pond of BLOOD next to a path?")],
+        (0, 120, 88, 152))
     lake.reroute(HFIL_LEDGES, SHORE, (90, 270))
     lake.save()
 

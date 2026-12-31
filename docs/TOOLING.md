@@ -44,6 +44,7 @@ All are in tools/.
 | namek.py, ginyu.py, ship.py, frieza.py | Namek |
 | vegeta.py, gohan.py | The scenes on Namek where the player is Vegeta or Gohan |
 | party.py | Hands the game over to another character and back |
+| hospital.py | Goku wakes up between Vegeta and Namek |
 | homecoming.py | The ending, and what Goku can do after it |
 | earth.py | Flying over the whole Earth after the ending, and where he may land |
 | **Beside the story** | |

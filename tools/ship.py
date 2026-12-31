@@ -87,17 +87,19 @@ def fill_islands(image, text, alge):
             When(first_choice(), walk(PLAYER, *spot, 100))], shore, until(SAW_SHIP))
     add_soldiers(islands, ISLAND_SOLDIERS)
     islands.save()
-    for key, outside, soldiers, line in (
-            (EMPTY_HOUSE, (136, 552), [], None),  # heights.py has its story.
-            (OUTPOST, (328, 272), [(SOLDIER, (104, 112))],
-             "Frieza's men are using this place as an outpost."),
-            (BARRACKS, (832, 272), [(HORNED_SOLDIER, (64, 112))],
-             'They threw the family out and made themselves at home.')):
+    whole_room = 24, 80, 220, 144
+    for key, outside, soldiers, remarks in (
+            (EMPTY_HOUSE, (136, 552), [], {}),  # heights.py has its story.
+            (OUTPOST, (328, 272), [(SOLDIER, (104, 112))], {
+                (24, 80, 96, 144): 'One of those healing tanks! Aw, somebody kicked in the glass.',
+                (96, 80, 220, 144): "Frieza's men are using this place as an outpost."}),
+            (BARRACKS, (832, 272), [(HORNED_SOLDIER, (64, 112))], {
+                whole_room: 'They threw the family out and made themselves at home.'})):
         house = open_original(image, text, alge, key, [
             door((144, 144, 216, 160), DOWN, ISLANDS, outside)])
         house.copy(NAME_FIELD, NAMEK_LANDING)
-        if line:
-            house.desk([goku(line)], (24, 80, 220, 144))
+        for area, line in remarks.items():
+            house.desk([goku(line)], area)
         add_soldiers(house, soldiers)
         house.save()
 
