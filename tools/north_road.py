@@ -1,7 +1,7 @@
 """The road from the Lookout to the wastelands: the North woods and Pepper Town.
 
-It is the road of The Legacy of Goku. Only the woods and one street are on Goku's way. The bank,
-its robbers, the lost boy and the homes beside the cafe are there for whoever has the time.
+It is the road of The Legacy of Goku. The woods, one street and the lost boy are on Goku's way. The
+bank, its robbers and the homes beside the cafe are there for whoever has the time.
 """
 from atlas import (ANNOUNCERS_HOME, BANK, CAFE, CITY_EAST, CITY_NORTH, CITY_WEST, LOOKOUT,
                    MOTHERS_HOME, NORTH_WOODS, ORIGINALS, SHOP, STREET, TOWN, WASTES, WORKSHOP)
@@ -14,7 +14,7 @@ from log1 import read_map
 from maps import door, replace_map
 from music import INDOORS, WOODS
 from otherworld import WASTES_START
-from places import NAME_FIELD, Place, name_place, once, open_place, until
+from places import NAME_FIELD, ON_ARRIVAL, Place, name_place, once, open_place, until
 from script import (DOWN, DYNA_CAP, PLAYER, SENZU_BEAN, UP, When, both, carries, face,
                     first_choice, flag, give_item, heal, lacks, raise_flag, say, second_choice,
                     take_item, travel, unset, vanish)
@@ -29,6 +29,14 @@ SHOP_DOOR, OUTSIDE_SHOP = (168, 72, 185, 86), (174, 96)
 WEST_OF_CAFE, EAST_OF_CAFE = (32, 196), (272, 196)
 ROOM_DOOR, INSIDE = (104, 145, 136, 160), (116, 136)
 PAD = 640, 112
+# As in the original, nobody leaves town while the boy is missing. Older saves can be past that.
+ROAD_CLOSED = both(unset(BOY_HOME), unset(PICCOLO_DEAD))
+KEEPER, BEFORE_KEEPER = (56, 104), (72, 144)
+TURNED_BACK = [
+    say(POLICE, 'Sorry, sir. A boy is missing in the North woods, and nobody goes west until he '
+                'is home.'),
+    say(GOKU, "A lost boy? Then I'd better find him, and fast!"),
+    raise_flag(ASKED_FOR_BOY)]
 # The original's animals, where it has them.
 IN_THE_SNOW = {(WOLF_TYPE, WOLF): [(240, 192), (632, 296), (304, 488), (152, 504), (664, 432),
                                    (560, 464)],
@@ -106,8 +114,12 @@ def fill_street(image, text):
         When(flag(SAVED_BANK), say(POLICE, 'The bank is safe, and the streets are open. The '
                                            'wastelands are west of here, sir.')),
         When(unset(SAVED_BANK),
-             say(POLICE, 'Robbers have the bank, down the street to the south! If you are just '
-                         'passing through, the road west is safe.'))])
+             say(POLICE, 'Robbers have the bank, down the street to the south! Better stay '
+                         'away from there, sir.'))])
+    street.person(POLICE, KEEPER, when=ROAD_CLOSED, steps=TURNED_BACK)
+    # A region speaks once each time the map loads.
+    street.region([*TURNED_BACK, travel(STREET, *BEFORE_KEEPER)], ROAD_CLOSED, ON_ARRIVAL,
+                  (8, 80, 40, 220))
     lines = {TOWNSPEOPLE[3]: ((264, 104),
                               'Those Saiyans took out a whole army! They said so on TV!',
                               'I saw the aliens on TV, but then the picture went out.'),
