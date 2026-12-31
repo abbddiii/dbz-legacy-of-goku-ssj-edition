@@ -4,11 +4,13 @@ import math
 import cast
 import heights as chapter
 import herbs
-from check_otherworld import leave, report
+from check_otherworld import LOOK, leave, report
 from check_story import ENERGY, POINTS
-from emulator import RIGHT, UP, check
+from emulator import B, RIGHT, UP, check
+from kaioken import METER, RED_GOKU
 from lessons import LEARNED_TO_FLY
 from namek import TEMPLE_GATE, VALLEY
+from script import KAIOKEN
 from ship import EMPTY_HOUSE, ISLANDS
 
 BELOW = 20  # How far below something Goku stands when he takes it.
@@ -34,6 +36,27 @@ def find(p, what, spot, taken):
 
 def below(spot):
     return spot[0], spot[1] + BELOW
+
+
+def fly_red(p):
+    """Changing back in the air would drop Goku into the water. Needs a place without enemies."""
+    e = p.e
+
+    def is_red():
+        return e.read(LOOK, 1)[0] == RED_GOKU
+
+    e.write(ENERGY, e.read(ENERGY + 2, 2))  # With none he can't gather power.
+    p.choose(KAIOKEN)
+    e.run(150, B)
+    e.run(30)
+    check('Goku turns red', is_red())
+    e.write(METER, bytes([6, 0]))  # Enough for two seconds, and he stays up for five.
+    check('he flies with the Kaio-ken', p.take_off() and is_red())
+    e.run(300)
+    check('it lasts in the air', p.flying() and is_red())
+    p.land()
+    e.run(200)
+    check('and ends on the ground', e.read(LOOK, 1)[0] == 0 and p.can_walk())
 
 
 def on_gate(p):
@@ -67,6 +90,7 @@ def on_islands(p):
     p.go_back(ISLANDS)
     fly(p, (56, 552), (56, 96), below(chapter.BOY_SPOT))
     p.e.capture('heights-boy')
+    fly_red(p)
     points = p.e.read(POINTS, 1)[0]
     p.talk(cast.YOUNG_NAMEKIAN, lambda: p.flag(chapter.FOUND_BOY))
     p.press_until(lambda: p.here() == EMPTY_HOUSE, 'the flight home')
