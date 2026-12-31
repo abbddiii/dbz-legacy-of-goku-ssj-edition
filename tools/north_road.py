@@ -5,9 +5,9 @@ its robbers, the lost boy and the homes beside the cafe are there for whoever ha
 """
 from atlas import (ANNOUNCERS_HOME, BANK, CAFE, CITY_EAST, CITY_NORTH, CITY_WEST, LOOKOUT,
                    MOTHERS_HOME, NORTH_WOODS, ORIGINALS, SHOP, STREET, TOWN, WASTES, WORKSHOP)
-from cast import (ANNOUNCER, GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE, ROBBER, TOWNSPEOPLE,
-                  WOLF)
-from enemies import ROBBER_TYPE, WOLF_TYPE
+from cast import (ANNOUNCER, DINOSAUR, GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE, ROBBER,
+                  SQUIRREL, TOWNSPEOPLE, WOLF)
+from enemies import ROBBER_TYPE, SQUIRREL_TYPE, WOLF_TYPE, WOODS_DINOSAUR_TYPE
 from flags import (ASKED_FOR_BOY, BOY_HOME, FOUND_BOY, IN_TOWN, ON_ROAD, PASSED_QUIZ,
                    PICCOLO_DEAD, ROBBERS_BEATEN, SAVED_BANK)
 from log1 import read_map
@@ -30,14 +30,19 @@ SHOP_DOOR, OUTSIDE_SHOP = (168, 72, 185, 86), (174, 96)
 WEST_OF_CAFE, EAST_OF_CAFE = (32, 196), (272, 196)
 ROOM_DOOR, INSIDE = (104, 145, 136, 160), (116, 136)
 PAD = 640, 112
-WOLVES = ((240, 192), (632, 296), (304, 488), (152, 504), (664, 432), (560, 464), (320, 336),
-          (160, 408), (240, 400))
+# The original's animals, where it has them.
+IN_THE_SNOW = {(WOLF_TYPE, WOLF): [(240, 192), (632, 296), (304, 488), (152, 504), (664, 432),
+                                   (560, 464)],
+               (SQUIRREL_TYPE, SQUIRREL): [(320, 336), (160, 408)],
+               (WOODS_DINOSAUR_TYPE, DINOSAUR): [(240, 400)]}
+SQUIRRELS_IN_TOWN = {STREET: [(400, 200), (560, 144)], TOWN: [(120, 200)]}
 ANNOUNCERS_SPOT = 144, 112
 LEDGE, BESIDE_MOTHER = (48, 72), (232, 136)
 
 
 def fill_woods(image, text, alge):
-    """A snowy forest around a frozen lake, with the original's wolves."""
+    """A snowy forest around a frozen lake, with the original's wolves,
+    two squirrels and a dinosaur."""
     woods = open_place(image, text, NORTH_WOODS)
     name_place(image, NORTH_WOODS, 'North Woods')
     woods.play(WOODS)
@@ -50,8 +55,9 @@ def fill_woods(image, text, alge):
         say(GOKU, 'Pepper Town must be south of these woods, and the wastelands are just past '
                   'it.'),
         raise_flag(ON_ROAD)], until(ON_ROAD))
-    for spot in WOLVES:
-        woods.enemy(WOLF_TYPE, WOLF, spot)
+    for (kind, who), spots in IN_THE_SNOW.items():
+        for spot in spots:
+            woods.enemy(kind, who, spot)
     # He climbed the rocks to get away from the wolves.
     woods.person(LOST_BOY, LEDGE, when=until(FOUND_BOY), steps=[
         say(LOST_BOY, "Mister! Are the wolves gone? I climbed up super fast, but I don't know "
@@ -65,6 +71,11 @@ def fill_woods(image, text, alge):
         raise_flag(FOUND_BOY), travel(TOWN, *BESIDE_MOTHER)])
     woods.save()
     add_capsule(image, text, 2, NORTH_WOODS, (600, 304))
+
+
+def add_squirrels(street, key):
+    for spot in SQUIRRELS_IN_TOWN[key]:
+        street.enemy(SQUIRREL_TYPE, SQUIRREL, spot)
 
 
 def fill_street(image, text):
@@ -105,6 +116,7 @@ def fill_street(image, text):
                               'The snow is melting up north. The wolves are still there, though.')}
     for who, (spot, before, after) in lines.items():
         street.person(who, spot, until_home([say(who, before)], [say(who, after)]))
+    add_squirrels(street, STREET)
     street.save()
 
 
@@ -307,6 +319,7 @@ def fill_town(image, text):
                          'are busy, and there are wolves! Will you look for him?'),
              say(GOKU, "The woods up north? I came through there. I'll keep my eyes open!"),
              say(MOTHER, 'He likes to climb the rocks in the west. Please be quick!'))])
+    add_squirrels(street, TOWN)
     street.save()
     add_capsule(image, text, 1, TOWN, (300, 68))
 

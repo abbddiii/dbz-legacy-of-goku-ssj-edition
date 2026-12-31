@@ -14,7 +14,7 @@ import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
 from music import BRAWL, DUEL, MONSTER
-from player import HEALTH, MANY_TRIES, POINTS, SKILLS
+from player import HEALTH, MANY_TRIES, POINTS, SKILLS, Player
 from script import KAIOKEN, SPIRIT_BOMB
 
 PADS = {atlas.WASTES: (235, 222), atlas.CAMP: (60, 110)}
@@ -69,6 +69,7 @@ def visit_base(p):
     p.talk(cast.CAPSULE, lambda: p.flag(flags.FOUND_WEIGHTS))
     p.free()
     check('the training weights give a point', p.e.read(POINTS, 1)[0] == points + 1)
+    p.pick_herbs()
 
 
 def throw_bomb(p, who):
@@ -135,6 +136,7 @@ def play(core, raw):
     e.run(200)
     p.free()
     p.spend_points()
+    aside(p, Player.pick_herbs)
     p.talk(cast.VEGETA, lambda: p.flag(flags.CHALLENGED))
     p.look_on('saiyans-vegeta', DUEL)
     print('Before Vegeta:', report(p))

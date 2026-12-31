@@ -51,7 +51,7 @@ The scripted player only punches. He never blocks, eats, or uses the Super Saiya
 - The woods, still with the retail bandits: he got through 33 of 33 times. The lowest health he left a clearing with was 51 of about 230.
 - Raditz, from those 33 walks: he won 263 of 264 fights and lost about 41 of 100 health on average, against 28 in a first run.
 - The woods with the original's animals and the Old Wise Man's quests, in four second runs: he got through every time, once he rested on the village's pad before the three wolves on the cliffs and ate the herb in the fifth clearing when he had less than half his health. Without that he fell on two of four. Raditz now has more health and strength in both runs, and he won 21 of 24 fights with him from two of these runs. The table above is from before.
-- The three bank robbers take about half of Goku's health and the nine wolves up to 40%. The nurse in the street helps.
+- The three bank robbers take about half of Goku's health and the nine wolves, two of them squirrels now and one a dinosaur, up to 40%. With those he kept 215 of 267 the first time through and 89 on the way back. The nurse in the street helps.
 - Burter and Jeice are the largest step up for a slow player.
 - Vegeta won 4 of 6 fights with the three soldiers and 6 of 6 with Recoome, Gohan 6 of 6 with the guards and with Frieza. In a first run it is about the same, and losing goes on with the story too.
 
