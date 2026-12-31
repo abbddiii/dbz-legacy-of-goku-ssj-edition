@@ -109,6 +109,9 @@ def on_islands(p):
     check('he can not fly on to the east', p.e.position()[0] < 728 and p.here() == ISLANDS,
           p.e.position())
     p.land()
+    p.e.place(769, 336)
+    p.e.run(150)
+    check('he stays down where he could only hover', not p.take_off() and p.can_walk())
     p.e.place(850, 340)
     p.e.run(150)
     fly(p, (850, 540), below(chapter.BIG_HERB))
