@@ -24,6 +24,7 @@ from tools.webfoot.formats import map_collision
 WORK_RAM, WORK_RAM_SIZE = 0x02000000, 0x40000
 # Fields of a live character: its sprite, its position and, for an enemy, its health.
 SPRITE, PLACE, ENEMY_HEALTH = 0x58, 0x1A0, 0x28C
+HEIGHT, HIGH = 0x174, -32 << 16  # Above the ground, where no blow reaches him.
 ANIMATION = 0x50  # Zero when the sprite lacks the animation. Nothing is drawn then.
 FLIGHT = 30  # Frames in which an energy blast reaches Goku, or misses him.
 # The first word of an enemy, and of a character that the game has removed. The rest of that one
@@ -46,6 +47,8 @@ JOURNAL, GOAL_LISTS = 0x080498C4, (0x12C, 0x1D0)  # The open journal, and its go
 ACTION, NEW_SPACE = 0x14, 0x08800000
 SKILLS, CHOSEN_SKILL = GOKU + 0x0C, GOKU + 0x15  # The list starts with its length.
 
+AHEAD = {RIGHT: (32, 0), LEFT: (-32, 0), DOWN: (0, 32), UP: (0, -32)}
+
 TRIES = 8  # Fights with someone strong. At least half should be won.
 MANY_TRIES = 12  # For the closest fights, so that chance fails a good build less often.
 QUIET = 3000  # A fight without a blow for this many frames goes nowhere.
@@ -61,6 +64,7 @@ class Player:
     def __init__(self, core, raw, battery=None):
         self.image, self.e, self.stuck = Image(raw), open_slot(core, raw, battery=battery), 0
         self.waiting = 0  # Steps beside an enemy without a blow.
+        self.running = RIGHT  # The way he runs from someone who leaps at him.
         self.tight = set()  # Cells where something stopped Goku since his last blow.
         self.grids, self.exits, self.crowding = {}, {}, {}  # What is known of each map.
         self.avoid_doors = False  # Whether routes keep away from exits that lead elsewhere.
@@ -170,6 +174,11 @@ class Player:
         return [(position(record), struct.unpack_from('<I', record)[0],
                  struct.unpack_from('<i', record, ENEMY_HEALTH)[0])
                 for record in self.records(who)]
+
+    def leaping(self, who):
+        """Whether someone with this look is high in the air, about to come down on Goku."""
+        return any(struct.unpack_from('<i', record, HEIGHT)[0] < HIGH
+                   for record in self.records(who))
 
     def drawn(self, who):
         """Whether everyone with this look has the animation the engine asks for."""
@@ -384,6 +393,19 @@ class Player:
                 break
         self.e.run(12, key)
 
+    def dodge(self, shadow):
+        """Keep a few steps away from the shadow of someone who comes down from above."""
+        x, y = self.e.position()
+        if math.dist(shadow, (x, y)) > 44:
+            self.e.run(2)
+            return
+        for key, dx, dy in ((self.running, *AHEAD[self.running]), *(
+                (key, *step) for key, step in AHEAD.items())):
+            if self.open((x + dx)//8, (y + dy)//8):
+                self.running = key
+                break
+        self.e.run(4, self.running)
+
     def nearest(self, who):
         return min(self.find(who), key=lambda spot: math.dist(spot, self.e.position()))
 
@@ -502,7 +524,10 @@ class Player:
             elif self.e.frame - since > QUIET:
                 raise SystemExit(f'Nobody lands a blow, with Goku at {self.e.position()} and '
                                  f'{who} at {enemies}')
-            self.attack(enemies)
+            if self.leaping(who):
+                self.dodge(self.nearest(who))
+            else:
+                self.attack(enemies)
         raise SystemExit(f'No end to the fight with {who}')
 
     def wait_for_enemy(self, frames=200):
