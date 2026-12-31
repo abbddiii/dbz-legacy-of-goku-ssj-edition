@@ -37,7 +37,7 @@ tools/flags.py names the save flags that mark each step.
 | Snake | Clearings 1, 3 and 4 | 12 | 6 | 30 |
 | Squirrel | Clearing 2 | 10 | 5 | 20 |
 | Wolf | Clearings 2, 3, 4 and 6 | 14 | 7 | 30 |
-| Giant crab | By the capsule in clearing 1, and on the shore behind Goku's house | 30 | 9 | 45 |
+| Giant crab | In clearing 1, and on the shore behind Goku's house | 30 | 9 | 45 |
 | Pterodactyl | Clearing 6 | 28 | 10 | 55 |
 | Dinosaur | Far bank of the river, which needs flying | 130 | 12 | 120 |
 

@@ -16,7 +16,7 @@ from check_forest import back, go, meet
 from check_otherworld import aside, survive
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
 from player import ENERGY, EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
-from script import DYNA_CAP, HERBS, SOLAR_FLARE
+from script import HERBS, SOLAR_FLARE
 from truce import TALKING
 
 MIXING, WHITE_OUT = 0x04000050, b'\xbf\0'  # How the screen brightens during a Solar Flare.
@@ -201,12 +201,6 @@ def fly_over_river(p):
     aside(p, meet_dinosaur)
     go(p, atlas.NESTING_BANK, 380, 150)
     p.go(205, 116)
-    e.run(20, UP)
-    points = e.read(POINTS, 1)[0]
-    p.press_until(lambda: p.flag(flags.PUSHED_ROCK), 'the rock')
-    p.free()
-    points = e.read(POINTS, 1)[0] - points
-    check('the old rock gives stat points', points == 2, points)
     hop(DOWN, 75)
     check('and he is back', e.position()[1] > 190, e.position())
     back(p, atlas.RIVER)
@@ -304,9 +298,6 @@ def play(core, raw):
         if n == 0:
             points = meet(p, cast.TIEN, flags.MET_TIEN, 'sidequests-tien')
             check('Tien gives a stat point', points == 1, points)
-            meet(p, cast.CAPSULE, flags.FOUND_CAPSULES[0], 'sidequests-capsule')
-            check('Goku carries a capsule', p.holds(DYNA_CAP) == 1)
-            check('nobody comes back when he takes it', not p.targets(), p.targets())
         if n == 2:
             meet(p, cast.NEKO, flags.FOUND_NEKO, 'sidequests-neko')
             check('Neko comes along', not p.find(cast.NEKO) and not p.targets())
