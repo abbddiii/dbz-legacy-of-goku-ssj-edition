@@ -52,9 +52,9 @@ The game goes on, and Goku can fly over the whole Earth.
 
 Side quests on Earth can still be done. Fifteen of them show up in the journal once you have heard of them. [SIDEQUESTS.md](SIDEQUESTS.md) lists every one and gives away where they are.
 
-Go home once more, too: Chi-Chi has news about a World Tournament. It has three rounds and a prize for the first title. The announcer in Pepper Town, east of the cafe, flies Goku there.
+Go home once more, too: Chi-Chi has news about a World Tournament. It has three rounds against old rivals, and a prize for the first title. The announcer in Pepper Town, east of the cafe, flies Goku there.
 - Use the save pad in the waiting room before each round, because a defeat takes you back to your last save.
-- A champion can enter again and choose stronger rivals, for another prize. They fight very differently. If one of them jumps out of sight, watch his shadow.
+- A champion can enter again and choose stronger rivals, for another prize. You know all of them from the story, and they have trained since.
 - The blue pad by the plane takes Goku home. A champion can also fly back there by himself.
 
 ## If you are stuck

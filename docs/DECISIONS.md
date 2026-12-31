@@ -1,6 +1,13 @@
 # Decisions
 Why things are the way they are. The newest choices about people, maps and quests are in the documents of their chapters.
 
+## Scope
+Decided by the owner on 2026-12-30.
+- This is a remaster of The Legacy of Goku, the first game. Being complete and faithful to it comes before anything new.
+- No new sagas and no people from later stories, such as Trunks, the androids or anyone from the time of Buu. Buu's Fury and Legacy II lend their engine, maps and art, not their stories.
+- The owner wants these although the original doesn't have them: the Kaio-ken, the optional second fight with Raditz, a harder second playthrough, and a tournament after the ending against villains or people from the first game. Short scenes in which one plays Vegeta and Gohan are being tried at the owner's wish.
+- Ask before adding anything else that the original doesn't have.
+
 ## How the game is built
 - One build in one step from the original ROMs, never from another build. The first proof builds depended on the exact layout of the one before.
 - Allocate new data in order, find tables through the code that uses them, and keep fixed offsets only for the originals, whose hashes are checked.
