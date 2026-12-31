@@ -7,23 +7,21 @@ breaking apart. The story ends in homecoming.py.
 from struct import unpack_from
 
 from art import FIRST_SPRITE, SPRITES
+from atlas import DYING_PLAINS, NAMEK_LANDING, PLAINS, SHIP_CRATER
 from cast import ARMORED_GOHAN, ARMORED_KRILLIN, FALLEN_FRIEZA, FRIEZA, GOKU, KING_KAI, SUPER_GOKU
 from enemies import CYBORGS, FRIEZA_TYPES
 from flags import (FACED_FRIEZA, FORMS_BEATEN, FORMS_TALKED, FRIEZA_BEATEN, HOME_AGAIN,
                    KRILLIN_LOST, SHIP_DONE)
 from maps import wall_off
 from music import DANGER, DOOM, LAST_FIGHT, TYRANT
-from namek import LANDING, ORIGINALS, open_original
+from namek import open_original
 from places import NAME_FIELD, Place, tune, until
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, When, blast, both, face, first_choice,
                     flag, heal, play_music, play_sound, raise_flag, say, travel, unset, wait, walk,
                     wear)
-from ship import CRATER
 from steps import goku
 from story import BEACH, ISLAND
 
-PLAINS, DYING_PLAINS = (21, 23), (21, 25)
-ORIGINALS.update({PLAINS: 40, DYING_PLAINS: 41})
 SUPER_SAIYAN = 20  # The skill to transform.
 # Rows of 24 bytes, one for each way a player's character can look.
 APPEARANCES, APPEARANCE_SIZE = 0x6B82EC, 24
@@ -65,7 +63,7 @@ def keep_super_saiyan(image):
 
 def leave_ship(image, text):
     """The way to Frieza opens beside his ship, close to a save pad."""
-    crater = Place(image, text, CRATER)
+    crater = Place(image, text, SHIP_CRATER)
     crater.scene([
         goku('There he is, out on the plains. What a terrible power!'),
         goku('Gohan and Krillin are right behind me. I should rest first, then fly from the '
@@ -173,7 +171,7 @@ def add_frieza(image, text, alge):
     for friend, hint in ((ARMORED_KRILLIN, 'Be careful! He keeps getting stronger!'),
                          (ARMORED_GOHAN, 'You can do it, Dad! Watch his tail!')):
         plains.person(friend, FRIENDS[friend], when=until(KRILLIN_LOST), steps=[say(friend, hint)])
-    plains.copy(NAME_FIELD, LANDING)
+    plains.copy(NAME_FIELD, NAMEK_LANDING)
     face_frieza(plains)
     first_form(plains)
     next_form(plains, 1, [
@@ -185,7 +183,7 @@ def add_frieza(image, text, alge):
     lose_krillin(plains)
     plains.save()
     dying = open_original(image, text, alge, DYING_PLAINS, [], song=DOOM)
-    dying.copy(NAME_FIELD, LANDING)
+    dying.copy(NAME_FIELD, NAMEK_LANDING)
     turn_super(dying)
     escape(dying)
     dying.save()

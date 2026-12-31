@@ -32,6 +32,7 @@ All are in tools/.
 | **Lists** | |
 | flags.py | Every save flag. Run it to see which numbers are free |
 | enemies.py | Every enemy type |
+| atlas.py | Every map, and the map of the original it gets. Run it to see which are taken |
 | cast.py | Everyone's sprite and portrait number |
 | music.py, script.py | Songs. Sounds, items, skills and the commands of the game's scripts |
 | journal.py, scouter.py, worldmap.py | The journal's goals, who the Scouter knows, and the marks on the map of the Earth |
@@ -105,6 +106,7 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - warp() takes Goku elsewhere as soon as he steps into an area, whichever way he faces. An exit only works in the direction it faces. log1.read_exits() lists the original's exits.
 - Picture reads one layer of one of this game's own maps, and paint() changes pixels on that map alone. The layers don't begin at the same place: the one overhead starts at the map's left edge, the next 64 pixels further left, and so on. tools/signs.py is an example.
 - close_exits() shuts every way out of a map, for scenes that end in travel().
+- To use another map, name it in tools/atlas.py and import it from there. A map of the original also needs its number in ORIGINALS. The build stops if two names share a map.
 - A new map needs a song, see MUSIC.md. A new place on Earth needs a line in tools/worldmap.py.
 
 **Flying**

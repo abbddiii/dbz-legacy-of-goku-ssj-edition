@@ -4,6 +4,7 @@ It plays the earlier chapters first. Captures go to local/ship-*.png for visual 
 """
 import math
 
+import atlas
 import cast
 import check_ginyu
 import check_heights
@@ -33,11 +34,11 @@ def cross_islands(p):
     # The first soldier stands near a door, where a blow could push Goku through.
     for shore, landing, reach in (((368, 492), (320, 264), 40), ((584, 208), (728, 172), 110)):
         attempt(p, lambda: p.go(*shore, frames=9000, reach=reach),
-                lambda: p.here() == chapter.ISLANDS
+                lambda: p.here() == atlas.ISLANDS
                 and math.dist(p.e.position(), landing) < 60)
     p.use_pad(*chapter.ISLANDS_PAD)
     p.e.capture('ship-mainland')
-    walk_past(p, (940, 256), chapter.CRATER, "Goku reaches Frieza's ship")
+    walk_past(p, (940, 256), atlas.SHIP_CRATER, "Goku reaches Frieza's ship")
 
 
 def fight_officers(p):
@@ -79,19 +80,19 @@ def explore_ship(p):
     p.use_pad(*chapter.CRATER_PAD)
     p.e.capture('ship-crater')
     fight_officers(p)
-    walk_past(p, (424, 320), chapter.CORRIDOR, 'Goku gets into the ship')
+    walk_past(p, (424, 320), atlas.CORRIDOR, 'Goku gets into the ship')
     p.press_until(lambda: p.flag(flags.REGROUPED), 'finding his friends')
     p.free()
     p.e.capture('ship-corridor')
     check('the ship has its own song', p.song() == SPACESHIP, p.song())
-    leave(p, (8, 104), chapter.ARMORY)
+    leave(p, (8, 104), atlas.ARMORY)
     look_up(p, (164, 120), lambda: p.flag(flags.TOOK_ARMOR), 'finding armor')
     p.e.capture('ship-armory')
-    leave(p, (116, 150), chapter.CORRIDOR)
-    leave(p, (240, 40), chapter.THRONE)
+    leave(p, (116, 150), atlas.CORRIDOR)
+    leave(p, (240, 40), atlas.THRONE)
     p.e.capture('ship-throne')
-    leave(p, (116, 150), chapter.CORRIDOR)
-    leave(p, (472, 104), chapter.CHAMBER, around=p.find(cast.NAMEK_VEGETA)[0])
+    leave(p, (116, 150), atlas.CORRIDOR)
+    leave(p, (472, 104), atlas.CHAMBER, around=p.find(cast.NAMEK_VEGETA)[0])
     p.e.capture('ship-chamber')
     look_up(p, (116, 124), lambda: p.flag(flags.RESTED), 'resting')
     p.press_until(lambda: p.flag(flags.SHIP_DONE), 'the news')

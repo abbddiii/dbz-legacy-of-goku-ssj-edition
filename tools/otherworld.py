@@ -5,6 +5,9 @@ up and the map loads again, with the runner somewhere else or gone.
 """
 from struct import pack
 
+from atlas import (BEND, GROVE, HFIL_BRIDGE, HFIL_FALLS, HFIL_LANDING, HFIL_LEDGES, KAIS_HOUSE,
+                   KAIS_PLANET, LAKE, LEDGE, LOOKOUT, MAZE, NORTH_WOODS, ORCHARD, ORIGINALS, PALACE,
+                   SHORE, SIDE_PATHS, SNAKE_WAY)
 from cast import (BARRIER, BUBBLES, FALLEN_RADITZ, GOKU, GOZ, GREGORY, KAMI, KING_KAI, MEZ, RADITZ,
                   ZOMBIE)
 from enemies import BANDITS, RADITZ_TYPE, ROBBER_TYPE, SNAKE_TYPE, WOLF_TYPE, ZOMBIE_TYPE
@@ -20,23 +23,14 @@ from script import (DOWN, FANFARE, GIVE_POINTS, HEAVY_BLOW, KAIOKEN, KAMEHAMEHA,
                     RIGHT, SPIRIT_BOMB, UP, When, both, face, first_choice, flag, forget_skill,
                     give_points, heal, learn_skill, lie_down, play_music, play_sound, raise_flag,
                     reload, say, stand_up, travel, unset, wait, walk, wear)
-from sidequests import NORTH_WOODS, add_lookout_friends, add_princess_snake
+from sidequests import add_lookout_friends, add_princess_snake
 from spirits import add_spirits, leads_no_one
 from steps import goku
 
-SNAKE_WAY = (1, 1)
-LANDING, BEND, LEDGE, LAKE, SHORE = (18, 1), (18, 2), (18, 3), (18, 5), (18, 6)
-ORCHARD, MAZE, GROVE = (18, 9), (18, 10), (18, 11)  # Spikes block the maze.
 # The barrier around King Yemma's tree.
 FENCE = [(432, 250), (432, 264), (448, 274), (464, 274), (480, 264), (480, 250)]
-SIDE_PATHS = {(18, 12): [(130, 120)], (18, 13): [(120, 264)],
-              (18, 14): [(120, 200), (220, 200), (170, 210)]}
-# Ledges and walls cannot be crossed on these, so the paths go around them.
-LEDGES, BRIDGE, FALLS = (18, 4), (18, 7), (18, 8)
-PLANET, LOG1_PLANET = (1, 14), 13  # The original's map takes the place of a grass clearing.
-ROOM, LOG1_ROOM = (1, 15), 14  # Inside King Kai's house. Another clearing gives way to it.
-LOOKOUT, PALACE = (6, 1), (6, 2)
-WASTES, WASTES_START = (20, 1), (150, 250)  # Where the next chapter begins.
+SIDE_PATH_ZOMBIES = [(130, 120)], [(120, 264)], [(120, 200), (220, 200), (170, 210)]
+WASTES_START = 150, 250  # Where the next chapter begins.
 COMMANDS = 0x55098  # The table of script commands.
 TRAINING, REMATCH = 10, 5
 
@@ -75,13 +69,13 @@ def fill_snake_way(image, text):
         goku("I'm so hungry I could eat the road. Is that a noodle down there?"),
         walk(PLAYER, 130, 215), face(PLAYER, DOWN), wait(20),
         goku('Whoa! Whoa, whoa, WHOA!'),
-        walk(PLAYER, 130, 420, 300), raise_flag(FELL), travel(LANDING, 190, 190)],
+        walk(PLAYER, 130, 420, 300), raise_flag(FELL), travel(HFIL_LANDING, 190, 190)],
         both(flag(LONG_WALK), unset(FELL)), area=far_end)
     road.save()
 
 
 def fill_landing(image, text):
-    landing = open_place(image, text, LANDING)
+    landing = open_place(image, text, HFIL_LANDING)
     landing.scene([
         lie_down(), wait(60), goku('Ow... That was a long way down.'), stand_up(), wait(20),
         face(PLAYER, RIGHT), goku('Hey, somebody lives here!'), raise_flag(LANDED_IN_HFIL)],
@@ -100,7 +94,7 @@ def fill_landing(image, text):
              say(MEZ, 'Goz is on the path to the right. He never waits long.'))])
     landing.save()
     # A dead end to grow stronger in.
-    for key, spots in SIDE_PATHS.items():
+    for key, spots in zip(SIDE_PATHS, SIDE_PATH_ZOMBIES):
         side = open_place(image, text, key)
         for spot in spots:
             side.enemy(ZOMBIE_TYPE, ZOMBIE, spot, when=leads_no_one())  # They let a spirit pass.
@@ -128,7 +122,7 @@ def fill_race(image, text):
         raise_flag(GOZ_LEFT_LEDGE), reload(LEDGE)])
     for spot in (110, 120), (60, 100):
         ledge.enemy(ZOMBIE_TYPE, ZOMBIE, spot)
-    ledge.reroute(LEDGES, LAKE, (170, 224))
+    ledge.reroute(HFIL_LEDGES, LAKE, (170, 224))
     ledge.save()
 
     lake = open_place(image, text, LAKE)
@@ -143,7 +137,7 @@ def fill_race(image, text):
         say(GOZ, 'Stay out of the grove below it. A sore loser with a tail is sulking there.')])
     # The way back is behind the fence on the right.
     lake.region([travel(LEDGE, 190, 40)], ALWAYS, ON_ARRIVAL, (272, 96, 304, 312))
-    lake.reroute(LEDGES, SHORE, (90, 270))
+    lake.reroute(HFIL_LEDGES, SHORE, (90, 270))
     lake.save()
 
 
@@ -151,12 +145,12 @@ def fill_orchard(image, text):
     shore = open_place(image, text, SHORE)
     for spot in (150, 180), (200, 80):
         shore.enemy(ZOMBIE_TYPE, ZOMBIE, spot)
-    shore.reroute(LEDGES, LAKE, (30, 200))
-    shore.reroute(BRIDGE, ORCHARD, (24, 236))
+    shore.reroute(HFIL_LEDGES, LAKE, (30, 200))
+    shore.reroute(HFIL_BRIDGE, ORCHARD, (24, 236))
     shore.save()
 
     orchard = open_place(image, text, ORCHARD)
-    orchard.reroute(FALLS, SHORE, (280, 60))
+    orchard.reroute(HFIL_FALLS, SHORE, (280, 60))
     orchard.reroute(MAZE, GROVE, (30, 80))
     for spot in FENCE:  # The assistant lifts it while Goz is away.
         orchard.person(BARRIER, spot, when=until(CAUGHT_GOZ), steps=[
@@ -180,7 +174,7 @@ def fill_orchard(image, text):
         say(GOZ, "There! It drops you off right at King Kai's door."),
         goku("Thanks, Goz! You're all right!"),
         say(GOZ, "Heh heh... I didn't tell him how heavy everything is up there."),
-        raise_flag(LEFT_HFIL), travel(PLANET, 152, 400)], chased)
+        raise_flag(LEFT_HFIL), travel(KAIS_PLANET, 152, 400)], chased)
     orchard.save()
 
 
@@ -225,15 +219,15 @@ def add_chase(place, key, who, flags, start, spots, lines):
 
 
 def fill_planet(image, text, alge):
-    planet = open_place(image, text, PLANET)
+    planet = open_place(image, text, KAIS_PLANET)
     # Walking off one side comes back on the other, because the planet is tiny. The way up and
     # down is along the road.
-    replace_map(image, planet, read_map(alge, LOG1_PLANET), [
-        joined_exit((0, 0, 32, 480), LEFT, PLANET, (656, 0)),
-        joined_exit((688, 0, 720, 480), RIGHT, PLANET, (64, 0)),
-        joined_exit((112, 0, 192, 40), UP, PLANET, (112, 416)),
-        joined_exit((112, 448, 192, 480), DOWN, PLANET, (112, 32)),
-        door((288, 176, 324, 200), UP, ROOM, (120, 132))])
+    replace_map(image, planet, read_map(alge, ORIGINALS[KAIS_PLANET]), [
+        joined_exit((0, 0, 32, 480), LEFT, KAIS_PLANET, (656, 0)),
+        joined_exit((688, 0, 720, 480), RIGHT, KAIS_PLANET, (64, 0)),
+        joined_exit((112, 0, 192, 40), UP, KAIS_PLANET, (112, 416)),
+        joined_exit((112, 448, 192, 480), DOWN, KAIS_PLANET, (112, 32)),
+        door((288, 176, 324, 200), UP, KAIS_HOUSE, (120, 132))])
     planet.desk([goku('Wow, King Kai drives a car! On a planet this small?')], (112, 144, 184, 176))
     planet.desk([
         goku('The garage is empty. Then why is the car out there?'),
@@ -265,7 +259,7 @@ def fill_planet(image, text, alge):
         When(both(flag(caught), unset(GREGORY_STARTED)),
              say(KING_KAI, 'You caught him! Next, bop Gregory on the head with this mallet.'),
              say(KING_KAI, "Swing hard! He's tougher than he looks."),
-             raise_flag(GREGORY_STARTED), reload(PLANET)),
+             raise_flag(GREGORY_STARTED), reload(KAIS_PLANET)),
         When(both(flag(MET_KAI), unset(caught)),
              say(KING_KAI, 'Go on, catch Bubbles! He never holds still for long.')),
         When(unset(MET_KAI),
@@ -274,12 +268,12 @@ def fill_planet(image, text, alge):
              goku('Two Saiyans are coming to Earth. Please train me!'),
              say(KING_KAI, 'Saiyans? Then we start right now. Things weigh ten times more here.'),
              say(KING_KAI, 'First, catch my monkey. Go, Bubbles!'),
-             raise_flag(MET_KAI), reload(PLANET))])
-    add_chase(planet, PLANET, BUBBLES, BUBBLES_RAN, flag(MET_KAI),
+             raise_flag(MET_KAI), reload(KAIS_PLANET))])
+    add_chase(planet, KAIS_PLANET, BUBBLES, BUBBLES_RAN, flag(MET_KAI),
               [(470, 350), (250, 400), (560, 200)],
               [[say(BUBBLES, 'Ook! Ook ook!')], [say(BUBBLES, 'Eek! Ook!')],
                [say(BUBBLES, 'Ook... *pant* ...ook.'), goku('Got you!')]])
-    add_chase(planet, PLANET, GREGORY, GREGORY_RAN, flag(GREGORY_STARTED),
+    add_chase(planet, KAIS_PLANET, GREGORY, GREGORY_RAN, flag(GREGORY_STARTED),
               [(480, 220), (64, 220), (640, 130)],
               [[say(GREGORY, 'Missed me by a mile!')], [say(GREGORY, 'Too slow, big hair!')],
                [say(GREGORY, 'OW! All right, all right! He passes!')]])
@@ -287,11 +281,11 @@ def fill_planet(image, text, alge):
 
 
 def fill_room(image, text, alge):
-    room = open_place(image, text, ROOM)
+    room = open_place(image, text, KAIS_HOUSE)
     room.regions = []
     # The doorway is just as wide as Goku, so the exit starts in front of it.
-    replace_map(image, room, read_map(alge, LOG1_ROOM), [
-        door((96, 140, 144, 160), DOWN, PLANET, (306, 212))])
+    replace_map(image, room, read_map(alge, ORIGINALS[KAIS_HOUSE]), [
+        door((96, 140, 144, 160), DOWN, KAIS_PLANET, (306, 212))])
     room.desk([goku("'Universal Joke Contest, second place.' I wonder who won?")],
               (24, 96, 80, 140))
     room.desk([goku('Lunch! He made enough for ten people. So, one for me.'), heal(),
@@ -318,7 +312,7 @@ def fill_lookout(image, text):
 
 def add_otherworld(image, text, alge):
     add_give_points(image)
-    name_place(image, PLANET, "King Kai's Planet")
+    name_place(image, KAIS_PLANET, "King Kai's Planet")
     name_place(image, SNAKE_WAY, 'Snake Way')
     tune(image, ZOMBIE_TYPE, experience=30, hp=45, level=5, strength=12, power=0, endurance=6)
     tune(image, SNAKE_TYPE, like=BANDITS, level=6, hp=110, experience=90, strength=12, power=0,
@@ -336,5 +330,5 @@ def add_otherworld(image, text, alge):
     fill_room(image, text, alge)
     fill_lookout(image, text)
     add_princess_snake(image, text, SNAKE_WAY)
-    add_spirits(image, text, LANDING, SIDE_PATHS)
+    add_spirits(image, text, HFIL_LANDING, SIDE_PATHS)
     add_lookout_friends(image, text, LOOKOUT)

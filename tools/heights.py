@@ -2,6 +2,7 @@
 
 The story needs none of it. docs/NAMEK.md says why Goku can fly on some maps and not on others.
 """
+from atlas import EMPTY_HOUSE, ISLANDS, ORIGINALS, TEMPLE_GATE, VALLEY
 from cast import HERB, NAMEKIAN, SENZU_BAG, SMALL_HERB, YOUNG_NAMEKIAN
 from flags import (ATE_ISLAND_HERB, FOUND_BEANS, FOUND_NAMEK_BOY, LEARNED_TO_FLY, MISSED_NAMEK_BOY,
                    NAMEK_BOY_HOME, PICKED_NAMEK_HERB, SQUAD_DONE)
@@ -9,11 +10,10 @@ from flying import Sky
 from lessons import flying_lesson
 from log1 import read_map
 from maps import open_air
-from namek import ORIGINALS, TEMPLE_GATE, VALLEY
 from places import Place, once
 from script import (FANFARE, HERBS, LEFT, PLAYER, RIGHT, SENZU_BEAN, both, face, flag, give_item,
                     heal, play_sound, raise_flag, reload, say, travel, unset, vanish, wait)
-from ship import CROSSINGS, EMPTY_HOUSE, ISLANDS, WAYS_BACK
+from ship import CROSSINGS, WAYS_BACK
 from steps import goku, reward
 
 # The original has Senzu Beans at the same spots, and herbs at the others.

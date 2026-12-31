@@ -3,6 +3,7 @@
 docs/NAMEK.md has the plan. The four wait in one valley, on the original's own map: Recoome blocks
 the way up to Burter and Jeice, and Captain Ginyu only fights once they are beaten.
 """
+from atlas import ISLANDS, TEMPLE, VALLEY
 from cast import (BURTER, FALLEN_BURTER, FALLEN_GINYU, FALLEN_JEICE, FALLEN_RECOOME, GINYU, JEICE,
                   KRILLIN, NAMEK_VEGETA, RECOOME, YOUNG_GOHAN)
 from enemies import BURTER_TYPE, CYBORGS, GINYU_TYPE, GUNMEN, JEICE_TYPE, RECOOME_TYPE
@@ -11,12 +12,12 @@ from flags import (BURTER_BEATEN, CALLED_GINYU, CALLED_PAIR, CALLED_RECOOME, GIN
 from maps import door, keep_in_reach
 from moves import GUNMAN, Plan
 from music import CANYON, CHAMPION, TOURNAMENT
-from namek import TEMPLE, VALLEY, open_original
+from namek import open_original
 from places import once, tune, until
 from script import (DOWN, FANFARE, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face,
                     first_choice, flag, play_music, play_sound, raise_flag, reload, say, travel,
                     unset, wait, walk, when_true)
-from ship import ISLANDS, ISLANDS_START
+from ship import ISLANDS_START
 from steps import goku
 
 START, PAD = (664, 584), (740, 408)

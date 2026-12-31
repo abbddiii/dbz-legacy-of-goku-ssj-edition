@@ -3,6 +3,7 @@
 It plays the earlier chapters first, so Goku has the health, stats and experience he earned.
 Captures go to local/ginyu-*.png for visual review.
 """
+import atlas
 import cast
 import check_heights
 import check_namek
@@ -11,7 +12,6 @@ import ginyu as chapter
 from check_otherworld import aside, leave, report
 from emulator import LEFT, check, read_build
 from music import CHAMPION, TOURNAMENT
-from ship import ISLANDS
 
 TRIES = 6  # Fights with each of the squad. At least half should be won.
 
@@ -56,7 +56,7 @@ def fight_pair(p):
 def play(core, raw):
     p = check_namek.play(core, raw)
     p.avoid_doors = True
-    leave(p, (1384, 12), chapter.VALLEY)
+    leave(p, (1384, 12), atlas.VALLEY)
     p.press_until(lambda: p.flag(flags.SAW_SQUAD), 'finding his friends')
     p.free()
     check('he can not fly past the squad', not p.take_off())
@@ -66,7 +66,7 @@ def play(core, raw):
     p.e.run(120)
     p.free()
     p.e.run(120)
-    check('Goku stays until his friends are safe', p.here() == chapter.VALLEY
+    check('Goku stays until his friends are safe', p.here() == atlas.VALLEY
           and p.e.position()[0] > 208, p.e.position())
     challenge(p, cast.RECOOME, (536, 288), flags.CALLED_RECOOME, 'Recoome', TOURNAMENT)
     fight_pair(p)
@@ -78,7 +78,7 @@ def play(core, raw):
     check('his friends went ahead', not p.find(cast.NAMEK_VEGETA))
     p.use_pad(*chapter.PAD)
     aside(p, check_heights.on_pillar)
-    leave(p, (180, 120), ISLANDS)
+    leave(p, (180, 120), atlas.ISLANDS)
     print('At the end:', report(p))
     print('Review local/ginyu-*.png')
     return p

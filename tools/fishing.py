@@ -1,10 +1,10 @@
 """The big fish in the lake by Goku's house, which he can only catch from the air."""
+from atlas import HOME
 from cast import BIG_FISH, GOKU
 from flags import CAUGHT_FISH, LEARNED_TO_FLY
 from lessons import flying_lesson
 from places import ON_ARRIVAL, Place, until
 from script import FANFARE, play_sound, raise_flag, say, unset, vanish
-from story import HOME
 
 SPOT, ABOVE = (344, 428), (328, 412, 360, 436)
 BRIDGE = 216, 432, 280, 460  # South of where Nimbus sets him down.

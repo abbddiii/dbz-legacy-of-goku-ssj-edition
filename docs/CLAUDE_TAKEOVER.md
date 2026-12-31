@@ -19,7 +19,7 @@ build/start.gba, the whole story from New Game to the end, with side quests. GUI
 The ROM ZIPs are in the ignored roms/ folder of the owner's computer. A Git clone doesn't have them. setup.ps1 fetches the SDK named in upstream.lock. TOOLING.md says what each file does.
 
 ## Before changing something
-- Save flags, enemy types and characters each have one list in tools/: flags.py, enemies.py and cast.py. Take a new number there.
+- Save flags, enemy types, characters and maps each have one list in tools/: flags.py, enemies.py, cast.py and atlas.py. Take a new number there.
 - A change to the code that shouldn't change the game leaves the hash of build/start.gba in STATUS.md the same. That is the quickest check.
 - Retail story data is still in the ROM. Before opening a map or a region to the player, check that it doesn't lead into the retail story.
 - Build from the original ROMs only. A patch in build/ applies to the clean Buu's Fury ROM, so never stack them.
