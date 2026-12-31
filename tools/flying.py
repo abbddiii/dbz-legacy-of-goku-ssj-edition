@@ -28,7 +28,7 @@ CODE = bytes.fromhex(
     # is up and the air is open where he stands. The object then remembers his place, the open air
     # and his energy, and he gets all his energy for the flight.
     'f0b504000d007d4e36688827bf007f19388a7969012212023a827e61711a90422dd114292bd276480088'
-    '7d490c310a88002a24d08242f9d14a681278488802421dd0a039a1613e00803e080000f02af815d000f0'
+    '7d490c310a88002a24d08242f9d14a6812784b881a42f4d0a039a1613e00803e080000f02af815d000f0'
     '1af8828b4283e16100203882a0606061032060606e482060803f38687968e060216128000f21654b02e0'
     '20002900664b00f00df8f0bd'
     # Look up his energy, call one of his own routines, and ask whether a place is open.
@@ -65,7 +65,7 @@ ENTRY = 12
 
 
 class Sky(NamedTuple):
-    """A map where Goku can fly once a flag is up."""
+    """A map where Goku can fly once a flag is up. A map can have several, best first."""
     key: tuple
     flag: int
     air: int  # Where its grid of open air is.

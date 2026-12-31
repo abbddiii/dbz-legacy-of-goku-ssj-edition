@@ -2,11 +2,14 @@
 
 The story needs none of it. docs/NAMEK.md says why Goku can fly on some maps and not on others.
 """
-from atlas import EMPTY_HOUSE, ISLANDS, ORIGINALS, TEMPLE_GATE, VALLEY
+from atlas import (EMPTY_HOUSE, ISLANDS, NAMEK_LANDING, ORIGINALS, SHIP_CRATER, TEMPLE_GATE,
+                   VALLEY)
 from cast import HERB, NAMEKIAN, SENZU_BAG, SMALL_HERB, YOUNG_NAMEKIAN
-from flags import (ATE_ISLAND_HERB, FOUND_BEANS, FOUND_NAMEK_BOY, LEARNED_TO_FLY, MISSED_NAMEK_BOY,
-                   NAMEK_BOY_HOME, PICKED_NAMEK_HERB, SQUAD_DONE)
+from flags import (ATE_ISLAND_HERB, FOUND_BEANS, FOUND_NAMEK_BOY, LEARNED_TO_FLY, MET_ELDER,
+                   MISSED_NAMEK_BOY, NAMEK_BOY_HOME, PICKED_NAMEK_HERB, REGROUPED, SAW_SHIP,
+                   SQUAD_DONE)
 from flying import Sky
+from frieza import FRIEZA_IN_SIGHT
 from lessons import flying_lesson
 from log1 import read_map
 from maps import open_air
@@ -24,15 +27,24 @@ BIG_HERB, BOY_SPOT = (840, 520), (112, 40)  # On two islands without a bridge.
 LESSONS = {TEMPLE_GATE: "There's a ridge above those cliffs. Good thing I can fly!",
            VALLEY: 'It got quiet. I could fly up and look around!',
            ISLANDS: 'So much water! Good thing I can fly!'}
-# Where Goku can't fly: over the shores where a scene carries him on, or asks. And on the islands
-# not from the middle to the east, or he would pass every soldier in the air.
-SHORE = 24
-CLOSED = {
-    TEMPLE_GATE: [],
-    VALLEY: [(0, 0, 208 + SHORE, 136 + SHORE)],  # The way on to the islands.
-    ISLANDS: [(left - SHORE, top - SHORE, right + SHORE, bottom + SHORE)
-              for (left, top, right, bottom), _ in CROSSINGS + WAYS_BACK] + [
-        (560, 110, 672, 376), (640, 0, 672, 110), (672, 336, 776, 376), (728, 376, 776, 640)]}
+
+
+def around(area, shore=24):
+    left, top, right, bottom = area
+    return left - shore, top - shore, right + shore, bottom + shore
+
+
+# The flag that lets Goku fly over a map, and where he can't, as a scene would stop him in the air.
+# Once he has done a map's story on foot, all of it is open. Before that he can't fly past every
+# soldier, so on the islands not from the middle to the east. The first sky that fits counts.
+SKIES = [
+    (NAMEK_LANDING, MET_ELDER, []),
+    (TEMPLE_GATE, LEARNED_TO_FLY, []),
+    (VALLEY, SQUAD_DONE, [around((0, 0, 208, 136))]),  # The way on to the islands.
+    (ISLANDS, SAW_SHIP, []),
+    (ISLANDS, LEARNED_TO_FLY, [around(shore) for shore, _ in CROSSINGS + WAYS_BACK] + [
+        (560, 110, 672, 376), (640, 0, 672, 110), (672, 336, 776, 376), (728, 376, 776, 640)]),
+    (SHIP_CRATER, REGROUPED, [around(FRIEZA_IN_SIGHT)])]
 
 
 def when_calm(key, when):
@@ -41,9 +53,9 @@ def when_calm(key, when):
 
 
 def namek_skies(image, text, alge):
-    return [Sky(key, SQUAD_DONE if key == VALLEY else LEARNED_TO_FLY, open_air(
+    return [Sky(key, opens, open_air(
                 image, Place(image, text, key), read_map(alge, ORIGINALS[key]).air, closed))
-            for key, closed in CLOSED.items()]
+            for key, opens, closed in SKIES]
 
 
 def add_heights(image, text):

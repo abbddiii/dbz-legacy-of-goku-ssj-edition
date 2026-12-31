@@ -90,6 +90,7 @@ def village(p):
     visit(p, (356, 430), atlas.OLD_HOUSE, cast.ELDER)
     check('the elder asks for help', p.flag(flags.MET_ELDER))
     p.use_pad(*chapter.LANDING_PAD)
+    aside(p, check_heights.over_village)
     walk_past(p, (88, 10), atlas.TEMPLE_GATE, 'Goku can fight his way to the temple')
     p.press_until(lambda: p.flag(flags.SAW_TEMPLE), 'seeing the temple')
     p.free()

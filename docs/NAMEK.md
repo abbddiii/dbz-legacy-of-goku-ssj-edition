@@ -73,14 +73,16 @@ In the original Goku can fly over Namek's water and cliffs. Its maps have a flyi
 
 | Map | Fly? | Why |
 |---|---|---|
+| Village | Once the elder has asked for help | Before, he would pass every soldier on the way to him. |
 | Outside the temple | Yes | The ridge in the north and the plateau in the north-east have no exits, and no soldier bars the short way to the door. |
 | Valley | After the Ginyu Squad | Before, he would fly past their fights, and two quick blocks take off by accident. |
-| Islands | Yes, in two parts | He can't fly from the west to the east, or he would pass every soldier in the air. The second shore scene still carries him over. |
-| Landing | No | Nothing is out of reach on foot, and he would pass every soldier. |
-| Crater | No | He would fly past the officers, straight to the hatch. |
-| Temple, houses, ship and both plains | No | Doors, artifacts and fights with bosses. |
+| Islands | In two parts, and everywhere once he has seen Frieza's ship | On his first way he can't fly from the west to the east, or he would pass every soldier in the air. |
+| Around Frieza's ship | Once he has been inside | Before, he would fly past the officers, straight to the hatch. |
+| Temple, houses, inside the ship and both plains | No | Doors, artifacts and fights with bosses. |
 
-No flight reaches a shore where a scene carries Goku over, a door, or the corner that leads from the valley to the islands. He has to land and walk there. The lake by Goku's house explains how to fly. In an older save past it, the first map where he can fly does.
+On his first way over the islands a scene carries Goku from shore to shore, so nobody has to fly there. That stops when the sky opens. No flight reaches a shore while a scene still carries him over, a door, the corner that leads from the valley to the islands, or the place where he first sees Frieza. He has to land and walk there. The lake by Goku's house explains how to fly. In an older save past it, the first map where he can fly does.
+
+A map can have several skies in tools/heights.py, and the first one whose flag is up counts. All of these flags belong to the story, so a second playthrough closes the maps again.
 
 What only flying leads to: Senzu Beans on the plateau outside the temple and on a pillar in the valley, herbs on the ridge outside the temple and on an island south of the middle one, a big healing herb on an island in the south-east, and a boy on one in the north-west, see SIDEQUESTS.md. The beans are where the original has them. A flight there takes 6 to 38 of the 73 to 81 points of energy he has by then. Every flight starts with all of them, so he can always leave again.
 
@@ -100,7 +102,7 @@ UNVERIFIED which of the original's items are its flight charges. Kinds 0x20 and 
 - The artifacts are new drawings, round jewels in a gold ring.
 - The elder dies in his sleep once the artifacts are back, as in the original.
 - The eight wall tablets in the temple keep the original's sayings in new words.
-- In the original, Goku flies between the islands by himself. Here he flies as soon as he reaches a shore that has another one close by.
+- In the original, the player flies Goku between the islands. Here a scene does it on the first way, and the player does afterwards. The original's flight charges are left out, because every flight starts with all of Goku's energy.
 - Four guard Frieza's ship instead of ten, because they all come running at once: a soldier, a squad leader, a war general and the commander, one of each of the original's ranks. The officers say something as they fall, as in the original, stay beaten and bring 250, 300 and 400 experience. All four are gone when Goku leaves to face Frieza, because they kept pushing him off the spot he flies from.
 - Goku flies forward over the water as soon as he reaches a shore. To fly back, face up at the shore and press A. When that was automatic too, fights beside the shore kept sending him back.
 - The villages, the temple, the valley and the places where Frieza is near each have their own song, and so do the fights. See MUSIC.md.
