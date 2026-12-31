@@ -86,14 +86,14 @@ VERIFIED rendering in build/start.gba, reviewed in captures of each place. All a
 - The announcer of the World Tournament, native sprite 18 with portrait 10, who lives in Pepper Town. He is Buu's Fury's own and not in the original.
 - At the World Tournament, see TOURNAMENT.md: Raditz, Nappa, Piccolo, Captain Ginyu, Vegeta and Frieza in his last form fight there with the sprites and portraits they have in the story. Vegeta wears the armor of his visit to Earth. Bulma, Roshi, Chi-Chi, Gohan at five, Krillin and Yamcha watch, with the looks they have elsewhere. Reviewed in local/tournament-*.png.
 - The capsule, sprite 362, is a new drawing in white and blue, after the look of Buu's Fury's own capsule in the bag. No portrait.
-- Wolves, sprite 345, from ALGE art 82 with its standing, walking, hurt and biting poses. No portrait. They also appear on the cliffs north of the forest village.
+- Wolves, sprite 345, from sprite 143 of ALFE, with its standing, walking, hurt and biting poses. No portrait. They also appear on the cliffs north of the forest village.
 - Sue, sprite 363, portrait 193, from ALGE art 28 and portrait 47. Forest village, Raditz chapter. She only stands. Portraits of the village are the original's, doubled.
 - Cory, sprite 364, portrait 194, from ALGE art 74 and portrait 9. He only stands. The original gives him portrait 8, which is almost the same as his little brother's, so another boy's look was chosen to tell them apart.
 - Cory's little brother has the look of the boy on the ledge, sprite 343 and portrait 182. The original's text also gives both portrait 7.
 - Sue's father, sprite 365, portrait 195, from ALGE art 22 and portrait 33. Her mother has the look of the boy's mother in Pepper Town, sprite 344 and portrait 183.
 - The brothers' mother, sprite 366, portrait 196, from ALGE art 50 and portrait 65. She only stands.
 - The flowers, sprite 367, the toy boat, sprite 368, and the stepping stones, sprite 369, are new drawings by tools/drawings.py. No portrait.
-- The mother pterodactyl and the egg thief, sprite 370, portrait 197, from ALGE art 62 and portrait 80, with its standing, walking, hurt and biting poses. They share one look, as in the original. The portrait is the original's, doubled.
+- The mother pterodactyl and the egg thief, sprite 370, portrait 197, from sprite 102 of ALFE and ALGE portrait 80, with its poses in the air, walking, hurt and biting. They share one look, as in the original, where they sit on the ground. The portrait is the original's, doubled.
 - The egg, sprite 371, and the nest, sprite 372, are new drawings by tools/drawings.py. No portrait.
 - The old man across the river has the look of Neko's owner, sprite 326 and portrait 176. The original gives both the same portrait. Here they are brothers, because both can be met in the same game. Only the Old Wise Man teaches the Solar Flare now.
 
@@ -106,9 +106,10 @@ VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in th
 - Old Namekian and elder, sprites 334 and 335. Sprites from ALGE art 54 and 55, which only stand. Both use native portrait 101, which has a purple scarf.
 - Young Namekians, sprite 336. Sprite from ALGE art 18. Both use portrait 200, like the gardener. A third one waits on an island only flying reaches, and his brother has the villager's looks, sprite 332 and portrait 181.
 - Bag of Senzu Beans lying on the ground, sprite 392, a new drawing by tools/drawings.py. No portrait.
-- Dinosaur, sprite 396, from ALGE art 75, all four directions: standing, walking, being hit and biting. No portrait. The pterodactyls of Namek have the forest's look, sprite 370, because the original uses one art for both.
-- Snake, squirrel and giant crab of the woods, sprites 398 to 400, from ALGE art 69, 71 and 17, all four directions: standing, walking, being hit and striking. No portraits. With them come the wolf, the pterodactyl and the dinosaur, which have the looks they have elsewhere. The retail bandits, gunmen, bombers and mercenaries no longer appear.
-- Turtle, sprite 397, from ALGE art 76, all four directions: standing and walking. No portrait, because the original has none.
+- Dinosaur, sprite 396, from sprite 124 of ALFE, all four directions: standing, walking, being hit and ramming. No portrait. It has three horns there. The original's looks different but is as wide. Where Goku lands on Namek, dinosaurs are smaller, sprite 403, from sprite 122 of ALFE. The pterodactyls of Namek, sprite 402, are from ALGE art 62, because six of ALFE's are too big for one map.
+- Snake and squirrel, sprites 398 and 399, from sprites 112 and 117 of ALFE, all four directions. Nobody fights the squirrel there, so it runs where it strikes and stands where it is hit. No portraits.
+- Giant crab, sprite 400, from ALGE art 17, all four directions: standing, walking, being hit and striking. No portrait. Neither later game has a crab. In the woods live the wolf, the pterodactyl and the dinosaur, which have the looks they have elsewhere. The retail bandits, gunmen, bombers and mercenaries no longer appear.
+- Turtle, sprite 397, from sprite 133 of ALFE, all four directions: standing and walking. No portrait, because the original has none.
 - Frieza's soldiers, sprites 337 to 339. One of them talks, outside the temple, with portrait 199, a remake of ALGE portrait 38. Sprites from ALGE art 35 to 37: standing, walking, punching, kicking, energy attack and pain. The first frame of pain stands for blocking.
 - Officers of Frieza's army, sprites 384 to 386, and 387 to 389 where they lie beaten: a squad leader, a war general and the commander. Sprites from ALGE art 38 to 40, used like the soldiers'. The leader shares the soldiers' portrait, 199. The general's, 202, and the commander's, 203, are remakes of ALGE portraits 44 and 45, built on native portraits 160 and 126. In the original the commander's face is tan on the map and blue in his portrait, so here it is blue in both. Reviewed in local/ship-officer-*.png.
 - King Kai speaks without being seen, native portrait 87. Goku keeps the living look (sprite 115).

@@ -1,13 +1,14 @@
 """Check every map of build/start.gba that Goku can reach.
 
 Every way in must set him down where he can stand, nobody may block his way for good, and the
-Scouter must know everyone there. No map may ask for furniture it doesn't have. This reads the
-build and needs no emulator. The scripted player only walks forward through the story, so a bad way
-back would go unseen without this.
+Scouter must know everyone there. No map may ask for furniture it doesn't have, or hold more people
+and animals than the game has room for. This reads the build and needs no emulator. The scripted
+player only walks forward through the story, so a bad way back would go unseen without this.
 """
 import re
 import struct
 
+from art import FIRST_SPRITE, FRAME_BYTES, SPRITES
 from atlas import OFFICE
 from earth import LANDINGS
 from emulator import check, read_build
@@ -21,6 +22,7 @@ from story import ISLAND
 from tools.webfoot.formats import map_collision
 
 TRAVEL = 118  # The script command.
+ROOM = 22*1024  # With 25 KB of those who are always there, some text boxes never open.
 GUARD = OFFICE, (112, 240)  # An ogre keeps Goku from King Yemma's door on purpose.
 
 
@@ -132,6 +134,15 @@ def strangers(image, key):
             yield key, image.word(at + 16), image.word(at + 8)
 
 
+def crowd(image, key):
+    """The space set aside for a frame of everyone who is always on a map."""
+    sprites = image.follow(SPRITES)
+    return sum(struct.unpack_from('<H', image.data, FRAME_BYTES + image.follow(
+        sprites + 4*(image.word(at + 16) - FIRST_SPRITE)))[0]
+               for at in (address - BASE for address in Place(image, None, key).people)
+               if image.word(at) in (PERSON, ENEMY) and image.word(at + 4) == ALWAYS)
+
+
 def lost_barriers(image, at):
     """Barriers of the map in one row that belong to furniture it does not have."""
     furniture = image.word(image.follow(image.follow(at + GRAPHICS)) + FURNITURE)
@@ -166,6 +177,8 @@ def main():
     check('no exit begins at the last pixel', not shallow, shallow)
     unknown = [who for key in sorted(seen) for who in strangers(image, key)]
     check('the Scouter knows everyone', not unknown, unknown)
+    full = {key: size for key in seen if (size := crowd(image, key)) > ROOM}
+    check('no map is too crowded', not full, full)
     lost = [key for at in range(maps, maps + MAP_COUNT*MAP_SIZE, MAP_SIZE)
             for key in lost_barriers(image, at)]
     check('every barrier has its furniture', not lost, lost)
