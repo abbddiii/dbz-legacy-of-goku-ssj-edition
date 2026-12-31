@@ -11,7 +11,7 @@ from struct import pack, pack_into, unpack_from
 
 from atlas import GOHANS_ROOM, ISLAND, LIVING_ROOM
 from cast import GOKU
-from enemies import NAMES
+from enemies import DINOSAUR_TYPE, NAMES, PTERODACTYL_TYPE
 from flags import (FREE, HEARD_OF_HOMEWORK, LEARNED_TO_FIGHT, LEARNED_TO_FLY, MET_FRIENDS,
                    SECOND_RUN, STORY_OVER)
 from journal import same
@@ -28,6 +28,8 @@ NOTEBOOK = (148, 72, 180, 100)  # Before the cabinet beside Gohan's bed.
 # a larger share of Goku's health than in a first run, when he has less of it. The weakest get less,
 # because they come in packs.
 MORE_STRENGTH, MORE_FOR_PACKS, PACK_LEVEL = 6, 4, 5
+# Namek's wild animals stand among the soldiers, up to nine on one map, so they grow least of all.
+WILD, MORE_FOR_WILD, WILD_HEALTH = (PTERODACTYL_TYPE, DINOSAUR_TYPE), 2, 2
 MORE_LEVELS, MORE_EXPERIENCE = 12, 8
 CHARACTERS = 9
 FLAGS = 0x03001068 + 0x55  # Story flags, then the maps he has visited.
@@ -53,12 +55,14 @@ FIND_AT = 0x27948
 SHOW_AT, SHOW_DATA = 0x24E70, 0x24F28
 
 
-def harder(old):
+def harder(kind, old):
     """The numbers of an enemy in a second run, from those of the first."""
     # Goku hits many times as hard as when he first met the bandits, but only twice as hard as when
     # he fought Frieza.
     health = old['hp']*(old['level'] + 34)//(old['level'] + 4)
     more = MORE_FOR_PACKS if old['level'] <= PACK_LEVEL else MORE_STRENGTH
+    if kind in WILD:
+        health, more = WILD_HEALTH*old['hp'], MORE_FOR_WILD
     return {'level': old['level'] + MORE_LEVELS, 'hp': health,
             'experience': old['experience']*MORE_EXPERIENCE,
             'strength': old['strength'] + more,
@@ -74,7 +78,7 @@ def add_harder_enemies(image):
         at = rows + ENEMY_SIZE*kind
         numbers = {name: unpack_from(layout, image.data, at + field)[0]
                    for name, (layout, field) in ENEMY_NUMBERS.items()}
-        for name, value in harder(numbers).items():
+        for name, value in harder(kind, numbers).items():
             layout, field = ENEMY_NUMBERS[name]
             pack_into(layout, image.data, at + field, value)
     return rows - ENEMY_TYPES
