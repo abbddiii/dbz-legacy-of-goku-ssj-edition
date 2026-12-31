@@ -1,0 +1,33 @@
+"""Goku gets faster three times in the story, as in The Legacy of Goku.
+
+The engine has a fourth stat for that, which this game otherwise leaves alone. Walking, dashing
+and flying all go by it from the next map on.
+"""
+from struct import pack
+
+from flags import TEMPLE_DONE, TRAINED
+from levels import SPEED
+from script import COMMANDS, FANFARE, Say, call, flag, play_sound, when_true
+
+SPEED_UP = 174  # A command that starts a countdown in Buu's Fury. Nothing here has one.
+STAT = 0x3001560 + 0x2B  # In Goku's record.
+STEP = 5  # 7% of his first speed. The original's steps are 6%.
+MOST = SPEED + 4*STEP  # The original has four. The first is for an errand on Earth.
+
+
+def add_speed_command(image):
+    """Make a script command that makes Goku a step faster, unless he is as fast as its operand."""
+    code = bytes.fromhex('0168 0139 0160 8900 0918 4968'  # Pop the operand into r1.
+                         '034a 1378 8b42 01d2 0533 1370 7047 c046')
+    image.point(COMMANDS + 4*SPEED_UP, image.put(code + pack('<I', STAT)) + 1)
+
+
+def faster():
+    """Steps that make Goku faster, and say so. A second playthrough can't go past the most."""
+    return [call(SPEED_UP, MOST) + play_sound(FANFARE), Say(0, 'Goku is faster now!')]
+
+
+def catch_up():
+    """A script for save pads. In an older build, nothing made Goku faster."""
+    return b''.join(when_true(flag(done), call(SPEED_UP, SPEED + STEP*steps))
+                    for steps, done in enumerate((TRAINED, TEMPLE_DONE), 1))

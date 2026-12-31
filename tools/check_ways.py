@@ -64,6 +64,24 @@ def floor(image, key):
             if map_collision.walkable(grid, x, y) and map_collision.walkable(grid, x + 1, y)}
 
 
+def shallow_exits(image, key, ground):
+    """Exits that begin at the last pixel Goku can reach, with how far he gets into them. He can
+    walk two pixels at a time, so he may stop right in front of such an exit."""
+    for at in Place(image, None, key).exits():
+        left, top, right, bottom = struct.unpack_from('<4H', image.data, at + 8)
+        dx, dy = (n//16 for n in STEP[image.data[at+16] & 3])
+        depths = []
+        for x, y in ground:
+            if (x + dx, y + dy) not in ground:  # A wall stops him here.
+                deep = {(1, 0): 8*x - left, (-1, 0): right - 1 - 8*x,
+                        (0, 1): 8*y - top, (0, -1): bottom - 1 - 8*y}[dx, dy]
+                beside = top <= 8*y < bottom if dx else left <= 8*x < right
+                if beside and 0 <= deep < (right - left if dx else bottom - top):
+                    depths.append(deep)
+        if depths and max(depths) < 2:
+            yield key, tuple(image.data[at+17:at+19]), max(depths)
+
+
 def cells(spot):
     """A spot between cells counts for either."""
     return {(x, y) for x in {spot[0]//8, round(spot[0]/8)} for y in {spot[1]//8, round(spot[1]/8)}}
@@ -144,6 +162,8 @@ def main():
     blocked = [who for key, spot, _ in sorted(ways, key=str)
                for who in blockers(image, key, spot, floors[key])]
     check('nobody stands in his way', not blocked, blocked)
+    shallow = [way for key in sorted(seen) for way in shallow_exits(image, key, floor(image, key))]
+    check('no exit begins at the last pixel', not shallow, shallow)
     unknown = [who for key in sorted(seen) for who in strangers(image, key)]
     check('the Scouter knows everyone', not unknown, unknown)
     lost = [key for at in range(maps, maps + MAP_COUNT*MAP_SIZE, MAP_SIZE)

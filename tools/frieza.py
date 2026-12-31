@@ -19,6 +19,7 @@ from places import NAME_FIELD, Place, tune, until
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, When, blast, both, face, first_choice,
                     flag, heal, play_music, play_sound, raise_flag, say, travel, unset, wait, walk,
                     wear)
+from speed import faster
 from steps import goku
 from story import BEACH, ISLAND
 
@@ -161,7 +162,7 @@ def escape(plains):
         goku('Then everybody made it?'),
         say(KING_KAI, 'Everybody but YOU! Get off that planet!'),
         goku("The Ginyu Squad's pods! They have to be around here somewhere..."),
-        walk(PLAYER, 40, 400, 200) + blast(wait(90)),
+        walk(PLAYER, 40, 400, 200) + blast(wait(90)), *faster(),
         raise_flag(HOME_AGAIN) + heal() + travel(ISLAND, *BEACH)], over)
 
 

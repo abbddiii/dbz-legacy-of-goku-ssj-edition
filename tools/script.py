@@ -29,7 +29,8 @@ KAMEHAMEHA = 15  # A skill.
 SOLAR_FLARE = 4  # A skill. It is the Burning Attack in the original, see flare.py.
 KAIOKEN = 22  # A skill. It is Super Saiyan 3 in the original, see kaioken.py.
 SPIRIT_BOMB = 2  # A skill. It is Vegeta's Big Bang in the original, see spirit_bomb.py.
-# Commands. The original's scripts for 153 and 154 are gone, so otherworld.py and second_run.py
+COMMANDS = 0x55098  # The table of commands.
+# The original's scripts for 153 and 154 are gone, so otherworld.py and second_run.py
 # put others there.
 GIVE_POINTS, FORGET_STORY, LEARN_SKILL = 153, 154, 164
 

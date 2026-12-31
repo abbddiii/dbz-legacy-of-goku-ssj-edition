@@ -43,6 +43,7 @@ def first_chapter(p):
     p.free()
     p.talk(cast.GOHAN, lambda: p.flag(flags.MET_GOHAN))
     p.free()
+    p.go(332, 528)  # The turtle's beach. Straight there, the sea can be in the way.
     p.talk(cast.TURTLE, p.reading)
     e.run(60)
     e.capture('story-turtle')

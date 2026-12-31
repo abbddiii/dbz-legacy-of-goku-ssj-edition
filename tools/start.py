@@ -33,6 +33,7 @@ from saiyans import add_saiyans
 from saplings import add_saplings
 from scouter import add_scouter
 from second_run import add_second_run
+from speed import add_speed_command
 from spirit_bomb import add_spirit_bomb
 from script import Text
 from prologue import add_prologue
@@ -68,6 +69,7 @@ def build(games):
     add_tournament(image, text)
     add_hospital(image, text)
     add_earth(image, text)
+    add_speed_command(image)
     add_kaioken(image, art)
     add_vegeta(image, text, games['ALGE'])
     add_gohan(image, text, games['ALGE'])

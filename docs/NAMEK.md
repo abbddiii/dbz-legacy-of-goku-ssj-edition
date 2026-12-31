@@ -98,6 +98,7 @@ UNVERIFIED which of the original's items are its flight charges. Kinds 0x20 and 
 - Two artifacts lie outside the temple and one is inside, as in the original. RPGClassics' walkthrough puts the first right of a pterodactyl up on the cliffs, and the second under a dinosaur. Its maps list both animals but not the artifacts, so the exact spots are this build's. The third is behind a wall there, and a looter carries it here.
 - So Goku has to fly before he can go on. The explanation comes at the latest when he first sees the temple.
 - Soldiers looting the temple stay beaten.
+- Goku gets faster when Gregory is bopped, when the temple opens and when Frieza is beaten, about 7% each time. The original has a fourth step for saving an old man on Earth. A second playthrough can't add more than these four together.
 - Pterodactyls and dinosaurs stand where the original has them: six and three by the village, and three and two outside the temple. They come back when Goku does. Four dinosaurs are in the valley, but only after the Ginyu Squad, so they don't join those fights, and five pterodactyls are on the islands. The numbers for them are in tools/creatures.py, with a dinosaur about as tough as three soldiers.
 - The artifacts are new drawings, round jewels in a gold ring.
 - The elder dies in his sleep once the artifacts are back, as in the original.
