@@ -1,6 +1,8 @@
 # Player's guide
 How to play what tools/start.py builds. The [README](../README.md#getting-started) says how to build it. The game explains most of this when you first need it.
 
+The opening film plays each time you switch the game on. Any button skips it.
+
 ## Controls
 | Button | What it does |
 |---|---|

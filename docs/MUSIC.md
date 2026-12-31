@@ -4,6 +4,7 @@ Which song of Buu's Fury plays where. The numbers are those of its own table, an
 ## Maps
 | Where | Song | In Buu's Fury |
 |---|---|---|
+| The opening film, the title and the stars | 45 | The logos and the title |
 | Roshi's Island, Kame House | 38 | The same |
 | Goku's house and garden, the forest village and its houses | 9 | The same |
 | The woods near Goku's house | 28 | The same |
@@ -34,7 +35,7 @@ Which song of Buu's Fury plays where. The numbers are those of its own table, an
 | Princess Snake | 25 | A fight in HFIL |
 | Nappa | 39 | Bandits attack |
 | Vegeta | 44 | Goku and Vegeta fight |
-| The Great Ape | 45 | Never plays |
+| The Great Ape | 45 | The logos and the title |
 | Recoome against Vegeta and Goku, Burter and Jeice | 50 | The World Tournament |
 | Captain Ginyu | 51 | The World Tournament |
 | Frieza's first three forms, the first also against Gohan | 23 | The last fight on the Planet of the Kais |

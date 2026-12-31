@@ -34,8 +34,10 @@ from scouter import add_scouter
 from second_run import add_second_run
 from spirit_bomb import add_spirit_bomb
 from script import Text
+from prologue import add_prologue
 from river import RIVERBANKS
 from story import add_story
+from title import add_title
 from tools.webfoot.formats import bps
 from tournament import add_tournament
 from truce import add_truce
@@ -51,6 +53,7 @@ def build(games):
     add_levels(image, games['ALFE'])
     add_opening(image)
     add_arrival(image)
+    add_prologue(image, text)
     add_story(image, text)
     add_wise_man(image, text, games['ALGE'])
     add_otherworld(image, text, games['ALGE'])
@@ -82,6 +85,7 @@ def build(games):
     add_truce(image, add_flying(image, skies + namek_skies(image, text, games['ALGE'])))
     add_second_run(image, text)
     mark_earth(image)
+    add_title(image, games['ALGE'])
     art.save()
     text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')
