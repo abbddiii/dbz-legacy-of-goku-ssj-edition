@@ -8,6 +8,7 @@ visual review.
 import math
 
 import cast
+import fishing
 import herbs
 import house
 import journal
@@ -129,6 +130,42 @@ def visit_village(p):
     p.avoid_doors = False
 
 
+def flying(p):
+    return p.e.word(p.e.word(p.e.player() + ACTION)) >= NEW_SPACE
+
+
+def take_off(p):
+    for wait in 8, 20:
+        p.e.run(4, R)
+        p.e.run(wait)
+    check('Goku takes off', flying(p))
+
+
+def catch_fish(p):
+    """Tell Chi-Chi about Raditz, and catch the fish in the lake for her."""
+    e = p.e
+    p.go(288, 280)
+    p.talk(cast.CHICHI, lambda: p.flag(story.LEFT_HOME))
+    p.free()
+    p.go(248, 436)
+    p.press_until(lambda: p.flag(lessons.LEARNED_TO_FLY), 'the lesson in flying')
+    p.free()
+    take_off(p)
+    for key, frames in (UP, 12), (RIGHT, (fishing.SPOT[0] - e.position()[0])//2):
+        e.run(frames, key)
+    e.run(60)
+    e.capture('sidequests-fish')
+    p.press_until(lambda: p.flag(story.CAUGHT_FISH), 'the fish')
+    p.free()
+    check('Goku catches the fish from the air', flying(p) and not p.find(cast.BIG_FISH))
+    e.run(48, LEFT)
+    e.run(4, R)
+    e.run(20)
+    check('and lands again', not flying(p), e.position())
+    points = meet(p, cast.CHICHI, story.ATE_FISH, 'chichi')
+    check('the meal brings stat points', points == 2, points)
+
+
 def visit_house(p, go):
     """Goku can look around at home, and eat."""
     go(house.LIVING_ROOM, 264, 210)
@@ -219,20 +256,15 @@ def fly_over_river(p, go, back):
     """Fly to the far bank and back, for what lies there, and run out of energy once."""
     e = p.e
 
-    def flying():
-        return e.word(e.word(e.player() + ACTION)) >= NEW_SPACE
-
     def hop(key, frames, lands=True):
-        for wait in 8, 20:
-            e.run(4, R)
-            e.run(wait)
+        take_off(p)
         e.run(frames, key)
         e.run(4, R)
         e.run(20)
         check('Goku lands' if lands else 'he stays in the air over water',
-              flying() != lands, e.position())
+              flying(p) != lands, e.position())
 
-    check('Goku remembers that he can fly', p.flag(river.LEARNED_TO_FLY))
+    check('Goku remembers that he can fly', p.flag(lessons.LEARNED_TO_FLY))
     p.go(180, 250)
     start, before = e.position(), e.read(ENERGY, 2)
     hop(UP, 30, lands=False)
@@ -240,7 +272,7 @@ def fly_over_river(p, go, back):
     e.write(ENERGY, bytes(2))
     e.run(17, RIGHT)
     e.run(60)
-    check('without energy he goes back', e.position() == start and not flying(),
+    check('without energy he goes back', e.position() == start and not flying(p),
           e.position())
     e.write(ENERGY, before)
     hop(UP, 90)
@@ -325,13 +357,14 @@ def play(core, raw):
     p.talk(cast.PICCOLO, lambda: p.here() == story.HOME)
     e.run(150)
     pick_herb(p)
+    catch_fish(p)
     visit_house(p, go)
     go(story.WOODS[0], 248, 460)
-    p.spend_points()
 
     ways = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
     p.press_until(lambda: p.flag(lessons.LEARNED_TO_FIGHT), 'the lesson in fighting')
     p.free()
+    p.spend_points()
     for n, place in enumerate(story.WOODS):
         begin = e.state()
         for attempt in range(TRIES):
@@ -366,7 +399,7 @@ def play(core, raw):
             check('Yamcha gives a stat point', points == 1, points)
             done = [goal for goal, _, flag, _ in journal.QUESTS if p.flag(flag)]
             check('the journal lists every finished quest',
-                  len(done) == 7 and p.goals()[1][-7:] == done, done)
+                  len(done) == 8 and p.goals()[1][-8:] == done, done)
         p.spend_points()
         go((*story.WOODS, story.CRATER)[n + 1], *ways[n])
     p.press_until(lambda: p.flag(story.FOUND_RADITZ), 'meeting Raditz')

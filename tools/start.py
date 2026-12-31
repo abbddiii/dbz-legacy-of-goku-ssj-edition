@@ -5,6 +5,7 @@ from rom import Image, read_games, root
 from army import add_army
 from art import Art
 from cast import add_cast
+from fishing import add_big_fish
 from flare import add_solar_flare
 from flying import add_flying
 from frieza import add_frieza
@@ -26,7 +27,7 @@ from scouter import add_scouter
 from spirit_bomb import add_spirit_bomb
 from script import Text
 from river import RIVERBANKS
-from story import add_story
+from story import HOME, add_story
 from tools.webfoot.formats import bps
 from truce import add_truce
 from worldmap import mark_earth
@@ -54,9 +55,10 @@ def build(games):
     add_spirit_bomb(image)
     add_herbs(image, text, art)
     fill_house(image, text)
+    add_big_fish(image, text)
     add_journal(image)
     add_scouter(image)
-    add_truce(image, add_flying(image, RIVERBANKS))
+    add_truce(image, add_flying(image, [HOME, *RIVERBANKS]))
     mark_earth(image)
     art.save()
     text.save()

@@ -76,7 +76,7 @@ NURSE = Look(383, 201)
 # Officers of Frieza's army, around his ship.
 SQUAD_LEADER, GENERAL, COMMANDER = Look(384, 199), Look(385, 202), Look(386, 203)
 FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER = Look(387, 199), Look(388, 202), Look(389, 203)
-BARRIER = Look(390, 0)
+BARRIER, BIG_FISH = Look(390, 0), Look(391, 0)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -416,6 +416,14 @@ def add_flowers(art):
          '..121..12.121.', '...121.12121..', '....1212121...', '.....11211....', '......121.....'])
 
 
+FISH_COLORS = [(24, 56, 112), (56, 112, 168), (232, 240, 248), (248, 152, 72), (248, 248, 248)]
+# Its back above the water, with some foam around it.
+FISH = ['............44............', '...........4444...........', '.11......1111111111.......',
+        '.1221..1122222222221111...', '..12211222222222222221111.', '..122222222222222222215121',
+        '..122222233333333333222221', '.122122223333333333333321.', '.121.1122233333333333311..',
+        '.55..55112333333333115555.', '555555..5511111111555..555', '..55555555...555555555555.']
+
+
 TREE_COLORS = [(16, 72, 40), (48, 176, 80), (152, 240, 120), (176, 120, 72), (88, 48, 24)]
 # A small one of the round trees on Namek's maps.
 TREE = ['....1111111....', '..11223332211..', '.1223333332221.', '.1233333322221.',
@@ -572,7 +580,7 @@ def add_cast(art, games):
     made += [Look(fighter_sprite(art, alge, source[0], paint=paint), who.portrait)
              for source, who, paint in officers]
     made += [add_fallen(art, alge, *officer) for officer in officers]
-    made += [add_barrier(art)]
+    made += [add_barrier(art), add_drawing(art, FISH_COLORS, FISH)]
     # Added last, so that no other portrait's number changes.
     late = [add_portrait(art, alge, LOG1_ARMORED_GOHAN[1], 'gohan-armor'),
             add_portrait(art, alge, LOG1_SOLDIER_PORTRAIT, 'soldier'),
@@ -591,7 +599,7 @@ def add_cast(art, games):
                 SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST,
                 *SAPLINGS, NAMEK_TREE, GOHAN_APE, *CLASH, *ARMY, SMALL_HERB, NURSE, SQUAD_LEADER,
                 GENERAL, COMMANDER, FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER,
-                BARRIER]:
+                BARRIER, BIG_FISH]:
         raise ValueError(f'Cast numbers changed: {made}')
     if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait, NURSE.portrait,
                 GENERAL.portrait, COMMANDER.portrait, ARMORED_KRILLIN.portrait]:

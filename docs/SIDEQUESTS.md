@@ -1,7 +1,7 @@
 # Side quests
 Optional content of The Legacy of Goku, compared with this build. The list comes from the text in the owner's ZIP and from published walkthroughs. Dialogue here is written fresh. Built in tools/sidequests.py, which the chapters call for their own places.
 
-Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the forest village and the river 9, the Other World and Pepper Town 7, and the army base 1. Save flags 276 to 278 remember which spirit follows Goku. Save flags 320 to 399 are for side quests. The saplings use 372 to 377. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flag 371 is for the lesson in fighting, see tools/lessons.py, and 378 goes up when Goku learns the Solar Flare. Flags 390 to 395 are for the herbs, see tools/herbs.py. 396 goes up when the game explains flying, and 397 when Goku has pushed the old rock. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
+Rewards are stat points, because experience on the original's scale would skip levels here. The woods and the island give 6 in all, two levels' worth, the lake at home 2, the forest village and the river 9, the Other World and Pepper Town 7, and the army base 1. Save flags 276 to 278 remember which spirit follows Goku. Save flags 320 to 399 are for side quests. The saplings use 372 to 377. The village is in tools/village.py and uses 346 to 353, and the river in tools/river.py uses 354 to 361. Flag 371 is for the lesson in fighting, see tools/lessons.py, and 378 goes up when Goku learns the Solar Flare. Flags 390 to 395 are for the herbs, see tools/herbs.py. 396 goes up when the game explains flying, and 397 when Goku has pushed the old rock. 398 and 399 are for the big fish, see tools/fishing.py. Flags 362 to 370 go up when somebody asks Goku for help, which puts the quest in the journal, see tools/journal.py.
 
 ## In the build
 | Quest | Where | What happens | Reward |
@@ -10,6 +10,7 @@ Rewards are stat points, because experience on the original's scale would skip l
 | Tien and Chiaotzu | First clearing of the woods | They offer help and a warm-up. | 1 point |
 | The lost cat | Third and fifth clearing | An old man misses Neko, who sits south of the ledges. He can be found before or after meeting the man. | 2 points |
 | Yamcha and Puar | Last clearing, by the save pad | Yamcha shows Goku a trick. | 1 point |
+| The big fish | The lake by Goku's house | A huge fish swims east of the bridge. The game explains flying there, on the way to the woods. Goku catches it from the air, as soon as he is above it, and Chi-Chi cooks it. | 2 points |
 | Healing herb | Fifth clearing, by the way out | One herb fills health and energy. The scripted player arrives here with as little as a fifth of his health. | Health |
 | Sue who is lost | Forest village, north of the third clearing | Her father waits by the hut Goku can enter. She is on the cliffs north of the village, kept there by three wolves. Once they are beaten, she follows Goku home on foot, as in the original, see tools/follow.py. She doesn't leave the village with him. | 2 points |
 | Cory's flowers | Forest village | Cory wants to give Sue something once she is home. The flowers grow in a hollow that only Nimbus reaches. | 1 point |
@@ -36,7 +37,7 @@ The North woods and Pepper Town are in tools/north_road.py, see SAIYANS.md for t
 ## Still missing
 | In the original | Where | Notes |
 |---|---|---|
-| Flying | Most outdoor maps | So far the player can fly Goku only over the river in the forest. |
+| Flying | Most outdoor maps | So far the player can fly Goku only at home and over the river in the forest. |
 
 ## Choices made for the owner to review
 - The original counts four saplings too. Where they lie there is not known, so the places are this build's. The torn-out tree and the planted one are new drawings after the round trees on Namek's maps.
@@ -51,7 +52,7 @@ The North woods and Pepper Town are in tools/north_road.py, see SAIYANS.md for t
 - In the original R takes off, and Goku has charges that run down as he moves, 5 of 6 in 40 frames. Here R blocks, so two quick taps take off, and flying uses the energy bar, which the screen already shows. The bar lasts much longer than the charges did.
 
 ## Evidence
-VERIFIED flying in tools/check_sidequests.py: Goku crosses the river and comes back, stays up when the player tries to land on water, and without energy returns to where he took off. VERIFIED in one-off runs on the two river maps: wolves put there for the test took 27 health from a Goku who stood still for ten seconds, and none from one in the air. The menu and the map open and close while he flies. In 2440 random steps, 649 of them in the air, he never ended up standing where he can't walk. In 240 random blocks between blows he took off by accident 4 times, which is one reason to keep flying away from bosses. UNVERIFIED a follower on a map where Goku can fly.
+VERIFIED flying in tools/check_sidequests.py: Goku crosses the river and comes back, stays up when the player tries to land on water, and without energy returns to where he took off. VERIFIED in one-off runs on the two river maps: wolves put there for the test took 27 health from a Goku who stood still for ten seconds, and none from one in the air. The menu and the map open and close while he flies. In 2440 random steps, 649 of them in the air, he never ended up standing where he can't walk. In 240 random blocks between blows he took off by accident 4 times, which is one reason to keep flying away from bosses. VERIFIED the big fish in the same check. In one-off runs at home Goku never got stuck in 1910 random steps, 645 of them in the air, and a game saved while he hovered over the pad loads with him standing there. In a test build where he could fly on the cliffs, Sue followed him through the air. Everything Goku can land on at home can also be reached on foot.
 VERIFIED the saplings in tools/check_namek.py. The scripted player fights his way to all four, the gardener isn't satisfied with three, the journal shows the quest and then counts it as done, and the 2 points arrive. A planted tree still stands after the map loads again.
 VERIFIED tools/check_sidequests.py in headless mGBA 0.9.3 on Linux. A scripted player finishes every quest on the island and in the woods in one new game, with no help to his stats, and beats Raditz in 8 of 8 fights. It passed on Windows too before the forest village was added. Captures are local/sidequests-*.png.
 VERIFIED the forest village in the same check. The scripted player comes from the third clearing with 248 experience, does its quests, wins the egg back in 4 of 4 fights, helps the old man, stops a wolf with the Solar Flare, eats the cake, rests on the save pad and walks back.
