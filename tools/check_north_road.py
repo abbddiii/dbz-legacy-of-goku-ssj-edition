@@ -144,6 +144,7 @@ def side_street(p):
     p.free()
     take_capsule(p, 1)
     leave(p, TO_STREET, atlas.STREET)
+    checkup(p)
     leave(p, TO_WOODS, atlas.NORTH_WOODS)
     beat_wolves(p)
     take_capsule(p, 2)
