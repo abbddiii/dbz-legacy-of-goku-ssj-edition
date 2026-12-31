@@ -12,8 +12,8 @@ from atlas import (ANNOUNCERS_HOME, ARENA, CAFE, COURTYARD, GROUNDS, HOME, INFIR
                    LOOKOUT, STREET, TOURNAMENT_LANDING, TOWN, WAITING_ROOM)
 from check_north_road import TO_STREET, visit
 from check_otherworld import leave, report
-from emulator import A, DOWN, UP, check, read_build
-from player import HEALTH, POINTS, TRIES, Player
+from emulator import A, DOWN, RIGHT, UP, check, read_build
+from player import HEALTH, POINTS, STATS, TRIES, Player
 from rom import root
 from script import SENZU_BEAN
 
@@ -100,6 +100,24 @@ def lose(p, core, raw, rounds=USUAL):
     return again
 
 
+def win_early(p):
+    """Beat the first rival while the arena still fades in. Later the game crashed."""
+    moment = p.e.state()
+    visit(p, cast.ANNOUNCER, lambda: p.here() == ARENA)
+    p.press_until(lambda: p.flag(flags.ROUNDS_TALKED[0]), 'the greeting')
+    p.e.write(STATS, bytes([99]*3))
+    while not p.standing():
+        p.e.run(1)
+    while not p.flag(flags.ROUNDS_WON[0]):
+        x, y = p.standing()[0]
+        p.e.place(x - 22, y)
+        p.e.run(2, RIGHT)
+        p.e.tap(A, 12)
+    p.e.run(600)
+    check('Goku can win before the arena has faded in', p.here() == WAITING_ROOM, p.here())
+    p.e.restore(moment)
+
+
 def win_rounds(p, rounds=USUAL, tries=TRIES):
     for n, (who, song) in enumerate(rounds):
         enter(p, n, rounds)
@@ -164,6 +182,7 @@ def play(p, core, raw):
     walk_in(p)
     p.use_pad(*chapter.PADS[WAITING_ROOM])
     p = lose(p, core, raw)
+    win_early(p)
     win_rounds(p)
     take_prize(p, chapter.PRIZE)
     p = play_champions(p, core, raw)
