@@ -9,7 +9,7 @@ The chapter after RADITZ.md, from King Yemma's office to Kami's Lookout. It foll
 | 3 | HFIL, wilds | Goku challenges Goz to a race. Goz runs off twice and gives up beside the water. | He has caught Goz |
 | 4 | HFIL, orchard | The barrier is gone, and Goku picks the fruit. Goz wants it back, so Goku trades it for the way to King Kai. | He has picked the fruit |
 | 5 | King Kai's planet | Catch Bubbles, then bop Gregory. Each runs off twice. | Both are caught |
-| 6 | King Kai's planet | Goku learns the Kamehameha, the Kaio-ken and the Spirit Bomb, and gets faster and 10 stat points and news of the wish that revives him. | The talk ends |
+| 6 | King Kai's planet | Goku learns the Kamehameha, the Kaio-ken and the Spirit Bomb, and gets faster and 10 stat points and news of the wish that revives him. Then the original's film of Shenron plays, which any button skips. | The talk ends |
 | 7 | Kami's Lookout | The halo is gone. Kami sends him to his friends. | Start of the next chapter |
 
 King Yemma asks whether Goku will make trouble like his brother, and Goku takes the red lake by the bone fence for juice. Both jokes are the original's, in our own words.

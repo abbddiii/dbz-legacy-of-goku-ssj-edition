@@ -12,7 +12,7 @@ from flags import STORY_OVER, WON_TOURNAMENT
 from namek import ARRIVAL
 from places import ALWAYS, NAME_FIELD, SCRIPTS, STEPPED_ON, Place, find_map, once
 from rom import BASE
-from script import PLAYER, both, call, flag, hide_bars, put_script, travel, when_true
+from script import PLAYER, both, call, fade_out, flag, hide_bars, put_script, travel, when_true
 from village import NOT_LEADING_SUE
 
 # The classes of a region that shows a name while Goku is above it, and of one that lands him.
@@ -63,7 +63,7 @@ def mark(landing):
 
 def come_down(place, x, y):
     """Fade to the air above a pad, and sink onto it."""
-    return (call(120, 30) + call(119, *place, 0, x, y - HEIGHT)
+    return (fade_out() + call(119, *place, 0, x, y - HEIGHT)
             + call(107, max(x - 112, 0), y - HEIGHT + 8, 500) + call(121, 30) + call(136, 20)
             + call(69, PLAYER, x, y, SLOWLY) + call(51, 0) + call(47))
 

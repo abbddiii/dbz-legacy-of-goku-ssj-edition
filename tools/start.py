@@ -9,6 +9,7 @@ from art import Art
 from casting import add_cast
 from creatures import add_creatures
 from earth import add_earth
+from film import add_player, add_wish
 from fishing import add_big_fish
 from flare import add_solar_flare
 from flying import add_flying, plain_sky
@@ -89,7 +90,9 @@ def build(games):
     add_truce(image, add_flying(image, skies + namek_skies(image, text, games['ALGE'])))
     add_second_run(image, text)
     mark_earth(image)
-    add_title(image, games['ALGE'])
+    film_player = add_player(image)
+    add_title(image, games['ALGE'], film_player)
+    add_wish(image, games['ALGE'], film_player)
     art.save()
     text.save()
     print(f'{(len(image.data) - image.free) >> 10} KB free')
