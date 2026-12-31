@@ -5,6 +5,9 @@ which ones are taken. The build stops if two names share a map.
 """
 from registry import by_number
 
+# The whole Earth, seen from the air.
+EARTH = (0, 50)
+
 # Kame House.
 ISLAND, DOWNSTAIRS, UPSTAIRS = (5, 1), (5, 2), (5, 3)
 

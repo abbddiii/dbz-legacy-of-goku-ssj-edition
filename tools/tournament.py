@@ -12,7 +12,6 @@ from cast import (ANNOUNCER, BULMA, CHICHI, CONTESTANT, KRILLIN, NINJA, PICCOLO,
 from enemies import CONTESTANT_TYPE, CYBORGS, FINALIST_TYPE, NINJA_TYPE
 from flags import (FREE, HEARD_OF_TOURNAMENT, MET_FRIENDS, PASSED_QUIZ, ROUNDS_TALKED, ROUNDS_WON,
                    STORY_OVER, STRONG_RIVALS, WON_TOURNAMENT)
-from homecoming import fly
 from maps import door
 from moves import Plan
 from music import CHAMPION, TOURNAMENT
@@ -120,8 +119,7 @@ def open_grounds(image, text):
     landing = open_place(image, text, TOURNAMENT_LANDING)
     landing.person(BULMA, (296, 408), [
         say(BULMA, 'I flew in with everybody. Go through the gate, past the stalls and into the '
-                   'hall. When you want to leave, just call Nimbus.'),
-        *fly(TOURNAMENT_LANDING)])
+                   'hall. When you want to leave, take the blue pad.')])
     landing.save()
     grounds = open_place(image, text, GROUNDS)
     grounds.add_exit(door((0, 777, 480, 800), DOWN, TOURNAMENT_LANDING, (232, 32)))

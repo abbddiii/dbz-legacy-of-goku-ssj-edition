@@ -29,14 +29,6 @@ def hear_news(p):
     check('the journal names it', any('World Tournament' in goal for goal in p.goals()[0]))
 
 
-def go_to_town(p):
-    check_frieza.fly(p, LOOKOUT)
-    x, y = p.find(cast.POPO)[0]
-    p.go(x, y + 28)
-    p.talk(cast.POPO, lambda: p.here() == TOWN)
-    p.free()
-
-
 def take_plane(p):
     leave(p, TO_STREET, STREET)
     leave(p, (436, 64), CAFE)
@@ -158,18 +150,16 @@ def play_champions(p, core, raw):
     return p
 
 
-def go_home(p):
-    """Bulma stands by the plane, and calls Nimbus for him."""
-    x, y = p.find(cast.BULMA)[0]
-    p.go(x, y + 24)
-    p.talk(cast.BULMA, lambda: p.here() == ISLAND)
-    p.free()
+def fly_back(p):
+    """Leave by the blue pad. The champion may land there again."""
+    check_frieza.fly(p, ISLAND)
+    check_frieza.fly(p, TOURNAMENT_LANDING)
 
 
 def play(p, core, raw):
     if p.here() != TOWN:
         hear_news(p)
-        go_to_town(p)
+        check_frieza.fly(p, TOWN)
     take_plane(p)
     walk_in(p)
     p.use_pad(*chapter.PADS[WAITING_ROOM])
@@ -177,7 +167,7 @@ def play(p, core, raw):
     win_rounds(p)
     take_prize(p, chapter.PRIZE)
     p = play_champions(p, core, raw)
-    go_home(p)
+    fly_back(p)
     print('Review local/tournament-*.png')
 
 

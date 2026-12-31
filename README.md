@@ -36,7 +36,7 @@ The whole story, from Roshi's Island to the end, as a first draft. An automated 
 - **Six skills:** Energy Blast, Solar Flare, Kamehameha, Kaio-ken, Spirit Bomb and Super Saiyan.
 - **Side quests:** more than a dozen, for stat points and other rewards.
 - **Flying:** over water and cliffs on some maps, as in the original.
-- **After the story:** a World Tournament, with stronger rivals for whoever wins it.
+- **After the story:** free flight over the whole Earth, and a World Tournament with stronger rivals for whoever wins it.
 - **Help on the way:** a journal with your next goal, a Scouter that knows everyone in the story, and lessons when you need them.
 
 The [player's guide](docs/GUIDE.md) has the controls, the skills and the known flaws. [docs/STATUS.md](docs/STATUS.md) has the evidence behind each result, and [docs/ROADMAP.md](docs/ROADMAP.md) has the order of work.

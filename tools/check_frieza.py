@@ -5,12 +5,12 @@ It plays the earlier chapters first. Captures go to local/frieza-*.png for visua
 import atlas
 import cast
 import check_ship
+import earth
 import flags
-import homecoming
 import ship
 from check_otherworld import kaioken, leave, report
 from check_ship import look_up
-from emulator import A, B, DOWN, GOKU, check, read_build
+from emulator import A, B, GOKU, check, read_build
 from frieza import SUPER_SAIYAN
 from music import LAST_FIGHT, TYRANT
 from player import MANY_TRIES
@@ -60,34 +60,44 @@ def come_home(p):
     check('Goku is back on Earth, and himself again', p.here() == atlas.HOME and not is_super(p))
 
 
-def fly(p, to):
-    """Fly from the blue pad of this place to another."""
-    here = p.here()
-    left, top, right, bottom = homecoming.FLIGHTS[here][2]
+def rise(p):
+    """Take off from the blue pad of this place."""
+    left, top, right, bottom = earth.LANDINGS[p.here()].pad
     p.go((left + right)//2, (top + bottom)//2)
-    p.e.tap(A, 240)
-    others = [key for key in homecoming.FLIGHTS if key != here]
-    for near in others[:-1]:  # Each question offers one place, and the last one two.
-        if near != to:
-            p.e.tap(DOWN, 20)
-        p.e.tap(A, 240)
-        if near == to:
-            break
+    p.press_until(lambda: p.here() == atlas.EARTH, 'taking off')
+
+
+def land(p, to):
+    """Fly over the Earth to a place, and come down there."""
+    p.e.run(120)
+    p.fly_over(earth.LANDINGS[to].area)
+    p.press_until(lambda: p.here() != atlas.EARTH, 'landing')
+    p.e.run(240)
     p.free()
-    check(f'Goku can fly from {here} to {to}', p.here() == to, p.here())
+    check(f'Goku lands in {to}', p.here() == to, p.here())
+
+
+def fly(p, to):
+    rise(p)
+    land(p, to)
 
 
 def visit_friends(p):
+    """Land in every place on Earth, and find the tournament's closed."""
     fly(p, atlas.HOME)
     fly(p, atlas.LAB)
     p.e.capture('frieza-lab')
-    p.talk(cast.BRIEF, lambda: p.here() == ISLAND)
-    p.free()
-    fly(p, atlas.VILLAGE)
+    p.talk(cast.BRIEF, lambda: p.here() == atlas.EARTH)
+    p.e.capture('frieza-earth')
+    p.fly_over(earth.LANDINGS[atlas.TOURNAMENT_LANDING].area)
+    for _ in range(20):
+        p.e.tap(A, 30)
+    check('Goku has to win the tournament before he may land there', p.here() == atlas.EARTH)
+    land(p, atlas.VILLAGE)
     p.e.capture('frieza-village')
-    fly(p, atlas.HOME)
-    fly(p, atlas.LOOKOUT)
-    p.e.capture('frieza-lookout')
+    for place in atlas.WASTES, atlas.TOWN, atlas.LOOKOUT:
+        fly(p, place)
+        p.e.capture(f'frieza-landing-{place[0]}')
     x, y = p.find(cast.POPO)[0]
     p.go(x, y + 28)
     p.talk(cast.POPO, lambda: p.here() == atlas.TOWN)

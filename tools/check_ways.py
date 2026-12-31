@@ -9,6 +9,7 @@ import re
 import struct
 
 from atlas import OFFICE
+from earth import LANDINGS
 from emulator import check, read_build
 from maps import BARRIER_LIST, BARRIERS, FURNITURE, STEP
 from places import (ALWAYS, DOOR, ENEMY, GRAPHICS, MAP_COUNT, MAP_SIZE, MAPS, PERSON, Place,
@@ -127,6 +128,7 @@ def main():
     maps = image.follow(MAPS)
     known = {tuple(raw[at:at+2]) for at in range(maps, maps + MAP_COUNT*MAP_SIZE, MAP_SIZE)}
     ways = {(key, spot, 'a script') for key, spot in travels(raw) if key in known}
+    ways |= {(key, landing.spot, 'the air') for key, landing in LANDINGS.items()}
     todo, seen = [ISLAND, *(key for key, _, _ in ways)], set()
     while todo:
         if (key := todo.pop()) not in seen:

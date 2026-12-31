@@ -6,7 +6,7 @@ Optional, and only open once the story is over. The original has nothing like it
 |---|---|---|
 | 1 | Goku's house | Chi-Chi tells Goku about a phone call, the first time he comes home after the end. The journal then lists the tournament. Saves from after the ending get the news too. |
 | 2 | Pepper Town, east of the cafe | The announcer takes Goku along in his plane. This also works without the news. Whoever says no can still do his quiz. |
-| 3 | The grounds | Bulma stands by the plane, at a save pad, and calls Nimbus when Goku wants to leave. Past the gate are three stalls and Roshi, then Chi-Chi and Gohan in the courtyard. Gohan knows who the third opponent is, and only talks about him after the first title. The food and the infirmary's beds fill his health. |
+| 3 | The grounds | Bulma stands by the plane, at a save pad. The blue pad next to it takes Goku back into the air, and once he has a title he can land on it too. Past the gate are three stalls and Roshi, then Chi-Chi and Gohan in the courtyard. Gohan knows who the third opponent is, and only talks about him after the first title. The food and the infirmary's beds fill his health. |
 | 4 | The waiting room | A save pad, Krillin and Yamcha. The announcer calls each round, and Goku starts it with full health. |
 | 5 | The arena | Three rounds, below. After each of the first two he is back in the waiting room. |
 | 6 | The arena | The champion gets 5 stat points, once. Then the announcer can start another tournament, against the same three or against stronger rivals. |
@@ -42,7 +42,7 @@ Whoever beats all three gets 8 stat points and three Senzu Beans, once. Enemy ty
 - Broly and Janemba come from films set in later years, so their rounds are a "what if". Goku doesn't know Broly, and nobody mentions the fights elsewhere.
 - Krillin, Yamcha and Tien have no fighting art in Buu's Fury, so none of them fights.
 - Hercule, Videl and the others of the retail tournament stay away, because the story is years too early for them.
-- The map of the Earth has no mark for it.
+- The map of the Earth has no mark for it, but the small map in the air does, once Goku has won.
 
 ## Evidence
 VERIFIED in tools/check_tournament.py, from a save made after the ending of an earlier build and straight on from the ending of this one: the news, the journal, the way in and out, the food, a loss and the way back from the save pad, all three rounds, the prize, the lowered flags and the flight home. In both, the scripted player, who only punches, won 8 of 8 against the contestant, 8 of 8 against the ninja and 7 of 8 against Piccolo. With 800 health and strength 19 Piccolo lost every time.
