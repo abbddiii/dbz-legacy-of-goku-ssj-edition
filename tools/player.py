@@ -367,6 +367,10 @@ class Player:
         self.go(*spot, frames=9000, reach=110)
         if self.here() == here:  # An exit only opens to someone who walks toward it.
             self.e.run(20, way)
+        for _ in range(20):  # The map fades out first.
+            if self.here() != here:
+                break
+            self.e.run(5)
 
     def step(self, frames, key):
         """Walk a little way in a fight, or wait there if that leads to a door he avoids."""
@@ -570,14 +574,14 @@ class Player:
             self.e.run(5)
             frames -= 5
 
-    def lose_once(self, name):
-        """Fall to someone here on purpose, see that the title waits for the player, and go back.
+    def lose_once(self, name, spot=None):
+        """Fall to someone here, or at a spot, see that the title waits, and go back.
 
         The original's own story once took over here, or the last save loaded by itself.
         """
         before, last = self.e.state(), len(self.e.maps)
         self.wait_for_enemy()
-        self.e.place(*self.standing()[0])
+        self.e.place(*(spot or self.standing()[0]))
         self.e.write(HEALTH, bytes((1, 0)))
         for _ in range(100):
             if self.health() <= 0:
