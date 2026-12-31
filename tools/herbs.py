@@ -22,7 +22,7 @@ SPOTS = [
     (HOME, (280, 64)), (LAKE, (248, 32)), (NAMEK_LANDING, (840, 576)), (VALLEY, (864, 216)),
     (ISLANDS, (608, 440)), (RIVER, (208, 56)),
     (HOME, (56, 360)), (HOME, (440, 112)),
-    (WOODS[1], (40, 72)), (WOODS[2], (264, 440)), (FORK, (344, 72)),
+    (WOODS[1], (40, 72)), (WOODS[2], (264, 440)), (FORK, (304, 64)),
     (VILLAGE, (600, 144)), (VILLAGE, (736, 224)), (VILLAGE, (320, 672)), (FOREST, (92, 72)),
     (NORTH_WOODS, (576, 312)), (NORTH_WOODS, (624, 328)), (TOWN, (40, 56)), (TOWN, (552, 24)),
     # The original's own maps, with the herbs where it has them.

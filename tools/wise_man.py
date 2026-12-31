@@ -11,9 +11,9 @@ from lessons import key
 from log1 import crop, read_map
 from maps import door, replace_map
 from places import ON_ARRIVAL, Place, name_place, once, open_place
-from script import (DOWN, FANFARE, HERBS, LEFT, PLAYER, RIGHT, SOLAR_FLARE, UP, Say, When, both,
+from script import (DOWN, FANFARE, HERBS, LEFT, RIGHT, SOLAR_FLARE, UP, Say, When, both,
                     either, flag, give_item, learn_skill, play_sound, raise_flag, reload,
-                    say, travel, unset, wait, walk)
+                    say, travel, unset, wait)
 from steps import goku, reward, until_home
 
 GLADE, LAST_CLEARING = WOODS[4:]
@@ -58,7 +58,7 @@ def add_wise_man(image, text, alge):
     house.region([travel(LAST_CLEARING, *FROM_HOUSE)], WAY_OPEN, ON_ARRIVAL, SKULL)
     house.region([
         say(WISE_MAN, 'Not that way, boy. Not yet. The forest is still restless.'),
-        walk(PLAYER, *UNDER_SKULL)], WAY_CLOSED, ON_ARRIVAL, SKULL)
+        travel(WISE_MANS_HOUSE, *UNDER_SKULL)], WAY_CLOSED, ON_ARRIVAL, SKULL)
     house.person(WISE_MAN, (152, 120), CONVERSATION)
     house.person(NEKO, (40, 116), when=once(RETURNED_NEKO), steps=[say(NEKO, 'Meow!')])
     house.save()
