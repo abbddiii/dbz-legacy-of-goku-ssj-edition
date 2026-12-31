@@ -40,6 +40,7 @@ from tools.webfoot.formats import bps
 from tournament import add_tournament
 from truce import add_truce
 from vegeta import FALL as VEGETA_FALLS, add_vegeta
+from wise_man import add_wise_man
 from worldmap import mark_earth
 
 
@@ -51,6 +52,7 @@ def build(games):
     add_opening(image)
     add_arrival(image)
     add_story(image, text)
+    add_wise_man(image, text, games['ALGE'])
     add_otherworld(image, text, games['ALGE'])
     add_saiyans(image, text, games['ALGE'])
     add_north_road(image, text, games['ALGE'])

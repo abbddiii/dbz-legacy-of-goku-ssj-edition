@@ -62,6 +62,10 @@ def both(first, second, *more):
     return both(checks, *more) if more else checks
 
 
+def either(first, second):
+    return first + second + bytes([ADD])
+
+
 def first_choice():
     """True after speech with two choices when the player took the first."""
     return call(24) + bytes([PUSH, 0, EQUAL])

@@ -32,14 +32,14 @@ Each flight starts with a full energy bar, and moving uses it up. If it runs out
 | Skill | Where Goku learns it | How to use it |
 |---|---|---|
 | Energy Blast | From the start | Press B, several times for several blasts |
-| Solar Flare | From the old man by the river in the forest, a side quest | Press B. Every enemy in sight is stunned for about two seconds. |
+| Solar Flare | From the Old Wise Man in the woods, on the way to Raditz | Press B. Every enemy in sight is stunned for about two seconds. |
 | Kamehameha | King Kai | Hold B |
 | Kaio-ken | King Kai | Hold B to gather power. Goku hits harder until it runs out. |
 | Spirit Bomb | King Kai | Hold B while it grows, let go to throw. It is slow. |
 | Super Saiyan | After the story | Hold B |
 
 ## The story
-1. **Earth.** Roshi's Island, Goku's house and the woods, up to the fight with Raditz.
+1. **Earth.** Roshi's Island, Goku's house and the woods, up to the fight with Raditz. The Old Wise Man in the tree stump opens the way there, once you have helped him and three people of the forest village.
 2. **The Other World.** King Yemma, Snake Way, HFIL and the training with King Kai.
 3. **The Saiyans.** The Lookout, the North woods, Pepper Town and the wastelands, then Nappa and Vegeta.
 4. **Namek.** The ruined village, the temple, the Ginyu Squad, where you play as Vegeta for a while, Frieza's ship, where you play as Gohan, and Frieza.

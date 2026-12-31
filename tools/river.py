@@ -6,11 +6,11 @@ from atlas import DEEPER, FAR_BANKS, LAIR, NESTING_BANK, RIVER, STONE_CLEARINGS
 from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN, WOLF
 from enemies import BANDITS, STRAY_TYPE, THIEF_TYPE
 from flags import (ASKED_FOR_EGG, ASKED_FOR_STONES, CROSSED, EGG_HOME, FOUND_EGG, FOUND_STONES,
-                   LEARNED_TO_FLY, PUSHED_ROCK, STONES_LAID, TAUGHT_FLARE, THIEF_BEATEN)
-from lessons import flying_lesson, key
+                   LEARNED_TO_FLY, PUSHED_ROCK, STONES_LAID, THIEF_BEATEN)
+from lessons import flying_lesson
 from maps import keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
-from script import (FANFARE, SOLAR_FLARE, UP, Say, When, both, face, flag, learn_skill, play_sound,
+from script import (FANFARE, HERBS, UP, When, both, face, flag, give_items, play_sound,
                     raise_flag, reload, say, travel, unset, vanish, walk)
 from steps import reward, until_home
 
@@ -20,11 +20,6 @@ STONES = dict(zip(STONE_CLEARINGS, ((256, 72), (248, 88), (96, 208))))
 STRAYS = dict(zip(STONE_CLEARINGS, (
     ((160, 72), (48, 200)), ((192, 96), (224, 208)), ((216, 168), (48, 240)))))
 BRIDGE, BANK, ROCK = (240, 186), (136, 208, 272, 280), (176, 88, 232, 136)
-FLARE_LESSON = [
-    say(WISE_MAN, 'Fingers wide, eyes shut, and... SOLAR FLARE! Now nobody can see a thing!'),
-    learn_skill(SOLAR_FLARE) + raise_flag(TAUGHT_FLARE) + play_sound(FANFARE),
-    Say(0, f'Goku learned the Solar Flare! {key("L")} chooses it and {key("B")} uses it. It '
-           'blinds every enemy in sight.')]
 
 TOO_FAR = until_home(
     [say(GOKU, 'That only leads deeper into the forest. Gohan is the other way!')],
@@ -84,13 +79,11 @@ def add_old_man(river):
         say(WISE_MAN, 'Ha! Stones, just like a garden path!'),
         walk(WISE_MAN, *across), walk(WISE_MAN, *ashore), face(WISE_MAN, UP),
         say(WISE_MAN, 'Thank you, boy! My brother has a cat to keep him company. All I have is my '
-                      'old training. Let me teach you some of it.'),
-        raise_flag(CROSSED), *reward(1), *FLARE_LESSON], both(flag(STONES_LAID), unset(CROSSED)))
+                      'old training. Let me teach you some of it. And take these herbs along!'),
+        raise_flag(CROSSED), *reward(1), give_items(HERBS, 2)],
+        both(flag(STONES_LAID), unset(CROSSED)))
     river.person(WISE_MAN, ashore, when=once(CROSSED), steps=[
-        When(flag(TAUGHT_FLARE), say(WISE_MAN, "I'm staying on this side from now on!")),
-        # Games saved before he had this to teach.
-        When(unset(TAUGHT_FLARE),
-             say(WISE_MAN, 'Wait, boy! I kept the best one for last.'), *FLARE_LESSON)])
+        say(WISE_MAN, "I'm staying on this side from now on!")])
 
 
 def add_mother(bank):
