@@ -40,7 +40,7 @@ The North woods and Pepper Town are in tools/north_road.py, see SAIYANS.md for t
 ## Still missing
 | In the original | Where | Notes |
 |---|---|---|
-| Flying | Most outdoor maps | So far the player can fly Goku only at home, over the river in the forest and on three maps of Namek. |
+| Flying | Most outdoor maps | So far the player can fly Goku only at home, over the river in the forest and on three maps of Namek, and after the story over the whole Earth. |
 
 ## Choices made for the owner to review
 - The original counts four saplings too. Where they lie there is not known, so the places are this build's. The torn-out tree and the planted one are new drawings after the round trees on Namek's maps.

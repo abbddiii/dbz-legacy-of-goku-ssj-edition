@@ -16,7 +16,7 @@ How to play what tools/start.py builds. The [README](../README.md#getting-starte
 - **Status:** press A to spend the stat points that each level and many side quests bring.
 - **Bag:** Senzu Beans heal Goku fully and herbs by a quarter. You can use them in a fight. The bag only opens once something is in it.
 - **Scouter:** move it over someone to learn who they are and how strong.
-- **Map of the Earth:** shows where Goku has been. It is a picture only, you can't travel with it.
+- **Map of the Earth:** shows where Goku has been. It is a picture only. After the story you can fly there, see below.
 
 ## Saving
 Stand on a round Capsule Corporation pad and press A. It also fills health and energy. King Yemma's two assistants, in front of his desk, save the game too. Save before each boss, because a defeat ends at the title screen, and you load your last save.
@@ -45,12 +45,17 @@ Each flight starts with a full energy bar, and moving uses it up. If it runs out
 4. **Namek.** The ruined village, the temple, the Ginyu Squad, Frieza's ship and Frieza.
 
 ## After the story
-The game goes on. Blue pads take Goku to his friends, and side quests on Earth can still be done. Fifteen of them show up in the journal once you have heard of them. [SIDEQUESTS.md](SIDEQUESTS.md) lists every one and gives away where they are.
+The game goes on, and Goku can fly over the whole Earth.
+- Stand on a blue pad and press A to take off. Dr. Brief, who has none, opens his roof.
+- Left and Right turn, Up and Down fly. B climbs and A goes down.
+- Stars on the small map mark the places where he can land. The line below names the one under him, and A lands there.
+
+Side quests on Earth can still be done. Fifteen of them show up in the journal once you have heard of them. [SIDEQUESTS.md](SIDEQUESTS.md) lists every one and gives away where they are.
 
 Go home once more, too: Chi-Chi has news about a World Tournament. It has three rounds and a prize for the first title. The announcer in Pepper Town, east of the cafe, flies Goku there.
 - Use the save pad in the waiting room before each round, because a defeat takes you back to your last save.
 - A champion can enter again and choose stronger rivals, for another prize. They fight very differently. If one of them jumps out of sight, watch his shadow.
-- Bulma stands by the plane and helps Goku get home.
+- The blue pad by the plane takes Goku home. A champion can also fly back there by himself.
 
 ## If you are stuck
 - Look in the journal first.

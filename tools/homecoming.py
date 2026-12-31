@@ -1,59 +1,23 @@
 """The end of the story, and what Goku can do after it.
 
-He meets his friends and his family again, and the credits roll. Then the blue flight pads take him
-around the Earth, to old friends and to whoever still needs his help.
+He meets his friends and his family again, and the credits roll. Then he can fly over the Earth, see
+earth.py, to old friends and to whoever still needs his help.
 """
-from atlas import HOME, LAB, LOOKOUT, VILLAGE
+from atlas import HOME, LAB, LOOKOUT
 from cast import (BRIEF, BULMA, CHICHI, KAMI, KRILLIN, OLD_NAMEKIAN, PICCOLO, ROSHI, YOUNG_GOHAN,
                   YOUNG_NAMEKIAN)
+from earth import take_off
 from flags import FREE, HOME_AGAIN, MET_FRIENDS, STORY_OVER
 from frieza import SUPER_SAIYAN
-from namek import ARRIVAL
-from places import STEPPED_ON, Place, once
+from places import Place, once
 from script import (DOWN, FANFARE, LEFT, PLAYER, RIGHT, UP, Say, When, both, face, first_choice,
-                    flag, learn_skill, play_sound, raise_flag, roll_credits, say, second_choice,
-                    travel, unset, wait, walk)
+                    flag, learn_skill, play_sound, raise_flag, roll_credits, say, travel,
+                    unset, wait, walk)
 from steps import goku
-from story import BEACH, ISLAND
-from village import ENTRANCE, NOT_LEADING_SUE
+from story import ISLAND
 
 CREDITS_SKIP = 0x3726  # Where the code that rolls them says whether a button may end them.
 GARDEN, BESIDE_GOKU, BEFORE_GOKU = (284, 296), (258, 298), (284, 272)  # At home.
-# Where Goku can fly after the end, where he lands and the blue pad he leaves from.
-FLIGHTS = {ISLAND: ('Kame House', BEACH, (113, 121, 160, 152)),
-           HOME: ('Home', GARDEN, (161, 369, 208, 400)),
-           LOOKOUT: ("Kami's Lookout", (300, 420), (289, 545, 336, 576)),
-           VILLAGE: ('The forest village', ENTRANCE, (369, 617, 416, 648)),
-           LAB: ('Capsule Corporation', ARRIVAL, None)}
-
-
-def ask(question, places):
-    """Two places fit in one question, or one and the way to the next question."""
-    near, *far = places
-    if len(far) == 1:
-        other, then = FLIGHTS[far[0]][0], [land(far[0])]
-    else:
-        other, then = 'Somewhere else', ask('Then how about...', far)
-    return [goku(f'{question}\n- {FLIGHTS[near][0]}.\n- {other}.'),
-            When(first_choice(), land(near)), When(second_choice(), *then)]
-
-
-def land(key):
-    return travel(key, *FLIGHTS[key][1])
-
-
-def fly(here):
-    """Ask Goku where to fly, among the places other than this one."""
-    return ask('Flying Nimbus! Where to?', [key for key in FLIGHTS if key != here])
-
-
-def open_flight_pads(image, text):
-    for key, (_, _, pad) in FLIGHTS.items():
-        if pad:
-            place = Place(image, text, key)
-            # Sue would be left behind.
-            place.region(fly(key), both(flag(STORY_OVER), NOT_LEADING_SUE), STEPPED_ON, pad)
-            place.save()
 
 
 def meet_friends(image, text):
@@ -105,14 +69,15 @@ def come_home(image, text):
     home.scene([
         Say(0, 'Earth is at peace, and Goku is home. He can turn into a Super Saiyan now, away '
                'from the house: press L to choose it, then hold B.'),
-        Say(0, 'Stand on a blue pad, like the one by the bridge, and press A to fly to friends. '
-               'Some people still need help. Thank you for playing!'),
+        Say(0, 'Stand on a blue pad, like the one by the bridge, and press A to fly over the '
+               'Earth. Left and Right turn, Up flies on. Press A above a place to land.'),
+        Say(0, 'Friends are waiting, and some people still need help. Thank you for playing!'),
         raise_flag(FREE)], both(flag(STORY_OVER), flag(MET_FRIENDS), unset(FREE)))
     home.save()
 
 
 def greet_goku(image, text):
-    """People in places that only the flight pads reach."""
+    """People in places that Goku only reaches from the air."""
     lookout = Place(image, text, LOOKOUT)
     lookout.person(KAMI, (300, 376), when=once(HOME_AGAIN), steps=[
         say(KAMI, 'From here I watched the whole Earth cheer for you, Goku. It is quiet now. '
@@ -122,7 +87,8 @@ def greet_goku(image, text):
     lab.person(BRIEF, (200, 104), when=once(HOME_AGAIN), steps=[
         say(BRIEF, 'Goku! I built that ship for you, and you left it on a planet that blew up. '
                    'Ah, well. My guests keep me busy enough.'),
-        *fly(LAB)])
+        say(BRIEF, 'Do you want to fly on? I can open the roof.\n- Yes, please!\n- Not yet.'),
+        When(first_choice(), take_off(LAB))])
     lab.person(OLD_NAMEKIAN, (228, 84), when=once(HOME_AGAIN), steps=[
         say(OLD_NAMEKIAN, 'You avenged our people. Soon the Dragon Balls will find us a new '
                           'world, with room for many trees.')])
@@ -137,4 +103,3 @@ def add_homecoming(image, text):
     meet_friends(image, text)
     come_home(image, text)
     greet_goku(image, text)
-    open_flight_pads(image, text)

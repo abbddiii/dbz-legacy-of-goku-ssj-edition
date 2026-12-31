@@ -42,6 +42,7 @@ All are in tools/.
 | north_road.py, saiyans.py | Pepper Town and the wastelands, up to Vegeta's escape |
 | namek.py, ginyu.py, ship.py, frieza.py | Namek |
 | homecoming.py | The ending, and what Goku can do after it |
+| earth.py | Flying over the whole Earth after the ending, and where he may land |
 | **Beside the story** | |
 | sidequests.py, village.py, river.py, spirits.py, army.py, saplings.py | Side quests and old friends |
 | tournament.py, champions.py | The World Tournament after the ending and its stronger rivals, see TOURNAMENT.md |
@@ -109,7 +110,7 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - Picture reads one layer of one of this game's own maps, and paint() changes pixels on that map alone. The layers don't begin at the same place: the one overhead starts at the map's left edge, the next 64 pixels further left, and so on. tools/signs.py is an example.
 - close_exits() shuts every way out of a map, for scenes that end in travel().
 - To use another map, name it in tools/atlas.py and import it from there. A map of the original also needs its number in ORIGINALS. The build stops if two names share a map.
-- A new map needs a song, see MUSIC.md. A new place on Earth needs a line in tools/worldmap.py.
+- A new map needs a song, see MUSIC.md. A new place on Earth needs a line in tools/worldmap.py, and one in tools/earth.py if Goku may land there.
 
 **Flying**
 - To let Goku fly on a map, add a Sky to the list that tools/start.py gives to add_flying(): the map, a save flag that allows it, and a grid of open air. Make the grid with open_air() in tools/maps.py after the place is saved. It starts from the original's flying grid, or from the map's grid for shots, which is open over water and across every wall made by wall_off(). It closes doors, the water along the edge of the map, or else Goku could leave there and stand in water on the next one, and any areas you list. List those where a scene starts, because it would move Goku in the middle of a flight. Goku can't take off from closed ground, where he could only hover. Leave out maps with a boss, because two quick blocks take off. Each flight starts with all his energy, and landing gives him back what he had before, so he is never stuck on an island. The Kaio-ken doesn't run out in the air, because changing back is an action of its own that would end the flight, over water too. Blows miss him while he flies, so close the air wherever he would pass a group of guards. He can't talk to people or pick things up from the air, but regions work, also those that need A, such as a save pad. flying_lesson() in tools/lessons.py explains the controls, for the first such map a player comes to.

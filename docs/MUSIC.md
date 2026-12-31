@@ -23,6 +23,7 @@ Which song of Buu's Fury plays where. The numbers are those of its own table, an
 | Namek: the crater with Frieza's ship, both plains | 20 | Inside Majin Buu |
 | Inside Frieza's ship | 1 | Babidi's ship |
 | The World Tournament: the grounds and the courtyard | 6 | The same |
+| In the air over the Earth | 51 | The same |
 | The World Tournament: the infirmary, the waiting room and the arena | 50 | The same |
 
 ## Fights and scenes

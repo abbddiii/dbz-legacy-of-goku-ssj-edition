@@ -6,6 +6,7 @@ from rom import Image, read_games, root
 from army import add_army
 from art import Art
 from casting import add_cast
+from earth import add_earth
 from fishing import add_big_fish
 from flare import add_solar_flare
 from flying import add_flying, plain_sky
@@ -54,6 +55,7 @@ def build(games):
     add_frieza(image, text, games['ALGE'])
     add_homecoming(image, text)
     add_tournament(image, text)
+    add_earth(image, text)
     add_kaioken(image, art)
     add_solar_flare(image)
     add_spirit_bomb(image)

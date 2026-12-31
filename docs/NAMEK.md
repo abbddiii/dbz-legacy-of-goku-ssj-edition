@@ -37,7 +37,7 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza and the 
 | 22 | Goku's house | Chi-Chi scolds him and welcomes him home. THE END, and Buu's Fury's credits. A or B ends them. | The credits end |
 | 23 | Earth | Goku can now turn into a Super Saiyan, and the blue flight pads take him to his friends. See below. | Any time |
 
-After the end, the blue pads on Roshi's Island, by the bridge at Goku's house, on the Lookout and in the forest village ask where to fly: to any of these places or to Capsule Corporation. Dr. Brief offers the same. Namekians are his guests, and Mr. Popo can still send Goku to Pepper Town, so its quests can be finished. Whoever spoke of looking for Gohan or of the fights ahead says something else now. This is built in tools/homecoming.py.
+After the end, Goku can fly over the whole Earth on Buu's Fury's own map of it, see tools/earth.py. The blue pads on Roshi's Island, by the bridge at Goku's house, on the Lookout, in the forest village, in Pepper Town and in the wastelands take off, and he can land on each of them. He can also land at Capsule Corporation, where Dr. Brief opens the roof for him to leave, and on the island of the World Tournament once he has won it. Namekians are Dr. Brief's guests, and Mr. Popo can still send Goku to Pepper Town. Whoever spoke of looking for Gohan or of the fights ahead says something else now. This is built in tools/homecoming.py.
 
 ## Maps and flags
 | Place | Map group and number |
@@ -106,7 +106,7 @@ UNVERIFIED which of the original's items are its flight charges. Kinds 0x20 and 
 - Afterwards the Super Saiyan is a skill, as in Buu's Fury: choose it with L and hold B. It is separate from the Kaio-ken in OTHERWORLD.md. It uses up its own energy.
 - The original ends with a few lines of text. Here they lead into scenes at Kame House and at home, and the game goes on after them.
 - The credits are the ones of Buu's Fury, unchanged, because they name the people whose engine, art and music this is. There they can't be ended early after the story.
-- Flying from the blue pads is a choice from a list. In Buu's Fury they open a map to fly over, which leads into its own story.
+- Flying over the Earth replaces a list of places. The other places of Buu's Fury's map can be seen from the air but not entered, because they belong to its own story, and nobody else is in the air. In Buu's Fury the wastelands lie beside the Lookout. Here they are a little west of the forest village, as on the map of the Earth.
 - Enemies go on fighting between two texts, and Frieza's last form could take most of Goku's health before the fight. Now he and the two forms before him only talk first, and the map loads again for the fight.
 - On the dying plains nobody can walk behind the two columns of lava, where the picture hid both fighters.
 - Dialogue is written fresh.
