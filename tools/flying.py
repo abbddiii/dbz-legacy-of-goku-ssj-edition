@@ -24,12 +24,13 @@ BLOCK, FORGET = 0x12B91, 0x0803D63D
 SIZES, SIZE = (0x13052, 0x131E6), 0x20  # Where the game makes room for that object.
 CODE = bytes.fromhex(
     # Begin to block. The game notes the last direction pressed and when, to tell when Goku runs.
-    # R goes there too. A second R within 20 frames takes off, if the map is on the list and its
-    # flag is up. The object then remembers his place, the open air and his energy, and he gets all
-    # his energy for the flight.
-    'f0b504000d007a4e36688827bf007f19388a7969012212023a827e61711a904227d1142925d273480088'
-    '7a490c310a88002a1ed08242f9d14a6812784888024217d0a039a16100f01af8828b4283e16100203882'
-    'a0606061032060606e482060803f38687968e060216128000f21654b02e020002900664b00f00df8f0bd'
+    # R goes there too. A second R within 20 frames takes off, if the map is on the list, its flag
+    # is up and the air is open where he stands. The object then remembers his place, the open air
+    # and his energy, and he gets all his energy for the flight.
+    'f0b504000d007d4e36688827bf007f19388a7969012212023a827e61711a90422dd114292bd276480088'
+    '7d490c310a88002a24d08242f9d14a681278488802421dd0a039a1613e00803e080000f02af815d000f0'
+    '1af8828b4283e16100203882a0606061032060606e482060803f38687968e060216128000f21654b02e0'
+    '20002900664b00f00df8f0bd'
     # Look up his energy, call one of his own routines, and ask whether a place is open.
     '00b5802300f004f81a22815e002900bd2a68d3589b182800184706b53168091200917168091201916946'
     '321f574bfff7f3ff002806bd'
