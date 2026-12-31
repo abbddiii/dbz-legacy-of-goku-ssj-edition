@@ -559,8 +559,9 @@ class Player:
             if self.here() == place and self.health() > 0 and self.route(*spot):
                 return
 
-    def repeat(self, name, tries, act, what='fights'):
-        """Do something several times, starting differently, and go on from a success."""
+    def repeat(self, name, tries, act, what='fights', least=1/2):
+        """Do something several times, starting differently, and go on from a success. `least` is
+        the share that must succeed."""
         moment, wins, ends = self.e.state(), [], set()
         for n in range(tries):
             self.start_over(moment, n)
@@ -568,7 +569,7 @@ class Player:
             if act(n):
                 wins.append(self.e.state())
             ends.add((self.e.frame - start, self.here(), self.e.position(), self.health()))
-        check(name, 2*len(wins) >= tries,
+        check(name, len(wins) >= max(1, least*tries),
               f'{len(wins)} of {tries} {what}, {len(ends)} of them different')
         self.e.restore(wins[-1])
 
@@ -597,9 +598,9 @@ class Player:
         check('he shoots from afar and stays in sight', hits and drawn, f'{hits} hits')
         self.e.restore(moment)
 
-    def win(self, who, name, tries=TRIES):
+    def win(self, who, name, tries=TRIES, least=1/2):
         """Fight the same enemy several times, and go on from a fight Goku won."""
-        self.repeat(name, tries, lambda n: self.fight(who))
+        self.repeat(name, tries, lambda n: self.fight(who), least=least)
 
     def enemies(self):
         """The looks of the enemies this map starts with."""

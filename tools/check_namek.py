@@ -7,6 +7,7 @@ import math
 
 import atlas
 import cast
+import check_creatures
 import check_heights
 import check_saiyans
 import flags
@@ -93,7 +94,9 @@ def village(p):
     p.use_pad(*chapter.GATE_PAD)
     p.e.capture('namek-gate')
     aside(p, plant_trees)
-    aside(p, check_heights.on_gate)
+    check_creatures.outside_temple(p)
+    aside(p, check_heights.on_gate)  # The animals up there are beaten now.
+    p.use_pad(*chapter.GATE_PAD)
 
 
 def plant(p, n):
@@ -123,6 +126,7 @@ def plant_trees(p):
     p.go_back(atlas.NAMEK_LANDING)
     p.use_pad(*chapter.LANDING_PAD)
     p.clear_map(9000)
+    p.use_pad(*chapter.LANDING_PAD)
     plant(p, 0)
     x, y = p.find(cast.GARDENER)[0]
     p.go(x, y + 28)
@@ -161,20 +165,20 @@ def ride(p, *stops):
         attempt(p, lambda: p.go(*pad, frames=9000, reach=110), lambda: p.route(*after))
 
 
-def take_artifact(p, n, way_out):
-    """Beat the looter who carries an artifact."""
-    _, spot = chapter.LOOTERS[chapter.CARRIERS[n]]
+def beat_carrier(p, way_out):
+    """Beat the looter who has the blue artifact."""
+    _, spot = chapter.LOOTERS[chapter.CARRIER]
 
     def beat():
         end = p.e.frame + 9000
         while (p.health() > 0 and p.route(*spot) and p.e.frame < end
-               and not p.flag(flags.LOOTERS_BEATEN[chapter.CARRIERS[n]])):
+               and not p.flag(flags.LOOTERS_BEATEN[chapter.CARRIER])):
             p.go(*spot, frames=9000, reach=200)
             p.e.run(20, (LEFT, UP, RIGHT, DOWN)[p.e.frame % 4])
 
     attempt(p, beat, lambda: p.route(*way_out))
-    p.press_until(lambda: p.flag(flags.FOUND_ARTIFACTS[n]), 'finding an artifact')
-    print(f'Goku has artifact {n + 1} with', report(p))
+    p.press_until(lambda: p.flag(flags.FOUND_ARTIFACTS[2]), 'finding an artifact')
+    print('Goku has the blue artifact with', report(p))
     p.free()
     p.spend_points()
 
@@ -215,15 +219,8 @@ def temple(p):
     p.talk(cast.NAMEKIAN, lambda: True)
     p.free()
     # The pads lead to rooms whose exits all go back to the entrance in the end.
-    first, second, third = (chapter.LOOTERS[n][1] for n in chapter.CARRIERS)
-    ride(p, (320, 1840), (208, 192), first)
-    take_artifact(p, 0, (576, 720))
-    ride(p, (576, 720), (352, 1840), second)
-    take_artifact(p, 1, (1056, 1040))
-    ride(p, (1056, 1040), (840, 1904))
-    rest(p)
-    ride(p, (64, 1872), (672, 1040), third)
-    take_artifact(p, 2, (1760, 48))
+    ride(p, (64, 1872), (672, 1040), chapter.LOOTERS[chapter.CARRIER][1])
+    beat_carrier(p, (1760, 48))
     ride(p, (1760, 48), (840, 1904))
     rest(p)
     ride(p, (64, 1872), (960, 1008), (1184, 1392), (1616, 144), (1400, 1880))

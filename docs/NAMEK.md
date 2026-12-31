@@ -17,8 +17,8 @@ The chapter after SAIYANS.md, from Goku's trip to the fight with Frieza and the 
 | 2 | The ship | King Kai trains Goku's friends, and warns of Frieza. | The talk ends |
 | 3 | Landing and ruined village | Frieza's soldiers patrol among the houses. A save pad is next to the ship's landing place. | Any time |
 | 4 | Three houses | The elder asks Goku to put three artifacts back. Two children hide in the others. | Any time |
-| 5 | Outside the temple | More soldiers, and a second save pad. | Any time |
-| 6 | The temple | A maze of rooms joined by warp pads, with 21 looters. Three of them carry the red, green and blue artifacts. A keeper at the entrance tells which warp pads lead to the next one, and then to the throne. | All three are on their pedestals around the throne |
+| 5 | Outside the temple | More soldiers, and a second save pad. The red artifact lies at the west end of the ridge, beside a pterodactyl, and the green one on the plateau in the north-east, behind a dinosaur. Only flying leads there. | Any time |
+| 6 | The temple | A maze of rooms joined by warp pads, with 21 looters. One of them carries the blue artifact. A keeper at the entrance tells where each artifact is, and then which warp pads lead to the throne. | All three are on their pedestals around the throne |
 | 7 | The north hall | The temple shakes, and Goku stands in the hall that leads north. | Any time |
 | 8 | The valley, a little earlier | The player is Vegeta. He fights three of Frieza's soldiers and then Recoome, who beats him in the end either way. | Vegeta falls, whether he won or lost |
 | 9 | The valley | Goku finds Gohan, Krillin and Vegeta worn out by the Ginyu Squad, and shares his Senzu Beans. A save pad is on the east side. | Any time |
@@ -93,7 +93,10 @@ UNVERIFIED which of the original's items are its flight charges. Kinds 0x20 and 
 - The original has no save pads. One from Buu's Fury is drawn beside the landing place.
 - Frieza's soldiers stand where the original has them. They are weak for their level, because they follow Goku across the whole map and shoot.
 - The temple and its warp pads are the original's. Its map has more different tiles than fit, so the rarest ones look like their most similar neighbors.
-- Soldiers looting the temple carry the artifacts, and they stay beaten.
+- Two artifacts lie outside the temple and one is inside, as in the original. RPGClassics' walkthrough puts the first right of a pterodactyl up on the cliffs, and the second under a dinosaur. Its maps list both animals but not the artifacts, so the exact spots are this build's. The third is behind a wall there, and a looter carries it here.
+- So Goku has to fly before he can go on. The explanation comes at the latest when he first sees the temple.
+- Soldiers looting the temple stay beaten.
+- Pterodactyls and dinosaurs stand where the original has them: six and three by the village, and three and two outside the temple. They come back when Goku does. The original also has some in the valley and on the islands, which are still missing here. The numbers for them are in tools/creatures.py, with a dinosaur about as tough as three soldiers.
 - The artifacts are new drawings, round jewels in a gold ring.
 - The elder dies in his sleep once the artifacts are back, as in the original.
 - The eight wall tablets in the temple keep the original's sayings in new words.
@@ -127,6 +130,7 @@ UNVERIFIED which of the original's items are its flight charges. Kinds 0x20 and 
 - Dialogue is written fresh.
 
 ## Evidence
+VERIFIED on Linux with the functions of tools/check_creatures.py and tools/check_namek.py, from saves of an earlier build at the landing and outside the temple: no way on foot leads to the red or green artifact, Goku flies to both, beats the animals on each ledge in 6 of 6 tries, carries all three to their pedestals and gets to the north hall. He reached the temple past the animals by the village in 4 of 5 walks, with 82 to 176 health left. The saplings can still be planted.
 VERIFIED tools/check_frieza.py on the same emulator, going on from the ship with the same Goku, with 215 health and 22 in each stat. He wins 6 of 6 fights with each of the first three forms and 11 of 12 with the last, where he is a Super Saiyan, gets home as himself, turns into a Super Saiyan with L and B, and flies between all four places. His health does not change while Frieza talks. Captures are local/frieza-*.png.
 VERIFIED by eye that the credits run to their end in a little over two minutes and that Goku is at home afterwards.
 VERIFIED tools/check_vegeta.py, which tools/check_ginyu.py calls. The player is Vegeta with an empty bag, fires the Gallick Gun, and beats the soldiers in 6 of 6 fights and Recoome in 6 of 6. The story goes on when he loses to either. After each way to the end, everything a save holds of Goku but his money and the clock is as it was: his record, his bag and his skills. Captures are local/vegeta-*.png.

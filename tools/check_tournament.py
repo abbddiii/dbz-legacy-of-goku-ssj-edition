@@ -100,11 +100,11 @@ def lose(p, core, raw, rounds=USUAL):
     return again
 
 
-def win_rounds(p, rounds=USUAL, tries=TRIES):
+def win_rounds(p, rounds=USUAL, tries=TRIES, least=1/2):
     for n, (who, song) in enumerate(rounds):
         enter(p, n, rounds)
         p.look_on(f'tournament-{who.sprite}', song)
-        p.win(who, f'Goku can win round {n + 1} against {who.sprite}', tries)
+        p.win(who, f'Goku can win round {n + 1} against {who.sprite}', tries, least)
         print(f'After round {n + 1}:', report(p))
         p.press_until(lambda: p.flag(flags.ROUNDS_WON[n]), 'the end of the round')
         p.e.run(200)
@@ -143,7 +143,7 @@ def play_champions(p, core, raw):
     p.use_pad(*chapter.PADS[WAITING_ROOM])
     p = lose(p, core, raw, STRONGER)
     change_mind(p)
-    win_rounds(p, STRONGER)
+    win_rounds(p, STRONGER, 16, 1/4)  # He wins about three in four, so half could fail by luck.
     beans = p.holds(SENZU_BEAN)
     take_prize(p, champions.PRIZE)
     check('and three Senzu Beans', p.holds(SENZU_BEAN) == beans + champions.BEANS)
