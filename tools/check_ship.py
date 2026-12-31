@@ -52,6 +52,9 @@ def fight_officers(p):
         p.use_pad(*chapter.CRATER_PAD)
         check(f'officer {n} is waiting', not p.flag(officer.beaten))
 
+        if n > 1:
+            p.lose_once(f'ship-lost-{n}')
+
         def fight(_):
             while not p.flag(officer.beaten) and p.health() > 0:
                 # On the way he fights whoever comes, and after another officer he starts over.
