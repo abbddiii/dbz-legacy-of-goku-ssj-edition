@@ -12,7 +12,9 @@ MONEY, CLOCK = range(0x4F4, 0x4F8), range(0x4D0, 0x4D4)  # Enemies leave their m
 FLAGS = range(0x55, 0xC5)
 SCOUTER_SORTED = range(0xE1, 0xE2)  # The switch may raise a bit here. See scanned.py.
 FIRST_RECORD = 0x4F8
-HEALTH = range(0x16, 0x1E)  # In a record. The end of each part fills everyone's.
+# In a record: how long until he can change his look again, that look and what is left of it, which
+# ends with a part, and health and energy, which the end of a part fills.
+PASSING = range(4, 8), range(0x14, 0x15), range(0x16, 0x20)
 BY_CHARACTER = 'HEALTH', 'ENERGY', 'EXPERIENCE', 'STATS', 'POINTS', 'SKILLS', 'CHOSEN_SKILL'
 
 
@@ -38,8 +40,8 @@ def gokus(p):
     """What the save holds of Goku: his record, his bag and the rest that nobody may touch."""
     save = p.e.read(SAVE, SAVE_SIZE)
     others = range(FIRST_RECORD + RECORD_SIZE, SAVE_SIZE)
-    filled = range(FIRST_RECORD + HEALTH.start, FIRST_RECORD + HEALTH.stop)
-    changing = MONEY, CLOCK, FLAGS, SCOUTER_SORTED, others, filled
+    own = [range(FIRST_RECORD + part.start, FIRST_RECORD + part.stop) for part in PASSING]
+    changing = MONEY, CLOCK, FLAGS, SCOUTER_SORTED, others, *own
     return {at: save[at] for at in range(2, SAVE_SIZE) if not any(at in part for part in changing)}
 
 
