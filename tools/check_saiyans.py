@@ -109,6 +109,9 @@ def play(core, raw):
             p.press_until(lambda: p.flag(said), "Goku's remark")
             p.free()
             check('nobody hits Goku while he talks', p.health() == health, report(p))
+        if places[n] == atlas.CAMP:
+            p.press_until(lambda: p.flag(flags.KAI_CALLED), "King Kai's call")
+            p.free()
         if places[n] == atlas.WASTELAND_PATH[0]:
             meet(p, cast.SAIBAMAN)
             e.capture('saiyans-saibaman')

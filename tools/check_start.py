@@ -11,7 +11,7 @@ import journal
 from emulator import (A, B, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT, START, UP, check,
                       open_slot, read_build)
 from opening import DOORSTEP
-from player import Player
+from player import TRIES, Player
 from script import SENZU_BEAN
 
 ISLAND, HOUSE = '0501', '0502'
@@ -21,6 +21,17 @@ FLIGHT_PAD = (136, 140)
 PAD = (533, 450)  # The island's save pad.
 CLOCK = range(0x4D0, 0x4D4)  # Save bytes that keep changing during play.
 SLOT_1 = 0x10  # Battery offset. Its checksum follows the save.
+
+
+def holds_goku(p, who):
+    """Talk to someone once. True if that holds Goku still, False if they walked off."""
+    while not p.close_in(*p.find(who)[0]):
+        pass
+    p.e.tap(A, 70)
+    held = p.e.position()
+    for key in (LEFT, RIGHT, UP, DOWN):
+        p.e.run(12, key)
+    return p.e.position() == held
 
 
 def play(core, raw, slot):
@@ -168,13 +179,8 @@ if __name__ == '__main__':
     check('the journal names the first goal', goals == [[journal.STORY_GOALS[0][0]], []], goals)
     for who, name in ((cast.BULMA, 'bulma'), (cast.KRILLIN, 'krillin'), (cast.GOHAN, 'gohan')):
         p.e.restore(begin)
-        while not p.close_in(*p.find(who)[0]):
-            pass
-        p.e.tap(A, 70)
-        held = p.e.position()
-        for key in (LEFT, RIGHT, UP, DOWN):
-            p.e.run(12, key)
-        check(f'talking to {name} opens a conversation', p.e.position() == held)
+        check(f'talking to {name} opens a conversation',
+              any(holds_goku(p, who) for _ in range(TRIES)))
         p.e.run(60)
         p.e.capture(f'start-{name}')
 
