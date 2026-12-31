@@ -38,7 +38,7 @@ SPOTS = [
         (400, 296))),
     # HFIL has other maps than the original's, so here only the number is the same.
     (HFIL_LANDING, (340, 200)), (BEND, (60, 150)), (LEDGE, (150, 125)), (SHORE, (110, 150)),
-    (ORCHARD, (560, 120)), (ORCHARD, (200, 200)), (GROVE, (240, 270)), (SIDE_PATHS[0], (40, 170)),
+    (ORCHARD, (560, 120)), (ORCHARD, (120, 200)), (GROVE, (220, 196)), (SIDE_PATHS[0], (40, 170)),
     (SIDE_PATHS[1], (95, 170)), (SIDE_PATHS[2], (60, 220)),
     (KAIS_HOUSE, (200, 120)),
     *((NAMEK_LANDING, spot) for spot in ((200, 360), (936, 360), (824, 232), (16, 40))),
