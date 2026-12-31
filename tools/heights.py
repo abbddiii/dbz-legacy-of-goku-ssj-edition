@@ -1,28 +1,27 @@
-"""Places on Namek that only flying reaches: a lost boy, two Senzu Beans and two herbs.
+"""Places on Namek that only flying reaches: two Senzu Beans and two herbs.
 
 The story needs none of it. docs/NAMEK.md says why Goku can fly on some maps and not on others.
 """
 from atlas import (EMPTY_HOUSE, ISLANDS, NAMEK_LANDING, ORIGINALS, SHIP_CRATER, TEMPLE_GATE,
                    VALLEY)
-from cast import HERB, NAMEKIAN, SENZU_BAG, SMALL_HERB, YOUNG_NAMEKIAN
-from flags import (ATE_ISLAND_HERB, FOUND_BEANS, FOUND_NAMEK_BOY, LEARNED_TO_FLY, MET_ELDER,
-                   MISSED_NAMEK_BOY, NAMEK_BOY_HOME, PICKED_NAMEK_HERB, REGROUPED, SAW_SHIP,
-                   SQUAD_DONE)
+from cast import HERB, SENZU_BAG, SMALL_HERB
+from flags import (ATE_ISLAND_HERB, FOUND_BEANS, LEARNED_TO_FLY, MET_ELDER, PICKED_NAMEK_HERB,
+                   REGROUPED, SAW_SHIP, SQUAD_DONE)
 from flying import Sky
 from frieza import FRIEZA_IN_SIGHT
 from lessons import flying_lesson
 from log1 import read_map
 from maps import open_air
-from places import Place, once
-from script import (FANFARE, HERBS, LEFT, PLAYER, RIGHT, SENZU_BEAN, both, face, flag, give_item,
-                    heal, play_sound, raise_flag, reload, say, travel, unset, vanish, wait)
+from places import Place
+from script import (FANFARE, HERBS, SENZU_BEAN, both, flag, give_item, heal, play_sound,
+                    raise_flag, unset, vanish)
 from ship import CROSSINGS, WAYS_BACK
-from steps import goku, reward
+from steps import goku
 
 # The original has Senzu Beans at the same spots, and herbs at the others.
 BEAN_SPOTS = {TEMPLE_GATE: (920, 64), VALLEY: (232, 280)}
 HERB_SPOTS = {TEMPLE_GATE: (456, 56)}  # herbs.py has one more on the islands.
-BIG_HERB, BOY_SPOT = (840, 520), (112, 40)  # On two islands without a bridge.
+BIG_HERB = 840, 520  # On an island without a bridge.
 
 LESSONS = {TEMPLE_GATE: "There's a ridge above those cliffs. Good thing I can fly!",
            VALLEY: 'It got quiet. I could fly up and look around!',
@@ -78,31 +77,10 @@ def fill_islands(islands):
     islands.person(HERB, BIG_HERB, when=unset(ATE_ISLAND_HERB), steps=[
         play_sound(FANFARE), goku('A big healing herb! It pays to look around.'),
         heal(), raise_flag(ATE_ISLAND_HERB) + vanish(HERB)])
-    islands.person(YOUNG_NAMEKIAN, BOY_SPOT, when=unset(FOUND_NAMEK_BOY), steps=[
-        say(YOUNG_NAMEKIAN, 'Do not hurt me! ...You wear no armor. Are you not one of them?'),
-        goku("Nope, I'm Goku. How did you get all the way out here?"),
-        say(YOUNG_NAMEKIAN, 'They broke into our house, by the shore in the south-west. I flew '
-                            'until I fell down. Now I am too tired to fly home.'),
-        goku('Then climb on my back. Hold on tight!'),
-        raise_flag(FOUND_NAMEK_BOY), travel(EMPTY_HOUSE, 176, 120)])
     islands.save()
 
 
 def fill_house(house):
-    house.desk([
-        goku("Nobody is home. There's a small bed, and somebody left through the window. Did they "
-             'fly out over the sea?'), raise_flag(MISSED_NAMEK_BOY)],
-        (24, 80, 220, 144), unset(FOUND_NAMEK_BOY))
-    house.person(YOUNG_NAMEKIAN, (136, 116), when=once(FOUND_NAMEK_BOY), steps=[
-        say(YOUNG_NAMEKIAN, 'One day I will fly as far as you, and I will not fall down.')])
-    house.person(NAMEKIAN, (104, 116), when=once(FOUND_NAMEK_BOY), steps=[
-        say(NAMEKIAN, 'We stay under the floor until Frieza is gone. Be careful out there.')])
-    house.scene([
-        face(PLAYER, LEFT) + face(YOUNG_NAMEKIAN, LEFT) + face(NAMEKIAN, RIGHT) + wait(30),
-        say(YOUNG_NAMEKIAN, 'Brother! You can come out! I am home!'),
-        say(NAMEKIAN, 'You are alive! I sat under this floor and thought I was the last one.'),
-        goku("He was on an island in the far north-west. He's a great flier!"),
-        say(NAMEKIAN, 'Then we are both in your debt. Take what strength I can give you.'),
-        raise_flag(MISSED_NAMEK_BOY) + raise_flag(NAMEK_BOY_HOME), *reward(2), reload(EMPTY_HOUSE)],
-        both(flag(FOUND_NAMEK_BOY), unset(NAMEK_BOY_HOME)))
+    house.desk([goku("Nobody is home. I hope they got away before Frieza's soldiers came.")],
+               (24, 80, 220, 144))
     house.save()
