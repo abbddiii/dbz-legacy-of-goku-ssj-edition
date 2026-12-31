@@ -104,7 +104,7 @@ VERIFIED extraction, conversion and rendering in build/start.gba, reviewed in th
 - The keeper of the temple looks like the villager, with the same sprite 332 and portrait 181.
 - Namekian villager and gardener, sprites 332 and 333, portraits 181 and 200. Sprites from ALGE art 52 and 53, which only stand. The villager's portrait is ALFE portrait 77 in Buu's Fury's frame and colors. The gardener's is ALFE portrait 38, Dende as a child, made the same way.
 - Old Namekian and elder, sprites 334 and 335. Sprites from ALGE art 54 and 55, which only stand. Both use native portrait 101, which has a purple scarf.
-- Young Namekians, sprite 336. Sprite from ALGE art 18. Both use portrait 200, like the gardener. A third one waits on an island only flying reaches, and his brother has the villager's looks, sprite 332 and portrait 181.
+- Young Namekians, sprite 336. Sprite from ALGE art 18. Both use portrait 200, like the gardener.
 - Bag of Senzu Beans lying on the ground, sprite 392, a new drawing by tools/drawings.py. No portrait.
 - Dinosaur, sprite 396, from sprite 124 of ALFE, all four directions: standing, walking, being hit and ramming. No portrait. It has three horns there. The original's looks different but is as wide. Where Goku lands on Namek, dinosaurs are smaller, sprite 403, from sprite 122 of ALFE. The pterodactyls of Namek, sprite 402, are from ALGE art 62, because six of ALFE's are too big for one map.
 - Snake and squirrel, sprites 398 and 399, from sprites 112 and 117 of ALFE, all four directions. Nobody fights the squirrel there, so it runs where it strikes and stands where it is hit. No portraits.

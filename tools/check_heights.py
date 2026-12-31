@@ -5,11 +5,11 @@ import cast
 import flags
 import heights as chapter
 import herbs
-from atlas import EMPTY_HOUSE, ISLANDS, TEMPLE_GATE, VALLEY
-from check_otherworld import LOOK, leave, report
+from atlas import ISLANDS, TEMPLE_GATE, VALLEY
+from check_otherworld import LOOK
 from emulator import B, RIGHT, UP, check
 from kaioken import METER, RED_GOKU
-from player import ENERGY, HEALTH, POINTS
+from player import ENERGY, HEALTH
 from script import KAIOKEN
 
 BELOW = 20  # How far below something Goku stands when he takes it.
@@ -88,30 +88,8 @@ def on_pillar(p):
 
 
 def on_islands(p):
-    leave(p, (164, 510), EMPTY_HOUSE)
-    p.go(176, 120)
-    p.e.run(4, UP)
-    p.press_until(lambda: p.flag(flags.MISSED_NAMEK_BOY), 'the empty house')
-    p.free()
-    p.e.capture('heights-empty-house')
-    goal = 'Find who fled from the empty house on Namek'
-    check('the journal remembers it', goal in p.goals()[0])
-    p.go_back(ISLANDS)
-    fly(p, (56, 552), (56, 96), below(chapter.BOY_SPOT))
-    p.e.capture('heights-boy')
     beat_animals(p)
     fly_red(p)
-    points = p.e.read(POINTS, 1)[0]
-    p.talk(cast.YOUNG_NAMEKIAN, lambda: p.flag(flags.FOUND_NAMEK_BOY))
-    p.press_until(lambda: p.here() == EMPTY_HOUSE, 'the flight home')
-    p.e.run(100)
-    p.e.capture('heights-brothers')
-    p.press_until(lambda: p.flag(flags.NAMEK_BOY_HOME), 'the brothers')
-    p.e.run(200)
-    p.free()
-    check('his brother gives stat points', p.e.read(POINTS, 1)[0] == points + 2, report(p))
-    check('the journal counts it as done', goal in p.goals()[1])
-    p.go_back(ISLANDS)
     herb = herbs.SPOTS[4][1]
     fly(p, (136, 600), (560, 600), (560, 460), below(herb))
     find(p, cast.SMALL_HERB, herb, flags.PICKED_HERBS[4])
