@@ -9,7 +9,7 @@ from atlas import EMPTY_HOUSE, ISLANDS, TEMPLE_GATE, VALLEY
 from check_otherworld import LOOK, leave, report
 from emulator import B, RIGHT, UP, check
 from kaioken import METER, RED_GOKU
-from player import ENERGY, POINTS
+from player import ENERGY, HEALTH, POINTS
 from script import KAIOKEN
 
 BELOW = 20  # How far below something Goku stands when he takes it.
@@ -24,7 +24,14 @@ def fly(p, *spots):
           p.e.position())
 
 
+def beat_animals(p):
+    p.e.write(HEALTH, p.e.read(HEALTH + 2, 2))
+    check('a rested Goku beats whoever is there', p.clear_map())
+
+
 def find(p, what, spot, taken):
+    beat_animals(p)
+    p.go(*below(spot))
     p.e.capture(f'heights-{taken}')
     p.e.run(4, UP)
     p.talk(what, lambda: p.flag(taken))
@@ -90,6 +97,7 @@ def on_islands(p):
     p.go_back(ISLANDS)
     fly(p, (56, 552), (56, 96), below(chapter.BOY_SPOT))
     p.e.capture('heights-boy')
+    beat_animals(p)
     fly_red(p)
     points = p.e.read(POINTS, 1)[0]
     p.talk(cast.YOUNG_NAMEKIAN, lambda: p.flag(flags.FOUND_NAMEK_BOY))
