@@ -1,5 +1,5 @@
 # Roadmap
-The story can be played from New Game to its end, with more than a dozen side quests. What is left makes it better.
+The story can be played from New Game to its end, with more than a dozen side quests and a World Tournament after it. What is left makes it better.
 
 1. Tune the fights once the owner has played them. REVIEW.md has how hard each one is for the scripted player.
 2. Polish each chapter after that, starting with Raditz. REVIEW.md lists what still differs from the original.
