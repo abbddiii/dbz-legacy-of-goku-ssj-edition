@@ -564,16 +564,22 @@ class Player:
     def look_for_shots(self, who, frames=12000):
         """Stand still until this enemy hits Goku from afar, and see that he is always drawn.
 
-        Somebody else may be firing too, so only a blow soon after his own shot counts.
+        Somebody else may be firing too, so only a blow soon after his own shot counts. Blows can
+        push Goku into a corner that nobody reaches. After a long quiet time he starts over.
         """
         moment, end, full = self.e.state(), self.e.frame + frames, self.health()
-        hits, drawn, fired = 0, True, -FLIGHT
+        hits, drawn, fired, struck = 0, True, -FLIGHT, self.e.frame
         while self.e.frame < end and hits < 3:
             self.e.run(2)
+            if self.e.frame - struck > QUIET:
+                self.e.restore(moment)
+                self.e.write(DICE, random.Random(self.e.frame).randbytes(8))
+                fired, struck = -FLIGHT, self.e.frame
             enemies, drawn = self.find(who), drawn and self.drawn(who)
             if self.firing(who):
                 fired = self.e.frame
             if self.health() < full:
+                struck = self.e.frame
                 hits += (self.e.frame - fired < FLIGHT and bool(enemies)
                          and math.dist(enemies[0], self.e.position()) > 40)
                 self.e.write(HEALTH, full.to_bytes(2, 'little'))
