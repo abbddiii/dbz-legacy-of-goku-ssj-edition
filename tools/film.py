@@ -22,21 +22,24 @@ RUN_STATE, SET_ASIDE, FILL = 0x3D8A0, 0x3D5B8, 0x4912C
 ENGINE = 0x0805561C  # The engine leaves the layers alone while a byte of what this names is 0.
 MAP, PALETTE = 0x0600F800, 0x05000000
 LAYERS, BLEND, KEYS, NO_KEYS = 0x04000008, 0x04000050, 0x04000130, 0x3FF
+TIMER = 0x0400010C  # At 1024 cycles a step, a picture's seven frames take it 1920 steps.
 SCREEN, DISPLAY = 0x1F00, 0x0C02  # Where the map is, and the two layers that can be enlarged.
 HALF, WHOLE = 0x80, 0x100  # Steps through a picture per pixel.
 
 # Play the film in r0.
-PLAY = bytes.fromhex('10b5 0446 1020 274b 00f0 49f8 2649 0160 4460 234b 00f0 43f8 10bd')
-# Copy the parts at the head of the film to their places. The state is in r0.
+PLAY = bytes.fromhex('10b5 0446 1020 2f4b 00f0 58f8 2e49 0160 4460 2b4b 00f0 52f8 10bd')
+# Copy the parts at the head of the film to their places, and start the console's third timer,
+# which nothing else uses. The state is in r0.
 BEGIN = bytes.fromhex(
-    '70b5 0646 0021 8160 c160 214a 1268 5170 0124 a406 8022 2280 0322 d203 0620 0006 1d4b 00f0'
-    '2ff8 7568 07cd 0bdf 07cd 0028 fbd1 7560 2180 70bd')
-# Every seven frames show the picture that is ready and unpack the next one out of sight. Any
-# button ends the film. It goes back to its caller through r3, like PLAY.
+    '70b5 0646 0021 c160 2a4a 1268 5170 0124 a406 8022 2280 0322 d203 0620 0006 254b 00f0 3ff8'
+    '7568 07cd 0bdf 07cd 0028 fbd1 7560 2180 2449 8922 0a80 8322 4a80 0022 0a80 b260 70bd')
+# When its time has come, show the picture that is ready and unpack the next one out of sight. That
+# can take longer than a frame, so this goes by the timer instead of counting frames. Any button
+# ends the film. It goes back to its caller through r3, like PLAY.
 GO_ON = bytes.fromhex(
-    '30b5 0446 1749 0988 174a 9142 1cd1 a168 0139 16d5 0121 8906 e268 9300 134d 2b43 8b81 0133'
-    'cb81 0123 5a40 e260 6568 01cd 0028 09d0 6560 9103 0622 1206 8918 12df 0621 a160 0020 30bd'
-    '0120 30bd 1847')
+    '30b5 0446 1b49 0988 1b4a 9142 21d1 1c49 0888 a268 801a 0004 19d4 0f21 c901 5218 a260 0121'
+    '8906 e268 9300 144d 2b43 8b81 0133 cb81 0123 5a40 e260 6568 01cd 0028 07d0 6560 9103 0622'
+    '1206 8918 12df 0020 30bd 0b49 0020 4880 0120 30bd 1847 c046')
 
 
 def read_film(data, at):
@@ -124,8 +127,8 @@ def add_player(image):
     code = image.free
     routines[START] = code + len(PLAY) + 1
     routines[STEP] = code + len(PLAY + BEGIN) + 1
-    table = code + len(PLAY + BEGIN + GO_ON) + 8*4
+    table = code + len(PLAY + BEGIN + GO_ON) + 9*4
     return image.put(PLAY + BEGIN + GO_ON + pack(
-        '<8I', *(BASE + at + 1 for at in (RUN_STATE, SET_ASIDE)), BASE + table, ENGINE,
-        BASE + FILL + 1, KEYS, NO_KEYS, SCREEN) + pack(
+        '<9I', *(BASE + at + 1 for at in (RUN_STATE, SET_ASIDE)), BASE + table, ENGINE,
+        BASE + FILL + 1, KEYS, NO_KEYS, SCREEN, TIMER) + pack(
         f'<{ROUTINES}I', *((at - table) & 0xFFFFFFFF for at in routines)))

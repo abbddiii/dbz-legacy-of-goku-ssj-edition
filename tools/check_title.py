@@ -29,9 +29,7 @@ def watch(e):
         images.add(e.image)
         e.run(1)
         frames += 1
-    # Unpacking a picture can cost a frame that the film doesn't count.
-    check('the film runs to its end',
-          -2*PACE < frames - PICTURES*PACE < PICTURES + 2*PACE, f'{frames} frames')
+    check('the film runs to its end', abs(frames - PICTURES*PACE) < 2*PACE, f'{frames} frames')
     check('its pictures move', len(images) > PICTURES*9//10, len(images))
     wait_for(e, TITLE, 60)
     e.run(60)
