@@ -85,14 +85,12 @@ def explore_ship(p):
     check('ten guard the ship', len(p.standing()) == 10, p.standing())
     aside(p, check_heights.over_islands)
     p.spend_points()
-
-    def reach_pad(_):
-        p.go(*chapter.CRATER_PAD, frames=9000, reach=110)
-        return p.health() > 0
-
-    p.repeat('Goku reaches the save pad past the guards', TRIES, reach_pad, 'walks')
     p.use_pad(*chapter.CRATER_PAD)
     p.e.capture('ship-crater')
+    guards, health = p.standing(), p.health()
+    p.e.run(600)
+    check('nobody comes to the save pad', p.standing() == guards and p.health() == health,
+          (p.standing(), p.health()))
     fight_officers(p)
     walk_past(p, (424, 320), atlas.CORRIDOR, 'Goku gets into the ship')
     p.press_until(lambda: p.flag(flags.REGROUPED), 'finding his friends')

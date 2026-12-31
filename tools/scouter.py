@@ -126,7 +126,7 @@ ENTRIES = [
     ('Namekian', 'The people of Namek live in peace. They drink only water.',
      looks(cast.NAMEKIAN, cast.GARDENER, cast.OLD_NAMEKIAN, cast.ELDER, cast.YOUNG_NAMEKIAN)),
     ("Frieza's Soldier", 'He came to Namek with Frieza to find the Dragon Balls.',
-     list(namek.SOLDIERS.items())),
+     [*namek.SOLDIERS.items(), (cast.HORNED_SOLDIER, enemies.GUARD_TYPE)]),
     ('Recoome', 'The strongest arm of the Ginyu Squad. He likes to pose before he fights.',
      [(cast.RECOOME, enemies.RECOOME_TYPE), (cast.FALLEN_RECOOME, UNKNOWN)]),
     ('Burter', 'He says that he is the fastest fighter in the universe.',
