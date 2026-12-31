@@ -82,7 +82,7 @@ def play(core, raw):
     check('his friends went ahead', not p.find(cast.NAMEK_VEGETA))
     p.use_pad(*chapter.PAD)
     aside(p, check_heights.on_pillar)
-    leave(p, (180, 120), atlas.ISLANDS)
+    check_namek.walk_past(p, (180, 120), atlas.ISLANDS, 'Goku leaves the valley')
     print('At the end:', report(p))
     print('Review local/ginyu-*.png')
     return p

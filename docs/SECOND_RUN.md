@@ -23,11 +23,11 @@ Every enemy type has a second row of numbers, made by harder() from its first on
 | Number | In a second run |
 |---|---|
 | Level | 12 more |
-| Strength, power, endurance | 6 more, or 4 for enemies up to level 5, who come in packs, and 2 for the pterodactyls and dinosaurs on Namek. An enemy who never fires still doesn't. |
+| Strength, power, endurance | 6 more, or 4 for enemies up to level 5, who come in packs, and 2 for the pterodactyls and dinosaurs on Namek and for the four weaker officers at Frieza's ship. An enemy who never fires still doesn't. |
 | Health | 7 times as much at level 1, 3.7 times for Raditz and 2.7 times for Frieza, but only twice for the pterodactyls and dinosaurs |
 | Experience | 8 times as much, which takes Goku from level 13 to about 22 by the end |
 
-Measured with tools/player.py on Linux: a blow grows with about the square of strength, and endurance changes it by less than a tenth. That is why 6 more is enough. With 6 more for the packs too, Goku could fall in the woods and to the wolves in the snow. Namek's animals stand nine to a map beside the soldiers. With 6 more he fell on 5 of 6 walks from the village to the temple, and with 2 more on 2 of 16.
+Measured with tools/player.py on Linux: a blow grows with about the square of strength, and endurance changes it by less than a tenth. That is why 6 more is enough. With 6 more for the packs too, Goku could fall in the woods and to the wolves in the snow. Namek's animals stand nine to a map beside the soldiers. With 6 more he fell on 5 of 6 walks from the village to the temple, and with 2 more on 2 of 16. Ten guards stand at Frieza's ship. When the four weaker officers grew like soldiers, he fell on all 4 ways from the save pad into the ship, and with 2 more and twice the health on 1 of 8.
 
 Vegeta and Gohan get a second row too, for the scenes on Namek where they are the player: 12 more levels, 12 more strength, power and endurance, and twice the health. With the numbers of a first run the scenes would nearly always be lost.
 

@@ -49,17 +49,19 @@ def fight_officers(p):
     leader, general, commander = chapter.OFFICERS
     # In the order Goku meets them from the pad.
     for n, officer in enumerate((commander, leader, general), 1):
+        if p.flag(officer.beaten):  # He came to the pad, and fell there.
+            print(f'  officer {n} is beaten already')
+            continue
         p.use_pad(*chapter.CRATER_PAD)
-        check(f'officer {n} is waiting', not p.flag(officer.beaten))
-
         if n > 1:
-            p.lose_once(f'ship-lost-{n}')
+            p.lose_once(f'ship-lost-{n}', officer.spot)
 
         def fight(_):
             while not p.flag(officer.beaten) and p.health() > 0:
                 # On the way he fights whoever comes, and after another officer he starts over.
                 p.go(*officer.after, frames=9000, reach=70)
-                if math.dist(p.e.position(), officer.after) < 60 and p.find(officer.who):
+                if (not p.flag(officer.beaten) and p.find(officer.who)
+                        and math.dist(p.e.position(), officer.after) < 60):
                     p.fight(officer.who)
                 p.e.run(60)
             return p.flag(officer.beaten)
@@ -80,6 +82,7 @@ def fight_officers(p):
 def explore_ship(p):
     p.press_until(lambda: p.flag(flags.SAW_SHIP), 'seeing the ship')
     p.free()
+    check('ten guard the ship', len(p.standing()) == 10, p.standing())
     aside(p, check_heights.over_islands)
     p.spend_points()
     p.go(*chapter.CRATER_PAD, frames=9000, reach=110)
