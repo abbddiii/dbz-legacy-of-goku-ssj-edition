@@ -47,8 +47,6 @@ def fill_island(image, text):
     island = Place(image, text, ISLAND)
     island.people = []
     island.scene([
-        Say(0, 'It has been five years since Goku last saw his oldest friends. Today he brings his '
-               'son Gohan to meet them, at the house of his old teacher, Master Roshi.'),
         *FIRST_STEPS,
         raise_flag(PROLOGUE)], both(unset(PROLOGUE), unset(RADITZ_LANDED)))  # Older saves lack it.
     place_friends(island)

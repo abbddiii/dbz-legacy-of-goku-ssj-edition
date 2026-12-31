@@ -8,8 +8,8 @@ import zlib
 
 import cast
 import journal
-from emulator import (A, B, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT, START, UP, check,
-                      open_slot, read_build)
+from emulator import (A, B, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT, START, STARS, UP,
+                      check, open_slot, read_build)
 from opening import DOORSTEP
 from player import Player
 from script import SENZU_BEAN
@@ -26,7 +26,8 @@ SLOT_1 = 0x10  # Battery offset. Its checksum follows the save.
 def play(core, raw, slot):
     e = open_slot(core, raw, slot)
     check(f'slot {slot} begins on erased battery memory', set(e.battery()) == {0xFF})
-    check('island is the first and only map', e.maps == ['0000', ISLAND], e.maps)
+    check('the story begins under the stars and goes on to the island',
+          e.maps == ['0000', STARS, ISLAND], e.maps)
     save = e.read(SAVE, SAVE_SIZE)
     marks = {i: save[i] for i in range(0x50, 0xE4) if save[i]}
     check('only the first lines and the island are marked', marks == MARKS, marks)

@@ -1,6 +1,6 @@
 """Decode characters, portraits and maps from The Legacy of Goku."""
 from itertools import accumulate
-from struct import unpack_from
+from struct import pack, unpack_from
 from typing import NamedTuple
 
 from art import Piece
@@ -36,6 +36,42 @@ def unpack_lz77(data):
             if len(out) >= size:
                 break
     return bytes(out[:size])
+
+
+def pack_lz77(data):
+    """Pack for unpack_lz77() and for the console, which writes pairs of bytes to its screen."""
+    out, seen, at = bytearray(pack('<I', len(data) << 8 | 0x10)), {}, 0
+    while at < len(data):
+        flags, start = 0, len(out)
+        out.append(0)
+        for bit in range(7, -1, -1):
+            if at >= len(data):
+                break
+            length, back = find_repeat(data, at, seen)
+            if length:
+                flags |= 1 << bit
+                out += pack('>H', length - 3 << 12 | back - 1)
+            else:
+                length = 1
+                out.append(data[at])
+            for i in range(at, at + length):
+                seen.setdefault(data[i:i+3], []).append(i)
+            at += length
+        out[start] = flags
+    return bytes(out)
+
+
+def find_repeat(data, at, seen, tries=6):
+    """The longest repeat of what starts here among the last few, and how far back it is."""
+    best = 0, 0
+    for start in reversed(seen.get(data[at:at+3], ())[-tries:]):
+        if not 1 < at - start <= 0x1000:
+            continue
+        length = 3
+        while length < 18 and data[at+length:at+length+1] == data[start+length:start+length+1]:
+            length += 1
+        best = max(best, (min(length, len(data) - at), at - start))
+    return best if best[0] >= 3 else (0, 0)
 
 
 def unpack_runs(data):

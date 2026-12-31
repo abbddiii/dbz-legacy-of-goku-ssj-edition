@@ -65,7 +65,8 @@ All are in tools/.
 | art.py, log1.py | Adds sprites and portraits to the game's tables, and reads the original's art and maps |
 | **The engine** | |
 | rom.py | Reads and verifies the ZIPs, grows Buu's Fury to 16 MB, hands out new space and repoints tables |
-| levels.py, opening.py | Starts the engine at level 1, starts a new game on the island and closes off the retail story |
+| levels.py, opening.py | Starts the engine at level 1, starts a new game under the stars and closes off the retail story |
+| title.py, film.py | The original's title and opening film |
 | flying.py | Lets the player fly Goku on chosen maps |
 | kaioken.py, spirit_bomb.py, flare.py | Skills, made from Super Saiyan 3, the Big Bang and the Burning Attack |
 | truce.py | Makes blows miss Goku while a scene runs |
@@ -73,6 +74,7 @@ All are in tools/.
 | **Checks** | |
 | check_ways.py | Reads the build. No emulator needed |
 | check_start.py, check_story.py and the rest up to check_frieza.py | A scripted player goes through the game |
+| check_title.py | The opening film and the title's menu |
 | check_tournament.py | The World Tournament, from saves made after the ending |
 | check_saves.py, check_random.py | Saves of earlier builds, and a player who presses anything |
 | player.py | The scripted player, who finds his way, talks and fights |
@@ -135,6 +137,7 @@ Add to a pointer table with Image.extend_table. It copies the table to new space
 
 - tools/check_ways.py needs no emulator and takes a few seconds. It follows every exit and scripted trip of the story and checks that Goku can stand where he arrives, that nobody who is always there blocks his way to an exit, a region or a person, that the Scouter knows everyone he meets, and that no map's barrier has lost its furniture. Run it after changing a map or an exit, or after placing anyone.
 - Each chapter's check plays the ones before it too, so check_frieza.py runs them all, from check_story.py to check_ship.py. It takes a few minutes.
+- tools/check_title.py watches the opening film to its end, which takes about ten seconds, and leaves pictures of it and of the title's menu.
 - check_sidequests.py does every quest up to Raditz and then fights him.
 - tools/check_saves.py loads saves from an earlier build, which players carry over. It checks that nothing in them changes, that Goku can walk on and that the journal knows how far he is. The other checks leave a save for each save pad they use, in a folder of local/saves for each build. Copy that folder to local/old-saves when a build goes out to players.
 - tools/check_random.py lets a player who presses anything loose from those saves, with exits, menus, fights and saving. It checks that the game still runs, that Goku can walk and that what he saved loads. Its runs differ, and a failure names the seed that repeats it. VERIFIED on 2026-12-30 that it notices Goku inside a wall. A longer one-off version of it found nothing broken in about 220 short games, begun at every map of the story, before bosses, and with Sue following.

@@ -8,6 +8,9 @@ from registry import by_number
 # The whole Earth, seen from the air.
 EARTH = (0, 50)
 
+# The sky full of stars in which the story begins. Buu's Fury shows its own first lines there.
+STARS = (0, 3)
+
 # Kame House.
 ISLAND, DOWNSTAIRS, UPSTAIRS = (5, 1), (5, 2), (5, 3)
 

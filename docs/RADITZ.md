@@ -4,7 +4,7 @@ The first chapter, from Roshi's Island to King Yemma. It follows The Legacy of G
 ## Scenes
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
-| 1 | Roshi's Island | A few lines set the scene. Goku greets his friends. Whoever he greets last among Bulma, Krillin and Gohan feels a strange power. | He has greeted all three |
+| 1 | Under the stars, then Roshi's Island | A few lines say who Goku is and where he goes. On the island he greets his friends. Whoever he greets last among Bulma, Krillin and Gohan feels a strange power. | He has greeted all three |
 | 2 | Roshi's Island | Raditz lands, knocks Goku down and takes Gohan. Piccolo offers a truce. | He tells Piccolo he is ready |
 | 3 | Goku's house | Flying Nimbus drops him at home. Chi-Chi can be told what happened. | Any time |
 | 4 | The woods | Six clearings with weak enemies. The last one has a save pad. | Any time |
@@ -16,6 +16,7 @@ The first chapter, from Roshi's Island to King Yemma. It follows The Legacy of G
 All maps are native. Retail people and scenes are removed, and save pads kept.
 | Place | Map group and number |
 |---|---|
+| The stars | (0, 3) |
 | Island and house | (5, 1) to (5, 3) |
 | Goku's house, inside and outside | (2, 1) to (2, 5), and (2, 8) |
 | Woods | (2, 9) to (2, 14). Retail enemies stay, but five bandits stand farther from the exits, see move_bandits. |

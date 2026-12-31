@@ -13,6 +13,7 @@ B, SELECT, START, UP, DOWN, LEFT, RIGHT, A, L, R = 0, 2, 3, 4, 5, 6, 7, 8, 10, 1
 # Buu's Fury memory. The save block is what the game writes to the battery.
 SAVE, SAVE_SIZE, MAP, PLAYER = 0x03001068, 0x8A8, 0x0300197C, 0x03002BE0
 GOKU = SAVE + 0x4F8
+STARS = '0003'  # The map on which a new game tells how the story begins.
 # What the core reports when the game follows an empty pointer. Address 0 is the console's own
 # program, which reads differently from one emulator to the next, so the game may go on here.
 FAULTS = 'Bad BIOS Load', 'Jumped to invalid address'
@@ -202,7 +203,10 @@ def read_build(name='start'):
 
 
 def open_slot(core, raw, slot=1, battery=None):
-    """Start the game and choose a slot. An empty slot begins a new game, past its first lines."""
+    """Start the game and choose a slot. An empty slot begins a new game, past its first lines.
+
+    START also ends the opening film.
+    """
     e = Emulator(core, raw, battery)
     e.run(600)
     for _ in range(6):
@@ -212,6 +216,8 @@ def open_slot(core, raw, slot=1, battery=None):
     e.capture('slots')
     e.tap(A, 55)
     e.tap(A, 435)
+    while e.here() == STARS:
+        e.tap(A, 60)
     if battery is None:
         for _ in range(8):
             e.tap(A, 60)
