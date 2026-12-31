@@ -406,6 +406,21 @@ class Player:
                 break
         self.e.run(4, self.running)
 
+    def fly_over(self, area, frames=9000):
+        """Fly over the Earth into an area. He only notices which way he faces by moving."""
+        end, (left, top, right, bottom) = self.e.frame + frames, area
+        while self.e.frame < end:
+            x, y = self.e.position()
+            if left <= x < right and top <= y < bottom:
+                return
+            self.e.run(8, UP)
+            dx, dy = (b - a for a, b in zip((x, y), self.e.position()))
+            turn = math.atan2((top + bottom)/2 - y, (left + right)/2 - x) - math.atan2(dy, dx)
+            turn = (turn + math.pi) % (2*math.pi) - math.pi  # Clockwise, from above.
+            if abs(turn) > 0.1:
+                self.e.run(min(round(30*abs(turn)), 40), RIGHT if turn > 0 else LEFT)
+        raise SystemExit(f'No flight to {area}, but to {self.e.position()}')
+
     def nearest(self, who):
         return min(self.find(who), key=lambda spot: math.dist(spot, self.e.position()))
 
