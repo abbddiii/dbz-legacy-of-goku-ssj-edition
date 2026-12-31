@@ -7,8 +7,9 @@ import namek
 import ship
 from art import Look
 from places import PLACE_NAMES as TEXTS
+from scanned import ROW_COUNT, keep_scans
 
-ROWS, ROW_COUNT, ROW_SIZE = 0x74D380, 232, 16
+ROWS, ROW_SIZE = 0x74D380, 16
 FIRST_TEXT, LAST_TEXT = 0x3DA, 0x4A1  # The original's names and descriptions of enemies.
 # Where the Scouter gets a person's numbers. A person who never fights shows question marks.
 UNKNOWN, GOKU = -1, -2
@@ -26,8 +27,7 @@ def looks(*people):
 
 
 # A name, a description, and each look with the enemy type that has its numbers. Everyone is listed
-# in the order Goku meets them. Saves remember who was scanned by the place in this list, so new
-# chapters belong at the end.
+# in the order Goku meets them. A new look also needs a line at the end of SAVED in scanned.py.
 ENTRIES = [
     ('Goku', 'Goku trained under Master Roshi and lives in the mountains with his wife Chi-Chi '
              'and their son Gohan. He never turns down a good fight or a good meal.',
@@ -165,6 +165,7 @@ def add_scouter(image):
                  for look, kind in people]
     if len(rows) > ROW_COUNT or text > LAST_TEXT + 1:
         raise ValueError('Too many people for the Scouter')
+    keep_scans(image, [(look.sprite, kind) for _, _, people in ENTRIES for look, kind in people])
     # The game reads every row, and finds the first of two that are the same.
     rows += rows[-1:]*(ROW_COUNT - len(rows))
     image.data[ROWS:ROWS + ROW_COUNT*ROW_SIZE] = b''.join(rows)

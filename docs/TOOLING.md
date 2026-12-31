@@ -36,6 +36,7 @@ All are in tools/.
 | cast.py | Everyone's sprite and portrait number |
 | music.py, script.py | Songs. Sounds, items, skills and the commands of the game's scripts |
 | journal.py, scouter.py, worldmap.py | The journal's goals, who the Scouter knows, and the marks on the map of the Earth |
+| scanned.py | Which bit of a save stands for each person the Scouter knows |
 | **The story** | |
 | story.py | From the island to King Yemma |
 | otherworld.py | From Snake Way to Kami's Lookout |
@@ -100,7 +101,7 @@ Write a chapter as one file with a function per map, called from tools/start.py.
 - Some engine calls leave a number behind, which the game takes as the next step of the conversation. End those with DROP, as heal() does.
 
 **People and enemies**
-- To add someone, name the next sprite and portrait in tools/cast.py, and add a line at the end of the list in tools/casting.py. The build stops if the numbers don't agree. Record the look in CHARACTERS.md, and add a line to ENTRIES or THINGS in tools/scouter.py.
+- To add someone, name the next sprite and portrait in tools/cast.py, and add a line at the end of the list in tools/casting.py. The build stops if the numbers don't agree. Record the look in CHARACTERS.md, and add a line to ENTRIES or THINGS in tools/scouter.py. A look in ENTRIES also needs a line at the end of SAVED in tools/scanned.py. When a build goes out to players, raise RELEASED there, so that nobody changes a line that is in their saves.
 - A new enemy type goes in tools/enemies.py. Set its numbers with tune(), and give a boss moves of his own with tools/moves.py.
 - vanish() takes someone off the map without loading it again. The game finds him by sprite, so use it only where nobody else on the map has the same one.
 - Enemies come after Goku while people walk or wait in a scene. Place.talk_first() shows someone harmless while they talk and brings the enemy when the map loads again.
