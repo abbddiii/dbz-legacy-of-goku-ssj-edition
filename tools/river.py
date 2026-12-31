@@ -2,6 +2,7 @@
 
 Everything here is optional, and docs/SIDEQUESTS.md lists its quests.
 """
+from atlas import DEEPER, FAR_BANKS, LAIR, NESTING_BANK, RIVER, STONE_CLEARINGS
 from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN, WOLF
 from enemies import BANDITS, STRAY_TYPE, THIEF_TYPE
 from flags import (ASKED_FOR_EGG, ASKED_FOR_STONES, CROSSED, EGG_HOME, FOUND_EGG, FOUND_STONES,
@@ -13,13 +14,11 @@ from script import (FANFARE, SOLAR_FLARE, UP, Say, When, both, face, flag, learn
                     raise_flag, reload, say, travel, unset, vanish, walk)
 from steps import reward, until_home
 
-RIVER, NESTING_BANK, LAIR, DEEPER = (15, 9), (15, 10), (15, 11), (15, 12)
 RIVERBANKS = RIVER, NESTING_BANK  # Where Goku can fly.
-FAR_BANKS = (15, 18), (15, 17)  # The retail forest goes on there.
-STONES = {(15, 5): (256, 72), (15, 6): (248, 88), (15, 8): (96, 208)}
+STONES = dict(zip(STONE_CLEARINGS, ((256, 72), (248, 88), (96, 208))))
 # Two wolves prowl around each stone. They come back, so they give little experience.
-STRAYS = {(15, 5): ((160, 72), (48, 200)), (15, 6): ((192, 96), (224, 208)),
-          (15, 8): ((216, 168), (48, 240))}
+STRAYS = dict(zip(STONE_CLEARINGS, (
+    ((160, 72), (48, 200)), ((192, 96), (224, 208)), ((216, 168), (48, 240)))))
 BRIDGE, BANK, ROCK = (240, 186), (136, 208, 272, 280), (176, 88, 232, 136)
 FLARE_LESSON = [
     say(WISE_MAN, 'Fingers wide, eyes shut, and... SOLAR FLARE! Now nobody can see a thing!'),

@@ -2,10 +2,10 @@
 
 It plays the earlier chapters first. Captures go to local/frieza-*.png for visual review.
 """
+import atlas
 import cast
 import check_ship
 import flags
-import frieza as chapter
 import homecoming
 import ship
 from check_otherworld import kaioken, leave, report
@@ -13,12 +13,8 @@ from check_ship import look_up
 from emulator import A, B, DOWN, GOKU, check, read_build
 from frieza import SUPER_SAIYAN
 from music import LAST_FIGHT, TYRANT
-from namek import LAB
-from otherworld import LOOKOUT
 from player import MANY_TRIES
-from sidequests import TOWN
-from story import HOME, ISLAND
-from village import VILLAGE
+from story import ISLAND
 
 TRIES = 6  # Fights with each of the first three forms. At least half should be won.
 CREDITS = 200  # Frames to look at them. Pressing A then ends them.
@@ -44,13 +40,13 @@ def fight(p, n, done, tries=TRIES):
 
 
 def leave_ship(p):
-    leave(p, (240, 40), ship.THRONE)
-    look_up(p, (116, 124), lambda: p.here() == ship.CRATER, 'flying out of the window')
+    leave(p, (240, 40), atlas.THRONE)
+    look_up(p, (116, 124), lambda: p.here() == atlas.SHIP_CRATER, 'flying out of the window')
     p.go(*ship.CRATER_PAD, frames=9000, reach=110)
     p.free()
     p.use_pad(*ship.CRATER_PAD)
     p.spend_points()
-    look_up(p, (424, 330), lambda: p.here() == chapter.PLAINS, 'the flight to Frieza')
+    look_up(p, (424, 330), lambda: p.here() == atlas.PLAINS, 'the flight to Frieza')
 
 
 def come_home(p):
@@ -61,7 +57,7 @@ def come_home(p):
     p.press_until(lambda: p.flag(flags.FREE), 'the time after the credits')
     p.free()
     p.e.capture('frieza-home')
-    check('Goku is back on Earth, and himself again', p.here() == HOME and not is_super(p))
+    check('Goku is back on Earth, and himself again', p.here() == atlas.HOME and not is_super(p))
 
 
 def fly(p, to):
@@ -82,19 +78,19 @@ def fly(p, to):
 
 
 def visit_friends(p):
-    fly(p, HOME)
-    fly(p, LAB)
+    fly(p, atlas.HOME)
+    fly(p, atlas.LAB)
     p.e.capture('frieza-lab')
     p.talk(cast.BRIEF, lambda: p.here() == ISLAND)
     p.free()
-    fly(p, VILLAGE)
+    fly(p, atlas.VILLAGE)
     p.e.capture('frieza-village')
-    fly(p, HOME)
-    fly(p, LOOKOUT)
+    fly(p, atlas.HOME)
+    fly(p, atlas.LOOKOUT)
     p.e.capture('frieza-lookout')
     x, y = p.find(cast.POPO)[0]
     p.go(x, y + 28)
-    p.talk(cast.POPO, lambda: p.here() == TOWN)
+    p.talk(cast.POPO, lambda: p.here() == atlas.TOWN)
     p.free()
 
 
@@ -105,7 +101,7 @@ def play(core, raw):
     p.e.run(200)
     for n, beaten in enumerate(flags.FORMS_BEATEN):
         fight(p, n, beaten)
-    p.press_until(lambda: p.here() == chapter.DYING_PLAINS, 'losing Krillin')
+    p.press_until(lambda: p.here() == atlas.DYING_PLAINS, 'losing Krillin')
     p.e.run(200)
     p.press_until(lambda: p.flag(flags.FORMS_TALKED[2]), "Frieza's last words")
     check('Goku is a Super Saiyan', is_super(p))

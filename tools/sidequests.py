@@ -3,6 +3,7 @@
 They are optional, so nothing in the story waits for them. Each chapter calls the functions here
 for its own places.
 """
+from atlas import ISLAND, NORTH_WOODS, TOWN, UPSTAIRS
 from cast import (CAPSULE, CHIAOTZU, GOKU, HERB, KORIN, MAGAZINE, NEKO, POPO, PRINCESS_SNAKE, PUAR,
                   ROSHI, TIEN, WISE_MAN, YAMCHA)
 from enemies import SNAKE_TYPE
@@ -12,16 +13,12 @@ from flags import (ASKED_FOR_MAGAZINES, ASKED_FOR_NEKO, ATE_WOODS_HERB, BEAT_SNA
                    SAVED_BANK, SNAKE_OVER)
 from lessons import BAG
 from music import DANCE
-from opening import ISLAND
 from places import Place, once, until
 from script import (DYNA_CAP, FANFARE, HERBS, SENZU_BEAN, Say, When, both, carries, first_choice,
                     flag, give_item, heal, lacks, play_music, play_sound, raise_flag, reload, say,
                     travel, unset, vanish, wait)
 from steps import reward, until_home
 
-UPSTAIRS = (5, 3)
-TOWN = (3, 1)  # One street of Hercule City, with the bank.
-NORTH_WOODS = (3, 10)  # A map of a school in Buu's Fury. See north_road.py.
 MAGAZINE_AT = (ISLAND, (600, 330)), (ISLAND, (250, 200)), (UPSTAIRS, (60, 190))
 
 

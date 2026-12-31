@@ -3,10 +3,10 @@
 Pass a libretro mGBA core to override the default. Captures go to local/story-*.png for
 visual review.
 """
+import atlas
 import cast
 import flags
 import journal
-import story
 from emulator import A, GOKU, MAP, UP, check, open_slot, read_build
 from music import DANGER
 from player import EXPERIENCE, STATS, Player, story_step
@@ -15,7 +15,7 @@ from player import EXPERIENCE, STATS, Player, story_step
 def play(core, raw):
     p = Player(core, raw)
     e = p.e
-    check('new game starts on the island', p.here() == story.ISLAND)
+    check('new game starts on the island', p.here() == atlas.ISLAND)
     p.talk(cast.BULMA, lambda: p.flag(flags.MET_BULMA))
     p.free()
     p.talk(cast.GOHAN, lambda: p.flag(flags.MET_GOHAN))
@@ -36,8 +36,8 @@ def play(core, raw):
     p.press_until(lambda: p.flag(flags.TRUCE), 'the truce')
     p.free()
     e.capture('story-truce')
-    p.talk(cast.PICCOLO, lambda: p.here() == story.HOME)
-    check('Nimbus reaches home', p.here() == story.HOME)
+    p.talk(cast.PICCOLO, lambda: p.here() == atlas.HOME)
+    check('Nimbus reaches home', p.here() == atlas.HOME)
     e.run(150)
     p.go(288, 280)
     p.talk(cast.CHICHI, lambda: p.flag(flags.LEFT_HOME))
@@ -48,16 +48,16 @@ def play(core, raw):
     p.press_until(lambda: p.flag(flags.LEARNED_TO_FLY), 'the lesson in flying')
     p.free()
     p.go(248, 460)
-    check('the bridge leads to the woods', p.here() == story.WOODS[0], p.here())
+    check('the bridge leads to the woods', p.here() == atlas.WOODS[0], p.here())
     paths = (460, 220), (204, 8), (300, 56), (176, 148), (220, 120), (220, 376)
-    after = story.WOODS[1:] + [story.CRATER]
+    after = atlas.WOODS[1:] + [atlas.RADITZ_CRATER]
     p.press_until(lambda: p.flag(flags.LEARNED_TO_FIGHT), 'the lesson in fighting')
     p.free()
-    while p.here() != story.CRATER:
-        n = story.WOODS.index(p.here())
+    while p.here() != atlas.RADITZ_CRATER:
+        n = atlas.WOODS.index(p.here())
         check(f'Goku survives clearing {n + 1}', p.clear_map(),
               f'health {p.health()}, experience {e.word(EXPERIENCE)}')
-        if p.here() == story.WOODS[n]:  # A blow can push him back through an exit.
+        if p.here() == atlas.WOODS[n]:  # A blow can push him back through an exit.
             p.spend_points()
             p.go(*paths[n])
             check(f'clearing {n + 1} leads on', p.here() == after[n], p.here())
@@ -75,7 +75,7 @@ def play(core, raw):
     check('the Special Beam Cannon is fired', len(beam) > 1, sorted(beam))
     e.run(200)
     e.capture('story-farewell')
-    p.press_until(lambda: p.here() == story.OFFICE, 'the Other World')
+    p.press_until(lambda: p.here() == atlas.OFFICE, 'the Other World')
     check('Goku has a halo', e.read(GOKU + 0x14, 1) == b'\2')
     p.press_until(lambda: p.flag(flags.MET_YEMMA), 'meeting King Yemma')
     p.free()
@@ -98,7 +98,7 @@ def save_in_office(p, core, raw):
     again = open_slot(core, raw, battery=battery)
     again.capture('story-loaded')
     check("King Yemma's assistant saves the game",
-          tuple(again.read(MAP, 2)) == story.OFFICE and again.position() == place
+          tuple(again.read(MAP, 2)) == atlas.OFFICE and again.position() == place
           and again.read(GOKU, 0x30) == goku, again.position())
 
 

@@ -3,6 +3,8 @@
 Each function fills one or more original maps. A flag marks each step of the story, and a map
 loads again whenever its people have to change.
 """
+from atlas import (BACK_ROOM, BEDROOM, CAVE, CITY, DEEP_WOODS, GOHANS_ROOM, HOME, HOUSE, ISLAND,
+                   OFFICE, OUTSIDE_OFFICE, RADITZ_CRATER, SNAKES_HEAD, SNAKE_WAY, VILLAGE, WOODS)
 from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KAMI, KRILLIN,
                   PICCOLO, RADITZ, ROSHI, YEMMA)
 from enemies import BANDITS, BOMBERS, CYBORGS, GUNMEN, MERCENARIES, RADITZ_TYPE
@@ -13,27 +15,20 @@ from lessons import FIRST_STEPS, SAVING, explain_points, teach_fighting
 from maps import wall_off
 from moves import Plan
 from music import DANGER
-from opening import ISLAND, SAVE_MENU
+from opening import SAVE_MENU
 from places import Place, name_place, once, open_place, tune, until
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, Say, When, blast, both, face,
                     first_choice, flag, heal, lie_down, play_music, play_sound, raise_flag, say,
                     stand_up, travel, unset, vanish, wait, walk, wear)
 from sidequests import MAGAZINE_TALK, add_friends, add_magazines
 from steps import reward
-from village import ENTRANCE, VILLAGE, add_village
+from village import ENTRANCE, add_village
 
-# Maps, by group and number.
-HOME, CRATER, OFFICE = (2, 8), (6, 16), (1, 3)
 CRATER_RIM = 46  # A row of cells.
 # The rocks in the middle of the crater, in cells: columns and rows.
 ROCKS = range(24, 32), range(27, 34)
 FACE_OFF = (144, 208), (192, 208)  # Goku and Raditz, beside the rocks.
-CITY, CAVE, DEEP_WOODS = (2, 33), (2, 90), (2, 15)  # Retail places that stay out of reach.
 BEACH = (396, 384)  # Where Goku stands on the island during scenes.
-HOUSE = [(2, n) for n in range(1, 6)]
-WOODS = [(2, n) for n in range(9, 15)]
-SNAKE_WAY = [(1, n) for n in (1, 2, 4, 5)]
-
 
 
 def set_enemies(image):
@@ -161,8 +156,8 @@ def offer_truce(island):
 def fill_home(image, text):
     for key in HOUSE:
         open_place(image, text, key).save()
-    name_place(image, HOUSE[3], "Gohan's Room")  # His brother isn't born yet.
-    name_place(image, HOUSE[4], "Chi-Chi's Room")
+    name_place(image, GOHANS_ROOM, "Gohan's Room")  # His brother isn't born yet.
+    name_place(image, BEDROOM, "Chi-Chi's Room")
     home = open_place(image, text, HOME)
     home.person(CHICHI, (288, 256), [
         When(unset(LEFT_HOME),
@@ -206,11 +201,11 @@ def join_woods(image, text):
     add_village(image, text, WOODS[2], (264, 40))
     last = Place(image, text, WOODS[-1])
     for leaving in (CITY, DEEP_WOODS):
-        last.reroute(leaving, CRATER, (88, 336))
+        last.reroute(leaving, RADITZ_CRATER, (88, 336))
 
 
 def fill_crater(image, text):
-    crater = open_place(image, text, CRATER)
+    crater = open_place(image, text, RADITZ_CRATER)
 
     arriving = unset(FOUND_RADITZ)
     crater.person(RADITZ, FACE_OFF[1], when=until(FOUND_RADITZ))
@@ -226,9 +221,9 @@ def fill_crater(image, text):
         say(RADITZ, "Kakarot. I don't see one hundred bodies."),
         say(GOKU, 'Give me back my son!'),
         say(RADITZ, "Two weaklings instead of one. This won't take long."),
-        raise_flag(FOUND_RADITZ) + travel(CRATER, *FACE_OFF[0])], arriving)
+        raise_flag(FOUND_RADITZ) + travel(RADITZ_CRATER, *FACE_OFF[0])], arriving)
     crater.enemy(RADITZ_TYPE, RADITZ, FACE_OFF[1], both(flag(FOUND_RADITZ), unset(RADITZ_BEATEN)),
-                 defeated=raise_flag(RADITZ_BEATEN) + wait(60) + travel(CRATER, 192, 352))
+                 defeated=raise_flag(RADITZ_BEATEN) + wait(60) + travel(RADITZ_CRATER, 192, 352))
 
     # The last blow is on open ground, away from the rocks.
     ending = both(flag(RADITZ_BEATEN), unset(RADITZ_DEAD))
@@ -244,7 +239,7 @@ def fill_crater(image, text):
         say(GOKU, 'I know. Do it, Piccolo!'),
         say(PICCOLO, 'Special Beam Cannon!'),
         blast(walk(BEAM, 480, 356, 600) + lie_down() + wait(50)),
-        raise_flag(RADITZ_DEAD) + travel(CRATER, 256, 352)], ending)
+        raise_flag(RADITZ_DEAD) + travel(RADITZ_CRATER, 256, 352)], ending)
 
     over = both(flag(RADITZ_DEAD), unset(MET_YEMMA))
     crater.person(FALLEN_RADITZ, (216, 352), when=over)
@@ -266,7 +261,7 @@ def fill_crater(image, text):
 
 
 def fill_other_world(image, text):
-    for key in SNAKE_WAY:
+    for key in SNAKE_WAY, SNAKES_HEAD, BACK_ROOM, OUTSIDE_OFFICE:
         open_place(image, text, key).save()
     office = Place(image, text, OFFICE)
     furniture = office.people[:4]  # King Yemma, two assistants and the doorman.

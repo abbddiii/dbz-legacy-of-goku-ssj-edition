@@ -6,6 +6,7 @@ for visual review.
 """
 import math
 
+import atlas
 import cast
 import check_story
 import flags
@@ -64,7 +65,7 @@ def report(p):
 
 def rematch(p):
     """Rest on the save pad in the grove, as a hurt player would, then meet Raditz."""
-    leave(p, (360, 308), chapter.GROVE)
+    leave(p, (360, 308), atlas.GROVE)
     quiet = p.song()
     check('Raditz lets Goku save first', not p.flag(flags.FOUND_BROTHER))
     p.use_pad(144, 88)
@@ -82,7 +83,7 @@ def rematch(p):
     check('the song ends with the rematch', p.song() == quiet, p.song())
     p.e.capture('otherworld-rematch')
     p.spend_points()
-    leave(p, (16, 80), chapter.ORCHARD)
+    leave(p, (16, 80), atlas.ORCHARD)
 
 
 def dance(p):
@@ -107,7 +108,7 @@ def dance(p):
 def lost_spirits(p):
     """Search the dead end above the landing, and lead each spirit back to the attendant."""
     ways, back = [(80, 4), (100, 4), (100, 4)], [(148, 236), (48, 316), (176, 316)]
-    paths = [chapter.LANDING, *chapter.SIDE_PATHS]
+    paths = [atlas.HFIL_LANDING, *atlas.SIDE_PATHS]
     p.talk(cast.ATTENDANT, lambda: p.flag(flags.ASKED_FOR_SPIRITS))
     p.free()
     for n, found in enumerate(flags.SPIRITS_BACK):
@@ -134,19 +135,19 @@ def lost_spirits(p):
 
 def ask_too_early(p):
     """Go straight on without helping anyone. Goz won't race, and the barrier holds."""
-    leave(p, (322, 8), chapter.BEND, around=p.find(cast.MEZ)[0])
+    leave(p, (322, 8), atlas.BEND, around=p.find(cast.MEZ)[0])
     x, y = p.find(cast.GOZ)[0]
     p.go(x, y + 28)
     p.talk(cast.GOZ, p.reading)
     p.free()
     check('Goz has no time yet', p.find(cast.GOZ) and not p.flag(flags.GOZ_LEFT_BEND))
-    leave(p, (300, 100), chapter.LEDGE)
+    leave(p, (300, 100), atlas.LEDGE)
     beat_all(p)
-    leave(p, (190, 8), chapter.LAKE)
+    leave(p, (190, 8), atlas.LAKE)
     check('nobody waits by the lake', not p.find(cast.GOZ))
-    leave(p, (4, 200), chapter.SHORE)
+    leave(p, (4, 200), atlas.SHORE)
     beat_all(p)
-    leave(p, (300, 60), chapter.ORCHARD)
+    leave(p, (300, 60), atlas.ORCHARD)
     p.go(456, 300)
     p.e.capture('otherworld-barrier')
     p.e.run(90, UP)
@@ -179,14 +180,14 @@ def aside(p, quest):
 
 def lunch(p):
     """Eat at King Kai's table. Goku comes in hungry, so his health is lowered first."""
-    leave(p, (306, 192), chapter.ROOM)
+    leave(p, (306, 192), atlas.KAIS_HOUSE)
     p.e.write(HEALTH, bytes([20, 0]))
     p.e.run(20, UP)
     p.press_until(lambda: p.health() > 20, 'eating lunch')
     p.free()
     check('lunch fills his health', p.e.read(HEALTH, 2) == p.e.read(HEALTH + 2, 2), report(p))
     p.e.capture('otherworld-house')
-    leave(p, (124, 148), chapter.PLANET)
+    leave(p, (124, 148), atlas.KAIS_PLANET)
 
 
 REST = 1000  # Frames. After one transformation Goku can't start another for 15 seconds.
@@ -229,16 +230,16 @@ def play(core, raw):
         if name:
             e.capture(f'otherworld-{name}')
 
-    leave(p, (232, 464), (1, 5))
-    leave(p, (344, 308), (1, 2))
-    leave(p, (4, 156), chapter.SNAKE_WAY)
+    leave(p, (232, 464), atlas.OUTSIDE_OFFICE)
+    leave(p, (344, 308), atlas.SNAKES_HEAD)
+    leave(p, (4, 156), atlas.SNAKE_WAY)
     aside(p, dance)
     step_into(p, (180, 172), LEFT, flags.LONG_WALK, 'road')
     e.run(200)
-    check('the road repeats', p.here() == chapter.SNAKE_WAY and e.position()[0] > 800)
+    check('the road repeats', p.here() == atlas.SNAKE_WAY and e.position()[0] > 800)
     step_into(p, (180, 172), LEFT, flags.LANDED_IN_HFIL, 'fall')
     p.free()
-    check('Goku is in HFIL', p.here() == chapter.LANDING, p.here())
+    check('Goku is in HFIL', p.here() == atlas.HFIL_LANDING, p.here())
 
     meet(cast.MEZ, flags.MET_MEZ, 'mez')
     p.free()
@@ -246,22 +247,22 @@ def play(core, raw):
     lost_spirits(p)
     p.use_pad(116, 250)
     p.free()
-    leave(p, (322, 8), chapter.BEND, around=p.find(cast.MEZ)[0])
+    leave(p, (322, 8), atlas.BEND, around=p.find(cast.MEZ)[0])
     meet(cast.GOZ, flags.GOZ_LEFT_BEND, 'goz')
     p.free()
     check('Goz runs off', not p.find(cast.GOZ))
-    leave(p, (300, 100), chapter.LEDGE)
+    leave(p, (300, 100), atlas.LEDGE)
     survive(p, 'the ledge')
     meet(cast.GOZ, flags.GOZ_LEFT_LEDGE)
     p.free()
     check('Goz runs off again', not p.find(cast.GOZ))
-    leave(p, (190, 8), chapter.LAKE)
+    leave(p, (190, 8), atlas.LAKE)
     meet(cast.GOZ, flags.CAUGHT_GOZ, 'caught')
     p.free()
     check('Goz sits down', p.find(cast.GOZ))
-    leave(p, (4, 200), chapter.SHORE, around=p.find(cast.GOZ)[0])
+    leave(p, (4, 200), atlas.SHORE, around=p.find(cast.GOZ)[0])
     survive(p, 'the shore')
-    leave(p, (300, 60), chapter.ORCHARD)
+    leave(p, (300, 60), atlas.ORCHARD)
     rematch(p)
     check('the barrier is gone', not p.find(cast.BARRIER))
     p.go(455, 280)
@@ -269,7 +270,7 @@ def play(core, raw):
     p.press_until(lambda: p.flag(flags.PICKED_FRUIT), 'taking the fruit')
     e.run(200)
     e.capture('otherworld-fruit')
-    p.press_until(lambda: p.here() == chapter.PLANET, 'the crack to King Kai')
+    p.press_until(lambda: p.here() == atlas.KAIS_PLANET, 'the crack to King Kai')
     e.run(200)
 
     points = e.read(POINTS, 1)[0]
@@ -291,7 +292,7 @@ def play(core, raw):
     check('Goku has stat points to spend', e.read(POINTS, 1)[0] == points + chapter.TRAINING)
     p.press_until(lambda: p.flag(flags.BACK_ON_EARTH), "Kami's welcome")
     p.free()
-    check('Goku is on the Lookout', p.here() == chapter.LOOKOUT, p.here())
+    check('Goku is on the Lookout', p.here() == atlas.LOOKOUT, p.here())
     check('he is alive again', e.read(LOOK, 1) == b'\0')
     e.capture('otherworld-home')
     e.write(HEALTH, bytes([20, 0]))

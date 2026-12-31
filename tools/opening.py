@@ -1,12 +1,11 @@
 """Begin a new game outside Kame House instead of on Snake Way."""
 from struct import pack, unpack_from
 
+from atlas import ISLAND
 from places import find_map
 from rom import BASE
 from script import (KAMEHAMEHA, NO, SCRIPT, forget_skill, heal, join_party, put_script, show_bars,
                     travel)
-
-ISLAND = (5, 1)  # Map group and number.
 
 # A new save plays the script array the code names here.
 RETAIL_OPENING = 0x77CBF0

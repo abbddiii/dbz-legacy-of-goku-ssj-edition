@@ -3,6 +3,8 @@
 It stands on Buu's Fury's own village and forest maps. Everything here is optional, and
 docs/SIDEQUESTS.md lists its quests.
 """
+from atlas import (CLEARING, CLIFFS, FOREST, FORK, HOLLOW, HUT, KAIS_PLANET, LAIR, NESTING_BANK,
+                   POND, RIVER, STONE_CLEARINGS, VILLAGE)
 from cast import APRON_MOTHER, BOAT, CORY, FLOWERS, GOKU, LOST_BOY, MOTHER, SUE, SUES_FATHER, WOLF
 from enemies import BANDITS
 from flags import (ASKED_FOR_BOAT, ASKED_FOR_FLOWERS, ASKED_FOR_SUE, FOUND_SUE, GAVE_FLOWERS,
@@ -14,15 +16,14 @@ from script import (EQUAL, FANFARE, PLAYER, When, both, first_choice, flag, heal
                     raise_flag, reload, say, travel, unset, vanish, walk)
 from steps import reward, until_home
 
-VILLAGE, HUT, HOLLOW = (15, 1), (15, 33), (1, 13)
-FOREST, FORK, CLIFFS, POND = (15, 2), (15, 3), (15, 4), (15, 7)
 ENTRANCE, WAY_OUT = (400, 660), (288, 696, 512, 712)
 HOME_FROM_HOLLOW = 272, 356
 
 LEADING_SUE = both(flag(FOUND_SUE), unset(SUE_HOME))
 NOT_LEADING_SUE = flag(FOUND_SUE) + flag(SUE_HOME) + bytes([EQUAL])
 # Everywhere Goku can lead her, besides the cliffs where she waits.
-WITH_SUE = [VILLAGE, HUT, FOREST, FORK, *((15, n) for n in range(5, 12))]
+WITH_SUE = [VILLAGE, HUT, FOREST, FORK, *sorted(
+    [*STONE_CLEARINGS, POND, RIVER, NESTING_BANK, LAIR])]
 
 
 def add_village(image, text, clearing, way_back):
@@ -74,7 +75,7 @@ def add_village(image, text, clearing, way_back):
         place.save()
     hollow = open_place(image, text, HOLLOW)
     hollow.copy(NAME_FIELD, FOREST)  # It shares King Kai's name in Buu's Fury.
-    for way_out in (1, 12), (1, 14):
+    for way_out in CLEARING, KAIS_PLANET:
         hollow.reroute(way_out, VILLAGE, HOME_FROM_HOLLOW)
     hollow.person(FLOWERS, (168, 152), when=until(PICKED_FLOWERS), steps=[
         play_sound(FANFARE), say(GOKU, "They're pretty! Cory will like these."),

@@ -7,6 +7,7 @@ from collections import Counter
 from struct import iter_unpack, pack, pack_into, unpack_from
 
 from art import match
+from atlas import HFIL_LANDING
 from log1 import flip
 from places import DOOR, GRAPHICS, find_map
 from rom import BASE, pointers
@@ -27,7 +28,7 @@ OVERHEAD, FRONT, BEHIND = -1, 0, 1  # The first two layers hide characters. A ne
 LAYER, CHUNK = 0x08008087, 32  # A layer is made of square chunks this many tiles wide.
 VIEW, LAYER_SIZE = (240, 160), 0x18
 # A map with a save pad, the pad's middle on it and its size.
-PAD_MAP, PAD, PAD_WIDTH, PAD_HEIGHT = (18, 1), (116, 250), 66, 54
+PAD, PAD_WIDTH, PAD_HEIGHT = (116, 250), 66, 54
 MOST_TILES, SET_TILES = 896, 256  # No original map uses more.
 FLIPS = (0, False, False), (0x400, True, False), (0x800, False, True), (0xC00, True, True)
 # An exit between joined maps keeps Goku's position along the edge.
@@ -187,7 +188,7 @@ class Picture:
 
 def read_pad(image):
     """The picture of a save pad as {(x, y) from its middle: color}."""
-    picture, pad = Picture(image, PAD_MAP, BEHIND), {}
+    picture, pad = Picture(image, HFIL_LANDING, BEHIND), {}
     for y in range(-PAD_HEIGHT//2, PAD_HEIGHT//2):
         for x in range(-PAD_WIDTH//2, PAD_WIDTH//2):
             if color := picture.color(PAD[0] + x, PAD[1] + y):

@@ -3,6 +3,8 @@
 It is the road of The Legacy of Goku. Only the woods and one street are on Goku's way. The bank,
 its robbers, the lost boy and the homes beside the cafe are there for whoever has the time.
 """
+from atlas import (ANNOUNCERS_HOME, BANK, CAFE, CITY_EAST, CITY_NORTH, CITY_WEST, LOOKOUT,
+                   MOTHERS_HOME, NORTH_WOODS, ORIGINALS, SHOP, STREET, TOWN, WASTES, WORKSHOP)
 from cast import (ANNOUNCER, GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE, ROBBER, TOWNSPEOPLE,
                   WOLF)
 from enemies import ROBBER_TYPE, WOLF_TYPE
@@ -11,22 +13,15 @@ from flags import (ASKED_FOR_BOY, BOY_HOME, FOUND_BOY, IN_TOWN, ON_ROAD, PASSED_
 from log1 import read_map
 from maps import door, replace_map
 from music import INDOORS, WOODS
-from otherworld import LOOKOUT, WASTES, WASTES_START
+from otherworld import WASTES_START
 from places import NAME_FIELD, Place, name_place, once, open_place, until
 from script import (DOWN, DYNA_CAP, PLAYER, SENZU_BEAN, UP, When, both, carries, face,
                     first_choice, flag, give_item, heal, lacks, raise_flag, say, second_choice,
                     take_item, travel, unset)
-from sidequests import NORTH_WOODS, TOWN, add_capsule
+from sidequests import add_capsule
 from signs import paint_signs
 from steps import reward, until_home
 
-STREET, CAFE = (3, 2), (3, 20)  # Another street of Hercule City. TOWN is the one with the bank.
-# Maps of Buu's Fury that this story has no use for, and those of the original that replace them.
-BANK, LOG1_BANK = (3, 5), 21
-WORKSHOP, LOG1_WORKSHOP = (3, 6), 20
-MOTHERS_HOME, LOG1_MOTHERS_HOME = (3, 21), 18  # West of the cafe.
-ANNOUNCERS_HOME, LOG1_ANNOUNCERS_HOME = (3, 22), 19  # East of it.
-LOG1_WOODS = 16
 # Ways between the maps, and where Goku comes out.
 SOUTH_EDGE, FROM_TOWN, FROM_WOODS = (176, 620, 248, 640), (212, 600), (104, 40)
 SOUTH_OF_WASTES, WEST_END = (88, 292, 208, 320), (24, 144)
@@ -45,7 +40,7 @@ def fill_woods(image, text, alge):
     woods = open_place(image, text, NORTH_WOODS)
     name_place(image, NORTH_WOODS, 'North Woods')
     woods.play(WOODS)
-    replace_map(image, woods, read_map(alge, LOG1_WOODS),
+    replace_map(image, woods, read_map(alge, ORIGINALS[NORTH_WOODS]),
                 [door(SOUTH_EDGE, DOWN, STREET, FROM_WOODS)], [PAD])
     woods.scene([
         face(PLAYER, DOWN),
@@ -74,9 +69,9 @@ def fill_woods(image, text, alge):
 def fill_street(image, text):
     """The street that Goku has to cross."""
     street = open_place(image, text, STREET)
-    street.reroute((3, 3), NORTH_WOODS, FROM_TOWN)
-    street.reroute((3, 14), WASTES, WASTES_START)
-    street.reroute((3, 4), LOOKOUT, (300, 420))
+    street.reroute(CITY_NORTH, NORTH_WOODS, FROM_TOWN)
+    street.reroute(CITY_WEST, WASTES, WASTES_START)
+    street.reroute(CITY_EAST, LOOKOUT, (300, 420))
     street.add_exit(door(SHOP_DOOR, UP, WORKSHOP, INSIDE))
     street.scene([
         face(PLAYER, DOWN),
@@ -133,7 +128,7 @@ def fill_bank(image, text, alge):
     bank = open_place(image, text, BANK)
     bank.copy(NAME_FIELD, TOWN)
     bank.play(INDOORS)
-    replace_map(image, bank, read_map(alge, LOG1_BANK),
+    replace_map(image, bank, read_map(alge, ORIGINALS[BANK]),
                 [door(ROOM_DOOR, DOWN, TOWN, OUTSIDE_BANK)])
     bank.person(TOWNSPEOPLE[1], (72, 112), [
         say(TOWNSPEOPLE[1], 'They hit me on the head and tore the place up! I was the guard. I '
@@ -151,7 +146,7 @@ def fill_workshop(image, text, alge):
     room = open_place(image, text, WORKSHOP)
     room.copy(NAME_FIELD, TOWN)
     room.play(INDOORS)
-    replace_map(image, room, read_map(alge, LOG1_WORKSHOP),
+    replace_map(image, room, read_map(alge, ORIGINALS[WORKSHOP]),
                 [door(ROOM_DOOR, DOWN, STREET, OUTSIDE_SHOP)])
     room.person(INVENTOR, (144, 112), [
         When(lacks(DYNA_CAP),
@@ -172,18 +167,19 @@ def fill_workshop(image, text, alge):
     room.save()
 
 
-def open_home(image, text, alge, key, number, exit_spot):
+def open_home(image, text, alge, key, exit_spot):
     """A room of the original on one side of the cafe."""
     home = open_place(image, text, key)
     home.copy(NAME_FIELD, TOWN)
     home.play(INDOORS)
-    replace_map(image, home, read_map(alge, number), [door(ROOM_DOOR, DOWN, CAFE, exit_spot)])
+    replace_map(image, home, read_map(alge, ORIGINALS[key]),
+                [door(ROOM_DOOR, DOWN, CAFE, exit_spot)])
     return home
 
 
 def fill_mothers_home(image, text, alge):
     """It is empty while she is out in the street, worried about her son."""
-    home = open_home(image, text, alge, MOTHERS_HOME, LOG1_MOTHERS_HOME, WEST_OF_CAFE)
+    home = open_home(image, text, alge, MOTHERS_HOME, WEST_OF_CAFE)
     home.person(MOTHER, (144, 112), when=once(BOY_HOME), steps=[
         say(MOTHER, "It's you! Sit down, there is plenty. It's the least I can do."),
         heal(),
@@ -214,7 +210,7 @@ def fill_mothers_home(image, text, alge):
 
 def fill_announcers_home(image, text, alge):
     """The man who announced every World Tournament Goku fought in asks him about them."""
-    home = open_home(image, text, alge, ANNOUNCERS_HOME, LOG1_ANNOUNCERS_HOME, EAST_OF_CAFE)
+    home = open_home(image, text, alge, ANNOUNCERS_HOME, EAST_OF_CAFE)
 
     def ask(question, answers, right, *then):
         """Go on only with the right one of two answers."""
@@ -262,7 +258,7 @@ def fill_announcers_home(image, text, alge):
 def fill_town(image, text):
     """Three robbers have the police pinned down outside the bank."""
     street = open_place(image, text, TOWN)
-    street.reroute((0, 91), TOWN, (140, 96))  # The shop stays shut.
+    street.reroute(SHOP, TOWN, (140, 96))  # The shop stays shut.
     street.add_exit(door(BANK_DOOR, UP, BANK, INSIDE))
     for beaten, spot in zip(ROBBERS_BEATEN, ((344, 104), (384, 184), (304, 152))):
         street.enemy(ROBBER_TYPE, ROBBER, spot, until(beaten), defeated=raise_flag(beaten))

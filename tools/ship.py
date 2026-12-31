@@ -5,6 +5,8 @@ docs/NAMEK.md has the plan. All maps are the original's.
 from typing import NamedTuple
 
 from art import Look
+from atlas import (ARMORY, BARRACKS, CHAMBER, CORRIDOR, EMPTY_HOUSE, ISLANDS, NAMEK_LANDING,
+                   OUTPOST, SHIP_CRATER, THRONE)
 from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BLUE_SOLDIER, COMMANDER, FALLEN_COMMANDER,
                   FALLEN_GENERAL, FALLEN_LEADER, GENERAL, HORNED_SOLDIER, KING_KAI, NAMEK_VEGETA,
                   SOLDIER, SQUAD_LEADER)
@@ -14,17 +16,12 @@ from flags import (COMMANDER_BEATEN, COMMANDER_HEARD, GENERAL_BEATEN, GENERAL_HE
 from maps import door
 from moves import Plan
 from music import DOOM, SPACESHIP
-from namek import LANDING, ORIGINALS, add_soldiers, open_original
+from namek import add_soldiers, open_original
 from places import NAME_FIELD, name_place, tune, until
 from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, blast, both, face, first_choice, flag,
                     heal, raise_flag, say, travel, unset, wait, walk)
 from steps import goku, reward
 
-ISLANDS, CRATER = (21, 12), (21, 13)  # The ship stands in the crater.
-OUTPOST, BARRACKS, EMPTY_HOUSE = (21, 19), (21, 21), (20, 8)
-CORRIDOR, CHAMBER, THRONE, ARMORY = ((21, n) for n in (15, 16, 17, 18))
-ORIGINALS.update({ISLANDS: 31, BARRACKS: 32, OUTPOST: 33, CRATER: 34, EMPTY_HOUSE: 35,
-                  CORRIDOR: 36, CHAMBER: 37, THRONE: 38, ARMORY: 39})
 ISLANDS_START = 56, 584
 ISLANDS_PAD, CRATER_PAD = (850, 305), (190, 262)
 ISLAND_SOLDIERS = [(BLUE_SOLDIER, (160, 600)), (SOLDIER, (304, 264)), (BLUE_SOLDIER, (216, 176)),
@@ -73,7 +70,7 @@ def fill_islands(image, text, alge):
         door((840, 208, 864, 248), UP, BARRACKS, inside),
         door((344, 208, 368, 256), UP, OUTPOST, inside),
         door((152, 488, 176, 528), UP, EMPTY_HOUSE, inside),
-        door((928, 224, 960, 288), RIGHT, CRATER, (48, 272))], pads=[ISLANDS_PAD])
+        door((928, 224, 960, 288), RIGHT, SHIP_CRATER, (48, 272))], pads=[ISLANDS_PAD])
     islands.scene([
         wait(30), goku('Islands, everywhere. I can fly to the next one from the shore.'),
         goku("I can feel Gohan. He's behind those cliffs, in the east. The ship has to be "
@@ -95,7 +92,7 @@ def fill_islands(image, text, alge):
              'They threw the family out and made themselves at home.')):
         house = open_original(image, text, alge, key, [
             door((144, 144, 216, 160), DOWN, ISLANDS, outside)])
-        house.copy(NAME_FIELD, LANDING)
+        house.copy(NAME_FIELD, NAMEK_LANDING)
         if line:
             house.desk([goku(line)], (24, 80, 220, 144))
         add_soldiers(house, soldiers)
@@ -114,7 +111,7 @@ def add_officers(image, crater):
         tune(image, officer.kind, like=CYBORGS, level=12, **values)
         Plan(image, officer.kind).fire(count, charge, pause)
         crater.enemy(officer.kind, officer.who, officer.spot, both(here, unset(officer.beaten)),
-                     raise_flag(officer.beaten) + wait(60) + travel(CRATER, *officer.after))
+                     raise_flag(officer.beaten) + wait(60) + travel(SHIP_CRATER, *officer.after))
         lies_there = both(here, flag(officer.beaten))
         last_words = say(officer.fallen, officer.last_words)
         crater.person(officer.fallen, officer.spot, [last_words], lies_there)
@@ -126,7 +123,7 @@ def add_officers(image, crater):
 
 
 def fill_crater(image, text, alge):
-    crater = open_original(image, text, alge, CRATER, [
+    crater = open_original(image, text, alge, SHIP_CRATER, [
         door((0, 232, 32, 304), LEFT, ISLANDS, (904, 250))], pads=[CRATER_PAD], song=DOOM)
     crater.scene([
         goku("That's Frieza's ship! And I can feel Gohan and Krillin inside."),
@@ -196,7 +193,7 @@ def fill_rooms(image, text, alge):
     throne.desk([
         goku('Somebody blew a hole in the window. I could practice on the guards outside.\n'
              '- Fly out.\n- Stay.'),
-        When(first_choice(), travel(CRATER, 280, 272))], (108, 80, 240, 136))
+        When(first_choice(), travel(SHIP_CRATER, 280, 272))], (108, 80, 240, 136))
     throne.desk([goku("A chair that flies? I guess Frieza doesn't like to walk.")],
                 (40, 80, 108, 136))
     throne.save()
