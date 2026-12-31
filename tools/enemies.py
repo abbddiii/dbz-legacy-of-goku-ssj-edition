@@ -25,5 +25,6 @@ PTERODACTYL_TYPE, DINOSAUR_TYPE = 82, 83  # On Namek.
 # In the woods. The wolves there are BANDITS.
 VIPER_TYPE, SQUIRREL_TYPE, CRAB_TYPE = 84, 85, 88
 WOODS_PTERODACTYL_TYPE, WOODS_DINOSAUR_TYPE = 89, 96
+CLOUD_TYPE = 57  # Angry spirits in HFIL. In Buu's Fury they are ghosts, who hit from far away.
 
 NAMES = by_number(globals())
