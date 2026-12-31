@@ -4,12 +4,12 @@ In the woods they take the places of Buu's Fury's bandits. On Namek they stand w
 has them. Only a flying Goku gets to the artifacts there. The third one is inside the temple, see
 namek.py.
 """
-from atlas import HOME, NAMEK_LANDING, RIVER, TEMPLE_GATE, WOODS
+from atlas import HOME, ISLANDS, NAMEK_LANDING, RIVER, TEMPLE_GATE, VALLEY, WOODS
 from cast import ARTIFACTS, CRAB, DINOSAUR, PTERODACTYL, SQUIRREL, VIPER, WOLF
 from enemies import (BANDITS, CRAB_TYPE, DINOSAUR_TYPE, PTERODACTYL_TYPE, SQUIRREL_TYPE,
                      VIPER_TYPE, WOODS_DINOSAUR_TYPE, WOODS_PTERODACTYL_TYPE)
-from flags import FOUND_ARTIFACTS, SAW_CRAB
-from places import Place, tune, until
+from flags import FOUND_ARTIFACTS, SAW_CRAB, SQUAD_DONE
+from places import ALWAYS, Place, once, tune, until
 from script import FANFARE, play_sound, raise_flag, vanish
 from steps import goku
 
@@ -29,7 +29,9 @@ CRABS_SHORE = (424, 200, 480, 340)
 ON_NAMEK = {
     NAMEK_LANDING: ([(896, 280), (560, 48), (304, 160), (600, 456), (496, 128), (56, 312)],
                     [(640, 200), (264, 72), (872, 160)]),
-    TEMPLE_GATE: ([(40, 48), (552, 176), (840, 472)], [(448, 48), (904, 96)])}
+    TEMPLE_GATE: ([(40, 48), (552, 176), (840, 472)], [(448, 48), (904, 96)]),
+    VALLEY: ([], [(344, 328), (248, 216), (216, 448), (400, 552)]),
+    ISLANDS: ([(320, 352), (96, 72), (632, 504), (472, 232), (832, 536)], [])}
 # Red on the ridge, right of the pterodactyl at its west end, and green behind the dinosaur on the
 # plateau in the north-east. Goku's words for each.
 OUTSIDE = (((176, 56), 'The red artifact! Somebody dropped it and ran.'),
@@ -61,14 +63,16 @@ def fill_woods(image, text):
 def fill_namek(image, text):
     tune(image, PTERODACTYL_TYPE, like=BANDITS, level=8, hp=40, experience=100, strength=9,
          endurance=7)
-    tune(image, DINOSAUR_TYPE, like=BANDITS, level=10, hp=160, experience=400, strength=14,
+    tune(image, DINOSAUR_TYPE, like=BANDITS, level=10, hp=160, experience=400, strength=11,
          endurance=9)
     for key, (pterodactyls, dinosaurs) in ON_NAMEK.items():
         place = Place(image, text, key)
+        # The Ginyu Squad fights in the valley without them.
+        when = once(SQUAD_DONE) if key == VALLEY else ALWAYS
         for spot in pterodactyls:
-            place.enemy(PTERODACTYL_TYPE, PTERODACTYL, spot)
+            place.enemy(PTERODACTYL_TYPE, PTERODACTYL, spot, when)
         for spot in dinosaurs:
-            place.enemy(DINOSAUR_TYPE, DINOSAUR, spot)
+            place.enemy(DINOSAUR_TYPE, DINOSAUR, spot, when)
         if key == TEMPLE_GATE:
             for artifact, found, (spot, words) in zip(ARTIFACTS, FOUND_ARTIFACTS, OUTSIDE):
                 place.person(artifact, spot, when=until(found), steps=[
