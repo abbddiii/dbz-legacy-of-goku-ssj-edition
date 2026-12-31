@@ -50,13 +50,13 @@ def find_boy(p):
           lambda: visit(p, cast.MOTHER, lambda: p.flag(flags.BOY_HOME)))
 
 
-def take_capsule(p, n):
-    if p.flag(flags.FOUND_CAPSULES[n]):  # A punch beside it in the last fight already took it.
+def take_capsule(p):
+    if p.flag(flags.FOUND_CAPSULE):  # A punch beside it in the last fight already took it.
         return
     x, y = p.find(cast.CAPSULE)[0]
     p.go(x, y + 20)
     standing = len(p.standing())
-    p.talk(cast.CAPSULE, lambda: p.flag(flags.FOUND_CAPSULES[n]))
+    p.talk(cast.CAPSULE, lambda: p.flag(flags.FOUND_CAPSULE))
     p.e.run(200)
     p.free()
     check('only the capsule goes', not p.find(cast.CAPSULE) and len(p.standing()) == standing,
@@ -142,12 +142,11 @@ def side_street(p):
     rob_no_more(p)
     visit(p, cast.MOTHER, lambda: p.flag(flags.ASKED_FOR_BOY))
     p.free()
-    take_capsule(p, 1)
     leave(p, TO_STREET, atlas.STREET)
     checkup(p)
     leave(p, TO_WOODS, atlas.NORTH_WOODS)
     beat_wolves(p)
-    take_capsule(p, 2)
+    take_capsule(p)
     find_boy(p)
     leave(p, TO_STREET, atlas.STREET)
     leave(p, (176, 80), atlas.WORKSHOP)

@@ -3,13 +3,12 @@
 Three soldiers are all that is left of it. Nobody fights here, as in the original.
 """
 from atlas import AIRSHIP, ARMY_BASE, CAMP, ORIGINALS, SKIPPED_WASTES, WASTES
-from cast import ARMY, CAPSULE, GOKU
-from flags import FOUND_WEIGHTS, NAPPA_DEAD
+from cast import ARMY, GOKU
+from flags import NAPPA_DEAD
 from log1 import read_map
 from maps import door, replace_map
-from places import NAME_FIELD, Place, name_place, open_place, until
-from script import FANFARE, RIGHT, UP, When, flag, play_sound, raise_flag, say, unset, vanish
-from steps import reward
+from places import NAME_FIELD, Place, name_place, open_place
+from script import RIGHT, UP, When, flag, say, unset
 
 GUARD, SCOUT, RECRUIT = ARMY
 # The original keeps the road closed here until its story opens it.
@@ -45,10 +44,6 @@ def add_army(image, text, alge):
     base.person(RECRUIT, (168, 216), [
         say(RECRUIT, 'Little green men jumped our patrol. They came right out of the ground!'),
         say(GOKU, "They're called Saibamen. Stay inside until this is over.")])
-    # The original has something to find behind the barracks too.
-    base.person(CAPSULE, (560, 256), when=until(FOUND_WEIGHTS), steps=[
-        raise_flag(FOUND_WEIGHTS) + play_sound(FANFARE) + vanish(CAPSULE),
-        say(GOKU, 'Army training weights! Just a few push-ups, then...'), *reward(1)])
     base.save()
     for key, next_waste, spot in zip((WASTES, CAMP), SKIPPED_WASTES, (FROM_WASTES, FROM_CAMP)):
         Place(image, text, key).reroute(next_waste, ARMY_BASE, spot)

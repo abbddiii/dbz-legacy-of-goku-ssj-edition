@@ -6,7 +6,7 @@ from atlas import DEEPER, FAR_BANKS, LAIR, NESTING_BANK, RIVER, STONE_CLEARINGS
 from cast import EGG, GOKU, NEST, PTERODACTYL, STEPPING_STONE, WISE_MAN, WOLF
 from enemies import BANDITS, STRAY_TYPE, THIEF_TYPE
 from flags import (ASKED_FOR_EGG, ASKED_FOR_STONES, CROSSED, EGG_HOME, FOUND_EGG, FOUND_STONES,
-                   LEARNED_TO_FLY, PUSHED_ROCK, STONES_LAID, THIEF_BEATEN)
+                   LEARNED_TO_FLY, STONES_LAID, THIEF_BEATEN)
 from lessons import flying_lesson
 from maps import keep_in_reach
 from places import ALWAYS, ON_ARRIVAL, once, open_place, tune, until
@@ -20,7 +20,7 @@ STONES = dict(zip(STONE_CLEARINGS, ((256, 72), (248, 88), (96, 208))))
 # Two wolves prowl around each stone. They come back, so they give little experience.
 STRAYS = dict(zip(STONE_CLEARINGS, (
     ((160, 72), (48, 200)), ((192, 96), (224, 208)), ((216, 168), (48, 240)))))
-BRIDGE, BANK, ROCK = (240, 186), (136, 208, 272, 280), (176, 88, 232, 136)
+BRIDGE, BANK = (240, 186), (136, 208, 272, 280)
 
 TOO_FAR = until_home(
     [say(GOKU, 'That only leads deeper into the forest. Gohan is the other way!')],
@@ -46,7 +46,6 @@ def add_river(image, text):
     river.save()
     bank = open_place(image, text, NESTING_BANK)
     add_mother(bank)
-    add_rock(bank)
     bank.close_exits_to(FAR_BANKS[1])
     bank.region(TOO_FAR, ALWAYS, ON_ARRIVAL, (184, 0, 320, 16))
     bank.save()
@@ -105,16 +104,6 @@ def add_mother(bank):
              say(PTERODACTYL, '*sniff* My egg... A big brute took it from my nest and flew off to '
                               'the east. My poor little baby! *sniff*'),
              raise_flag(ASKED_FOR_EGG))])
-
-
-def add_rock(bank):
-    """Something to find on the far side, which only a flying Goku reaches."""
-    bank.desk([
-        When(flag(PUSHED_ROCK), say(GOKU, 'It used to be a lot heavier.')),
-        When(unset(PUSHED_ROCK),
-             say(GOKU, 'This rock! Grandpa Gohan had me push it every morning, all the way '
-                       'around the forest. Just once more, Grandpa!'),
-             raise_flag(PUSHED_ROCK), *reward(2))], ROCK)
 
 
 def add_thief(lair):

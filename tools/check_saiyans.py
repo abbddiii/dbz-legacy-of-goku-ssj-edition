@@ -13,7 +13,7 @@ import flags
 from check_otherworld import aside, leave, report, survive
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
 from music import BRAWL, DUEL, MONSTER
-from player import HEALTH, MANY_TRIES, POINTS, SKILLS, Player
+from player import HEALTH, MANY_TRIES, SKILLS, Player
 from script import KAIOKEN, SPIRIT_BOMB
 
 PADS = {atlas.WASTES: (235, 222), atlas.CAMP: (60, 110)}
@@ -56,18 +56,12 @@ def older_ending(p):
 
 
 def visit_base(p):
-    """Hear out the three soldiers and find what lies behind the barracks."""
+    """Hear out the three soldiers and pick the herb behind the barracks."""
     for soldier in cast.ARMY:
         p.talk(soldier, p.reading)
         p.e.run(60)
         p.e.capture(f'saiyans-soldier-{soldier.sprite}')
         p.free()
-    points = p.e.read(POINTS, 1)[0]
-    x, y = p.find(cast.CAPSULE)[0]
-    p.go(x, y + 24)
-    p.talk(cast.CAPSULE, lambda: p.flag(flags.FOUND_WEIGHTS))
-    p.free()
-    check('the training weights give a point', p.e.read(POINTS, 1)[0] == points + 1)
     p.pick_herbs()
 
 
