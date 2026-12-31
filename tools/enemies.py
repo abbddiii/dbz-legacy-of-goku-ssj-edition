@@ -18,6 +18,7 @@ SAIBAMAN_TYPE, NAPPA_TYPE, APE_TYPE, VEGETA_TYPE = 47, 48, 62, 70
 SOLDIER_TYPES = 92, 93, 94  # Plain, horned and blue.
 RECOOME_TYPE, BURTER_TYPE, JEICE_TYPE, GINYU_TYPE = 97, 98, 99, 101
 LEADER_TYPE, GENERAL_TYPE, COMMANDER_TYPE = 87, 95, 113  # Frieza's officers.
+GUARD_TYPE = 100  # The weaker officers beside those three.
 FRIEZA_TYPES = 102, 103, 104, 105  # One for each form.
 TOURNAMENT_TYPES = 86, 78, 90  # Raditz, Nappa and Piccolo at the World Tournament.
 CHAMPION_TYPES = 91, 10, 122  # Ginyu, Vegeta and Frieza there, for a champion.
