@@ -28,6 +28,7 @@ FOUND_SAIYANS, NAPPA_BEATEN, NAPPA_DEAD, CHALLENGED = range(219, 223)
 VEGETA_BEATEN, APE_BEATEN, TAIL_CUT, SPARED, VEGETA_GONE = range(224, 229)
 GOHAN_CHANGED, GOHAN_BACK = 229, 304  # Between the tail and Vegeta's escape.
 BEAMS_MET, APE_TALKED = 305, 307  # Before Vegeta changes, and before he attacks.
+KAI_CALLED = 420  # Just before the battlefield.
 SAW_SAIBAMEN, SAW_YAMCHA, SAW_TIEN, FELT_GOHAN = range(381, 385)
 
 # Namek, up to the temple.
@@ -56,6 +57,8 @@ FORMS_BEATEN = range(262, 265)  # The first three.
 FORMS_TALKED = range(273, 276)  # Each later form has had his say.
 HOME_AGAIN = 267  # The wish. Kami and Piccolo are back.
 STORY_OVER, MET_FRIENDS, FREE = 268, 271, 272
+# The story from the start, with stronger enemies. That lowers every flag but the first of these.
+SECOND_RUN, HEARD_OF_HOMEWORK = 388, 389
 
 # What the lessons have explained.
 LEARNED_TO_FIGHT, LEARNED_TO_FLY = 371, 396

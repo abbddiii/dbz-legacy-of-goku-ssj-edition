@@ -4,11 +4,11 @@ The first chapter, from Roshi's Island to King Yemma. It follows The Legacy of G
 ## Scenes
 | # | Place | What happens | Goku can move on when |
 |---|---|---|---|
-| 1 | Under the stars, then Roshi's Island | A few lines say who Goku is and where he goes. On the island he greets his friends. Whoever he greets last among Bulma, Krillin and Gohan feels a strange power. | He has greeted all three |
+| 1 | Under the stars, then Roshi's Island | A few lines say who Goku is and where he goes. On the island he greets his friends. Whoever he greets last among Bulma, Krillin and Gohan feels a strange power. Turtle walks along the beach. | He has greeted all three |
 | 2 | Roshi's Island | Raditz lands, knocks Goku down and takes Gohan. Piccolo offers a truce. | He tells Piccolo he is ready |
 | 3 | Goku's house | Flying Nimbus drops him at home. Chi-Chi can be told what happened. | Any time |
 | 4 | The woods | Six clearings with weak enemies. The last one has a save pad. | Any time |
-| 5 | The crash site | Goku and Piccolo meet Raditz, and Goku fights him. | Raditz is beaten |
+| 5 | The crash site | Goku and Piccolo meet Raditz. He asks Goku to join him, as in the original, and then they fight. | Raditz is beaten |
 | 6 | The crash site | Goku holds Raditz for Piccolo's Special Beam Cannon and dies with him. | The scene ends |
 | 7 | King Yemma's office | Goku wakes with a halo. Kami tells him why he will be needed, and Yemma sends him to Snake Way. His assistants can save the game. | Start of the next chapter |
 

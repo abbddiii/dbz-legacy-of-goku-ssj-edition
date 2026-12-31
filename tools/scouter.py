@@ -34,6 +34,8 @@ ENTRIES = [
      [(look, GOKU) for look in (cast.GOKU, cast.DEAD_GOKU, cast.SUPER_GOKU)]),
     ('Master Roshi', 'Also known as the Turtle Hermit. He trained Goku and Krillin, and he '
                      'invented the Kamehameha.', looks(cast.ROSHI)),
+    ('Turtle', "Master Roshi's oldest friend. He once lost his way for a year, until Goku carried "
+               'him back to the sea.', looks(cast.TURTLE)),
     ('Krillin', "Goku's best friend. They trained together under Master Roshi.",
      looks(cast.KRILLIN, cast.ARMORED_KRILLIN)),
     ('Bulma', "A brilliant inventor. She built the Dragon Radar and was Goku's first friend.",

@@ -63,7 +63,8 @@ def on_gate(p):
     pad = p.e.position()
     herb, bean = chapter.HERB_SPOTS[TEMPLE_GATE], chapter.BEAN_SPOTS[TEMPLE_GATE]
     fly(p, (pad[0], 120), below(herb))
-    find(p, cast.SMALL_HERB, herb, flags.PICKED_NAMEK_HERB)
+    if not p.flag(flags.PICKED_NAMEK_HERB):  # A punch at the animals beside it picks it too.
+        find(p, cast.SMALL_HERB, herb, flags.PICKED_NAMEK_HERB)
     fly(p, below(bean))
     find(p, cast.SENZU_BAG, bean, flags.FOUND_BEANS[0])
     fly(p, (456, 84), (456, 120), (pad[0], pad[1] + 16))

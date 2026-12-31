@@ -6,7 +6,7 @@ loads again whenever its people have to change.
 from atlas import (BACK_ROOM, BEDROOM, CAVE, CITY, DEEP_WOODS, GOHANS_ROOM, HOME, HOUSE, ISLAND,
                    OFFICE, OUTSIDE_OFFICE, RADITZ_CRATER, SNAKES_HEAD, SNAKE_WAY, VILLAGE, WOODS)
 from cast import (BEAM, BULMA, CHICHI, DEAD_GOKU, FALLEN_RADITZ, GOHAN, GOKU, KAMI, KRILLIN,
-                  PICCOLO, RADITZ, ROSHI, YEMMA)
+                  PICCOLO, RADITZ, ROSHI, TURTLE, YEMMA)
 from enemies import BANDITS, BOMBERS, CYBORGS, GUNMEN, MERCENARIES, RADITZ_TYPE
 from flags import (ATE_FISH, CAUGHT_FISH, FOUND_RADITZ, GOHAN_TAKEN, HOME_AGAIN, LEFT_HOME,
                    MET_BULMA, MET_GOHAN, MET_KRILLIN, MET_YEMMA, PROLOGUE, RADITZ_BEATEN,
@@ -29,6 +29,7 @@ CRATER_RIM = 46  # A row of cells.
 ROCKS = range(24, 32), range(27, 34)
 FACE_OFF = (144, 208), (192, 208)  # Goku and Raditz, beside the rocks.
 BEACH = (396, 384)  # Where Goku stands on the island during scenes.
+TURTLE_AT, TURTLES_BEACH = (332, 544), (296, 528, 372, 560)
 
 
 def set_enemies(image):
@@ -100,6 +101,15 @@ def place_friends(island):
         say(GOHAN, "Daddy, there's a turtle! He talked to me!"),
         say(GOKU, 'Ha ha! Stay close to the house, okay?'),
         raise_flag(MET_GOHAN), landing])
+    island.person(TURTLE, TURTLE_AT, wander=TURTLES_BEACH, steps=[
+        When(BEFORE,
+             say(TURTLE, 'Hello, Goku! Your boy asked how old I am. A thousand years, give or '
+                         'take!')),
+        When(AFTER,
+             say(TURTLE, "I hid in my shell when that man came. I'm so sorry, Goku.")),
+        When(AT_LAST,
+             say(TURTLE, "Welcome back, Goku! The master cried when he heard that you're alive. "
+                         "Don't tell him I said so."))])
 
 
 def take_gohan(island):
@@ -218,7 +228,10 @@ def fill_crater(image, text):
         + face(PICCOLO, RIGHT) + face(RADITZ, LEFT),
         say(RADITZ, "Kakarot. I don't see one hundred bodies."),
         say(GOKU, 'Give me back my son!'),
-        say(RADITZ, "Two weaklings instead of one. This won't take long."),
+        say(RADITZ, 'Then join me, brother! Together we could rule the universe!'),
+        say(RADITZ, 'You are a Saiyan. You were born to fight and to conquer!'),
+        say(GOKU, "Maybe I was born one. But that's not who I am. Let Gohan go!"),
+        say(RADITZ, "What a shame. Two weaklings instead of one, then. This won't take long."),
         raise_flag(FOUND_RADITZ) + travel(RADITZ_CRATER, *FACE_OFF[0])], arriving)
     crater.enemy(RADITZ_TYPE, RADITZ, FACE_OFF[1], both(flag(FOUND_RADITZ), unset(RADITZ_BEATEN)),
                  defeated=raise_flag(RADITZ_BEATEN) + wait(60) + travel(RADITZ_CRATER, 192, 352))

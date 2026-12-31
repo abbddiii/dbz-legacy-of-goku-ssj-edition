@@ -4,6 +4,7 @@ from hashlib import sha256
 from atlas import HOME
 from rom import Image, read_games, root
 from army import add_army
+from arrival import add_arrival
 from art import Art
 from casting import add_cast
 from creatures import add_creatures
@@ -30,6 +31,7 @@ from ship import add_ship
 from saiyans import add_saiyans
 from saplings import add_saplings
 from scouter import add_scouter
+from second_run import add_second_run
 from spirit_bomb import add_spirit_bomb
 from script import Text
 from prologue import add_prologue
@@ -49,6 +51,7 @@ def build(games):
     add_cast(art, games)
     add_levels(image, games['ALFE'])
     add_opening(image)
+    add_arrival(image)
     add_prologue(image, text)
     add_story(image, text)
     add_otherworld(image, text, games['ALGE'])
@@ -78,6 +81,7 @@ def build(games):
     add_scouter(image)
     skies = [plain_sky(image, text, key) for key in (HOME, *RIVERBANKS)]
     add_truce(image, add_flying(image, skies + namek_skies(image, text, games['ALGE'])))
+    add_second_run(image, text)
     mark_earth(image)
     add_title(image, games['ALGE'])
     art.save()

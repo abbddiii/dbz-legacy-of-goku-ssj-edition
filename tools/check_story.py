@@ -32,12 +32,20 @@ def lose_once(p):
 
 
 def play(core, raw):
-    p = Player(core, raw)
+    return first_chapter(Player(core, raw))
+
+
+def first_chapter(p):
+    """From Kame House to King Yemma. A second run through the story goes the same way."""
     e = p.e
     check('new game starts on the island', p.here() == atlas.ISLAND)
     p.talk(cast.BULMA, lambda: p.flag(flags.MET_BULMA))
     p.free()
     p.talk(cast.GOHAN, lambda: p.flag(flags.MET_GOHAN))
+    p.free()
+    p.talk(cast.TURTLE, p.reading)
+    e.run(60)
+    e.capture('story-turtle')
     p.free()
     check('nothing lands early', not p.flag(flags.RADITZ_LANDED))
     p.set_flag(flags.PROLOGUE, False)  # As in a save from before the game had first lines.
