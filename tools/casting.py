@@ -298,6 +298,7 @@ def add_later_ones(art, alge, alfe):
     yield cast.TURTLE, Look(add_walker(art, alge, 76), 0)
     yield from ((who, add_brawler(art, alge, (number, None)))
                 for who, number in ((cast.VIPER, 69), (cast.SQUIRREL, 71), (cast.CRAB, 17)))
+    yield cast.CLOUD, add_brawler(art, alge, (70, None))
 
 
 def add_late_portraits(art, alge):
