@@ -28,6 +28,7 @@ What is known about the code and data of the three games. Offsets are in the ori
 - A map's exits are 24-byte records listed in its graphics record at +0x44, with the destination group and number at +0x11 and the arrival place at +0x14.
 - Furniture is listed in the graphics record too: the count at +0x24, 24-byte pieces at +0x28 and their tiles at +0x2C. A map's row lists its barriers, the pieces that show the level they ask for: the count is byte 7 and the 8-byte records are at +0x20, with the number of the piece at +4. VERIFIED that the code at 0x8BE8 makes one for each and looks up its piece without asking whether it is there.
 - A region is a condition and a record pointer. The island's four are the flight pad, the door, the fishing pier and the save pad.
+- An ON_ARRIVAL region runs once each time the map loads. To turn Goku back every time, end it with travel() to the same map.
 - A flight pad is a region with STEPPED_ON, which runs its conversation when Goku stands on it and the player presses A.
 - A map holds at most 47 regions and exits at once. The engine lists the ones it loads at 0x03002A64, count first, without checking the end, and the word where the 48th would go is a counter. When Goku leaves, the engine follows that broken address and can freeze. Only regions whose rule is true as the map loads count, so give a region a rule when it is not always needed. The most in the retail game is 35.
 

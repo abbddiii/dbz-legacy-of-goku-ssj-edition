@@ -146,7 +146,7 @@ ENTRIES = [
       *((officer.fallen, UNKNOWN) for officer in ship.OFFICERS)]),
     ('Announcer', 'He has announced the World Tournament since Goku was a kid.',
      looks(cast.ANNOUNCER)),
-    ('Namekian Pterodactyl', 'It nests on the cliffs of Namek, and chases whoever comes close.',
+    ('Namek Pterodactyl', 'It nests on the cliffs of Namek, and chases whoever comes close.',
      [(cast.PTERODACTYL, enemies.PTERODACTYL_TYPE)]),
     ('Dinosaur', 'It eats plants, but hates to be woken up.',
      [(cast.DINOSAUR, enemies.WOODS_DINOSAUR_TYPE), (cast.DINOSAUR, enemies.DINOSAUR_TYPE)]),
