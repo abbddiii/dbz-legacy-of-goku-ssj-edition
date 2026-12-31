@@ -53,7 +53,7 @@ After the end the game goes on. Blue pads take Goku to his friends, and side que
 ## Known flaws
 - The balance has mostly been measured with an automated player that only punches. For you it may be too easy or too hard.
 - Two quick blocks take off by accident on maps where Goku can fly. One more tap lands.
-- Some portraits and characters are first drafts, and a few signs in Pepper Town still name Hercule.
+- Some portraits and characters are first drafts.
 - Buu's Fury saves don't work here. They show up as empty slots.
 - It has been tested in the mGBA emulator, and played in an emulator on an iPhone. Nobody has tried it on a real Game Boy Advance.
 - Goku is the only character you can play, and the text is English only.

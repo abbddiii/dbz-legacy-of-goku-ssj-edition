@@ -21,7 +21,7 @@ WALLS, EXITS, TILES = 0x34, 0x40, 0x48
 NO_LAYER = 0x080707FC
 # How the layers blend, then their order: only the second layer is in front of characters.
 DRAWING = bytes.fromhex('42100c00 03020303')
-BEHIND = 1  # Of the three layers, the one just behind characters.
+OVERHEAD, FRONT, BEHIND = -1, 0, 1  # The first two layers hide characters. A new map has no first.
 LAYER, CHUNK = 0x08008087, 32  # A layer is made of square chunks this many tiles wide.
 VIEW, LAYER_SIZE = (240, 160), 0x18
 # A map with a save pad, the pad's middle on it and its size.
@@ -130,33 +130,65 @@ def door(area, facing, place, spot):
     return joined_exit(area, facing, place, (spot[0] - x, spot[1] - y), DOOR)
 
 
+class Picture:
+    """One layer of one of this game's own maps, pixel by pixel."""
+
+    def __init__(self, image, key, slot):
+        self.image = image
+        self.record = image.follow(image.follow(find_map(image, key) + GRAPHICS))
+        self.layer = image.follow(self.record + LAYERS + 4*slot)
+        steps = self.unpack(image.follow(self.record + TILES), 4096)
+        self.numbers, last = [], -1
+        for step, in iter_unpack('<H', steps):
+            last += step + 1
+            self.numbers.append(last)
+        self.table = image.follow(self.record + TILES + 4)
+        self.sets, self.chunks = {}, {}
+
+    def unpack(self, at, most):
+        return webfoot_lz.unpack(self.image.data, at, maximum_output=most).data
+
+    def find(self, x, y):
+        """The set that a pixel is in, and where."""
+        n = y//8//CHUNK*self.image.data[self.layer + 0x14] + x//8//CHUNK
+        if n not in self.chunks:
+            at = self.image.follow(self.layer + LAYER_SIZE + 4*n)
+            self.chunks[n] = unpack_from('<1024H', self.unpack(at, 2048))
+        entry = self.chunks[n][y//8 % CHUNK*CHUNK + x//8 % CHUNK]
+        which, tile = divmod(self.numbers[entry & 0x3FF], SET_TILES)
+        if which not in self.sets:
+            at = self.image.follow(self.table + 4*which)
+            self.sets[which] = bytearray(self.unpack(at, SET_TILES*64))
+        column = 7 - x % 8 if entry & 0x400 else x % 8
+        row = 7 - y % 8 if entry & 0x800 else y % 8
+        return which, 64*tile + 8*row + column
+
+    def color(self, x, y):
+        which, at = self.find(x, y)
+        return self.sets[which][at]
+
+    def paint(self, pixels):
+        """Change the colors of {(x, y): color} on this map only."""
+        spots = {self.find(x, y): color for (x, y), color in pixels.items()}
+        for (which, at), color in spots.items():
+            self.sets[which][at] = color
+        if any(self.color(*spot) != color for spot, color in pixels.items()):
+            raise ValueError('Two parts of the picture share a tile')
+        count = max(self.numbers)//SET_TILES + 1
+        table = bytearray(self.image.data[self.table:self.table + 4*count])
+        for which in {which for which, _ in spots}:
+            pack_into('<I', table, 4*which,
+                      BASE + self.image.put(packed(bytes(self.sets[which]))))
+        self.table = self.image.put(table)
+        self.image.point(self.record + TILES + 4, self.table)
+
+
 def read_pad(image):
     """The picture of a save pad as {(x, y) from its middle: color}."""
-    record = image.follow(image.follow(find_map(image, PAD_MAP) + GRAPHICS))
-    steps = webfoot_lz.unpack(image.data, image.follow(record + TILES), maximum_output=4096).data
-    numbers, last = [], -1
-    for step, in iter_unpack('<H', steps):
-        last += step + 1
-        numbers.append(last)
-    sets, pad = {}, {}
-    layer = image.follow(record + LAYERS + 4*BEHIND)
-    chunks = [unpack_from('<1024H', webfoot_lz.unpack(
-        image.data, image.follow(layer + LAYER_SIZE + 4*n*image.data[layer + 0x14]),
-        maximum_output=2048).data) for n in range(2)]  # The pad crosses into the second row.
+    picture, pad = Picture(image, PAD_MAP, BEHIND), {}
     for y in range(-PAD_HEIGHT//2, PAD_HEIGHT//2):
         for x in range(-PAD_WIDTH//2, PAD_WIDTH//2):
-            left, top = PAD[0] + x, PAD[1] + y
-            row, line = divmod(top//8, CHUNK)
-            entry = chunks[row][line*CHUNK + left//8]
-            which, n = divmod(numbers[entry & 0x3FF], SET_TILES)
-            if which not in sets:
-                table = image.follow(record + TILES + 4)
-                sets[which] = webfoot_lz.unpack(image.data, image.follow(table + 4*which),
-                                                maximum_output=SET_TILES*64).data
-            column = 7 - left % 8 if entry & 0x400 else left % 8
-            row = 7 - top % 8 if entry & 0x800 else top % 8
-            color = sets[which][64*n + 8*row + column]
-            if color:
+            if color := picture.color(PAD[0] + x, PAD[1] + y):
                 pad[x, y] = color
     return pad
 
