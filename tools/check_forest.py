@@ -11,6 +11,7 @@ import flags
 from emulator import UP, check
 from player import EXPERIENCE, POINTS
 from script import SOLAR_FLARE
+from wise_man import UNDER_SKULL
 
 LEDGES, GLADE, LAST_CLEARING = atlas.WOODS[2], *atlas.WOODS[4:]
 # Where each clearing leads on, and to what.
@@ -101,11 +102,14 @@ def meet_wise_man(p):
     p.e.capture('forest-house')
     meet(p, cast.WISE_MAN, flags.MET_WISE_MAN, 'forest-wise-man',
          WISE_MANS_SIDE)
-    p.go(*SKULL)
-    p.e.run(60)
-    p.free()
-    check('the skull is no way out yet',
-          p.here() == atlas.WISE_MANS_HOUSE and not p.flag(flags.FOREST_QUIET), p.e.position())
+    for _ in range(2):  # He says so every time.
+        p.go(SKULL[0], SKULL[1] + 28)
+        p.e.run(60, UP)
+        p.e.run(60)
+        p.free()
+        p.e.run(120)
+        check('the skull is no way out yet', p.here() == atlas.WISE_MANS_HOUSE
+              and math.dist(p.e.position(), UNDER_SKULL) < 16, p.e.position())
 
 
 def return_boat(p):
