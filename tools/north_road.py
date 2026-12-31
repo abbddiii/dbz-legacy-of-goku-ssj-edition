@@ -5,11 +5,11 @@ its robbers, the lost boy and the homes beside the cafe are there for whoever ha
 """
 from atlas import (ANNOUNCERS_HOME, BANK, CAFE, CITY_EAST, CITY_NORTH, CITY_WEST, LOOKOUT,
                    MOTHERS_HOME, NORTH_WOODS, ORIGINALS, SHOP, STREET, TOWN, WASTES, WORKSHOP)
-from cast import (ANNOUNCER, DINOSAUR, GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE, ROBBER,
-                  SQUIRREL, TOWNSPEOPLE, WOLF)
+from cast import (ANNOUNCER, CAPSULE, DINOSAUR, GOKU, INVENTOR, LOST_BOY, MOTHER, NURSE, POLICE,
+                  ROBBER, SQUIRREL, TOWNSPEOPLE, WOLF)
 from enemies import ROBBER_TYPE, SQUIRREL_TYPE, WOLF_TYPE, WOODS_DINOSAUR_TYPE
-from flags import (ASKED_FOR_BOY, BOY_HOME, FOUND_BOY, IN_TOWN, ON_ROAD, PASSED_QUIZ,
-                   PICCOLO_DEAD, ROBBERS_BEATEN, SAVED_BANK)
+from flags import (ASKED_FOR_BOY, BOY_HOME, FOUND_BOY, FOUND_CAPSULE, IN_TOWN, ON_ROAD,
+                   PASSED_QUIZ, PICCOLO_DEAD, ROBBERS_BEATEN, SAVED_BANK)
 from log1 import read_map
 from maps import door, replace_map
 from music import INDOORS, WOODS
@@ -17,8 +17,7 @@ from otherworld import WASTES_START
 from places import NAME_FIELD, Place, name_place, once, open_place, until
 from script import (DOWN, DYNA_CAP, PLAYER, SENZU_BEAN, UP, When, both, carries, face,
                     first_choice, flag, give_item, heal, lacks, raise_flag, say, second_choice,
-                    take_item, travel, unset)
-from sidequests import add_capsule
+                    take_item, travel, unset, vanish)
 from signs import paint_signs
 from steps import reward, until_home
 
@@ -69,8 +68,9 @@ def fill_woods(image, text, alge):
         say(LOST_BOY, 'Clouds?'),
         say(GOKU, 'Flying Nimbus!'),
         raise_flag(FOUND_BOY), travel(TOWN, *BESIDE_MOTHER)])
+    woods.person(CAPSULE, (600, 304), when=until(FOUND_CAPSULE), steps=[
+        raise_flag(FOUND_CAPSULE) + give_item(DYNA_CAP) + vanish(CAPSULE)])
     woods.save()
-    add_capsule(image, text, 2, NORTH_WOODS, (600, 304))
 
 
 def add_squirrels(street, key):
@@ -312,7 +312,8 @@ def fill_town(image, text):
              say(MOTHER, 'You found him! Oh, thank you! What were you thinking, young man?'),
              say(LOST_BOY, 'Mom, he beat up the wolves and we flew on a cloud!'),
              say(GOKU, 'Take care of him. I know how it feels to lose your son.'),
-             raise_flag(BOY_HOME), *reward(2)),
+             say(MOTHER, 'Here, have this capsule. I found it in the street.'),
+             raise_flag(BOY_HOME) + give_item(DYNA_CAP), *reward(2)),
         When(unset(FOUND_BOY),
              raise_flag(ASKED_FOR_BOY),
              say(MOTHER, 'My son went to play in the North woods and never came home. The police '
@@ -321,7 +322,6 @@ def fill_town(image, text):
              say(MOTHER, 'He likes to climb the rocks in the west. Please be quick!'))])
     add_squirrels(street, TOWN)
     street.save()
-    add_capsule(image, text, 1, TOWN, (300, 68))
 
 
 def lead_back(image, text):
