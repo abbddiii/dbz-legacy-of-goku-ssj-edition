@@ -34,6 +34,7 @@ from story import add_story
 from tools.webfoot.formats import bps
 from tournament import add_tournament
 from truce import add_truce
+from vegeta import add_vegeta
 from worldmap import mark_earth
 
 
@@ -57,6 +58,7 @@ def build(games):
     add_tournament(image, text)
     add_earth(image, text)
     add_kaioken(image, art)
+    add_vegeta(image, text, games['ALGE'])
     add_solar_flare(image)
     add_spirit_bomb(image)
     add_herbs(image, text, art)

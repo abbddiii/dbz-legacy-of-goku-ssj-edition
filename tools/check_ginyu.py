@@ -7,10 +7,11 @@ import atlas
 import cast
 import check_heights
 import check_namek
+import check_vegeta
 import flags
 import ginyu as chapter
 from check_otherworld import aside, leave, report
-from emulator import LEFT, check, read_build
+from emulator import LEFT, SAVE, SAVE_SIZE, check, read_build
 from music import CHAMPION, TOURNAMENT
 
 TRIES = 6  # Fights with each of the squad. At least half should be won.
@@ -56,7 +57,9 @@ def fight_pair(p):
 def play(core, raw):
     p = check_namek.play(core, raw)
     p.avoid_doors = True
+    before = p.e.read(SAVE, SAVE_SIZE)
     leave(p, (1384, 12), atlas.VALLEY)
+    check_vegeta.play(p, before)
     p.press_until(lambda: p.flag(flags.SAW_SQUAD), 'finding his friends')
     p.free()
     check('he can not fly past the squad', not p.take_off())
