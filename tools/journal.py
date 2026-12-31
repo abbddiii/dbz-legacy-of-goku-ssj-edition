@@ -3,6 +3,7 @@ from struct import pack_into, unpack_from
 
 import frieza
 import ginyu
+import heights
 import namek
 import otherworld
 import river
@@ -77,6 +78,8 @@ QUESTS = [
      NEAR_TOWN),
     ('Find the boy in the North woods', sidequests.ASKED_FOR_BOY, sidequests.BOY_HOME, NEAR_TOWN),
     ('Plant the four saplings on Namek', saplings.ASKED_FOR_TREES, saplings.SAVED_TREES,
+     ON_NAMEK),
+    ('Find who fled from the empty house on Namek', heights.MISSED_BOY, heights.BOY_HOME,
      ON_NAMEK),
 ]
 

@@ -127,6 +127,7 @@ class Map(NamedTuple):
     height: int
     layers: list  # In front of characters, behind them, and the ground.
     walk: list  # Whether someone can stand on each tile.
+    air: list  # Whether Goku can fly over it.
     shots: list  # Whether an energy attack can cross it.
     colors: list
 
@@ -156,7 +157,7 @@ def read_exits(data, number):
 def read_map(data, number):
     row = MAPS + MAP_SIZE*number
     across, down, width, height = unpack_from('<4H', data, row)
-    walk, _, shots, _, own, own_sets, *layers, palette, shared = (
+    walk, air, shots, _, own, own_sets, *layers, palette, shared = (
         n - BASE for n in unpack_from('<11I', data, row + 8))
     blank = bytes(64)
     common = [blank]*SHARED_TILES + tile_set(data, shared)
@@ -187,5 +188,5 @@ def read_map(data, number):
     def grid(at):
         return [bool(data[at + (i >> 3)] >> (i & 7) & 1) for i in range(width*height)]
 
-    return Map(width, height, [layer(at) for at in layers], grid(walk), grid(shots),
+    return Map(width, height, [layer(at) for at in layers], grid(walk), grid(air), grid(shots),
                colors(data, palette, 256))

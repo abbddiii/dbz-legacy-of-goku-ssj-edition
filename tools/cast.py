@@ -76,7 +76,7 @@ NURSE = Look(383, 201)
 # Officers of Frieza's army, around his ship.
 SQUAD_LEADER, GENERAL, COMMANDER = Look(384, 199), Look(385, 202), Look(386, 203)
 FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER = Look(387, 199), Look(388, 202), Look(389, 203)
-BARRIER, BIG_FISH = Look(390, 0), Look(391, 0)
+BARRIER, BIG_FISH, SENZU_BAG = Look(390, 0), Look(391, 0), Look(392, 0)
 
 # Original sprites whose body size and animations new fighters follow.
 FIGHTER, GIANT, BRAWLER = 72, 78, 70
@@ -409,6 +409,13 @@ def add_capsule(art):
          '12222331', '12222331', '.122331.', '..1111..'])
 
 
+def add_senzu_bag(art):
+    return add_drawing(
+        art, [(72, 40, 16), (184, 128, 64), (232, 184, 112), (56, 144, 48), (144, 216, 88)],
+        ['...1..1...', '..133331..', '...1441...', '..145541..', '.12444431.', '1222333331',
+         '1222233331', '1222222331', '.12222221.', '..111111..'])
+
+
 def add_flowers(art):
     return add_drawing(
         art, [(24, 72, 32), (72, 176, 64), (248, 120, 168), (255, 232, 96), (160, 104, 224)],
@@ -580,7 +587,7 @@ def add_cast(art, games):
     made += [Look(fighter_sprite(art, alge, source[0], paint=paint), who.portrait)
              for source, who, paint in officers]
     made += [add_fallen(art, alge, *officer) for officer in officers]
-    made += [add_barrier(art), add_drawing(art, FISH_COLORS, FISH)]
+    made += [add_barrier(art), add_drawing(art, FISH_COLORS, FISH), add_senzu_bag(art)]
     # Added last, so that no other portrait's number changes.
     late = [add_portrait(art, alge, LOG1_ARMORED_GOHAN[1], 'gohan-armor'),
             add_portrait(art, alge, LOG1_SOLDIER_PORTRAIT, 'soldier'),
@@ -599,7 +606,7 @@ def add_cast(art, games):
                 SUES_FATHER, APRON_MOTHER, FLOWERS, BOAT, STEPPING_STONE, PTERODACTYL, EGG, NEST,
                 *SAPLINGS, NAMEK_TREE, GOHAN_APE, *CLASH, *ARMY, SMALL_HERB, NURSE, SQUAD_LEADER,
                 GENERAL, COMMANDER, FALLEN_LEADER, FALLEN_GENERAL, FALLEN_COMMANDER,
-                BARRIER, BIG_FISH]:
+                BARRIER, BIG_FISH, SENZU_BAG]:
         raise ValueError(f'Cast numbers changed: {made}')
     if late != [ARMORED_GOHAN.portrait, SOLDIER.portrait, GARDENER.portrait, NURSE.portrait,
                 GENERAL.portrait, COMMANDER.portrait, ARMORED_KRILLIN.portrait]:
