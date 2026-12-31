@@ -11,8 +11,8 @@ import struct
 import time
 
 import places
-from check_story import HEALTH, LOADED, LOADED_LIMIT, WORK_RAM, WORK_RAM_SIZE, Player
 from emulator import A, B, DOWN, L, LEFT, MAP, R, RIGHT, SELECT, START, UP, check, read_build
+from player import HEALTH, LOADED, WORK_RAM, WORK_RAM_SIZE, Player
 from rom import root
 
 WAYS, BUTTONS = (UP, DOWN, LEFT, RIGHT), (*[A]*6, *[B]*3, L, R, START, SELECT)
@@ -49,7 +49,7 @@ def wander(p, dice):
 def problem(p):
     """What is wrong with the game, if anything."""
     e = p.e
-    if e.word(LOADED) > LOADED_LIMIT:
+    if e.word(LOADED) > places.LOADED_LIMIT:
         return f'{e.word(LOADED)} regions and exits'
     before = e.read(WORK_RAM, WORK_RAM_SIZE)
     for _ in range(10):  # Nothing moves for two seconds while the game saves.

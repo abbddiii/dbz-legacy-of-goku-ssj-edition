@@ -10,12 +10,12 @@ import homecoming
 import ship
 from check_otherworld import kaioken, leave, report
 from check_ship import look_up
-from check_story import MANY_TRIES
 from emulator import A, B, DOWN, GOKU, check, read_build
 from frieza import SUPER_SAIYAN
 from music import LAST_FIGHT, TYRANT
 from namek import LAB
 from otherworld import LOOKOUT
+from player import MANY_TRIES
 from sidequests import TOWN
 from story import HOME, ISLAND
 from village import VILLAGE

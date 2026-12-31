@@ -18,8 +18,8 @@ import story
 import village
 import worldmap
 from check_otherworld import survive
-from check_story import ENERGY, EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
+from player import ENERGY, EXPERIENCE, HEALTH, POINTS, STATS, TRIES, Player
 from script import DYNA_CAP, HERBS, SOLAR_FLARE
 from truce import TALKING
 

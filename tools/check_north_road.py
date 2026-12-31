@@ -12,9 +12,9 @@ import north_road as road
 import sidequests as quests
 import worldmap
 from check_otherworld import aside, leave, report, survive
-from check_story import HEALTH, POINTS
 from emulator import A, DOWN, UP, check, read_build
 from otherworld import LOOKOUT, WASTES
+from player import HEALTH, POINTS
 from script import DYNA_CAP, SENZU_BEAN
 
 TO_WOODS, TO_WASTES, TO_BANK = (104, 4), (4, 144), (520, 236)

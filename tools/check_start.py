@@ -8,10 +8,10 @@ import zlib
 
 import cast
 import journal
-from check_story import Player
 from emulator import (A, B, DOWN, GOKU, L, LEFT, RIGHT, SAVE, SAVE_SIZE, SELECT, START, UP, check,
                       open_slot, read_build)
 from opening import DOORSTEP
+from player import Player
 from script import SENZU_BEAN
 
 ISLAND, HOUSE = '0501', '0502'

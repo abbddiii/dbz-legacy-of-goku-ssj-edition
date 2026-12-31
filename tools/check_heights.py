@@ -6,10 +6,10 @@ import flags
 import heights as chapter
 import herbs
 from check_otherworld import LOOK, leave, report
-from check_story import ENERGY, POINTS
 from emulator import B, RIGHT, UP, check
 from kaioken import METER, RED_GOKU
 from namek import TEMPLE_GATE, VALLEY
+from player import ENERGY, POINTS
 from script import KAIOKEN
 from ship import EMPTY_HOUSE, ISLANDS
 

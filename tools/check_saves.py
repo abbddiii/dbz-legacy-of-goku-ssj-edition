@@ -6,9 +6,9 @@ local/old-saves when a build goes out to players, and run this on later ones.
 """
 
 import journal
-from check_story import HEALTH, Player, story_step
 from check_start import CLOCK, SLOT_1
 from emulator import SAVE, SAVE_SIZE, check, read_build
+from player import HEALTH, Player, story_step
 from rom import root
 
 # What may change before this looks: whether a scene holds Goku, his health, his energy, the clock.

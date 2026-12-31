@@ -11,9 +11,9 @@ import flags
 import ship as chapter
 from check_namek import attempt, walk_past
 from check_otherworld import aside, leave, report
-from check_story import TRIES
 from emulator import UP, check, read_build
 from music import SPACESHIP
+from player import TRIES
 
 
 def look_up(p, spot, done, what):
