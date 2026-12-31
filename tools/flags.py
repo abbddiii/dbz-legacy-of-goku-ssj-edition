@@ -56,6 +56,8 @@ FORMS_BEATEN = range(262, 265)  # The first three.
 FORMS_TALKED = range(273, 276)  # Each later form has had his say.
 HOME_AGAIN = 267  # The wish. Kami and Piccolo are back.
 STORY_OVER, MET_FRIENDS, FREE = 268, 271, 272
+# The story from the start, with stronger enemies. That lowers every flag but the first of these.
+SECOND_RUN, HEARD_OF_HOMEWORK = 388, 389
 
 # What the lessons have explained.
 LEARNED_TO_FIGHT, LEARNED_TO_FLY = 371, 396
