@@ -12,6 +12,7 @@ from flare import add_solar_flare
 from flying import add_flying, plain_sky
 from frieza import add_frieza
 from ginyu import add_squad
+from gohan import FALL as GOHAN_FALLS, add_gohan
 from heights import add_heights, namek_skies
 from herbs import add_herbs
 from homecoming import add_homecoming
@@ -23,6 +24,7 @@ from namek import add_namek
 from north_road import add_north_road
 from opening import add_opening
 from otherworld import add_otherworld
+from party import add_party
 from ship import add_ship
 from saiyans import add_saiyans
 from saplings import add_saplings
@@ -34,7 +36,7 @@ from story import add_story
 from tools.webfoot.formats import bps
 from tournament import add_tournament
 from truce import add_truce
-from vegeta import add_vegeta
+from vegeta import FALL as VEGETA_FALLS, add_vegeta
 from worldmap import mark_earth
 
 
@@ -59,6 +61,8 @@ def build(games):
     add_earth(image, text)
     add_kaioken(image, art)
     add_vegeta(image, text, games['ALGE'])
+    add_gohan(image, text, games['ALGE'])
+    add_party(image, [VEGETA_FALLS, GOHAN_FALLS])
     add_solar_flare(image)
     add_spirit_bomb(image)
     add_herbs(image, text, art)

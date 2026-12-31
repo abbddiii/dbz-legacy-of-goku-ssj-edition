@@ -48,6 +48,7 @@ LAB, GOKUS_SHIP = (4, 31), (4, 25)
 NAMEK_LANDING, OLD_HOUSE, ROOFLESS, BROKEN = (21, 2), (21, 3), (21, 5), (21, 7)
 TEMPLE_GATE, TEMPLE, VALLEY = (21, 8), (21, 9), (21, 10)
 PAST_VALLEY = (21, 11)  # Before Goku came, while the player is Vegeta. It has no exits.
+WATCH = (21, 14)  # The ship's crater while Goku heals and the player is Gohan. No exits either.
 ISLANDS, SHIP_CRATER = (21, 12), (21, 13)  # Frieza's ship stands in the crater.
 CORRIDOR, CHAMBER, THRONE, ARMORY = (21, 15), (21, 16), (21, 17), (21, 18)
 OUTPOST, BARRACKS, EMPTY_HOUSE = (21, 19), (21, 21), (20, 8)
@@ -71,8 +72,8 @@ ORIGINALS = {KAIS_PLANET: 13, KAIS_HOUSE: 14, NORTH_WOODS: 16, MOTHERS_HOME: 18,
              ANNOUNCERS_HOME: 19, WORKSHOP: 20, BANK: 21, ARMY_BASE: 22, BATTLEFIELD: 23,
              NAMEK_LANDING: 24, OLD_HOUSE: 25, ROOFLESS: 26, BROKEN: 27, TEMPLE_GATE: 28,
              TEMPLE: 29, VALLEY: 30, PAST_VALLEY: 30, ISLANDS: 31, BARRACKS: 32, OUTPOST: 33,
-             SHIP_CRATER: 34, EMPTY_HOUSE: 35, CORRIDOR: 36, CHAMBER: 37, THRONE: 38, ARMORY: 39,
-             PLAINS: 40, DYING_PLAINS: 41}
+             SHIP_CRATER: 34, WATCH: 34, EMPTY_HOUSE: 35, CORRIDOR: 36, CHAMBER: 37, THRONE: 38,
+             ARMORY: 39, PLAINS: 40, DYING_PLAINS: 41}
 
 NAMES = by_number(globals(), 'HOUSE', 'ORIGINALS', single=tuple)
 

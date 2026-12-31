@@ -29,7 +29,7 @@ Which song of Buu's Fury plays where. The numbers are those of its own table, an
 ## Fights and scenes
 | When | Song | In Buu's Fury |
 |---|---|---|
-| Raditz comes, Vegeta changes, Gohan changes, Recoome comes for Vegeta, Frieza's true form, Goku's anger | 32 | Majin Buu arrives |
+| Raditz comes, Vegeta changes, Gohan changes, Recoome comes for Vegeta, Frieza outside his ship, Frieza's true form, Goku's anger | 32 | Majin Buu arrives |
 | Raditz, both times | 42 | The crater |
 | Princess Snake | 25 | A fight in HFIL |
 | Nappa | 39 | Bandits attack |
@@ -37,7 +37,7 @@ Which song of Buu's Fury plays where. The numbers are those of its own table, an
 | The Great Ape | 45 | Never plays |
 | Recoome against Vegeta and Goku, Burter and Jeice | 50 | The World Tournament |
 | Captain Ginyu | 51 | The World Tournament |
-| Frieza's first three forms | 23 | The last fight on the Planet of the Kais |
+| Frieza's first three forms, the first also against Gohan | 23 | The last fight on the Planet of the Kais |
 | The Super Saiyan against Frieza | 14 | The Spirit Bomb that ends Buu |
 | The first two rounds of the tournament | 50 | The World Tournament |
 | The final against Piccolo | 51 | The World Tournament |

@@ -40,7 +40,7 @@ ENTRIES = [
      looks(cast.BULMA)),
     ('Gohan', "Goku and Chi-Chi's son. He would rather read than fight, but there is a great "
               'power hidden in him.',
-     looks(cast.GOHAN, cast.YOUNG_GOHAN, cast.ARMORED_GOHAN)),
+     looks(cast.GOHAN, cast.YOUNG_GOHAN, cast.ARMORED_GOHAN, cast.PLAYED_GOHAN)),
     ('Chi-Chi', "Goku's wife and Gohan's mother. She is the daughter of the Ox-King.",
      looks(cast.CHICHI)),
     ('Raditz', "A Saiyan warrior, and Goku's older brother.",
@@ -111,7 +111,8 @@ ENTRIES = [
     ('Vegeta', 'The prince of the Saiyans. He wants the Dragon Balls so that he can live '
                'forever.',
      [(cast.VEGETA, enemies.VEGETA_TYPE), (cast.FALLEN_VEGETA, UNKNOWN),
-      (cast.NAMEK_VEGETA, UNKNOWN), (cast.PLAYED_VEGETA, UNKNOWN)]),
+      (cast.NAMEK_VEGETA, UNKNOWN), (cast.PLAYED_VEGETA, UNKNOWN),
+      (cast.FALLEN_NAMEK_VEGETA, UNKNOWN)]),
     ('Great Ape', 'A Saiyan with a tail turns into this under a full moon. It makes him ten times '
                   'as strong.', [(cast.GREAT_APE, enemies.APE_TYPE), (cast.GOHAN_APE, UNKNOWN)]),
     ('Dr. Brief', "Bulma's father, and the president of Capsule Corporation.",

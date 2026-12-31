@@ -41,7 +41,8 @@ All are in tools/.
 | otherworld.py | From Snake Way to Kami's Lookout |
 | north_road.py, saiyans.py | Pepper Town and the wastelands, up to Vegeta's escape |
 | namek.py, ginyu.py, ship.py, frieza.py | Namek |
-| vegeta.py | The scene on Namek where the player is Vegeta, and the switch between characters |
+| vegeta.py, gohan.py | The scenes on Namek where the player is Vegeta or Gohan |
+| party.py | Hands the game over to another character and back |
 | homecoming.py | The ending, and what Goku can do after it |
 | earth.py | Flying over the whole Earth after the ending, and where he may land |
 | **Beside the story** | |

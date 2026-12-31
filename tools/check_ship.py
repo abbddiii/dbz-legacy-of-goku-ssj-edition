@@ -7,11 +7,13 @@ import math
 import atlas
 import cast
 import check_ginyu
+import check_gohan
 import check_heights
 import flags
 import ship as chapter
 from check_namek import attempt, walk_past
 from check_otherworld import aside, leave, report
+from check_party import gokus
 from emulator import UP, check, read_build
 from music import SPACESHIP
 from player import TRIES
@@ -94,7 +96,10 @@ def explore_ship(p):
     leave(p, (116, 150), atlas.CORRIDOR)
     leave(p, (472, 104), atlas.CHAMBER, around=p.find(cast.NAMEK_VEGETA)[0])
     p.e.capture('ship-chamber')
-    look_up(p, (116, 124), lambda: p.flag(flags.RESTED), 'resting')
+    before = gokus(p)
+    look_up(p, (116, 124), lambda: p.here() == atlas.WATCH, 'resting')
+    check_gohan.play(p, before)
+    p.press_until(lambda: p.flag(flags.RESTED), 'climbing out')
     p.press_until(lambda: p.flag(flags.SHIP_DONE), 'the news')
     check('Vegeta is gone', not p.find(cast.NAMEK_VEGETA))
     print('Goku goes to meet Frieza with', report(p))
