@@ -80,7 +80,7 @@ def fight_recoome(valley):
     waiting = unset(CALLED_RECOOME)
     valley.person(RECOOME, BRIDGE, when=waiting, steps=[
         say(RECOOME, "RE-COOOOOME! That was my best pose, and you didn't even clap!"),
-        say(RECOOME, 'Nobody crosses this bridge without playing with me first.\n'
+        say(RECOOME, 'Nobody gets past without playing with me first.\n'
                      "- Let's play.\n- Later."),
         When(first_choice(),
              goku('All right. But I play to win.'),
@@ -127,7 +127,7 @@ def fight_ginyu(valley):
         When(unset(SAW_SQUAD), goku("He isn't even looking at me.")),
         When(ready,
              say(GINYU, 'Recoome, Burter AND Jeice? Hmph. A captain has to do everything himself.'),
-             say(GINYU, 'Then behold the might of Captain Ginyu! And his new pose!\n'
+             say(GINYU, 'Then behold Captain Ginyu and his new pose!\n'
                         '- Bring it on!\n- Not yet.'),
              When(first_choice(),
                   goku("You're strong. I can feel it. This is going to be fun!"),

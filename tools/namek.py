@@ -256,8 +256,7 @@ def fill_temple(image, text, alge):
         raise_flag(TEMPLE_DONE) + travel(TEMPLE, *TEMPLE_HALL)],
         both(placed, unset(TEMPLE_DONE)))
     temple.desk([
-        goku('The statue is warm. It can take me to the north hall again.\n- Touch it.\n'
-             '- Leave it.'),
+        goku('The statue is warm. Back to the north hall?\n- Touch it.\n- Leave it.'),
         When(first_choice(), travel(TEMPLE, *TEMPLE_HALL))],
         (1376, 1800, 1448, 1900), once(TEMPLE_DONE))
     temple.save()
