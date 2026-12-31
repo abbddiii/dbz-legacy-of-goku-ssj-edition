@@ -23,12 +23,15 @@ from tools.webfoot.formats.sprite_graphics import expand_bgr555, unswizzle_tiles
 # Krillin comes from Legacy of Goku II.
 KRILLIN_ART, KRILLIN_PORTRAIT = 0x082E94B4, 0x3EC9F4 + 4*65
 LOG2_PALETTE = 0x1DA6C8
+GOHAN_ART = 0x3B4FA4 - 4*20  # Where its table of sprites names him in armor, with short hair.
 SAIBAMAN_FRAMES = root / 'local/sprites/saibaman.raw'  # Drawn for this game, 32x32 a cell.
 SAIBAMAN_HASH = 'f550e0b150f31a976cd2d947a3e0f15891ae6882847d33643169d6ebe0b166f5'
 OGRE = 19  # Goz, in the original's art.
 # Animations that only a player's character has, and Buu's Fury's own Vegeta, who has them all.
 RUN, CHARGE, LIE, FALL, GREAT_BLAST, PLAYERS_OTHERS = 2, 8, 16, 17, 19, (10, 12, 13, 14, 15, 21)
 PLAYER_MODEL = 279
+# The same for Gohan, who raises his arms for the Masenko.
+AIM, THROW, GOHANS_OTHERS, GOHAN_MODEL = 12, 13, (8, 10, 14, 15, 19, 20), 107
 # The commander's face is blue in his portrait but tan in his sprite, so these colors change.
 NO_PAINT, BLUE_FACE = {}, {3: (24, 140, 156), 4: (24, 115, 123), 5: (24, 57, 82),
                            9: (99, 189, 206), 10: (49, 160, 180)}
@@ -154,27 +157,48 @@ def add_saibaman(art, alge):
         bytes(range(256)), BRAWLER), 0)
 
 
-def add_krillin(art, alfe):
+def log2_poses(alfe, art_address):
+    """A function that gives the frames of an animation in Legacy of Goku II."""
     source = sprite_import.RomImage(root, GAMES['ALFE'], alfe)
 
-    def pose(number, count):
-        facings = [sprite_import.donor_frames(source, 'webfoot-piece-run', KRILLIN_ART, number,
+    def pose(number, order):
+        facings = [sprite_import.donor_frames(source, 'webfoot-piece-run', art_address, number,
                                               facing) for facing in range(4)]
-        return [[piece(facing[n]) for facing in facings] for n in range(count)]
+        return [[piece(facing[n]) for facing in facings] for n in order]
 
     def piece(frame):
         shape, pixels = sprite_import.frame_indices(source, frame)
-        return Piece(-shape.width//2 + 8, -24, shape.width, shape.height, shape.horizontal_flip,
+        return Piece(shape.x, shape.y, shape.width, shape.height, shape.horizontal_flip,
                      unswizzle_tiles(pixels, shape.width, shape.height, colour_256=True))
 
-    table = art.match([expand_bgr555(n & 0x7FFF)
-                       for n in unpack_from('<256H', alfe, LOG2_PALETTE)])
-    sprite = art.add_sprite({STAND: pose(0, 2), WALK: pose(1, 4)}, table)
+    return pose
+
+
+def match_log2(art, alfe):
+    return art.match([expand_bgr555(n & 0x7FFF)
+                      for n in unpack_from('<256H', alfe, LOG2_PALETTE)])
+
+
+def add_krillin(art, alfe):
+    pose, table = log2_poses(alfe, KRILLIN_ART), match_log2(art, alfe)
+    sprite = art.add_sprite({STAND: pose(0, range(2)), WALK: pose(1, range(4))}, table)
     if made := add_remade(art, 'krillin'):
         return Look(sprite, made)
     portrait = unpack_from('<I', alfe, KRILLIN_PORTRAIT)[0] - BASE
     pixels = webfoot_lz.unpack(alfe, portrait, maximum_output=4096).data
     return Look(sprite, art.add_portrait(pixels, table))
+
+
+def add_played_gohan(art, alfe):
+    """Gohan in Saiyan armor from Legacy of Goku II, where he is a player's character too."""
+    pose = log2_poses(alfe, unpack_from('<I', alfe, GOHAN_ART)[0])
+    stand, walk, lying = pose(0, range(2)), pose(1, range(4)), pose(3, (3,)*4)
+    return Look(art.add_sprite({
+        STAND: stand, WALK: walk, RUN: walk, BLAST: pose(5, range(3)), PUNCH: pose(6, range(4)),
+        KICK: pose(7, range(4)), STRIKE: pose(8, range(4)), BLOCK: pose(5, (0,)),
+        HURT: pose(2, range(3)), FALL: pose(3, range(4)), LIE: lying, SHOOT: pose(5, range(3)),
+        AIM: pose(4, (1, 0)), THROW: pose(4, range(2)), **{n: stand*6 for n in GOHANS_OTHERS}},
+        match_log2(art, alfe), GOHAN_MODEL), cast.PLAYED_GOHAN.portrait)
 
 
 # Below, a pair like (6, 11) is the original's number for someone's art and for his portrait.
@@ -237,7 +261,7 @@ def add_namek(art, alge):
     yield cast.FALLEN_FRIEZA, add_fallen(art, alge, 26, cast.FRIEZA[-1])
 
 
-def add_later_ones(art, alge):
+def add_later_ones(art, alge, alfe):
     """What came after the story was complete. New ones go at the end."""
     yield cast.CAPSULE, add_capsule(art)
     yield cast.SUE, add_stander(art, alge, (28, 47), 'sue')
@@ -268,6 +292,8 @@ def add_later_ones(art, alge):
     yield cast.BIG_FISH, add_drawing(art, FISH_COLORS, FISH)
     yield cast.SENZU_BAG, add_senzu_bag(art)
     yield cast.PLAYED_VEGETA, add_played_vegeta(art, alge)
+    yield cast.PLAYED_GOHAN, add_played_gohan(art, alfe)
+    yield cast.FALLEN_NAMEK_VEGETA, add_fallen(art, alge, 79, cast.NAMEK_VEGETA)
 
 
 def add_late_portraits(art, alge):
@@ -284,7 +310,7 @@ def add_late_portraits(art, alge):
 def add_cast(art, games):
     alge = games['ALGE']
     for who, made in chain(add_first_chapters(art, alge, games['ALFE']), add_namek(art, alge),
-                           add_later_ones(art, alge)):
+                           add_later_ones(art, alge, games['ALFE'])):
         if who != made:
             raise ValueError(f'{who} in cast.py was made as {made}')
     for who, made in add_late_portraits(art, alge):

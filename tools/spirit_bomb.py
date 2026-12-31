@@ -28,9 +28,9 @@ FLICKERS, FLICKER, GROW = (0x37692, 0x376A8), '0818', '0800'
 # Where the ball starts for each way Goku faces, in pixels from his place.
 STARTS, FACINGS = 0x71DD9C, 4
 OVERHEAD, FALL = (8, -54), 16  # The fall in frames.
-# Routines that let the ball go and that move it, and room for new ones in Gohan's Masenkoha.
+# Routines that let the ball go and that move it, and room for new ones in the Fusion Dance.
 LET_GO_AT, LET_GO, MOVE_AT = 0x1A866, 0x378A0, 0x376EC
-SPARE_CODE = 0x1A3EC
+SPARE_CODE = 0x1A168
 # The routine that tells whether the ball is still on the screen. Without that the game removes it.
 SEEN_AT, SEEN = 0x377AA, 0x19B7C
 # In the original the ball rolled on through an enemy and exploded only against a wall.

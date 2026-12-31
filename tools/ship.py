@@ -6,20 +6,23 @@ from typing import NamedTuple
 
 from art import Look
 from atlas import (ARMORY, BARRACKS, CHAMBER, CORRIDOR, EMPTY_HOUSE, ISLANDS, NAMEK_LANDING,
-                   OUTPOST, SHIP_CRATER, THRONE)
+                   OUTPOST, SHIP_CRATER, THRONE, WATCH)
 from cast import (ARMORED_GOHAN, ARMORED_KRILLIN, BLUE_SOLDIER, COMMANDER, FALLEN_COMMANDER,
                   FALLEN_GENERAL, FALLEN_LEADER, GENERAL, HORNED_SOLDIER, KING_KAI, NAMEK_VEGETA,
                   SOLDIER, SQUAD_LEADER)
 from enemies import COMMANDER_TYPE, CYBORGS, GENERAL_TYPE, LEADER_TYPE
-from flags import (COMMANDER_BEATEN, COMMANDER_HEARD, GENERAL_BEATEN, GENERAL_HEARD, LEADER_BEATEN,
-                   LEADER_HEARD, REGROUPED, RESTED, SAW_ISLANDS, SAW_SHIP, SHIP_DONE, TOOK_ARMOR)
+from flags import (COMMANDER_BEATEN, COMMANDER_HEARD, GENERAL_BEATEN, GENERAL_HEARD, GOHAN_DONE,
+                   LEADER_BEATEN, LEADER_HEARD, REGROUPED, RESTED, SAW_ISLANDS, SAW_SHIP,
+                   SHIP_DONE, TOOK_ARMOR)
+from gohan import PLAYED as GOHAN, START as GOHANS_START
 from maps import door
 from moves import Plan
 from music import DOOM, SPACESHIP
 from namek import add_soldiers, open_original
+from party import leave_goku
 from places import NAME_FIELD, name_place, tune, until
-from script import (DOWN, LEFT, PLAYER, RIGHT, UP, When, blast, both, face, first_choice, flag,
-                    heal, raise_flag, say, travel, unset, wait, walk)
+from script import (DOWN, LEFT, PLAYER, RIGHT, UP, Say, When, blast, both, face, first_choice,
+                    flag, heal, raise_flag, say, travel, unset, wait, walk)
 from steps import goku, reward
 
 ISLANDS_START = 56, 584
@@ -166,7 +169,8 @@ def fill_corridor(image, text, alge):
         face(PLAYER, LEFT) + wait(30), say(ARMORED_GOHAN, 'Dad! Frieza came, and...'),
         say(ARMORED_KRILLIN, 'Vegeta is dead. He fought him alone. It was over in a minute.'),
         goku('Vegeta... He was proud to the end.'),
-        say(ARMORED_GOHAN, 'But Frieza left the Dragon Balls alone, and we got to make a wish!'),
+        say(ARMORED_GOHAN, 'But I kept Frieza busy, and Krillin got to the Dragon Balls! He made '
+                           'a wish!'),
         say(KING_KAI, "It worked, Goku! Piccolo is alive again, and so are Earth's Dragon Balls!"),
         goku("That's great, King Kai!"),
         say(KING_KAI, 'But Namek is falling apart. Beat Frieza and get out of there before it '
@@ -207,9 +211,12 @@ def fill_rooms(image, text, alge):
              goku('Frieza might be here when I come out.\n'
                   '- Climb in.\n- Not yet.'),
              When(first_choice(),
-                  wait(60) + blast(wait(60)), heal(),
-                  goku('I feel great! Better than ever. But what was that noise?'),
-                  raise_flag(RESTED) + travel(CORRIDOR, 420, 88)))], (0, 100, 232, 136))
+                  wait(60) + blast(wait(60)),
+                  Say(0, 'Meanwhile, outside the ship...'),
+                  leave_goku(GOHAN) + travel(WATCH, *GOHANS_START)))], (0, 100, 232, 136))
+    chamber.scene([
+        blast(wait(30)), goku('I feel great! Better than ever. But what was that noise?'),
+        raise_flag(RESTED) + travel(CORRIDOR, 420, 88)], both(flag(GOHAN_DONE), unset(RESTED)))
     chamber.save()
 
 

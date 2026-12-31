@@ -52,8 +52,10 @@ Native slots used by the opening script, named by observed effect: 151 activates
 ## Playing as someone else
 Byte 0 of the save block is who is being played: 0 Goku, 1 Gohan, 2 Goten, 3 Trunks, 4 Vegeta, 5 Gotenks and 6 Vegito. Each has a party record of his own. The bag at save + 2 and the money at save + 0x4F4 belong to everyone.
 Script command 149 plays as the character it is given, 151 adds one to the party and 152 takes one out. The change shows once a map loads. 0x1339C sets a party record from a row of defaults. The game refills the health and energy of all nine records, played or not.
-Command 168 merges two characters in Buu's Fury. Nothing here does that, so the build replaces it with one that puts the bag away or gives it back. The bag waits in the record of character 8, from +0x2C on. The same command sets Vegeta to his defaults, because saves from older builds hold those of Buu's Fury for him.
+Command 168 merges two characters in Buu's Fury. Nothing here does that, so the build replaces it with one that puts the bag away or gives it back. The bag waits in the record of character 8, from +0x2C on. The same command sets the character to his defaults, because saves from older builds hold those of Buu's Fury. This is all in tools/party.py.
 When the player falls, the game runs the conversation at 0x77C5A4, named by the word at 0x107F0. The build puts a test before its first step.
+
+The code of the Fusion Dance at 0x1A168, which nobody uses, holds the Spirit Bomb's new routines. They used to be in the Masenkoha's, at 0x1A3EC, until Gohan needed it. The Masenkoha needs the map's word at 0x03001988 to be other than 0.
 
 ## Levels below 50
 Buu's Fury starts at level 50. Its 151 thresholds are at file 0x6B7084, right after a save pointer word at 0x6B7080. Literals at 0x13610 and 0x13908 name the table, and 0x13BA0 names the word. tools/levels.py writes that word and a 200-entry table in new space, repoints the literals, lowers two level guards at 0x13378 and 0x13414, adjusts two word-to-table offsets at 0x1378A and 0x13A0E, and rewrites the level lookup at 0x135D2 to search from level 1. A 28-byte party default row in ALFE starts at 0x1D9548, Goku is row 4, and the ALFE thresholds are at 0x1D9834.
