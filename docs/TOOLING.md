@@ -55,6 +55,7 @@ All are in tools/.
 | creatures.py | The animals of the woods and of Namek, and the artifacts outside the temple |
 | second_run.py | The story from the start with stronger enemies, see SECOND_RUN.md |
 | house.py, herbs.py, fishing.py, heights.py | Small things to find, some of them only by flying |
+| drops.py | What beaten enemies leave behind: Zenie, herbs and food, but no gear |
 | lessons.py | The lines that explain the controls. key() gives a button's name the game's own color |
 | **Tools for chapters** | |
 | places.py | A map's people, enemies, scenes and exits |
