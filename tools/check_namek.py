@@ -12,8 +12,8 @@ import flags
 import namek as chapter
 import worldmap
 from check_otherworld import aside, leave, report
-from check_story import HEALTH, POINTS
 from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
+from player import HEALTH, POINTS
 from script import KAIOKEN
 from village import VILLAGE
 

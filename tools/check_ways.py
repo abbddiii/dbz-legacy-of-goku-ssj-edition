@@ -8,7 +8,6 @@ back would go unseen without this.
 import re
 import struct
 
-from check_story import map_collision
 from emulator import check, read_build
 from maps import BARRIER_LIST, BARRIERS, FURNITURE, STEP
 from places import (ALWAYS, DOOR, ENEMY, GRAPHICS, MAP_COUNT, MAP_SIZE, MAPS, PERSON, Place,
@@ -17,6 +16,7 @@ from rom import BASE, SIZE, Image
 from scouter import ENTRIES, THINGS
 from script import NATIVE, PUSH_MANY
 from story import ISLAND
+from tools.webfoot.formats import map_collision
 
 TRAVEL = 118  # The script command.
 GUARD = (1, 3), (112, 240)  # An ogre keeps Goku from King Yemma's door on purpose.

@@ -14,9 +14,9 @@ import namek
 import otherworld
 import saiyans as chapter
 from check_otherworld import aside, leave, report, survive
-from check_story import HEALTH, MANY_TRIES, POINTS, SKILLS
 from emulator import B, DOWN, LEFT, RIGHT, UP, check, read_build
 from music import BRAWL, DUEL, MONSTER
+from player import HEALTH, MANY_TRIES, POINTS, SKILLS
 from script import KAIOKEN, SPIRIT_BOMB
 
 PADS = {otherworld.WASTES: (235, 222), chapter.CAMP: (60, 110)}
