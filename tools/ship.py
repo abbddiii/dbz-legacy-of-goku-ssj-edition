@@ -28,7 +28,7 @@ from steps import goku, reward
 ISLANDS_START = 56, 584
 ISLANDS_PAD, CRATER_PAD = (850, 305), (190, 262)
 ISLAND_SOLDIERS = [(BLUE_SOLDIER, (160, 600)), (SOLDIER, (304, 264)), (BLUE_SOLDIER, (216, 176)),
-                   (SOLDIER, (472, 232)), (HORNED_SOLDIER, (704, 152)),
+                   (SOLDIER, (496, 432)), (HORNED_SOLDIER, (704, 152)),
                    (BLUE_SOLDIER, (872, 192))]
 CRATER_SOLDIERS = [(HORNED_SOLDIER, (416, 344))]
 

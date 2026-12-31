@@ -141,6 +141,8 @@ def plant_trees(p):
     p.repeat('Goku can walk back to the village', TRIES, lambda n: walk_to_pad(p), 'walks')
     p.use_pad(*chapter.LANDING_PAD)
     p.clear_map(9000)
+    if p.here() != atlas.NAMEK_LANDING:  # He followed an enemy into a house.
+        p.go_back(atlas.NAMEK_LANDING)
     p.use_pad(*chapter.LANDING_PAD)
     plant(p, 0)
     x, y = p.find(cast.GARDENER)[0]
