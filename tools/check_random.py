@@ -62,6 +62,9 @@ def problem(p):
     for _ in range(3):
         for _ in range(5):  # Leave the menus.
             e.tap(B, 14)
+        if p.flying():  # Over a closed shore he can only land.
+            p.land()
+            e.run(200)
         try:
             p.free()
             return None
