@@ -33,6 +33,7 @@ def fight(p, n, done, tries=TRIES):
         p.e.run(40)  # The map loads again. Standing around longer gives him the first blow.
     p.free()
     p.look_on(f'frieza-{n + 1}', LAST_FIGHT if n == 3 else TYRANT)
+    p.lose_once(f'frieza-lost-{n + 1}')
     p.win(cast.FRIEZA[n], f'Goku can beat form {n + 1} of Frieza', tries)
     print(f'After form {n + 1}:', report(p))
     p.press_until(lambda: p.flag(done), 'the end of the fight')
