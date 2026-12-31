@@ -13,6 +13,7 @@ import flags
 import namek as chapter
 import worldmap
 from check_otherworld import aside, leave, report
+from check_scouter import check_scouter
 from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
 from player import HEALTH, POINTS
 from script import KAIOKEN
@@ -61,6 +62,7 @@ def use_computer(p):
     p.e.tap(B, 90)
     check('and closes', p.can_walk())
     p.go(*start)
+    aside(p, check_scouter)
 
 
 def trip(p):

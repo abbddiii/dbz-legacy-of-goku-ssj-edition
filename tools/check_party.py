@@ -10,6 +10,7 @@ from party import BAG, BAG_SIZE, GOKU, RECORD_SIZE
 
 MONEY, CLOCK = range(0x4F4, 0x4F8), range(0x4D0, 0x4D4)  # Enemies leave their money for Goku.
 FLAGS = range(0x55, 0xC5)
+SCOUTER_SORTED = range(0xE1, 0xE2)  # The switch may raise a bit here. See scanned.py.
 FIRST_RECORD = 0x4F8
 HEALTH = range(0x16, 0x1E)  # In a record. The end of each part fills everyone's.
 BY_CHARACTER = 'HEALTH', 'ENERGY', 'EXPERIENCE', 'STATS', 'POINTS', 'SKILLS', 'CHOSEN_SKILL'
@@ -38,8 +39,8 @@ def gokus(p):
     save = p.e.read(SAVE, SAVE_SIZE)
     others = range(FIRST_RECORD + RECORD_SIZE, SAVE_SIZE)
     filled = range(FIRST_RECORD + HEALTH.start, FIRST_RECORD + HEALTH.stop)
-    return {at: save[at] for at in range(2, SAVE_SIZE)
-            if not any(at in part for part in (MONEY, CLOCK, FLAGS, others, filled))}
+    changing = MONEY, CLOCK, FLAGS, SCOUTER_SORTED, others, filled
+    return {at: save[at] for at in range(2, SAVE_SIZE) if not any(at in part for part in changing)}
 
 
 def give_back(p, before, place, name):
