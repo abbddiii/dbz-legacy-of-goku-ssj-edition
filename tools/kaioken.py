@@ -6,6 +6,7 @@ of its own, see frieza.py.
 """
 from struct import pack, pack_into
 
+import speed
 from art import FRAME, STAND
 from flags import TAUGHT_KAIOKEN, TAUGHT_SPIRIT_BOMB, TRAINED
 from frieza import APPEARANCE_SIZE, APPEARANCES, SUPER_SAIYAN
@@ -99,7 +100,8 @@ def catch_up(image):
     """Teach at any save pad what Goku's own training did not have yet, in an older build."""
     rest_at_save_pads(image, b''.join(
         when_true(both(flag(TRAINED), unset(taught)), learn_skill(skill) + raise_flag(taught))
-        for skill, taught in ((KAIOKEN, TAUGHT_KAIOKEN), (SPIRIT_BOMB, TAUGHT_SPIRIT_BOMB))))
+        for skill, taught in ((KAIOKEN, TAUGHT_KAIOKEN), (SPIRIT_BOMB, TAUGHT_SPIRIT_BOMB)))
+        + speed.catch_up())
 
 
 def add_kaioken(image, art):

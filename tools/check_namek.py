@@ -17,8 +17,10 @@ from check_otherworld import aside, leave, report
 from check_scouter import check_scouter
 from emulator import A, B, DOWN, LEFT, RIGHT, UP, check, read_build
 from frieza import SUPER_SAIYAN
+from levels import SPEED
 from player import HEALTH, POINTS
 from script import KAIOKEN
+from speed import STEP
 
 TRIES = 4  # Walks past the soldiers. At least half should succeed.
 
@@ -249,6 +251,7 @@ def temple(p):
         p.e.run(200)
         p.e.capture(f'namek-pedestal-{n + 1}')
     p.press_until(lambda: p.flag(flags.TEMPLE_DONE), 'the temple opening')
+    check('Goku is faster', p.speed() >= SPEED + 2*STEP, p.speed())
     p.e.run(200)
     check('the way north is open', p.e.position()[1] < 800, p.e.position())
     p.free()

@@ -392,7 +392,10 @@ class Player:
             self.e.run(2, along)
             return True
         self.step(3, along if abs(dy) > 8 else sideways)
-        if self.e.position() == here:  # Caught on a corner.
+        if self.e.position() == here:
+            if abs(dy) <= 8 and abs(dx) <= reach + 2:  # As close as the other's body allows.
+                return True
+            # Caught on a corner.
             self.step(3, sideways if abs(dy) > 8 else along)
         return False
 
@@ -729,6 +732,9 @@ class Player:
                           struct.iter_unpack('<2H', ram[at+goals+4:at+goals+4+4*count])])
         self.close_menu()
         return lists
+
+    def speed(self):
+        return self.e.read(STATS + 3, 1)[0]
 
     def skills(self):
         return list(self.e.read(SKILLS + 1, self.e.read(SKILLS, 1)[0]))

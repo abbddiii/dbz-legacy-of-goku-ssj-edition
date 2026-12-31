@@ -16,6 +16,7 @@ from music import NAMEK, PYRAMID
 from places import ALWAYS, name_place, once, open_place, tune, until
 from script import (DOWN, HEAVY_BLOW, LEFT, PLAYER, RIGHT, UP, When, both, face, first_choice,
                     flag, heal, play_sound, raise_flag, reload, say, travel, unset, wait)
+from speed import faster
 from steps import goku
 
 COMPUTER = 104, 108, 144, 128  # Where to stand in the lab to use it.
@@ -257,7 +258,7 @@ def fill_temple(image, text, alge):
         wait(40), goku('That was the last one. Huh? The floor is shaking!'),
         play_sound(HEAVY_BLOW) + wait(40),
         goku("A door is opening in the north! And that power out there... It's Gohan!"),
-        raise_flag(TEMPLE_DONE) + travel(TEMPLE, *TEMPLE_HALL)],
+        *faster(), raise_flag(TEMPLE_DONE) + travel(TEMPLE, *TEMPLE_HALL)],
         both(placed, unset(TEMPLE_DONE)))
     temple.desk([
         goku('The statue is warm. Back to the north hall?\n- Touch it.\n- Leave it.'),
